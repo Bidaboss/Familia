@@ -1,23 +1,29 @@
 package fr.familia.app.core.ui
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.sizeIn
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilledIconButton
+import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import fr.familia.app.core.theme.Fam
 import fr.familia.app.core.theme.FamRadius
 import fr.familia.app.core.theme.FamSize
@@ -58,8 +64,15 @@ fun FamButton(
     enabled: Boolean = true,
     /** An emoji or a sign before the words (« ＋ », « 🗑 »), silent for TalkBack. */
     leading: String? = null,
+    /** A drawn picto before the words (the quill of « Écrire la suite »), as large as the text, silent. */
+    icon: ImageVector? = null,
 ) {
     val label: @Composable () -> Unit = {
+        if (icon != null) {
+            val side = with(LocalDensity.current) { 20.sp.toDp() }
+            Icon(icon, contentDescription = null, modifier = Modifier.size(side))
+            Spacer(Modifier.width(8.dp))
+        }
         Text(
             if (leading != null) "$leading  $text" else text,
             fontWeight = FontWeight.ExtraBold,

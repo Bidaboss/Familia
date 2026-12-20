@@ -34,6 +34,7 @@ fun NavGraphBuilder.planningGraph(
             onAddEvent = { day -> navController.navigate(EventEditDestination(date = day?.toEpochDay())) },
             onOpenEvent = { id -> navController.navigate(EventDetailDestination(id)) },
             onOpenTrip = { id -> navController.navigate(TripDetailDestination(id)) },
+            onOpenGuestTrip = { familyId, id -> navController.navigate(fr.familia.app.feature.trips.guest.GuestTripDestination(familyId, id)) },
             // « + Ajouter » and the card « Sondages » replace the buttons of the bar (récit 75).
             onAddPoll = if (canAskPoll(currentMember)) ({ navController.navigate(PollEditDestination) }) else null,
             onOpenPolls = ({ navController.navigate(PollsDestination) { launchSingleTop = true } }),

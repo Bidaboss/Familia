@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -33,6 +34,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -43,13 +45,10 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
-import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -87,16 +86,8 @@ import java.util.Locale
  * tiles go in the menu of the story (PR 3).
  */
 
-/** The traits of the hidden sentences (#E2D6C2, 10 high, varied widths). */
-private val TraitColor = Fam.Trait
-
 /** The orange edge of a card that waits for my answer (R2). */
 private val WaitsEdge = Fam.Waits
-
-private val TraitWidths = listOf(1f, 0.82f, 0.64f)
-
-/** The widest share of a trait: the last sentence is always read whole under them. */
-const val TALE_MAX_TRAITS = 3
 
 /** Sentences shown in the gazette before « Lire toute l'histoire » (3 at 200 %). */
 const val TALE_TILE_LINES = 8
@@ -104,9 +95,9 @@ const val TALE_TILE_LINES_HUGE = 3
 
 /** What the tile of a story being written lets me do. */
 class TaleTileActions(
-    /** « ✍️ Écrire la suite »: the volet D. */
+    /** « Écrire la suite »: the volet D. */
     val onWrite: () -> Unit = {},
-    /** « 🎭 Dévoiler »: the confirmation G (who began it); null: not offered. */
+    /** « Dévoiler »: the confirmation (who began it); null: not offered. */
     val onReveal: (() -> Unit)? = null,
     /** The admin principal reveals from « ⋯ » of the band; null: not offered. */
     val onAdminReveal: (() -> Unit)? = null,
@@ -119,12 +110,12 @@ fun taleDayLabel(at: Instant): String = frenchDate(at, "EEE d MMM")
 fun taleDateLabel(at: Instant): String = frenchDate(at, "d MMM").uppercase(Locale.FRANCE)
 
 /**
- * The band of the two tiles: blue, « L'histoire sans fin » in 19 sp, the yellow [label] (never cut),
+ * The band of the two tiles: blue, « L'histoire sans fin » in 19 sp, the yellow [label] (never cut; none: the title alone),
  * the dragon. The label goes under the title when the three do not hold on one line (measured, not
  * a threshold): in the menu, at 130 % and 200 %. [onMenu]: « ⋯ » of 56 for the admin principal.
  */
 @Composable
-fun TaleBand(label: String, band: GazetteBand = GazetteBand.Auto, menu: (@Composable () -> Unit)? = null) {
+fun TaleBand(label: String?, band: GazetteBand = GazetteBand.Auto, menu: (@Composable () -> Unit)? = null) {
     val title = stringResource(R.string.tale_title)
     Box(
         Modifier
@@ -134,7 +125,11 @@ fun TaleBand(label: String, band: GazetteBand = GazetteBand.Auto, menu: (@Compos
             .semantics(mergeDescendants = true) { heading() },
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(start = 14.dp, end = if (menu != null) 0.dp else 10.dp, top = 8.dp, bottom = 8.dp)) {
-            TitleAndLabel(title, label, Modifier.weight(1f))
+            if (label != null) {
+                TitleAndLabel(title, label, Modifier.weight(1f))
+            } else {
+                Text(title, style = TextStyle(fontSize = FamSize.Band, lineHeight = 23.sp, fontWeight = FontWeight.Black, shadow = BandShadow, color = Color.White).inTitleFont(), modifier = Modifier.weight(1f))
+            }
             Image(
                 painterResource(R.drawable.ic_histoire_sans_fin),
                 contentDescription = null,
@@ -217,9 +212,9 @@ fun taleWaitsForMe(tale: Tale, mine: TaleMine?): Boolean =
     !tale.revealed && taleWait(tale.count, mine) == 0 && mine?.skipped != true
 
 /**
- * The tile of the story being written (H, I, J, R2): the traits of the hidden sentences (3 at most,
- * then « + n »), the last sentence in serif italic, « Se dévoile dim. 27 déc. », then a single
- * action. [readOnly] (« Voir comme »): the buttons greyed.
+ * The tile of the story being written (H, I, J, R2; marque-page, maquette tuile-histoire-FIGE-v2):
+ * the bookmark of the hidden sentences, the two last ones in serif italic, then a single action.
+ * [readOnly] (« Voir comme »): the buttons greyed.
  */
 @Composable
 fun TaleOpenTile(
@@ -232,7 +227,8 @@ fun TaleOpenTile(
 ) {
     val waits = taleWaitsForMe(tale, mine) && !readOnly
     val edge = if (waits) Modifier.border(3.dp, WaitsEdge, RoundedCornerShape(26.dp)) else Modifier
-    val count = pluralStringResource(R.plurals.tale_sentences_label, tale.count, tale.count).uppercase(Locale.FRANCE)
+    // At 200 % the bookmark already says it: the band keeps its title alone (maquette v2, état 4).
+    val count = if (isVeryLargeText()) null else pluralStringResource(R.plurals.tale_sentences_label, tale.count, tale.count).uppercase(Locale.FRANCE)
     GazetteTile(
         band = {
             TaleBand(count, menu = actions.onAdminReveal?.let { reveal -> { AdminMenu(reveal, readOnly) } })
@@ -273,7 +269,11 @@ private fun AdminMenu(onReveal: () -> Unit, readOnly: Boolean) {
     }
 }
 
-/** The body of the story being written: TalkBack hears it at once, the traits as one label. */
+/**
+ * The body of the story being written: the bookmark while at least one sentence stays hidden, the
+ * two last sentences, and « Se dévoile dim. 27 déc. » only without the bookmark (it says the day).
+ * TalkBack hears it at once.
+ */
 @Composable
 fun TaleOpenBody(tale: Tale, mine: TaleMine?) {
     val palette = LocalGazettePalette.current
@@ -284,48 +284,69 @@ fun TaleOpenBody(tale: Tale, mine: TaleMine?) {
             .fillMaxWidth()
             .padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 4.dp)
             .semantics(mergeDescendants = true) { contentDescription = spoken },
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        if (hidden > 0) {
-            val hiddenLabel = pluralStringResource(R.plurals.tale_hidden_sentences, hidden, hidden)
-            Column(Modifier.clearAndSetSemantics { contentDescription = hiddenLabel }, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                repeat(minOf(hidden, TALE_MAX_TRAITS)) { i ->
-                    Box(Modifier.fillMaxWidth(TraitWidths[i]).height(10.dp).clip(RoundedCornerShape(5.dp)).background(TraitColor))
-                }
-                if (hidden > TALE_MAX_TRAITS) {
-                    val more = hidden - TALE_MAX_TRAITS
-                    Text(pluralStringResource(R.plurals.tale_more_hidden, more, more), color = palette.softText, fontSize = FamSize.Note, fontWeight = FontWeight.Bold)
-                }
-            }
-        }
-        TaleRecentText(tale, palette.text, palette.softText)
-        Text(taleStatus(tale, mine), color = palette.softText, fontSize = FamSize.Note, fontWeight = FontWeight.Bold)
+        if (hidden > 0) TaleBookmark(hidden, tale.revealAt)
+        TaleRecentText(tale, palette.text, Fam.TaleSoft)
+        if (hidden == 0) Text(taleStatus(tale, mine), color = palette.softText, fontSize = FamSize.Note, fontWeight = FontWeight.Bold)
     }
 }
 
-/** The sentences still hidden under traits: all but the three last ones one reads. */
+/**
+ * « 2 phrases gardées secrètes · Toute l'histoire se dévoile dim. 27 déc. »: sand, a thin edge, the
+ * drawn bookmark; not touchable. It takes the place of the grey traits, which looked like a loading.
+ */
+@Composable
+fun TaleBookmark(hidden: Int, revealAt: Instant?) {
+    val title = pluralStringResource(R.plurals.tale_bookmark, hidden, hidden)
+    val day = revealAt?.let { stringResource(R.string.tale_bookmark_reveal, taleDayLabel(it)) }
+    val shape = RoundedCornerShape(14.dp)
+    Row(
+        verticalAlignment = Alignment.Top,
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(shape)
+            .background(Fam.Bookmark)
+            .border(1.dp, Fam.BookmarkEdge, shape)
+            .padding(horizontal = 12.dp, vertical = 10.dp)
+            .clearAndSetSemantics { contentDescription = listOfNotNull(title, day).joinToString(". ") },
+    ) {
+        val side = with(LocalDensity.current) { 20.sp.toDp() }
+        Icon(TaleBookmarkPicto, contentDescription = null, tint = Fam.BookmarkInk, modifier = Modifier.padding(top = 1.dp).size(side))
+        Spacer(Modifier.width(10.dp))
+        Column {
+            Text(title, color = Fam.BookmarkInk, fontSize = FamSize.Note, lineHeight = 19.sp, fontWeight = FontWeight.ExtraBold)
+            if (day != null) Text(day, color = Fam.BookmarkInk, fontSize = FamSize.Note, lineHeight = 19.sp, fontWeight = FontWeight.SemiBold)
+        }
+    }
+}
+
+/** The sentences still hidden: all but the last ones one reads (the bookmark shows from 1). */
 fun taleHiddenCount(tale: Tale): Int = (tale.count - tale.shown.size.coerceAtLeast(1)).coerceAtLeast(0)
 
 /**
- * The three last sentences of the story being written (l'admin, 20/12), in one quote and serif italic,
- * the oldest first: the two before in [soft], the last one in [ink], so it stays the one to follow.
+ * The two last sentences of the story being written (l'admin, 20/12), in one quote and serif italic,
+ * the oldest first: the one before in [soft] and 17 sp, the last one in [ink], bold and 20 sp, so it
+ * stays the one to follow.
  */
 @Composable
 fun TaleRecentText(tale: Tale, ink: Color, soft: Color) {
     val shown = tale.shown
-    val text = buildAnnotatedString {
-        append("«\u00A0")
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         shown.forEachIndexed { i, sentence ->
-            if (i > 0) append(" ")
-            if (i < shown.lastIndex) withStyle(SpanStyle(color = soft)) { append(sentence) } else append(sentence)
+            val last = i == shown.lastIndex
+            val text = (if (i == 0) "«\u00A0" else "") + sentence + (if (last) "\u00A0»" else "")
+            Text(
+                text,
+                style = if (last) {
+                    TextStyle(fontFamily = FontFamily.Serif, fontStyle = FontStyle.Italic, fontSize = FamSize.Figure, lineHeight = 27.sp, fontWeight = FontWeight.Bold)
+                } else {
+                    TextStyle(fontFamily = FontFamily.Serif, fontStyle = FontStyle.Italic, fontSize = FamSize.Lead, lineHeight = 23.sp)
+                },
+                color = if (last) ink else soft,
+            )
         }
-        append("\u00A0»")
     }
-    Text(
-        text,
-        style = TextStyle(fontFamily = FontFamily.Serif, fontStyle = FontStyle.Italic, fontSize = FamSize.Figure, lineHeight = 27.sp, fontWeight = FontWeight.SemiBold),
-        color = ink,
-    )
 }
 
 /** « Se dévoile dim. 27 déc. », « Ta phrase · se dévoile … », « Tu l'as lancée · se dévoile … ». */
@@ -345,7 +366,7 @@ fun TaleOpenFoot(tale: Tale, mine: TaleMine?, actions: TaleTileActions, readOnly
     val wait = taleWait(tale.count, mine)
     val reveal = actions.onReveal?.takeIf { mine?.started == true && tale.count >= Tale.MIN_TO_REVEAL }
     Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        val write = @Composable { m: Modifier -> FamButton(stringResource(R.string.tale_write), onClick = actions.onWrite, modifier = m.fillMaxWidth(), enabled = !readOnly) }
+        val write = @Composable { m: Modifier -> FamButton(stringResource(R.string.tale_write), onClick = actions.onWrite, modifier = m.fillMaxWidth(), enabled = !readOnly, icon = TaleQuillPicto) }
         val unveil = @Composable { m: Modifier -> FamButton(stringResource(R.string.tale_reveal), onClick = { reveal?.invoke() }, modifier = m.fillMaxWidth(), kind = FamButtonKind.Secondary, enabled = !readOnly) }
         when {
             wait > 0 && reveal != null -> {
@@ -359,12 +380,24 @@ fun TaleOpenFoot(tale: Tale, mine: TaleMine?, actions: TaleTileActions, readOnly
     }
 }
 
-/** « ✓ Tu pourras écrire après 2 autres phrases. »: 56 high, not touchable. */
+/** « Tu pourras écrire après 2 autres phrases. »: the calm blue box, the drawn hourglass, in the place of the button; not touchable. */
 @Composable
 fun TaleWaitLine(wait: Int) {
-    val palette = LocalGazettePalette.current
-    Box(Modifier.fillMaxWidth().heightIn(min = 56.dp), contentAlignment = Alignment.CenterStart) {
-        Text(pluralStringResource(R.plurals.tale_wait, wait, wait), color = palette.softText, fontSize = FamSize.Text, fontWeight = FontWeight.Bold)
+    val shape = RoundedCornerShape(14.dp)
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 56.dp)
+            .clip(shape)
+            .background(Fam.WaitPale)
+            .border(1.dp, Fam.WaitEdge, shape)
+            .padding(12.dp),
+    ) {
+        val side = with(LocalDensity.current) { 20.sp.toDp() }
+        Icon(TaleHourglassPicto, contentDescription = null, tint = Fam.WaitInk, modifier = Modifier.size(side))
+        Spacer(Modifier.width(10.dp))
+        Text(pluralStringResource(R.plurals.tale_wait, wait, wait), color = Fam.WaitInk, fontSize = FamSize.Note, lineHeight = 19.sp, fontWeight = FontWeight.Bold)
     }
 }
 

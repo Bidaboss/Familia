@@ -21,15 +21,26 @@ class TaleTest {
     }
 
     @Test
-    fun `one reads the three last sentences, or the last one on a story of before`() {
+    fun `one reads the two last sentences, or the last one on a story of before`() {
         val before = Tale("t", false, 5, "Cinq.", null, null)
         assertEquals(listOf("Cinq."), before.shown)
         assertEquals(4, fr.familia.app.feature.tales.taleHiddenCount(before))
-        val now = before.copy(recent = listOf("Trois.", "Quatre.", "Cinq."))
-        assertEquals(listOf("Trois.", "Quatre.", "Cinq."), now.shown)
-        assertEquals(2, fr.familia.app.feature.tales.taleHiddenCount(now))
+        val now = before.copy(recent = listOf("Quatre.", "Cinq."))
+        assertEquals(listOf("Quatre.", "Cinq."), now.shown)
+        assertEquals(3, fr.familia.app.feature.tales.taleHiddenCount(now))
+        // Three kept by the server before the bookmark: the phone reads the two last ones.
+        val old = before.copy(recent = listOf("Trois.", "Quatre.", "Cinq."))
+        assertEquals(listOf("Quatre.", "Cinq."), old.shown)
         val begun = Tale("t", false, 1, "Un.", null, null, recent = listOf("Un."))
         assertEquals(0, fr.familia.app.feature.tales.taleHiddenCount(begun))
+    }
+
+    @Test
+    fun `the bookmark shows from the third sentence, one secret then`() {
+        val two = Tale("t", false, 2, "Deux.", null, null, recent = listOf("Un.", "Deux."))
+        assertEquals(0, fr.familia.app.feature.tales.taleHiddenCount(two))
+        val three = Tale("t", false, 3, "Trois.", null, null, recent = listOf("Deux.", "Trois."))
+        assertEquals(1, fr.familia.app.feature.tales.taleHiddenCount(three))
     }
 
     @Test

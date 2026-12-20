@@ -111,4 +111,52 @@ class UsageReportTest {
         assertEquals(listOf("Events:1" to 110, "Members:2" to 50), report.sources)
         assertEquals(0, UsageReport.reads(listOf(day(adult, 0, 2, UsageScreen.Home to 60)), today).total)
     }
+
+    @Test
+    fun everyFamilyIsAddedUpAndSomeoneInTwoFamiliesCountsOnce() {
+        // Plusieurs familles (l'admin, 20/12): alix is in both families, with time spent in each.
+        val first = FamilyRead(
+            "Famille Un",
+            listOf(adult, child),
+            listOf(day(adult, 0, 2, UsageScreen.Planning to 600), day(child, 1, 1, UsageScreen.Gifts to 120)),
+            emptyMap(),
+            emptyList(),
+        )
+        val second = FamilyRead(
+            "Famille Deux",
+            listOf(adult, other),
+            listOf(day(adult, 0, 1, UsageScreen.Home to 60), day(other, 2, 3, UsageScreen.Home to 300)),
+            emptyMap(),
+            emptyList(),
+        )
+        val report = UsageReport.buildAll(listOf(first, second), missing = emptyList(), today = today)
+        val family = report.family!!
+        assertEquals(listOf("alix", "bruno", "chloe"), report.people.map { it.member.id })
+        assertEquals(3, family.withApp)
+        assertEquals(3, family.active7)
+        assertEquals(today to 3, family.opensPerDay.last())
+        assertEquals(listOf("Famille Un", "Famille Deux"), report.familyNames)
+        val alix = report.people.first { it.member.id == "alix" }
+        assertEquals(660, alix.seconds7)
+        assertEquals(listOf("Famille Un", "Famille Deux"), alix.families)
+        assertEquals(listOf("Famille Deux"), report.people.first { it.member.id == "bruno" }.families)
+    }
+
+    @Test
+    fun oneFamilyOnlyKeepsTheReportAsBefore() {
+        val only = FamilyRead("", listOf(other, baby, adult), listOf(day(adult, 0, 1, UsageScreen.Home to 60)), mapOf("bruno" to null), emptyList())
+        val report = UsageReport.buildAll(listOf(only), missing = emptyList(), today = today)
+        assertTrue(report.familyNames.isEmpty())
+        assertTrue(report.people.all { it.families.isEmpty() })
+        assertEquals(listOf("alix", "bruno", "dany"), report.people.map { it.member.id })
+    }
+
+    @Test
+    fun theLastVisitIsTheLatestOfAllFamiliesAndAMissingFamilyIsNamed() {
+        val first = FamilyRead("Un", listOf(other), emptyList(), mapOf("bruno" to today.minusDays(90)), emptyList())
+        val second = FamilyRead("Deux", listOf(other), emptyList(), mapOf("bruno" to today.minusDays(60)), emptyList())
+        val report = UsageReport.buildAll(listOf(first, second), missing = listOf("Trois"), today = today)
+        assertEquals(today.minusDays(60), report.people.single().lastDay)
+        assertEquals(listOf("Trois"), report.missing)
+    }
 }

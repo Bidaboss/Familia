@@ -387,14 +387,19 @@ private fun Problems(state: TaleSheetUiState.Ready) {
     )
 }
 
-/** G: « Dévoiler l'histoire maintenant ? », the common confirmation, because it is not undone. */
+/**
+ * « Dévoiler l'histoire ? » (l'admin 20/12, maquette tuile-histoire-FIGE-v2 état 5): the common window
+ * before every « Dévoiler », in the tile, the menu and for the admin, because it is not undone; the
+ * [count] sentences in its words, « Annuler » then « Dévoiler » filled. The reveal of the 7th day or at
+ * 30 sentences is the server's and asks nothing.
+ */
 @Composable
-fun TaleRevealDialog(onConfirm: () -> Unit, onDismiss: () -> Unit) {
+fun TaleRevealDialog(count: Int, onConfirm: () -> Unit, onDismiss: () -> Unit) {
     FamConfirmDialog(
         title = stringResource(R.string.tale_reveal_title),
-        body = stringResource(R.string.tale_reveal_body),
+        body = pluralStringResource(R.plurals.tale_reveal_body, count, count),
         confirm = stringResource(R.string.tale_reveal),
-        dismiss = stringResource(R.string.tale_reveal_not_yet),
+        filled = true,
         onConfirm = onConfirm,
         onDismiss = onDismiss,
     )

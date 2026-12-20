@@ -137,8 +137,21 @@ object Fam {
     val Waits = Color(0xFFF0A030)
     val WaitsPale = Color(0xFFFFF1DC)
 
-    /** A hidden sentence of « L'histoire sans fin », drawn as a trait. */
-    val Trait = Color(0xFFE2D6C2)
+    /**
+     * The bookmark of « L'histoire sans fin » (maquette tuile-histoire-FIGE-v2): « 2 phrases gardées
+     * secrètes », sand with a thin edge; [BookmarkInk] on it at 6.2:1.
+     */
+    val Bookmark = Color(0xFFF3E6CF)
+    val BookmarkEdge = Color(0xFFE2CDA9)
+    val BookmarkInk = Color(0xFF6A4E2E)
+
+    /** The sentence before the last one of a story being written: soft, still 5.8:1 on the cream. */
+    val TaleSoft = Color(0xFF6E5E4E)
+
+    /** « Tu pourras écrire après … »: the calm blue box of the two last authors, [WaitInk] at 8:1. */
+    val WaitPale = Color(0xFFEAF1F6)
+    val WaitEdge = Color(0xFFC9DAE6)
+    val WaitInk = Color(0xFF244B66)
 
     /** The memories: capsule, Il y a un an, Notre année. */
     val BandGreen = Color(0xFF2F7A4E)

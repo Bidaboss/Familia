@@ -9,6 +9,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import fr.familia.app.core.data.AppContainer
+import fr.familia.app.core.family.allFamiliesCrashes
 import fr.familia.app.core.model.crashGroups
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.catch
@@ -23,7 +24,8 @@ data object CrashesDestination
 
 @Composable
 fun CrashesRoute(container: AppContainer?, onBack: () -> Unit) {
-    val repository = container?.crashRepository
+    // Plusieurs familles (l'admin, 20/12): every family's crashes in one list.
+    val repository = remember(container) { container?.allFamiliesCrashes() }
     val states = remember(repository) {
         repository?.observeAll()
             ?.map<_, CrashesState> { CrashesState.Ready(crashGroups(it)) }

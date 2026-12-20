@@ -17,7 +17,7 @@ internal suspend fun loadOtherFamilies(container: AppContainer?, me: Member): Pa
     val sources = others.mapNotNull { other ->
         val events = other.container.eventRepository ?: return@mapNotNull null
         val members = other.container.memberRepository ?: return@mapNotNull null
-        PlanningSource(other.tag, events, members, other.meId)
+        PlanningSource(other.tag, events, members, other.meId, trips = other.container.tripRepository)
     }
     return if (sources.isEmpty()) null else open to sources
 }
@@ -25,3 +25,7 @@ internal suspend fun loadOtherFamilies(container: AppContainer?, me: Member): Pa
 /** An event of another family: the app opens that family, then the event (as a notification does). */
 internal fun openInFamily(context: Context, container: AppContainer?, familyId: String, eventId: String) =
     fr.familia.app.core.family.openInFamily(context, container, familyId, bundleOf(FamiliaMessagingService.EXTRA_EVENT_ID to eventId))
+
+/** A trip of another family of the member: the app opens that family, then the trip (as « Voyages » does). */
+internal fun openTripInFamily(context: Context, container: AppContainer?, familyId: String, tripId: String) =
+    fr.familia.app.core.family.openInFamily(context, container, familyId, bundleOf(FamiliaMessagingService.EXTRA_TRIP_ID to tripId))

@@ -15,6 +15,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -60,12 +61,55 @@ fun appVersionRows(members: List<Member>, seen: List<AppVersionSeen>, latestVers
     }
 }
 
+/** One family of « Versions de l'appli » over every family (l'admin, 20/12): its name, members and versions seen. */
+class FamilyVersions(val name: String, val family: Family, val seen: List<AppVersionSeen>)
+
+/** The lines of every family, and how many people (each counted once) are not up to date. */
+data class AllAppVersions(val families: List<Pair<FamilyVersions, List<AppVersionRow>>>, val behind: Int)
+
+/**
+ * « Versions de l'appli » over every family (l'admin, 20/12), without changing family. A phone
+ * writes its version in the family open at launch, so a person in several families takes the
+ * version seen last, wherever it was written; the reference is the same for every family.
+ */
+fun allAppVersionRows(families: List<FamilyVersions>, latestVersionCode: Long?): AllAppVersions {
+    val latestSeen = families.flatMap { it.seen }.groupBy { it.memberId }
+        .mapValues { (_, all) -> all.maxWith(compareBy<AppVersionSeen>({ it.seenAt ?: Instant.MIN }, { it.versionCode })) }
+    val withApp = families.flatMap { it.family.members }.filter { it.profile != MemberProfile.ChildWithoutApp }.map { it.id }.toSet()
+    val reference = latestVersionCode ?: withApp.mapNotNull { latestSeen[it]?.versionCode }.maxOrNull()
+    val seen = latestSeen.values.toList()
+    val lines = families.map { it to appVersionRows(it.family.members, seen, reference) }
+    val behind = lines.flatMap { it.second }.distinctBy { it.member.id }.count { it.status != VersionStatus.UpToDate }
+    return AllAppVersions(lines, behind)
+}
+
 private val seenDay = DateTimeFormatter.ofPattern("d MMMM", Locale.FRANCE)
 
 /** « Versions de l'appli », in Administration, « Suivi »: by household, as every list of members. */
 @Composable
 internal fun AppVersionsSection(family: Family, rows: List<AppVersionRow>) {
-    val behind = rows.count { it.status != VersionStatus.UpToDate }
+    BehindLine(rows.count { it.status != VersionStatus.UpToDate })
+    VersionGroups(family, rows)
+}
+
+/** Every family, each under its name (l'admin, 20/12); the count says each person once. */
+@Composable
+internal fun AllAppVersionsSection(all: AllAppVersions) {
+    BehindLine(all.behind)
+    all.families.forEach { (family, rows) ->
+        Text(
+            family.name,
+            fontWeight = FontWeight.ExtraBold,
+            style = MaterialTheme.typography.titleSmall,
+            color = GlassColors.Brown,
+            modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 14.dp).semantics { heading() },
+        )
+        VersionGroups(family.family, rows)
+    }
+}
+
+@Composable
+private fun BehindLine(behind: Int) {
     Text(
         if (behind == 0) stringResource(R.string.app_versions_all_up_to_date) else pluralStringResource(R.plurals.app_versions_behind, behind, behind),
         fontWeight = FontWeight.Bold,
@@ -73,6 +117,10 @@ internal fun AppVersionsSection(family: Family, rows: List<AppVersionRow>) {
         color = GlassColors.Soft,
         modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
     )
+}
+
+@Composable
+private fun VersionGroups(family: Family, rows: List<AppVersionRow>) {
     val byId = rows.associateBy { it.member.id }
     pickGroups(rows.map { it.member }, family).forEach { group ->
         Text(
