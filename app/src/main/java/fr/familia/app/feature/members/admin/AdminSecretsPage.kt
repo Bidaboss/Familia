@@ -27,8 +27,7 @@ private class SecretLine(val emoji: String, @StringRes val gesture: Int, @String
 /** The secrets of récit 159 ter, in the order of the PRD, and the shake first (it is public). */
 private val SecretLines = listOf(
     SecretLine("📳", R.string.secrets_admin_shake_title, R.string.secrets_admin_shake_body),
-    SecretLine("🌳", R.string.secrets_admin_logo_title, R.string.secrets_admin_logo_body),
-    SecretLine("🌀", R.string.secrets_admin_roll_title, R.string.secrets_admin_roll_body),
+    SecretLine("👋", R.string.secrets_admin_hello_title, R.string.secrets_admin_hello_body),
     SecretLine("😴", R.string.secrets_admin_snore_title, R.string.secrets_admin_snore_body),
     SecretLine("🎂", R.string.secrets_admin_cake_title, R.string.secrets_admin_cake_body),
     // Lancer une photo au téléphone d'à côté (PRODUIT-10).

@@ -90,7 +90,7 @@ class ShakeGate(
     }
 }
 
-/** [needed] touches in a row, each within [gapMs] of the one before (5 touches on the logo). */
+/** [needed] touches in a row, each within [gapMs] of the one before (5 touches on « Bonjour 👋 »). */
 class TapCounter(private val needed: Int = 5, private val gapMs: Long = 700) {
     private var count = 0
     private var last: Long? = null

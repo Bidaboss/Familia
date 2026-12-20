@@ -91,13 +91,13 @@ fun SecretStageLayer(stage: SecretStage, modifier: Modifier = Modifier) {
             }
             stage.end()
         }
-        SecretFrame(show, if (still) 0.5f else progress.value, still, stage.logoCenter?.minus(origin))
+        SecretFrame(show, if (still) 0.5f else progress.value, still, stage.bloomFrom?.minus(origin))
     }
 }
 
 /**
- * One frame of [show] at [progress] (0 to 1); [still]: the emoji alone. [logo]: the middle of the
- * logo in this box, where the leaves fall from. Drawn apart for the screenshots.
+ * One frame of [show] at [progress] (0 to 1); [still]: the emoji alone. [logo]: where the leaves
+ * fall from in this box (the 👋 of « Bonjour »). Drawn apart for the screenshots.
  */
 @Composable
 fun SecretFrame(show: SecretShow, progress: Float, still: Boolean, logo: Offset?) {
@@ -203,7 +203,7 @@ private fun BouncingAnimal(show: SecretShow.Rain, progress: Float) {
     }
 }
 
-/** The leaves fall from the logo during the first half, then flowers open around it. */
+/** The leaves fall from the 👋 during the first half, then flowers open around it. */
 @Composable
 private fun Bloom(seed: Int, progress: Float, logo: Offset?) {
     val measurer = rememberTextMeasurer()
