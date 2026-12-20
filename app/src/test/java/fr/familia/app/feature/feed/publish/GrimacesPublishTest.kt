@@ -218,11 +218,38 @@ class GrimacesPublishTest {
         advanceUntilIdle()
         vm.toggleGrimace(Grimace.RED_NOSE)
         val s = editing(vm)
-        assertFalse(roomForCopies(s.form.photos, s.form.videos.size, s.grimaces))
+        assertTrue(copiesThatFit(s.form.photos, s.form.videos.size, s.grimaces).isEmpty())
+        assertTrue(waitsForRoom("content://g/3", s.form.photos, s.form.videos.size, s.grimaces))
         vm.finishGrimaces()
         advanceUntilIdle()
         assertEquals(GazettePost.PHOTOS_MAX, editing(vm).form.photos.size)
         assertEquals(2, studio.made.size)
+    }
+
+    @Test
+    fun `with 4 photos and 3 dressed, the 2 copies that fit are made, the third waits`() = runTest {
+        val photos = (1..4).map { "content://g/$it" }
+        val studio = FakeStudio(faces = 1)
+        val vm = newPublication(studio, photos)
+        advanceUntilIdle()
+        vm.openGrimaces("content://g/1")
+        advanceUntilIdle()
+        vm.toggleGrimace(Grimace.RED_NOSE)
+        for (photo in listOf("content://g/2", "content://g/3")) {
+            vm.chooseGrimacePhoto(photo)
+            advanceUntilIdle()
+            vm.toggleGrimace(Grimace.RED_NOSE)
+        }
+        val s = editing(vm)
+        assertEquals(setOf("content://g/1", "content://g/2"), copiesThatFit(s.form.photos, s.form.videos.size, s.grimaces))
+        assertTrue(waitsForRoom("content://g/3", s.form.photos, s.form.videos.size, s.grimaces))
+        vm.finishGrimaces()
+        advanceUntilIdle()
+        assertEquals(
+            listOf("content://g/1", "file:///grimaces/copy0.jpg", "content://g/2", "file:///grimaces/copy1.jpg", "content://g/3", "content://g/4"),
+            editing(vm).form.photos,
+        )
+        assertEquals(listOf("content://g/1", "content://g/2"), studio.made.map { it.first })
     }
 
     @Test
