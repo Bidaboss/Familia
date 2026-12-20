@@ -9,8 +9,9 @@ import java.net.URI
 /**
  * A newer version than the one installed, and where to download it: [downloadUrl] is the Drive
  * folder (first install and fallback), [apk] the file the app can download and install itself.
+ * [versionCode] names the downloaded file and the silent install (0 when unknown).
  */
-data class AppUpdate(val versionName: String, val downloadUrl: String, val apk: ApkFile? = null)
+data class AppUpdate(val versionName: String, val downloadUrl: String, val apk: ApkFile? = null, val versionCode: Long = 0L)
 
 /**
  * The APK as described in config/app; checked before it is installed. [storagePath] is its place in
@@ -45,7 +46,7 @@ fun availableUpdate(config: AppConfig, installedVersionCode: Int, downloadUrl: S
     val latest = config.latestVersionCode ?: return null
     if (latest <= installedVersionCode) return null
     val url = downloadUrl.trim().takeIf(::isHttpsUrl) ?: return null
-    return AppUpdate(config.latestVersionName?.trim()?.takeIf { it.isNotEmpty() } ?: latest.toString(), url, apkFile(config))
+    return AppUpdate(config.latestVersionName?.trim()?.takeIf { it.isNotEmpty() } ?: latest.toString(), url, apkFile(config), latest.toLong())
 }
 
 /**

@@ -11,7 +11,7 @@ class AppUpdateTest {
 
     @Test
     fun `a newer version is offered with the drive folder`() {
-        assertEquals(AppUpdate("0.2.0", url), availableUpdate(AppConfig(2, "0.2.0"), installedVersionCode = 1, url))
+        assertEquals(AppUpdate("0.2.0", url, versionCode = 2), availableUpdate(AppConfig(2, "0.2.0"), installedVersionCode = 1, url))
     }
 
     @Test

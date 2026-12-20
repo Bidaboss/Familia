@@ -880,7 +880,7 @@
     <string name="update_downloading_line">La nouvelle version arrive.</string>
     <string name="update_downloading_percent">%1$d %%</string>
     <string name="update_downloading_progress">Téléchargement : %1$d %%</string>
-    <string name="update_downloading_help">Ensuite, Android te propose d’installer la nouvelle version. S’il propose d’analyser l’appli, touche « Installer sans analyser ». Tes données ne bougent pas.</string>
+    <string name="update_downloading_help">Ensuite, Familia s’installe toute seule et se ferme : rouvre-la, la nouvelle version t’attend. Si Android pose quand même une question, touche « Mettre à jour » ou « Installer sans analyser ». Tes données ne bougent pas.</string>
     <string name="update_failed_title">La mise à jour n’a pas abouti</string>
     <string name="update_failed_body">La connexion a peut-être coupé. Rien n’est perdu : touche « Réessayer » pour recommencer.</string>
     <string name="update_action">Mettre à jour</string>
