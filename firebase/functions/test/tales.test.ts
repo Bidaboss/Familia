@@ -10,7 +10,7 @@ import type { Notice } from '../src/logic';
 import type { Sender } from '../src/store';
 import {
   bringBackTale, cleanTaleText, deleteTaleStateOf, hideTaleLine, revealDueTales, revealTaleNow, skipTale, startTale,
-  TALE_LINES, TALES, taleRevealAt, taleWait, writeTale, type TaleCaller,
+  TALE_LINES, TALE_LOCK, TALES, taleRevealAt, taleWait, writeTale, type TaleCaller,
 } from '../src/tales';
 
 assert.ok(process.env.FIRESTORE_EMULATOR_HOST, 'Start these tests with the emulator: npm run test:functions');
@@ -38,7 +38,7 @@ function fakeSender() {
 const tokens = (sent: [string, Notice][]) => sent.map(([token]) => token).sort();
 
 beforeEach(async () => {
-  for (const c of ['members', TALES, TALE_LINES, 'families', 'gazetteTileNotices', 'quietQueue', 'notifyLog', 'burstQueue']) {
+  for (const c of ['members', TALES, TALE_LINES, TALE_LOCK, 'families', 'gazetteTileNotices', 'quietQueue', 'notifyLog', 'burstQueue']) {
     await db.recursiveDelete(db.collection(c));
   }
   for (const id of ['camille', 'ines', 'noe', 'lou']) {
@@ -105,6 +105,26 @@ describe('beginning a story', () => {
   test('one story at a time in a family', async () => {
     await begin();
     assert.deepEqual(await startTale(db, fakeSender().send, as('noe'), 'Autre début.', NOW), { ok: false, reason: 'open' });
+  });
+
+  test('two beginnings at the same moment open one story only (lead test, 20/12)', async () => {
+    const send = fakeSender().send;
+    const answers = await Promise.all([
+      startTale(db, send, as('noe'), 'Premier début.', NOW),
+      startTale(db, send, as('lou'), 'Second début.', NOW),
+      startTale(db, send, as('ines'), 'Troisième début.', NOW),
+    ]);
+    assert.equal(answers.filter((a) => a.ok).length, 1);
+    assert.equal(answers.filter((a) => !a.ok && a.reason === 'open').length, 2);
+    assert.equal((await db.collection(TALES).where('status', '==', 'open').get()).size, 1);
+    assert.equal((await db.collection(TALE_LINES).get()).size, 1);
+  });
+
+  test('once the story is revealed, the lock lets the next one begin', async () => {
+    const taleId = await begin();
+    assert.equal((await db.doc(`${TALE_LOCK}/open`).get()).get('taleId'), taleId);
+    await db.doc(`${TALES}/${taleId}`).update({ status: 'revealed' });
+    assert.equal((await startTale(db, fakeSender().send, as('noe'), 'Nouveau.', LATER)).ok, true);
   });
 
   test('a child without the app, a stranger or an empty sentence cannot begin', async () => {
