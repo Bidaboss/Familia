@@ -43,6 +43,18 @@ class TypographyTest {
     }
 
     @Test
+    fun `no thin space that the fonts cannot draw`() {
+        // Nunito and the other fonts of the app have no U+202F: Android draws it, and the sign after it,
+        // with a fallback font (thinner, greyer). U+00A0 is in every font of the app.
+        val wrong = texts.filter { (_, text) -> '\u202F' in text || "&#8239;" in text || "&#x202F;" in text }
+        assertEquals(
+            "Espace fine U+202F au lieu de U+00A0 (lance node scripts/typographie-textes.mjs) : " + wrong.take(10).joinToString { it.first },
+            0,
+            wrong.size,
+        )
+    }
+
+    @Test
     fun `one apostrophe for the whole app`() {
         val wrong = texts.filter { (_, text) -> '\'' in text }
         assertEquals(

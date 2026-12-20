@@ -16,7 +16,7 @@
     <string name="photo_throw_photo">La photo à lancer</string>
     <string name="photo_throw_cancel">Annuler</string>
     <!-- D : elle s'envole. -->
-    <string name="photo_throw_done">Hop ! Lancée à %1$s</string>
+    <string name="photo_throw_done">Hop ! Lancée à %1$s</string>
     <!-- F : personne, Bluetooth éteint, pas arrivée. -->
     <string name="photo_throw_nobody_title">Personne à côté pour l’attraper 🙈</string>
     <string name="photo_throw_nobody_body">L’autre téléphone doit être ouvert sur Familia, à quelques pas de toi.</string>

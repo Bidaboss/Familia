@@ -46,7 +46,7 @@
     <string name="stories_menu">Plus d’options sur la story du jour</string>
     <string name="stories_edit_caption">✎ Modifier la légende</string>
     <string name="stories_remove_all">Retirer toute la story</string>
-    <string name="stories_remove_all_title">Retirer toute la story ?</string>
+    <string name="stories_remove_all_title">Retirer toute la story ?</string>
     <string name="stories_remove_all_body">La story disparaît de la gazette avec ses j’aime et ses commentaires. Les photos des autres voyageurs partent aussi de la story. Toutes les photos restent dans l’album du voyage.</string>
     <string name="stories_remove_all_confirm">Retirer</string>
     <string name="stories_caption_title">La légende du jour</string>

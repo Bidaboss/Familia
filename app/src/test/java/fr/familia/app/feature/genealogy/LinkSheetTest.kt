@@ -88,7 +88,7 @@ class LinkSheetTest {
         assertTrue(opened)
         compose.onNodeWithContentDescription("Retirer le lien Parent\u00A0: Camille").performScrollTo().performClick()
         // Asked once more, in a dialog.
-        compose.onNodeWithText("Retirer le lien entre Lou et Camille\u202F?").assertExists()
+        compose.onNodeWithText("Retirer le lien entre Lou et Camille\u00A0?").assertExists()
         compose.onNodeWithText("Retirer le lien").performClick()
         assertEquals(KinLink.parent("camille", "lou"), removed)
     }
