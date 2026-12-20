@@ -376,7 +376,7 @@ export function gazetteDigestNotice(memberId: string, posts: DigestPost[], tiles
   }
   const postsPart = others.length === 0 ? '' : `${others.length === 1 ? 'Une publication' : `${others.length} publications`} de ${namesOf(others)}`;
   const body = others.length === 0
-    ? preview(`${moreTiles(mine.length, false)} : ${mine.map((t) => t.title).join(' · ')}`)
+    ? preview(`${moreTiles(mine.length, false)} : ${mine.map((t) => t.title).join(' · ')}`)
     : mine.length === 0 ? postsPart : `${postsPart} et ${moreTiles(mine.length, true)}`;
   return {
     channel: 'comments',

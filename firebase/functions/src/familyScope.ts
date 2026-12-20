@@ -159,13 +159,13 @@ export function onSchedule(options: ScheduleOptions, handler: (event: ScheduledE
     try {
       await handler(event);
     } catch (e) {
-      console.error('Famille d\'aujourd\'hui :', e);
+      console.error('Famille d\'aujourd\'hui :', e);
     }
     for (const fid of await otherFamilies()) {
       try {
         await asFamily(fid, () => handler(event));
       } catch (e) {
-        console.error(`Famille ${fid} :`, e);
+        console.error(`Famille ${fid} :`, e);
       }
     }
   });

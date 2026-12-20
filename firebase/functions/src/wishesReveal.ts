@@ -120,8 +120,8 @@ export interface GivenAsk {
 export function givenAskNotice(beneficiaryName: string, title: string): Notice {
   return {
     channel: 'gifts',
-    title: 'Tu l\'as offert ?',
-    body: `« ${title} » pour ${beneficiaryName} : dis-le dans ton carnet, onglet Cadeaux, en le passant à « Offert ».`,
+    title: 'Tu l\'as offert ?',
+    body: `« ${title} » pour ${beneficiaryName} : dis-le dans ton carnet, onglet Cadeaux, en le passant à « Offert ».`,
   };
 }
 
@@ -270,7 +270,7 @@ async function coReceived(
 
 /** « X te dit merci ! » to each giver, once: `thanked` only ever goes from false to true. */
 export function thankNotice(beneficiaryName: string, title: string): Notice {
-  return { channel: 'gifts', title: `${beneficiaryName} te dit merci !`, body: `Merci pour « ${title} ».` };
+  return { channel: 'gifts', title: `${beneficiaryName} te dit merci !`, body: `Merci pour « ${title} ».` };
 }
 
 /**

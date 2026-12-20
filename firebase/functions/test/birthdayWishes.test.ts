@@ -35,9 +35,9 @@ describe('the birthday wishes, without the emulator', () => {
   });
 
   test('a heart tells « Camille a aimé ta carte de vœux », never held by the cap, never direct', () => {
-    const like = likeNotice('Camille', { forMemberId: 'camille', authorId: 'ines', authorName: 'Inès', text: 'Bon anniversaire !', year: 2026 });
+    const like = likeNotice('Camille', { forMemberId: 'camille', authorId: 'ines', authorName: 'Inès', text: 'Bon anniversaire !', year: 2026 });
     assert.equal(like.title, 'Camille a aimé ta carte de vœux');
-    assert.equal(like.body, '❤️ Bon anniversaire !');
+    assert.equal(like.body, '❤️ Bon anniversaire !');
     assert.equal(like.birthdayOf, 'camille');
     assert.equal(like.direct, undefined); // The night waits for 8 h.
     assert.equal(cappable(like), false);
@@ -89,7 +89,7 @@ describe('the birthday wishes against the emulator', () => {
 
   test('each card tells the person, with the names of all who wrote that day', async () => {
     const { sent, send } = fakeSender();
-    const first = { forMemberId: 'camille', authorId: 'ines', authorName: 'Inès', text: 'Bon anniversaire !', year: 2026 };
+    const first = { forMemberId: 'camille', authorId: 'ines', authorName: 'Inès', text: 'Bon anniversaire !', year: 2026 };
     await db.doc('birthdayCards/2026-camille-ines').set(first);
     assert.equal(await onBirthdayCardCreated(db, send, first), true);
     const second = { ...first, authorId: 'noe', authorName: 'noe' };
@@ -112,7 +112,7 @@ describe('the birthday wishes against the emulator', () => {
 
   test('a heart tells the author once, never their own heart', async () => {
     const { sent, send } = fakeSender();
-    const card = { forMemberId: 'camille', authorId: 'ines', authorName: 'Inès', text: 'Bon anniversaire !', year: 2026 };
+    const card = { forMemberId: 'camille', authorId: 'ines', authorName: 'Inès', text: 'Bon anniversaire !', year: 2026 };
     const ref = db.doc('birthdayCards/2026-camille-ines');
     await ref.set({ ...card, likedBy: 'camille' });
     assert.equal(await onBirthdayCardLiked(db, send, ref.id, card, { ...card, likedBy: 'camille' }), true);

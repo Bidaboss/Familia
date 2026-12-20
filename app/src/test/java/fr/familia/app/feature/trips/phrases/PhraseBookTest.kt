@@ -24,6 +24,15 @@ class PhraseBookTest {
     }
 
     @Test
+    fun frenchPhrasesKeepTheSignWithTheWord() {
+        // « Combien ça coûte ? » : U+00A0 before « ? ! : ; », never an ordinary space (the sign could go alone
+        // to the next line) nor U+202F (the fonts of the app have none). Same rule as TypographyTest.
+        PhraseLanguage.entries.flatMap { PhraseBook.phrases(it) }.forEach { phrase ->
+            assertTrue(phrase.french, !Regex("[ \u202F][?!:;]").containsMatchIn(phrase.french))
+        }
+    }
+
+    @Test
     fun franceHasNoPhrases() {
         assertNull(PhraseBook.languageOf("FR"))
         assertNull(PhraseBook.languageOf(null))

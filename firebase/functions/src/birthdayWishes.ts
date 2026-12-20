@@ -52,7 +52,7 @@ export function cardsNotice(memberId: string, year: number, authors: string[]): 
     : `${authors.slice(0, -1).join(', ')} et ${authors[authors.length - 1]}`;
   return {
     channel: 'birthdays',
-    title: 'Joyeux anniversaire !',
+    title: 'Joyeux anniversaire !',
     body: authors.length <= 1 ? `${names} t'a envoyé une carte de vœux.` : `${names} t'ont envoyé une carte de vœux.`,
     birthdayOf: memberId,
     tag: `birthdayCards-${year}`,
@@ -83,7 +83,7 @@ export async function startBirthdays(db: Firestore, send: Sender, now: Date): Pr
     const firstName = String(member.get('firstName') ?? '');
     try {
       await db.collection('goodNews').doc(birthdayNewsId(year, id)).create({
-        text: `🎂 Joyeux anniversaire ${firstName} !`,
+        text: `🎂 Joyeux anniversaire ${firstName} !`,
         photoIds: [], authorId: 'familia', authorName: 'Familia', forMemberId: id,
         householdId: (member.get('householdId') as string | null | undefined) ?? null,
         mentionIds: [], reactions: {}, hiddenByIds: [], birthdayOf: id, createdAt: now, updatedAt: now,

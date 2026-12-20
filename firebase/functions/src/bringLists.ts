@@ -151,8 +151,8 @@ function lower(label: string): string {
 export function announceNotice(eventId: string, title: string, date: string, author: string, lines: number): Notice {
   return {
     channel: 'events',
-    title: `${title} du ${shortDay(date)} : qui apporte quoi ?`,
-    body: `${author} a fait la liste : ${things(lines)} à apporter. Dis ce que tu prends.`,
+    title: `${title} du ${shortDay(date)} : qui apporte quoi ?`,
+    body: `${author} a fait la liste : ${things(lines)} à apporter. Dis ce que tu prends.`,
     eventId,
   };
 }
@@ -178,7 +178,7 @@ export function summaryNotice(eventId: string, title: string, date: string, take
   for (const c of net.filter((x) => x.kind === 'added' && name(x.memberId))) sentences.push(`${name(c.memberId)} a rajouté « ${lower(c.label)} ».`);
   for (const c of net.filter((x) => x.kind === 'left' && name(x.memberId))) sentences.push(`${name(c.memberId)} n'apporte plus ${lower(c.label)}.`);
   if (sentences.length === 0) return null;
-  return { channel: 'events', title: `${title} du ${shortDay(date)} : ${taken} sur ${lines} pris`, body: sentences.join(' '), eventId };
+  return { channel: 'events', title: `${title} du ${shortDay(date)} : ${taken} sur ${lines} pris`, body: sentences.join(' '), eventId };
 }
 
 /** The reminder of J-2 (règle 3): « Raclette du 26 déc. : il reste 2 choses à apporter ». */
@@ -186,7 +186,7 @@ export function j2Notice(eventId: string, title: string, date: string, free: str
   const shown = free.slice(0, 4).join(', ') + (free.length > 4 ? '…' : '');
   return {
     channel: 'reminders',
-    title: `${title} du ${shortDay(date)} : il reste ${things(free.length)} à apporter`,
+    title: `${title} du ${shortDay(date)} : il reste ${things(free.length)} à apporter`,
     body: `${shown}. Dis ce que tu prends.`,
     eventId,
   };

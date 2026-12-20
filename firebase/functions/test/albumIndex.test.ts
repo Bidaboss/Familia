@@ -47,7 +47,7 @@ describe('keys and lines', () => {
     assert.equal(momentsKey(new Date('2026-11-30T22:30:00Z')), 'moments:2026-11');
   });
 
-  test('a photo of an event, of a trip, of a publication, of a « Qui est-ce ? »', () => {
+  test('a photo of an event, of a trip, of a publication, of a « Qui est-ce ? »', () => {
     const e = albumRecordLine('events', 'e1', 'lou_3', { authorId: 'lou', authorName: 'Lou', slot: 3, createdAt: NOV });
     assert.equal(e?.albumKey, 'events:e1');
     assert.equal(e?.path, 'events/e1/lou/3.jpg');
@@ -87,7 +87,7 @@ describe('keys and lines', () => {
     assert.equal(whoIsItLine('w1', { authorId: 'ines', createdAt: NOV })?.path, 'whoIsIt/ines/w1/photo.jpg');
   });
 
-  test('a trip is a surprise when someone does not follow it; a « Qui est-ce ? » is revealed at its date, or without one', () => {
+  test('a trip is a surprise when someone does not follow it; a « Qui est-ce ? » is revealed at its date, or without one', () => {
     assert.equal(wholeFamily(['a', 'b'], ['a', 'b']), true);
     assert.equal(wholeFamily(['a'], ['a', 'b']), false);
     assert.equal(isWhoIsItRevealed({ authorId: 'ines' }, NOW), true);
@@ -257,7 +257,7 @@ describe('the index and the albums', () => {
   });
 });
 
-describe('« Qui est-ce ? » in Moments (récit 131, replaces Q2)', () => {
+describe('« Qui est-ce ? » in Moments (récit 131, replaces Q2)', () => {
   beforeEach(clear);
 
   test('once revealed: at its date, whoever answered', async () => {

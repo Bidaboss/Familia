@@ -35,7 +35,7 @@ export const LAST_TEXT_MAX = 200;
 
 /** Up to [LAST_TEXT_MAX] characters of [text], on one line. */
 export function lastText(text: string): string {
-  const line = text.replace(/\s+/g, ' ').trim();
+  const line = text.replace(/[^\S\u00A0]+/g, ' ').trim();
   return line.length > LAST_TEXT_MAX ? `${line.slice(0, LAST_TEXT_MAX - 1)}…` : line;
 }
 

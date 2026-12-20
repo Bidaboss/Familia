@@ -41,7 +41,7 @@ function spec(key: string): SouvenirSpec {
 }
 
 export function souvenirNotice(key: string): Notice {
-  return { title: 'Nouveau souvenir', body: `${spec(key).title} : il t'attend sur ta fiche.`, channel: 'souvenirs', souvenirKey: key };
+  return { title: 'Nouveau souvenir', body: `${spec(key).title} : il t'attend sur ta fiche.`, channel: 'souvenirs', souvenirKey: key };
 }
 
 /**

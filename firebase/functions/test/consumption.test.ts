@@ -184,11 +184,11 @@ describe('the daily check', () => {
   test('the cause of the failure is kept, with what Google said', async () => {
     const { send } = fakeSender();
     const refused: MonitoringReader = {
-      metricTypes: async () => { throw new Error('Monitoring 403 (metricDescriptors) : Permission denied'); },
+      metricTypes: async () => { throw new Error('Monitoring 403 (metricDescriptors) : Permission denied'); },
       total: async () => null,
     };
     await checkConsumption(db, refused, send, '2026-11-20');
-    assert.equal((await db.doc('consumption/2026-11-20').get()).get('errorDetail'), 'Monitoring 403 (metricDescriptors) : Permission denied');
+    assert.equal((await db.doc('consumption/2026-11-20').get()).get('errorDetail'), 'Monitoring 403 (metricDescriptors) : Permission denied');
   });
 
   test('a day that failed is tried again after a few hours, never a day that was read', async () => {

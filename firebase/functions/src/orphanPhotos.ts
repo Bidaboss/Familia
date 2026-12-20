@@ -85,8 +85,8 @@ export async function reportOrphanGoodNewsPhotos(
   }
   const orphans = orphanGoodNewsPhotos(files, posts, now);
   const bytes = orphans.reduce((sum, f) => sum + f.size, 0);
-  log(`orphanPhotos (lecture seule) : ${orphans.length} photo(s) orpheline(s) sur ${files.length}, ${Math.round(bytes / 1024)} Ko, rien n'est supprimé.`);
-  for (const f of orphans.slice(0, LOGGED_PATHS)) log(`orphanPhotos : serait supprimée ${f.name}`);
-  if (orphans.length > LOGGED_PATHS) log(`orphanPhotos : et ${orphans.length - LOGGED_PATHS} autre(s).`);
+  log(`orphanPhotos (lecture seule) : ${orphans.length} photo(s) orpheline(s) sur ${files.length}, ${Math.round(bytes / 1024)} Ko, rien n'est supprimé.`);
+  for (const f of orphans.slice(0, LOGGED_PATHS)) log(`orphanPhotos : serait supprimée ${f.name}`);
+  if (orphans.length > LOGGED_PATHS) log(`orphanPhotos : et ${orphans.length - LOGGED_PATHS} autre(s).`);
   return orphans;
 }

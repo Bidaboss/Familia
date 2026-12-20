@@ -227,7 +227,7 @@ describe('the run of every 30 minutes and the gazette', () => {
     assert.equal(await onDefiPost(db, send, 'p1', { authorId: 'm1', defi: '2026-12' }, at), null);
     assert.equal((await onDefiPost(db, send, 'p2', { authorId: 'm2', defi: '2026-12' }, at))?.month, '2026-12');
     const news = await db.doc('goodNews/challenge-2026-12').get();
-    assert.match(String(news.get('text')), /Défi réussi : Le mois de Noël/);
+    assert.match(String(news.get('text')), /Défi réussi : Le mois de Noël/);
     assert.deepEqual((await db.doc('defis/2026-12').get()).get('participantIds'), ['m1', 'm2']);
   });
 });

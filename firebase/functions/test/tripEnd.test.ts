@@ -52,7 +52,7 @@ describe('le film du voyage', () => {
 
   test('the notice says the trip, the stories and who published it', () => {
     const notice = endFilmNotice('t1', corse, 5, 'Lou');
-    assert.equal(notice.title, 'Corse : le film du voyage');
+    assert.equal(notice.title, 'Corse : le film du voyage');
     assert.equal(notice.body, 'Fait avec 5 stories, par Lou. Touche pour le voir.');
     assert.equal(notice.tripId, 't1');
     assert.equal(endFilmNotice('t1', corse, 1, null).body, 'Fait avec 1 story, par le créateur du voyage. Touche pour le voir.');
@@ -79,7 +79,7 @@ describe('le rappel du soir', () => {
   });
 
   test('the words, with or without a story begun', () => {
-    assert.equal(storyReminderNotice('t1', corse, 3, false).title, 'Corse : ta story du jour ?');
+    assert.equal(storyReminderNotice('t1', corse, 3, false).title, 'Corse : ta story du jour ?');
     assert.equal(storyReminderNotice('t1', corse, 3, false).body, "Tu as ajouté 3 photos aujourd'hui. Touche pour partager ta story.");
     assert.equal(storyReminderNotice('t1', corse, 1, false).body, "Tu as ajouté 1 photo aujourd'hui. Touche pour partager ta story.");
     assert.equal(storyReminderNotice('t1', corse, 1, true).body, 'Ajoute tes photos à la story de Corse. Touche pour les choisir.');

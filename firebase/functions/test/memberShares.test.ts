@@ -34,7 +34,7 @@ describe('what a removed member shared, against the emulator', () => {
     b.set(db.doc('trips/t1/photos/p1'), { authorId: 'noe' });
     b.set(db.doc('trips/t1/photos/p2'), { authorId: 'ines' });
     b.set(db.doc('trips/t1/words/s1'), { text: 'Superbe', authorId: 'noe' });
-    b.set(db.doc('trips/t1/words/s1/comments/c1'), { text: 'Oui !', authorId: 'ines' });
+    b.set(db.doc('trips/t1/words/s1/comments/c1'), { text: 'Oui !', authorId: 'ines' });
     b.set(db.doc('trips/t1/words/s2'), { text: 'Pluie', authorId: 'ines' });
     b.set(db.doc('trips/t1/words/s2/comments/c1'), { text: 'Dommage', authorId: 'noe' });
     b.set(db.doc('trips/t1/words/s2/comments/c2'), { text: 'Bof', authorId: 'ines' });
