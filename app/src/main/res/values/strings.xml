@@ -739,7 +739,7 @@
     <string name="app_versions_line">Version %1$s · ouverte le %2$s</string>
     <string name="app_versions_unknown">Ancienne version, pas encore mise à jour</string>
     <string name="share_app_title">Partager Familia</string>
-    <string name="share_app_help">Envoie le fichier de l’appli à toute la famille, par WhatsApp ou par mail.</string>
+    <string name="share_app_help">Envoie le fichier de l’appli à toute la famille, par WhatsApp (le fichier est trop lourd pour un mail).</string>
     <string name="share_app_card_title">La famille a son appli</string>
     <string name="share_app_card_line">Agenda, cadeaux, voyages et souvenirs au même endroit</string>
     <string name="share_app_card_button">Installe Familia</string>
