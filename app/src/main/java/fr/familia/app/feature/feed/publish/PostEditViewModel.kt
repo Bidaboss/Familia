@@ -83,6 +83,8 @@ class PostEditViewModel(
      * enters an album. The photo of the album is never changed.
      */
     private val fromAlbum: Boolean = false,
+    /** The photo of the album in Storage, its file path: removed from the album, its copy goes too (DEV-1). */
+    private val albumPhotoPath: String? = null,
 ) : ViewModel() {
 
     private val state = MutableStateFlow<PostEditUiState>(PostEditUiState.Loading)
@@ -514,8 +516,22 @@ class PostEditViewModel(
         )
         // The copies with grimaces stay in the gazette (l'admin, 20/12), and from an album nothing goes back to one.
         val copies = s.grimaces.copies()
+        val ids = photos.zip(draft.photoIds).toMap()
+        // DEV-1 (l'admin, 20/12): each copy names the file of its original in an album, so the server
+        // takes the copy away when the original leaves the album. An original not published has none.
+        val grimaceOf = copies.mapNotNull { copy ->
+            val copyId = ids[copy] ?: return@mapNotNull null
+            val original = originalOf(copy, s.grimaces)
+            val origin = when {
+                fromAlbum && original in sharedPhotos -> albumPhotoPath
+                original in ids && !fromAlbum -> draft.photoPath(ids.getValue(original))
+                else -> null
+            }
+            origin?.let { copyId to it }
+        }.toMap()
         draft = draft.copy(
             gazetteOnly = photos.zip(draft.photoIds).filter { (uri, _) -> uri in copies || (fromAlbum && uri in sharedPhotos) }.map { it.second },
+            grimaceOf = grimaceOf,
         )
         val total = photos.size
         return try {

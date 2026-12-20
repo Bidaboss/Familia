@@ -24,7 +24,7 @@ import { CARD_FIELDS, syncCard, syncPhoto } from './cardSync';
 import { deleteCalendarFeedOf, feedFor } from './calendarFeed';
 import { albumPhotoFiles, cleanAfterAlbumPhoto, type AlbumKind, type AlbumPhotoData } from './albumPhotos';
 import {
-  addLine, albumRecordLine, onAlbumAccessChanged, onLineWritten, removePostPhoto, onTripChangedForAlbums, postLines,
+  addLine, albumRecordLine, onAlbumAccessChanged, onLineWritten, removeGrimaceCopies, removePostPhoto, onTripChangedForAlbums, postLines,
   refreshAlbum, removeLinesOf, sendBackMovedPhotos,
 } from './albumIndex';
 import { announceDueWhoIsIt, announceWhoIsItIfRevealed, onWhoIsItGuess } from './whoIsItReveal';
@@ -1044,7 +1044,11 @@ export const onAlbumPhotoWritten = onDocumentWritten('albumPhotos/{key}', async 
   const after = event.data?.after.data();
   await onLineWritten(getFirestore(), event.params.key, before, after);
   // Supprimer une photo de Moments (Q4): it leaves its publication too.
-  if (before && !after) await removePostPhoto(getFirestore(), removeFiles, before);
+  if (before && !after) {
+    await removePostPhoto(getFirestore(), removeFiles, before);
+    // DEV-1: the copies with grimaces of this photo leave the gazette with it.
+    await removeGrimaceCopies(getFirestore(), removeFiles, typeof before.path === 'string' ? before.path : '');
+  }
 });
 
 // « ＋ Nouvel album » removed by its creator (Q3): the photos moved into it go back where they came from.

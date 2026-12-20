@@ -46,6 +46,8 @@ data class GazettePost(
     val eventId: String? = null,
     /** Its photos that stay in the gazette, never in an album: the copies with grimaces (l'admin, 20/12). */
     val gazetteOnly: List<String> = emptyList(),
+    /** DEV-1: each copy with grimaces (its id) and the file of its original in an album, which takes it away when it goes. */
+    val grimaceOf: Map<String, String> = emptyMap(),
 ) {
     val isEdited: Boolean get() = editedAt != null
 

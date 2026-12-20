@@ -86,7 +86,8 @@ class FirestoreGazettePostRepository(private val db: FamilyRoot) : GazettePostRe
                 (post.defi?.let { mapOf("defi" to it) } ?: emptyMap()) +
                 (post.videoIds.takeIf { it.isNotEmpty() }?.let { mapOf("videoIds" to it) } ?: emptyMap()) +
                 (post.eventId?.let { mapOf("eventId" to it) } ?: emptyMap()) +
-                (post.gazetteOnly.takeIf { it.isNotEmpty() }?.let { mapOf("gazetteOnly" to it) } ?: emptyMap()),
+                (post.gazetteOnly.takeIf { it.isNotEmpty() }?.let { mapOf("gazetteOnly" to it) } ?: emptyMap()) +
+                (post.grimaceOf.takeIf { it.isNotEmpty() }?.let { mapOf("grimaceOf" to it, "grimaceFrom" to it.values.distinct()) } ?: emptyMap()),
         ).await()
     }
 
@@ -156,5 +157,6 @@ internal fun DocumentSnapshot.toGazettePost(): GazettePost? {
         videoIds = videoIds,
         eventId = getString("eventId"),
         gazetteOnly = (get("gazetteOnly") as? List<*>)?.filterIsInstance<String>().orEmpty(),
+        grimaceOf = (get("grimaceOf") as? Map<*, *>)?.entries?.mapNotNull { (k, v) -> if (k is String && v is String) k to v else null }?.toMap().orEmpty(),
     )
 }

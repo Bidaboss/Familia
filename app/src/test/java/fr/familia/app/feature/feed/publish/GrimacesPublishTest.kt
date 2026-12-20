@@ -408,6 +408,8 @@ class GrimacesPublishTest {
         val post = posts.published.single()
         assertEquals(3, post.photoIds.size)
         assertEquals(listOf(post.photoIds[1]), post.gazetteOnly)
+        // DEV-1: the copy names the file of its original, published in the same publication.
+        assertEquals(mapOf(post.photoIds[1] to post.photoPath(post.photoIds[0])), post.grimaceOf)
     }
 
     @Test
@@ -416,7 +418,10 @@ class GrimacesPublishTest {
         val uploader = FakeUploader()
         val studio = FakeStudio(faces = 1)
         val album = "file:///grimaces/album-1.jpg"
-        val vm = PostEditViewModel(posts, FakeMembers(), uploader, "adult1", null, sharedPhotos = listOf(album), grimaces = studio, fromAlbum = true)
+        val vm = PostEditViewModel(
+            posts, FakeMembers(), uploader, "adult1", null, sharedPhotos = listOf(album), grimaces = studio, fromAlbum = true,
+            albumPhotoPath = "events/e1/adult2/3.jpg",
+        )
         advanceUntilIdle()
         assertEquals(album, editing(vm).grimaceEditor?.photo)
         assertEquals(listOf(album), studio.scanned)
@@ -430,6 +435,8 @@ class GrimacesPublishTest {
         val post = posts.published.single()
         assertEquals(1, post.photoIds.size)
         assertEquals(post.photoIds, post.gazetteOnly)
+        // DEV-1: removed from its album, the photo takes its copy away.
+        assertEquals(mapOf(post.photoIds[0] to "events/e1/adult2/3.jpg"), post.grimaceOf)
         assertEquals(listOf("file:///grimaces/copy0.jpg"), uploader.sent.map { it.first })
     }
 }
