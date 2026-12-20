@@ -34,4 +34,13 @@ class AllFamiliaRoundTest {
         compose.setContent { FamiliaTheme { AllFamiliaRound(news = 0, onClick = {}) } }
         compose.onAllNodesWithContentDescription("Tout Familia").assertCountEquals(1)
     }
+
+    @Test
+    fun `open, the round reads Fermer Tout Familia and hides its news`() {
+        var touched = 0
+        compose.setContent { FamiliaTheme { AllFamiliaRound(news = 3, onClick = { touched++ }, open = true) } }
+        compose.onNodeWithContentDescription("Fermer Tout Familia").performClick()
+        compose.onAllNodesWithContentDescription("Tout Familia, 3\u00A0nouveautés").assertCountEquals(0)
+        assertEquals(1, touched)
+    }
 }

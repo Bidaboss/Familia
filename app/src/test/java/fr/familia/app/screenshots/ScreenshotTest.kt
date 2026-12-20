@@ -519,11 +519,11 @@ class ScreenshotTest {
     }
 
     @Test
-    fun updateRequiredLight() = capture("mise_a_jour_obligatoire") { UpdateRequiredScreen("1.0.3", "1.0.8", {}, {}) }
+    fun updateRequiredLight() = capture("mise_a_jour_obligatoire") { UpdateRequiredScreen("1.0.3", "1.0.8", {}) }
 
     @Test
     @Config(fontScale = 1.3f)
-    fun updateRequiredFontScale130() = capture("mise_a_jour_obligatoire_police_130") { UpdateRequiredScreen("1.0.3", "1.0.8", {}, {}) }
+    fun updateRequiredFontScale130() = capture("mise_a_jour_obligatoire_police_130") { UpdateRequiredScreen("1.0.3", "1.0.8", {}) }
 
     @Test
     fun updateAccountLight() = capture("mise_a_jour_compte") { UpdateAccountSample() }

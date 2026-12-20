@@ -1,5 +1,7 @@
 package fr.familia.app.core.navigation
 
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -11,6 +13,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Apps
+import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -40,15 +43,29 @@ val ALL_ROUND_RISE: Dp = 18.dp
 private val NEWS_YELLOW = Color(0xFFF2C14E)
 private val NEWS_INK = Color(0xFF1B1B1B)
 
+/** The dots of the round turn into its ✕ in 200 ms (feuille v2). */
+private const val ICON_MS = 200
+
 /**
  * « Tout Familia » at the center of the bar (DESIGN-55, variante A, l'admin 20/11): a dark round of
  * 64 dp with a ring of 5 dp of the bar color and the yellow count of [news]. No label; TalkBack
- * reads « Tout Familia, 3 nouveautés ».
+ * reads « Tout Familia, 3 nouveautés ». While the sheet Tout Familia is [open], the round shows ✕ and
+ * closes it (« Fermer Tout Familia », feuille v2 du 19/12); the dots turn into the ✕ in 200 ms.
  */
 @Composable
-fun AllFamiliaRound(news: Int = 0, onClick: () -> Unit, modifier: Modifier = Modifier, ring: Color = MaterialTheme.colorScheme.surfaceContainer) {
+fun AllFamiliaRound(
+    news: Int = 0,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    ring: Color = MaterialTheme.colorScheme.surfaceContainer,
+    open: Boolean = false,
+) {
     val title = stringResource(R.string.home_r1_all)
-    val spoken = if (news > 0) "$title, ${pluralStringResource(R.plurals.home_r1_all_news, news, news)}" else title
+    val spoken = when {
+        open -> stringResource(R.string.all_close)
+        news > 0 -> "$title, ${pluralStringResource(R.plurals.home_r1_all_news, news, news)}"
+        else -> title
+    }
     val dark = MaterialTheme.colorScheme.inverseSurface
     Box(
         modifier
@@ -71,9 +88,16 @@ fun AllFamiliaRound(news: Int = 0, onClick: () -> Unit, modifier: Modifier = Mod
                 .clickable(onClick = onClick),
             contentAlignment = Alignment.Center,
         ) {
-            Icon(Icons.Outlined.Apps, contentDescription = null, tint = MaterialTheme.colorScheme.inverseOnSurface, modifier = Modifier.size(30.dp))
+            Crossfade(targetState = open, animationSpec = tween(ICON_MS), label = "allRound") { shown ->
+                Icon(
+                    if (shown) Icons.Outlined.Close else Icons.Outlined.Apps,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.inverseOnSurface,
+                    modifier = Modifier.size(30.dp),
+                )
+            }
         }
-        if (news > 0) {
+        if (news > 0 && !open) {
             Box(
                 Modifier
                     .align(Alignment.TopEnd)

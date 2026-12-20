@@ -102,20 +102,20 @@ class UpdateSheetTest {
     }
 
     @Test
-    fun `the required screen offers the update and the Drive, never « Plus tard »`() {
+    fun `the required screen offers the update only, never « Plus tard » nor the Drive`() {
         val done = mutableListOf<String>()
-        compose.setContent { FamiliaTheme { UpdateRequiredScreen("1.0.3", "1.0.8", onUpdate = { done += "update" }, onOpenDrive = { done += "drive" }) } }
+        compose.setContent { FamiliaTheme { UpdateRequiredScreen("1.0.3", "1.0.8", onUpdate = { done += "update" }) } }
         compose.onNodeWithText("Cette version de Familia ne peut plus marcher").assertExists()
         compose.onNodeWithText("Tu as la version\u00A01.0.3, il faut au moins la\u00A01.0.8.").assertExists()
         compose.onNodeWithText("Plus tard").assertDoesNotExist()
         compose.onNodeWithText("Mettre à jour").performScrollTo().performClick()
-        compose.onNodeWithText("Ça ne marche pas\u202F? Ouvrir le Drive").performScrollTo().performClick()
-        assertEquals(listOf("update", "drive"), done)
+        compose.onNodeWithText("Ouvrir le Drive", substring = true).assertDoesNotExist()
+        assertEquals(listOf("update"), done)
     }
 
     @Test
     @Config(fontScale = 1.3f)
     fun `at 130 percent the required screen has big enough named targets`() = compose.checkAccessibility {
-        FamiliaTheme { UpdateRequiredScreen("1.0.3", "1.0.8", {}, {}) }
+        FamiliaTheme { UpdateRequiredScreen("1.0.3", "1.0.8", {}) }
     }
 }

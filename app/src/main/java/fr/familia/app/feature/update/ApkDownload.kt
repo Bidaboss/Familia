@@ -6,17 +6,17 @@ import java.net.HttpURLConnection
 import java.net.URL
 import java.security.MessageDigest
 
-/** Why the app could not get the APK itself: the banner then opens the Drive folder instead. */
+/** Why the app could not get the APK itself: « Réessayer » is then offered. */
 class ApkDownloadException(message: String) : Exception(message)
 
 /**
- * Downloads [apk] to [target] and checks it (PRD, récit 6 quater). The size and the SHA-256 come from
+ * Downloads [apk] from [url] (Firebase Storage or the Drive file) to [target] and checks it (PRD, récit 6 quater). The size and the SHA-256 come from
  * config/app, written by the release workflow: a page of warnings from Google, a cut download or
  * any other file is refused. Android then checks the signature again when installing. Blocking:
  * call it off the main thread. [onProgress] gets a value from 0 to 1.
  */
-fun downloadApk(apk: ApkFile, target: File, onProgress: (Float) -> Unit = {}) {
-    val connection = (URL(apk.downloadUrl).openConnection() as HttpURLConnection).apply {
+fun downloadApk(url: String, apk: ApkFile, target: File, onProgress: (Float) -> Unit = {}) {
+    val connection = (URL(url).openConnection() as HttpURLConnection).apply {
         connectTimeout = 20_000
         readTimeout = 30_000
         instanceFollowRedirects = true

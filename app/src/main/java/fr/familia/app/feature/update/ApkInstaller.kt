@@ -31,7 +31,7 @@ object ApkInstaller {
 
     private val _failed = MutableStateFlow(false)
 
-    /** True when Android refused or cancelled the install: the screen offers the Drive instead. */
+    /** True when Android refused or cancelled the install: the screen offers « Réessayer ». */
     val failed: StateFlow<Boolean> = _failed.asStateFlow()
 
     fun failureShown() {

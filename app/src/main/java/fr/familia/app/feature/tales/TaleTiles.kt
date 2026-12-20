@@ -488,7 +488,7 @@ private fun TaleSentence(
         Column(
             Modifier
                 .weight(1f)
-                .heightIn(min = 48.dp)
+                .heightIn(min = 56.dp)
                 .clip(shape)
                 .then(if (open) Modifier.background(Fam.Fait).border(1.5.dp, Fam.FaitTrait, shape) else Modifier)
                 .clickable(onClick = onToggle)

@@ -16,7 +16,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -40,20 +39,19 @@ private val REQUIRED_CREAM = Fam.Cream
 private val REQUIRED_INK = Fam.Ink
 private val REQUIRED_SOFT = Fam.InkSoft
 private val REQUIRED_KICKER = Fam.Success
-private val REQUIRED_BLUE = Fam.BandBlue
 private val REQUIRED_BUTTON = Fam.Ink
 
 /**
  * « Cette version de Familia ne peut plus marcher » (maquette mise-a-jour v2, D): the whole screen,
  * without « Plus tard » nor back, only when config/app names a minimum above this version (a case
- * the admin ticks in « APK de publication »). Nothing is lost: « Mettre à jour », or the Drive.
+ * the admin ticks in « APK de publication »). Nothing is lost: « Mettre à jour » (a failure offers
+ * « Réessayer », CADRAGE-1: no more Drive).
  */
 @Composable
 fun UpdateRequiredScreen(
     installedVersionName: String,
     minVersionName: String,
     onUpdate: () -> Unit,
-    onOpenDrive: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     // Back does not leave it for the app: the old version may break the data.
@@ -100,13 +98,6 @@ fun UpdateRequiredScreen(
         ) {
             Text(stringResource(R.string.update_action), textAlign = TextAlign.Center, fontWeight = FontWeight.Bold)
         }
-        TextButton(
-            onClick = onOpenDrive,
-            colors = ButtonDefaults.textButtonColors(contentColor = REQUIRED_BLUE),
-            modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
-        ) {
-            Text(stringResource(R.string.update_required_drive), textAlign = TextAlign.Center, fontWeight = FontWeight.Bold)
-        }
         Text(
             stringResource(R.string.update_required_versions, installedVersionName, minVersionName),
             fontWeight = FontWeight.Bold,
@@ -120,5 +111,5 @@ fun UpdateRequiredScreen(
 @FamiliaPreviews
 @Composable
 private fun UpdateRequiredPreview() {
-    FamiliaTheme { UpdateRequiredScreen("1.0.3", "1.0.8", {}, {}) }
+    FamiliaTheme { UpdateRequiredScreen("1.0.3", "1.0.8", {}) }
 }
