@@ -737,7 +737,7 @@ fun FamiliaApp(
         var sheetVideos by rememberSaveable { mutableStateOf(emptyList<String>()) }
         // « Ajouter des grimaces » on a photo of an album (l'admin, 20/12): its local copy in sheetPhotos.
         var sheetFromAlbum by rememberSaveable { mutableStateOf(false) }
-        val appContext = LocalContext.current.applicationContext
+        val grimacesContext = LocalContext.current.applicationContext
         val photoUnreadable = stringResource(R.string.album_grimaces_unreadable)
         val addGrimaces: ((String) -> Unit)? = if (viewingAs || container?.photoStorage == null) {
             null
@@ -745,7 +745,7 @@ fun FamiliaApp(
             { path ->
                 scope.launch {
                     val jpeg = runCatching { container?.photoStorage?.bytes(path) }.getOrNull()
-                    val local = jpeg?.let { AndroidGrimaceStudio.keepAlbumPhoto(appContext, it) }
+                    val local = jpeg?.let { AndroidGrimaceStudio.keepAlbumPhoto(grimacesContext, it) }
                     if (local == null) {
                         snackbar.showSnackbar(photoUnreadable)
                     } else {
