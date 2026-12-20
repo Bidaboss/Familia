@@ -37,17 +37,30 @@ import fr.familia.app.core.model.Member
 import fr.familia.app.core.theme.Fam
 import fr.familia.app.core.theme.FamRadius
 import fr.familia.app.core.theme.FamSize
+import fr.familia.app.core.theme.MemberColors
 import fr.familia.app.core.theme.titleFontFamily
 import fr.familia.app.core.ui.MemberAvatar
+import fr.familia.app.core.ui.memberColorIndex
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.flowOf
 import java.time.LocalDate
 
-/** One colour per person on a map of traces (écran G, the route): white borders keep each readable. */
+/** The spare colours of a map of traces, after the member ones (SharedTraces.colorsOf): white borders keep each readable. */
 private val PersonColors = listOf(Fam.TripBlue, Fam.Accent, Fam.Eco, Fam.Mention, Fam.Highlight, Fam.TripNavy)
 
-fun traceColor(index: Int?): Color = PersonColors[(index ?: 0) % PersonColors.size]
+/** The colour of a line of traces: a member colour (that of the fiche, 20/12), or else a spare one. */
+fun traceColor(index: Int?): Color {
+    val i = index ?: return PersonColors[0]
+    return if (i < MemberColors.size) MemberColors[i.coerceAtLeast(0)] else PersonColors[(i - MemberColors.size) % PersonColors.size]
+}
+
+/** [SharedTraces.colorsOf] with the member colours of [members], read again when a colour changes. */
+@Composable
+fun rememberTraceColors(participantIds: List<String>, members: List<Member>): Map<String, Int> =
+    remember(participantIds, members) {
+        SharedTraces.colorsOf(participantIds, MemberColors.size) { id -> members.firstOrNull { it.id == id }?.let(::memberColorIndex) }
+    }
 
 /**
  * The traces shared of [tripId] for its followers (empty while none or without access): those of
@@ -175,7 +188,7 @@ fun TodayTraces(traces: List<SharedTrace>, colors: Map<String, Int>, member: (St
 fun TripRouteCard(traces: List<SharedTrace>, participantIds: List<String>, member: (String) -> Member?, modifier: Modifier = Modifier) {
     val route = remember(traces) { SharedTraces.route(traces) }
     if (route.isEmpty()) return
-    val colors = remember(participantIds) { SharedTraces.colorsOf(participantIds) }
+    val colors = rememberTraceColors(participantIds, participantIds.mapNotNull(member))
     val total = remember(route) { SharedTraces.kmByPerson(route) }
     Column(
         modifier.fillMaxWidth().clip(FamRadius.LargeShape).background(Color.White).padding(12.dp),

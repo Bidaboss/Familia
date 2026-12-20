@@ -41,6 +41,6 @@ fun TripStoryViewer(container: AppContainer?, me: Member, tripId: String, story:
     val shown = StoryElements.shown(shownTrip, story, album, storyPlace(shownTrip, steps, story.day))
     // Récit 151, écran G: the traces shared that day close the story.
     val traces = fr.familia.app.feature.trips.trace.rememberSharedTraces(container, tripId, story.day)
-    val colors = remember(shownTrip.participantIds) { fr.familia.app.feature.trips.trace.SharedTraces.colorsOf(shownTrip.participantIds) }
+    val colors = fr.familia.app.feature.trips.trace.rememberTraceColors(shownTrip.participantIds, shownFamily.members)
     StoryViewer(shown, FeedContext(me, shownFamily, LocalDate.now(FAMILY_ZONE), readOnly), env, onClose, traces = traces, traceColors = colors)
 }

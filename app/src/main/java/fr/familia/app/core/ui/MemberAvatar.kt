@@ -119,6 +119,9 @@ val LocalMemberInitials = staticCompositionLocalOf<Map<String, String>> { emptyM
  * Same color on every phone for a given member: the one an admin chose, or else one derived from
  * the member id.
  */
-fun memberColor(member: Member): Color =
-    member.colorIndex?.takeIf { it in MemberColors.indices }?.let { MemberColors[it] }
-        ?: MemberColors[member.id.hashCode().absoluteValue % MemberColors.size]
+fun memberColor(member: Member): Color = MemberColors[memberColorIndex(member)]
+
+/** The place of [memberColor] among the member colors: the one chosen, or else one derived from the id. */
+fun memberColorIndex(member: Member): Int =
+    member.colorIndex?.takeIf { it in MemberColors.indices }
+        ?: (member.id.hashCode().absoluteValue % MemberColors.size)
