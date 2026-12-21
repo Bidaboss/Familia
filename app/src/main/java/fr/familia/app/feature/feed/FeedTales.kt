@@ -16,6 +16,7 @@ import fr.familia.app.core.data.TaleRepository
 import fr.familia.app.core.data.gazetteThreadId
 import fr.familia.app.core.model.Tale
 import fr.familia.app.core.model.TaleMine
+import fr.familia.app.core.model.writesTaleFor
 import fr.familia.app.core.ui.LocalIsOwner
 import fr.familia.app.core.ui.LocalSay
 import androidx.compose.ui.res.pluralStringResource
@@ -92,6 +93,8 @@ class TaleOpenFeedCard(val tale: Tale, val mine: TaleMine?, private val tales: T
                 onAdminReveal = reveal.takeIf { LocalIsOwner.current && mine?.started != true && tale.count >= Tale.MIN_TO_REVEAL },
             ),
             readOnly = context.readOnly,
+            kids = context.family.members.filter { writesTaleFor(context.me, it) },
+            today = context.today,
         )
         if (confirm) {
             TaleRevealDialog(

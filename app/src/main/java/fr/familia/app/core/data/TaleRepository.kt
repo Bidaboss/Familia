@@ -29,6 +29,12 @@ interface TaleRepository {
     /** « Envoyer ma phrase » after the sentence number [seen] shown; [forId]: a child I write for. */
     suspend fun write(taleId: String, text: String, seen: Int, forId: String?): TaleResult
 
+    /** « Envoyer ma fin » (or « Modifier ma fin »); [forId]: a child I write for. */
+    suspend fun writeEnd(taleId: String, text: String, forId: String?): TaleResult
+
+    /** « Voter pour cette fin » (or « Changer mon vote »): the [key] of an end; [forId]: a child I vote for. */
+    suspend fun vote(taleId: String, key: String, forId: String?): TaleResult
+
     /** « Dévoiler »: who began it or the admin principal. */
     suspend fun reveal(taleId: String): TaleResult
 

@@ -9,6 +9,9 @@ import fr.familia.app.core.model.Tale
 import fr.familia.app.core.model.TaleLine
 import fr.familia.app.core.model.TaleMine
 import fr.familia.app.core.model.TaleResult
+import fr.familia.app.core.model.TaleBallotEnd
+import fr.familia.app.core.model.TaleStatus
+import fr.familia.app.core.model.TaleVoice
 import fr.familia.app.core.usage.meteredListener
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
@@ -54,9 +57,7 @@ class FirestoreTaleRepository(private val db: FamilyRoot, private val functions:
                 // « Voir comme »: the admin reads with their own account, never someone else's part.
                 error?.code == FirebaseFirestoreException.Code.PERMISSION_DENIED -> trySend(null)
                 error != null -> close(error)
-                else -> trySend(snapshot?.takeIf { it.exists() }?.let { doc ->
-                    TaleMine(doc.getBoolean("started") == true, doc.getLong("lastAt")?.toInt(), doc.getBoolean("skipped") == true)
-                })
+                else -> trySend(snapshot?.takeIf { it.exists() }?.let { doc -> taleMineOf(doc.data.orEmpty()) })
             }
         }
         awaitClose { registration.remove() }
@@ -73,6 +74,12 @@ class FirestoreTaleRepository(private val db: FamilyRoot, private val functions:
 
     override suspend fun write(taleId: String, text: String, seen: Int, forId: String?) =
         call("write", "taleId" to taleId, "text" to text, "seen" to seen, "forId" to forId)
+
+    override suspend fun writeEnd(taleId: String, text: String, forId: String?) =
+        call("writeEnd", "taleId" to taleId, "text" to text, "forId" to forId)
+
+    override suspend fun vote(taleId: String, key: String, forId: String?) =
+        call("vote", "taleId" to taleId, "key" to key, "forId" to forId)
 
     override suspend fun reveal(taleId: String) = call("reveal", "taleId" to taleId)
 
@@ -91,12 +98,12 @@ class FirestoreTaleRepository(private val db: FamilyRoot, private val functions:
 
 /** A story as the rules let a member read it. Pure enough to test with a fake snapshot. */
 internal fun DocumentSnapshot.toTale(): Tale? {
-    val status = getString("status") ?: return null
+    val status = TaleStatus.of(getString("status")) ?: return null
     @Suppress("UNCHECKED_CAST")
     val lines = (get("lines") as? List<Map<String, Any?>>).orEmpty().map { taleLineOf(it) }
     return Tale(
         id = id,
-        revealed = status == "revealed",
+        revealed = status == TaleStatus.Revealed,
         count = getLong("count")?.toInt() ?: lines.size,
         last = getString("last").orEmpty(),
         startedAt = getTimestamp("startedAt")?.toInstant(),
@@ -110,6 +117,35 @@ internal fun DocumentSnapshot.toTale(): Tale? {
         souvenirById = getString("souvenirById"),
         souvenirByName = getString("souvenirByName").orEmpty(),
         recent = (get("recent") as? List<*>).orEmpty().filterIsInstance<String>(),
+        status = status,
+        endingAt = getTimestamp("endingAt")?.toInstant(),
+        votingAt = getTimestamp("votingAt")?.toInstant(),
+        warned = getBoolean("warned") == true,
+        endsCount = getLong("endsCount")?.toInt() ?: 0,
+        ends = taleBallotOf(get("ends")),
+    )
+}
+
+/** `ends` while the family votes: `[{ key, text }]`. */
+fun taleBallotOf(value: Any?): List<TaleBallotEnd> = (value as? List<*>).orEmpty().mapNotNull { e ->
+    val m = e as? Map<*, *> ?: return@mapNotNull null
+    val key = m["key"] as? String ?: return@mapNotNull null
+    TaleBallotEnd(key, m["text"] as? String ?: "")
+}
+
+/** `tales/{id}/mine/{memberId}`, pure. */
+fun taleMineOf(m: Map<String, Any?>): TaleMine {
+    fun voiceOf(v: Map<*, *>) = TaleVoice(v["end"] as? String, v["endKey"] as? String, v["vote"] as? String)
+    return TaleMine(
+        started = m["started"] == true,
+        lastAt = (m["lastAt"] as? Number)?.toInt(),
+        skipped = m["skipped"] == true,
+        skippedEnd = m["skippedEnd"] == true,
+        skippedVote = m["skippedVote"] == true,
+        end = m["end"] as? String,
+        endKey = m["endKey"] as? String,
+        vote = m["vote"] as? String,
+        kids = (m["kids"] as? Map<*, *>).orEmpty().mapNotNull { (id, v) -> if (id is String && v is Map<*, *>) id to voiceOf(v) else null }.toMap(),
     )
 }
 

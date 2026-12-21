@@ -77,4 +77,54 @@ class TaleTest {
         val old = tale("t1", revealed = true, startedAt = Instant.parse("2026-11-01T09:00:00Z")).copy(revealedAt = Instant.parse("2026-11-08T08:00:00Z"))
         assertEquals(listOf("t3", "t2"), talesForFeed(listOf(open, recent, old), since).map { it.id })
     }
+
+    @Test
+    fun `the countdown says 3, 2, then the last sentence, only while sentences are written`() {
+        assertEquals(null, tale(count = 26).countdown)
+        assertEquals(3, tale(count = 27).countdown)
+        assertEquals(2, tale(count = 28).countdown)
+        assertEquals(1, tale(count = 29).countdown)
+        assertEquals(null, tale(count = 30).copy(status = TaleStatus.Ending).countdown)
+        assertTrue(tale(count = 12).copy(warned = true).endsTomorrow)
+        assertFalse(tale(count = 27).copy(warned = true).endsTomorrow)
+        assertFalse(tale(count = 12).endsTomorrow)
+    }
+
+    @Test
+    fun `the voices left: mine then each child, for the end then for the vote`() {
+        val ending = tale(count = 30).copy(status = TaleStatus.Ending)
+        assertEquals(listOf(null, "c"), taleVoicesLeft(ending, null, listOf("c")))
+        val wrote = TaleMine(end = "Fin.", endKey = "k1")
+        assertEquals(listOf("c"), taleVoicesLeft(ending, wrote, listOf("c")))
+        assertEquals(emptyList<String?>(), taleVoicesLeft(ending, wrote.copy(kids = mapOf("c" to TaleVoice("Sa fin.", "k2"))), listOf("c")))
+        val voting = ending.copy(status = TaleStatus.Voting)
+        assertEquals(listOf(null), taleVoicesLeft(voting, wrote, emptyList()))
+        assertEquals(emptyList<String?>(), taleVoicesLeft(voting, wrote.copy(vote = "k3"), emptyList()))
+        assertEquals(emptyList<String?>(), taleVoicesLeft(tale(), null, listOf("c")))
+    }
+
+    @Test
+    fun `each member reads the ends in an order of their own, always the same`() {
+        val ends = (1..6).map { TaleBallotEnd("k$it", "Fin $it.") }
+        val voting = tale(count = 30).copy(status = TaleStatus.Voting, ends = ends)
+        val a = taleBallot(voting, "a")
+        assertEquals(ends.toSet(), a.toSet())
+        assertEquals(a, taleBallot(voting, "a"))
+        assertTrue(listOf("b", "c", "d", "e").any { taleBallot(voting, it) != a })
+    }
+
+    @Test
+    fun `the statuses of the server and what « mine » carries`() {
+        assertEquals(TaleStatus.Voting, TaleStatus.of("voting"))
+        assertEquals(null, TaleStatus.of("other"))
+        val mine = fr.familia.app.core.data.taleMineOf(
+            mapOf("lastAt" to 3L, "end" to "Fin.", "endKey" to "k1", "skippedVote" to true, "kids" to mapOf("c" to mapOf("end" to "Sa fin.", "vote" to "k9"))),
+        )
+        assertEquals(3, mine.lastAt)
+        assertEquals(TaleVoice("Fin.", "k1", null), mine.voice(null))
+        assertEquals(TaleVoice("Sa fin.", null, "k9"), mine.voice("c"))
+        assertEquals(TaleVoice(), mine.voice("x"))
+        assertTrue(mine.skippedVote)
+        assertEquals(listOf(TaleBallotEnd("k1", "Une fin.")), fr.familia.app.core.data.taleBallotOf(listOf(mapOf("key" to "k1", "text" to "Une fin."), mapOf("text" to "sans clé"))))
+    }
 }

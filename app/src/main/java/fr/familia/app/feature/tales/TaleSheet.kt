@@ -64,6 +64,13 @@ import kotlinx.coroutines.flow.map
 import fr.familia.app.core.model.Member
 import fr.familia.app.core.model.Tale
 import fr.familia.app.core.model.TaleMine
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.drawBehind
+import fr.familia.app.core.model.TaleBallotEnd
+import fr.familia.app.core.model.TaleStatus
 import fr.familia.app.core.model.taleWait
 import fr.familia.app.core.theme.Fam
 import fr.familia.app.core.theme.FamSize
@@ -87,6 +94,8 @@ class TaleSheetActions(
     val onChoose: (String) -> Unit = {},
     val onWriteFor: (String?) -> Unit = {},
     val onSend: () -> Unit = {},
+    /** An end touched in the vote (I). */
+    val onPick: (String) -> Unit = {},
 )
 
 /**
@@ -111,11 +120,19 @@ fun TaleSheetScreen(
             subtitle = stringResource(
                 when {
                     open == null -> R.string.tale_sheet_new_subtitle
+                    open.status == TaleStatus.Ending -> R.string.tale_sheet_end_subtitle
+                    open.status == TaleStatus.Voting -> R.string.tale_sheet_vote_subtitle
                     waiting -> R.string.tale_title
                     else -> R.string.tale_sheet_write_subtitle
                 },
             ),
-            heading = stringResource(R.string.tale_title),
+            heading = stringResource(
+                when (open?.status) {
+                    TaleStatus.Ending -> R.string.tale_write_end
+                    TaleStatus.Voting -> R.string.tale_day_vote_title
+                    else -> R.string.tale_title
+                },
+            ),
             closeLabel = stringResource(R.string.gazette_post_close),
             onClose = { if (ready?.sending != true) onClose() },
         )
@@ -123,6 +140,8 @@ fun TaleSheetScreen(
             when {
                 ready == null -> SkeletonList(Modifier.fillMaxWidth().padding(16.dp), count = 3)
                 open == null -> StartForm(ready, actions, onBackToPost)
+                open.status == TaleStatus.Ending -> EndForm(ready, open, actions, onBackToPost)
+                open.status == TaleStatus.Voting -> VoteForm(ready, actions, onBackToPost)
                 else -> WriteForm(ready, open, actions, onBackToPost)
             }
         }
@@ -133,11 +152,19 @@ fun TaleSheetScreen(
                     .background(Brush.verticalGradient(listOf(Fam.Cream.copy(alpha = 0f), Fam.Cream), endY = 40f)),
             ) {
                 val button = Modifier.padding(start = 16.dp, end = 16.dp, top = 10.dp, bottom = 22.dp)
-                if (waiting) {
+                if (waiting || ready.closed) {
                     PublishButton(stringResource(R.string.tale_close), on = true, busy = false, onClick = onClose, modifier = button)
                 } else {
+                    val kid = ready.children.firstOrNull { it.id == ready.forId }?.firstName
                     PublishButton(
-                        stringResource(if (open == null) R.string.tale_start_send else R.string.tale_write_send),
+                        when {
+                            open == null -> stringResource(R.string.tale_start_send)
+                            open.status == TaleStatus.Ending && kid != null -> stringResource(R.string.tale_end_send_kid, kid)
+                            open.status == TaleStatus.Ending -> stringResource(R.string.tale_end_send)
+                            open.status == TaleStatus.Voting -> stringResource(R.string.tale_vote_send)
+                            open.countdown == 1 -> stringResource(R.string.tale_write_last)
+                            else -> stringResource(R.string.tale_write_send)
+                        },
                         on = ready.canSend,
                         busy = ready.sending,
                         onClick = actions.onSend,
@@ -216,6 +243,174 @@ private fun WriteForm(state: TaleSheetUiState.Ready, open: Tale, actions: TaleSh
             if (state.wait == 0) {
                 Text(stringResource(R.string.tale_sheet_final), color = Fam.InkSoft, fontSize = FamSize.Note, fontWeight = FontWeight.Bold)
                 Problems(state)
+            }
+        }
+    }
+}
+
+/**
+ * E: the two last sentences to remind, « Ma fin / Pour Jules » for a parent, the field of the end
+ * (filled with the end already written, « Modifier ma fin »), « n / 200 », the secret in one sentence.
+ */
+@Composable
+private fun EndForm(state: TaleSheetUiState.Ready, open: Tale, actions: TaleSheetActions, onBackToPost: (() -> Unit)?) {
+    Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
+        if (onBackToPost != null) BackToPost(onBackToPost)
+        Column(
+            Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = if (onBackToPost == null) 16.dp else 0.dp, bottom = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            if (state.closed) Notice(stringResource(R.string.tale_sheet_closed), TaleOrangePale, TaleOrange)
+            TaleRecentText(open, Fam.Ink, Fam.InkSoft)
+            if (state.children.isNotEmpty()) VoiceChoice(stringResource(R.string.tale_sheet_end_mine), state.children, state.forId, actions.onWriteFor)
+            SentenceField(
+                label = stringResource(R.string.tale_sheet_end_label),
+                hint = stringResource(R.string.tale_sheet_end_hint),
+                text = state.text,
+                onText = actions.onText,
+            )
+            val until = open.votingAt?.let { taleWhen(it, taleToday()) } ?: stringResource(R.string.tale_when_tomorrow)
+            Text(stringResource(R.string.tale_sheet_end_help, until), color = Fam.InkSoft, fontSize = FamSize.Note, fontWeight = FontWeight.Bold)
+            Problems(state)
+        }
+    }
+}
+
+/**
+ * I: « Personne ne sait qui a écrit quoi, ni qui vote pour quoi. », the ends as radio buttons in my
+ * own order, my end (or the child's) dashed and greyed, never touchable, « Mon vote / Pour Jules ».
+ */
+@Composable
+private fun VoteForm(state: TaleSheetUiState.Ready, actions: TaleSheetActions, onBackToPost: (() -> Unit)?) {
+    Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
+        if (onBackToPost != null) BackToPost(onBackToPost)
+        Column(
+            Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = if (onBackToPost == null) 16.dp else 0.dp, bottom = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            if (state.closed) Notice(stringResource(R.string.tale_sheet_closed), TaleOrangePale, TaleOrange)
+            Text(stringResource(R.string.tale_sheet_vote_help), color = Fam.InkSoft, fontSize = FamSize.Note, fontWeight = FontWeight.Bold)
+            if (state.children.isNotEmpty()) VoiceChoice(stringResource(R.string.tale_sheet_vote_mine), state.children, state.forId, actions.onWriteFor)
+            val kid = state.children.firstOrNull { it.id == state.forId }?.firstName
+            Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                state.ballot.forEachIndexed { i, end ->
+                    BallotRow(
+                        end = end,
+                        position = i + 1,
+                        total = state.ballot.size,
+                        selected = state.picked == end.key,
+                        own = end.key == state.ownKey,
+                        ownLabel = if (kid != null) stringResource(R.string.tale_vote_own_kid, kid) else stringResource(R.string.tale_vote_own),
+                        onClick = { actions.onPick(end.key) },
+                    )
+                }
+            }
+            Problems(state)
+        }
+    }
+}
+
+/** One end of the vote: a radio, the end in serif; selected: terracotta; mine: dashed, greyed, its line under. */
+@Composable
+private fun BallotRow(end: TaleBallotEnd, position: Int, total: Int, selected: Boolean, own: Boolean, ownLabel: String, onClick: () -> Unit) {
+    val shape = RoundedCornerShape(16.dp)
+    val spoken = if (own) stringResource(R.string.tale_vote_own_a11y) else stringResource(R.string.tale_vote_a11y, position, total)
+    val edge = when {
+        selected -> Modifier.border(2.5.dp, Fam.BandTerracotta, shape)
+        own -> Modifier.dashedBorder(Fam.BallotEdge, 16.dp)
+        else -> Modifier.border(1.5.dp, Fam.BallotEdge, shape)
+    }
+    Row(
+        verticalAlignment = Alignment.Top,
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 56.dp)
+            .clip(shape)
+            .background(
+                when {
+                    selected -> Fam.BallotSelected
+                    own -> Fam.BallotMine
+                    else -> Color.White
+                },
+            )
+            .then(edge)
+            .selectable(selected = selected, enabled = !own, role = Role.RadioButton, onClick = onClick)
+            .semantics { contentDescription = "$spoken. ${end.text}" }
+            .padding(12.dp),
+    ) {
+        Radio(selected, own)
+        Column(Modifier.weight(1f).padding(start = 12.dp)) {
+            Text(end.text, style = TextStyle(fontFamily = FontFamily.Serif, fontSize = FamSize.Text, lineHeight = 23.sp), color = if (own) Fam.TaleSoft else Fam.Ink)
+            if (own) Text(ownLabel, color = Fam.TaleSoft, fontSize = FamSize.Note, fontWeight = FontWeight.ExtraBold, modifier = Modifier.padding(top = 4.dp))
+        }
+    }
+}
+
+/** The drawn radio of 22: empty, filled terracotta with a white ring, or greyed. */
+@Composable
+private fun Radio(on: Boolean, disabled: Boolean) {
+    val ring = when {
+        disabled -> Fam.BallotEdge
+        on -> Fam.BandTerracotta
+        else -> Fam.TaleSoft
+    }
+    Box(
+        contentAlignment = Alignment.Center,
+        modifier = Modifier
+            .padding(top = 2.dp)
+            .size(22.dp)
+            .clip(CircleShape)
+            .background(if (disabled) Fam.BallotMine else Color.White)
+            .border(2.dp, ring, CircleShape)
+            .clearAndSetSemantics { },
+    ) {
+        if (on) Box(Modifier.size(10.dp).clip(CircleShape).background(Fam.BandTerracotta))
+    }
+}
+
+/** A dashed edge, drawn: Compose has no dashed border. */
+private fun Modifier.dashedBorder(color: Color, radius: androidx.compose.ui.unit.Dp): Modifier = drawBehind {
+    val stroke = 1.5.dp.toPx()
+    drawRoundRect(
+        color = color,
+        topLeft = androidx.compose.ui.geometry.Offset(stroke / 2, stroke / 2),
+        size = androidx.compose.ui.geometry.Size(size.width - stroke, size.height - stroke),
+        cornerRadius = androidx.compose.ui.geometry.CornerRadius(radius.toPx()),
+        style = androidx.compose.ui.graphics.drawscope.Stroke(width = stroke, pathEffect = androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(6.dp.toPx(), 4.dp.toPx()))),
+    )
+}
+
+/**
+ * « Ma fin | Pour Jules » (E), « Mon vote | Pour Jules » (I): who the end or the vote counts for, a
+ * segmented choice of 56; the chosen part dark.
+ */
+@Composable
+private fun VoiceChoice(mine: String, children: List<Member>, forId: String?, onChoose: (String?) -> Unit) {
+    val shape = RoundedCornerShape(28.dp)
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .heightIn(min = 56.dp)
+            .clip(shape)
+            .background(Color(0xFFFFFDF8))
+            .border(1.5.dp, Fam.TaleSoft, shape)
+            .padding(3.dp)
+            .selectableGroup(),
+    ) {
+        val parts = listOf<Pair<String?, String>>(null to mine) + children.map { it.id to stringResource(R.string.tale_sheet_for_kid, it.firstName) }
+        parts.forEach { (id, label) ->
+            val on = id == forId
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier = Modifier
+                    .weight(1f)
+                    .heightIn(min = 50.dp)
+                    .clip(RoundedCornerShape(25.dp))
+                    .background(if (on) Fam.Ink else Color.Transparent)
+                    .selectable(selected = on, role = Role.Tab) { onChoose(id) }
+                    .padding(horizontal = 8.dp, vertical = 6.dp),
+            ) {
+                Text(label, color = if (on) Color.White else Fam.Ink, fontSize = FamSize.Text, fontWeight = FontWeight.Black, textAlign = TextAlign.Center)
             }
         }
     }
@@ -370,6 +565,7 @@ private fun WriteForRow(children: List<Member>, forId: String?, onWriteFor: (Str
 @Composable
 private fun Problems(state: TaleSheetUiState.Ready) {
     val words = when {
+        state.pickTouched -> stringResource(R.string.tale_sheet_pick)
         state.emptyTouched -> stringResource(R.string.tale_sheet_empty)
         state.childWait > 0 -> {
             val name = state.children.firstOrNull { it.id == state.forId }?.firstName.orEmpty()
@@ -416,15 +612,21 @@ data class TaleRowState(val open: Tale?, val mine: TaleMine?)
 @Composable
 fun TalePublishRow(row: TaleRowState, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val open = row.open
-    val wait = open?.let { taleWait(it.count, row.mine) } ?: 0
+    val wait = open?.takeIf { it.writing }?.let { taleWait(it.count, row.mine) } ?: 0
     val title = when {
         open == null -> stringResource(R.string.tale_row_start)
+        open.status == TaleStatus.Ending -> stringResource(R.string.tale_row_end)
+        open.status == TaleStatus.Voting -> stringResource(R.string.tale_row_vote)
         wait > 0 -> stringResource(R.string.tale_title)
         else -> stringResource(R.string.tale_row_write)
     }
+    val countdown = open?.countdown
     val detail = when {
         open == null -> stringResource(R.string.tale_row_start_detail)
+        open.status == TaleStatus.Ending -> stringResource(R.string.tale_row_end_detail)
+        open.status == TaleStatus.Voting -> pluralStringResource(R.plurals.tale_voting_title, open.ends.size, open.ends.size)
         wait > 0 -> pluralStringResource(R.plurals.tale_row_wait, wait, wait)
+        countdown != null -> pluralStringResource(R.plurals.tale_countdown, countdown, countdown)
         else -> pluralStringResource(R.plurals.tale_row_written, open.count, open.count)
     }
     Row(

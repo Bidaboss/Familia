@@ -5,6 +5,11 @@ import fr.familia.app.core.model.Household
 import fr.familia.app.core.model.Member
 import fr.familia.app.core.model.MemberProfile
 import fr.familia.app.core.model.TaleMine
+import fr.familia.app.core.model.TaleBallotEnd
+import fr.familia.app.core.model.TaleStatus
+import fr.familia.app.core.model.TaleVoice
+import kotlinx.coroutines.flow.MutableStateFlow
+import java.time.Instant
 import fr.familia.app.core.model.TaleResult
 import fr.familia.app.feature.events.FakeMembers
 import fr.familia.app.testing.MainDispatcherRule
@@ -135,5 +140,80 @@ class TaleSheetViewModelTest {
         watch(vm)
         vm.setText("a".repeat(201))
         assertEquals("", ready(vm).text)
+    }
+
+    private val ending = tale(count = 30).copy(status = TaleStatus.Ending, votingAt = Instant.parse("2026-12-28T08:00:00Z"))
+
+    @Test
+    fun `while the ends are written, the volet sends my end, or the child's`() = runTest {
+        val tales = FakeTales(MutableStateFlow(listOf(ending)))
+        val vm = vm(tales)
+        watch(vm)
+        assertEquals(TaleStatus.Ending, ready(vm).status)
+        assertEquals(0, ready(vm).wait)
+        vm.setText("Et ils rentrèrent\nà la maison.")
+        vm.send()
+        assertEquals(listOf("writeEnd:t1:Et ils rentrèrent à la maison.:null"), tales.calls)
+        tales.calls.clear()
+    }
+
+    @Test
+    fun `an end already written fills the field, the child's too`() = runTest {
+        val tales = FakeTales(MutableStateFlow(listOf(ending)), MutableStateFlow(TaleMine(end = "Ma fin.", endKey = "k1", kids = mapOf("c" to TaleVoice("Sa fin.", "k2")))))
+        val vm = vm(tales)
+        watch(vm)
+        assertEquals("Ma fin.", ready(vm).text)
+        vm.writeFor("c")
+        assertEquals("Sa fin.", ready(vm).text)
+        vm.setText("Sa nouvelle fin.")
+        vm.send()
+        assertEquals(listOf("writeEnd:t1:Sa nouvelle fin.:c"), tales.calls)
+    }
+
+    @Test
+    fun `the vote: never my own end, the one touched is sent`() = runTest {
+        val ends = listOf(TaleBallotEnd("k1", "Ma fin."), TaleBallotEnd("k2", "Une autre."), TaleBallotEnd("k3", "Encore une."))
+        val voting = ending.copy(status = TaleStatus.Voting, ends = ends)
+        val tales = FakeTales(MutableStateFlow(listOf(voting)), MutableStateFlow(TaleMine(end = "Ma fin.", endKey = "k1")))
+        val vm = vm(tales)
+        watch(vm)
+        assertEquals(ends.toSet(), ready(vm).ballot.toSet())
+        assertFalse(ready(vm).canSend)
+        vm.send()
+        assertTrue(ready(vm).pickTouched)
+        vm.pick("k1")
+        assertNull(ready(vm).picked)
+        vm.pick("k3")
+        assertTrue(ready(vm).canSend)
+        vm.send()
+        assertEquals(listOf("vote:t1:k3:null"), tales.calls)
+    }
+
+    @Test
+    fun `a vote already given is shown, and the child's end is not theirs to choose`() = runTest {
+        val ends = listOf(TaleBallotEnd("k1", "Ma fin."), TaleBallotEnd("k2", "Sa fin."))
+        val voting = ending.copy(status = TaleStatus.Voting, ends = ends)
+        val tales = FakeTales(MutableStateFlow(listOf(voting)), MutableStateFlow(TaleMine(endKey = "k1", vote = "k2", kids = mapOf("c" to TaleVoice(endKey = "k2")))))
+        val vm = vm(tales)
+        watch(vm)
+        assertEquals("k2", ready(vm).picked)
+        vm.writeFor("c")
+        assertEquals("k2", ready(vm).ownKey)
+        assertNull(ready(vm).picked)
+        vm.pick("k2")
+        assertNull(ready(vm).picked)
+        vm.pick("k1")
+        vm.send()
+        assertEquals(listOf("vote:t1:k1:c"), tales.calls)
+    }
+
+    @Test
+    fun `the time passed under the fingers: said, nothing lost`() = runTest {
+        val latest = MutableStateFlow(listOf(ending))
+        val tales = FakeTales(latest)
+        val vm = vm(tales)
+        watch(vm)
+        latest.value = listOf(ending.copy(status = TaleStatus.Voting, ends = listOf(TaleBallotEnd("k1", "Une fin."))))
+        assertTrue(ready(vm).closed)
     }
 }

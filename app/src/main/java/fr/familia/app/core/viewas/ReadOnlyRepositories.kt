@@ -327,6 +327,8 @@ class ReadOnlyTaleRepository(private val inner: TaleRepository, private val guar
     override fun observeMine(taleId: String, memberId: String): Flow<TaleMine?> = inner.observeMine(taleId, memberId)
     override suspend fun start(text: String): TaleResult = guard.refuse()
     override suspend fun write(taleId: String, text: String, seen: Int, forId: String?): TaleResult = guard.refuse()
+    override suspend fun writeEnd(taleId: String, text: String, forId: String?): TaleResult = guard.refuse()
+    override suspend fun vote(taleId: String, key: String, forId: String?): TaleResult = guard.refuse()
     override suspend fun reveal(taleId: String): TaleResult = guard.refuse()
     override suspend fun skip(taleId: String): TaleResult = guard.refuse()
     override suspend fun bringBack(taleId: String): TaleResult = guard.refuse()

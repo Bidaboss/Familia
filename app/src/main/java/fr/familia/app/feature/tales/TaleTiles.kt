@@ -62,6 +62,8 @@ import fr.familia.app.core.model.MemberProfile
 import fr.familia.app.core.model.Tale
 import fr.familia.app.core.model.TaleLine
 import fr.familia.app.core.model.TaleMine
+import fr.familia.app.core.model.TaleStatus
+import fr.familia.app.core.model.taleVoicesLeft
 import fr.familia.app.core.model.ageOn
 import fr.familia.app.core.model.taleWait
 import fr.familia.app.core.theme.Fam
@@ -76,6 +78,8 @@ import fr.familia.app.feature.feed.GazetteTile
 import fr.familia.app.feature.feed.LocalGazettePalette
 import java.time.Instant
 import java.time.LocalDate
+import java.time.ZoneId
+import androidx.compose.ui.graphics.vector.ImageVector
 import java.util.Locale
 
 /*
@@ -207,9 +211,47 @@ fun TalePair(first: @Composable (Modifier) -> Unit, second: @Composable (Modifie
     }
 }
 
-/** Whether the story waits for my sentence: in « À répondre », with the orange edge (R, R2). */
-fun taleWaitsForMe(tale: Tale, mine: TaleMine?): Boolean =
-    !tale.revealed && taleWait(tale.count, mine) == 0 && mine?.skipped != true
+/**
+ * Whether the story waits for me: my sentence, my end (or that of a child of [kidIds] I write for),
+ * my vote; in « À répondre », with the orange edge (R, R2; concours de fins D, H).
+ */
+fun taleWaitsForMe(tale: Tale, mine: TaleMine?, kidIds: List<String> = emptyList()): Boolean = when (tale.status) {
+    TaleStatus.Open -> taleWait(tale.count, mine) == 0 && mine?.skipped != true
+    TaleStatus.Ending -> mine?.skippedEnd != true && taleVoicesLeft(tale, mine, kidIds).isNotEmpty()
+    TaleStatus.Voting -> mine?.skippedVote != true && taleVoicesLeft(tale, mine, kidIds).isNotEmpty()
+    TaleStatus.Revealed -> false
+}
+
+private val Paris: ZoneId = ZoneId.of("Europe/Paris")
+
+/** Today in Paris, the day the times of a story are told from. */
+fun taleToday(): LocalDate = LocalDate.now(Paris)
+
+/**
+ * « demain 9 h », « 9 h », « lun. 28 déc. 9 h » (and « demain à 9 h » with [withA]): when a time of the
+ * story ends, every time at 9 h in Paris.
+ */
+@Composable
+fun taleWhen(at: Instant, today: LocalDate, withA: Boolean = false): String {
+    val day = at.atZone(Paris).toLocalDate()
+    return when (day) {
+        today -> stringResource(if (withA) R.string.tale_when_today_at else R.string.tale_when_today)
+        today.plusDays(1) -> stringResource(if (withA) R.string.tale_when_tomorrow_at else R.string.tale_when_tomorrow)
+        else -> stringResource(if (withA) R.string.tale_when_day_at else R.string.tale_when_day, taleDayLabel(at))
+    }
+}
+
+/** The yellow label of the band: « 27 PHRASES », « LA FIN », « LE VOTE »; none at 200 % (the bookmark says it). */
+@Composable
+fun taleBandLabel(tale: Tale): String? {
+    if (isVeryLargeText()) return null
+    val label = when (tale.status) {
+        TaleStatus.Ending -> stringResource(R.string.tale_label_end)
+        TaleStatus.Voting -> stringResource(R.string.tale_label_vote)
+        else -> pluralStringResource(R.plurals.tale_sentences_label, tale.count, tale.count)
+    }
+    return label.uppercase(Locale.FRANCE)
+}
 
 /**
  * The tile of the story being written (H, I, J, R2; marque-page, maquette tuile-histoire-FIGE-v2):
@@ -224,20 +266,24 @@ fun TaleOpenTile(
     readOnly: Boolean,
     modifier: Modifier = Modifier,
     onOpen: (() -> Unit)? = null,
+    /** The children without the app I write for: their ends and votes count as mine (concours de fins). */
+    kids: List<Member> = emptyList(),
+    today: LocalDate = taleToday(),
 ) {
-    val waits = taleWaitsForMe(tale, mine) && !readOnly
+    val kidIds = kids.map { it.id }
+    val waits = taleWaitsForMe(tale, mine, kidIds) && !readOnly
     val edge = if (waits) Modifier.border(3.dp, WaitsEdge, RoundedCornerShape(26.dp)) else Modifier
     // At 200 % the bookmark already says it: the band keeps its title alone (maquette v2, état 4).
-    val count = if (isVeryLargeText()) null else pluralStringResource(R.plurals.tale_sentences_label, tale.count, tale.count).uppercase(Locale.FRANCE)
+    val label = taleBandLabel(tale)
     GazetteTile(
         band = {
-            TaleBand(count, menu = actions.onAdminReveal?.let { reveal -> { AdminMenu(reveal, readOnly) } })
+            TaleBand(label, menu = actions.onAdminReveal?.takeIf { tale.writing }?.let { reveal -> { AdminMenu(reveal, readOnly) } })
         },
         onOpen = onOpen,
         modifier = modifier.then(edge),
     ) {
-        TaleOpenBody(tale, mine)
-        TaleOpenFoot(tale, mine, actions, readOnly)
+        TaleOpenBody(tale, mine, kidIds, today)
+        TaleOpenFoot(tale, mine, actions, readOnly, kids)
     }
 }
 
@@ -275,9 +321,10 @@ private fun AdminMenu(onReveal: () -> Unit, readOnly: Boolean) {
  * TalkBack hears it at once.
  */
 @Composable
-fun TaleOpenBody(tale: Tale, mine: TaleMine?) {
+fun TaleOpenBody(tale: Tale, mine: TaleMine?, kidIds: List<String> = emptyList(), today: LocalDate = taleToday()) {
     val palette = LocalGazettePalette.current
     val hidden = taleHiddenCount(tale)
+    val mark = taleMark(tale, mine, kidIds, hidden, today)
     val spoken = stringResource(R.string.tale_open_a11y, pluralStringResource(R.plurals.tale_sentences, tale.count, tale.count), tale.shown.joinToString(" "))
     Column(
         Modifier
@@ -286,9 +333,52 @@ fun TaleOpenBody(tale: Tale, mine: TaleMine?) {
             .semantics(mergeDescendants = true) { contentDescription = spoken },
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        if (hidden > 0) TaleBookmark(hidden, tale.revealAt)
+        if (mark != null) TaleMarkBox(mark)
         TaleRecentText(tale, palette.text, Fam.TaleSoft)
-        if (hidden == 0) Text(taleStatus(tale, mine), color = palette.softText, fontSize = FamSize.Note, fontWeight = FontWeight.Bold)
+        if (mark == null) Text(taleStatus(tale, mine), color = palette.softText, fontSize = FamSize.Note, fontWeight = FontWeight.Bold)
+    }
+}
+
+/** What the bookmark says: its picto, its title, its line under. */
+data class TaleMark(val picto: ImageVector, val title: String, val detail: String?)
+
+/**
+ * The bookmark of each time (concours de fins A to J): the hidden sentences, the countdown from the
+ * 27th (the bell), « Demain, on écrit la fin » (the bell), the ends to write (the bookmark), the vote
+ * (the urn). Null when nothing is hidden yet while sentences are written.
+ */
+@Composable
+fun taleMark(tale: Tale, mine: TaleMine?, kidIds: List<String>, hidden: Int, today: LocalDate): TaleMark? {
+    val secret = hidden.takeIf { it > 0 }?.let { pluralStringResource(R.plurals.tale_bookmark_until, it, it) }
+    return when (tale.status) {
+        TaleStatus.Open -> {
+            val countdown = tale.countdown
+            when {
+                countdown != null -> TaleMark(TaleBellPicto, pluralStringResource(R.plurals.tale_countdown, countdown, countdown), secret)
+                tale.endsTomorrow -> TaleMark(TaleBellPicto, stringResource(R.string.tale_ends_tomorrow), stringResource(R.string.tale_ends_tomorrow_detail))
+                hidden > 0 -> TaleMark(
+                    TaleBookmarkPicto,
+                    pluralStringResource(R.plurals.tale_bookmark, hidden, hidden),
+                    tale.revealAt?.let { stringResource(R.string.tale_bookmark_reveal, taleDayLabel(it)) },
+                )
+                else -> null
+            }
+        }
+        TaleStatus.Ending -> {
+            val until = tale.votingAt?.let { stringResource(R.string.tale_ending_until, taleWhen(it, today)) }
+            val ends = tale.endsCount.takeIf { it > 0 }?.let { pluralStringResource(R.plurals.tale_ends, it, it) }
+            val detail = if (until != null && ends != null) stringResource(R.string.tale_with_count, until, ends) else until ?: ends
+            TaleMark(TaleBookmarkPicto, stringResource(R.string.tale_ending_title), detail)
+        }
+        TaleStatus.Voting -> {
+            val n = tale.ends.size.takeIf { it > 0 } ?: tale.endsCount
+            val voted = taleVoicesLeft(tale, mine, kidIds).isEmpty()
+            val detail = tale.revealAt?.let {
+                if (voted) stringResource(R.string.tale_voted_until, taleWhen(it, today, withA = true)) else stringResource(R.string.tale_voting_until, taleWhen(it, today))
+            }
+            TaleMark(TaleUrnPicto, pluralStringResource(R.plurals.tale_voting_title, n, n), detail)
+        }
+        TaleStatus.Revealed -> null
     }
 }
 
@@ -298,8 +388,20 @@ fun TaleOpenBody(tale: Tale, mine: TaleMine?) {
  */
 @Composable
 fun TaleBookmark(hidden: Int, revealAt: Instant?) {
-    val title = pluralStringResource(R.plurals.tale_bookmark, hidden, hidden)
-    val day = revealAt?.let { stringResource(R.string.tale_bookmark_reveal, taleDayLabel(it)) }
+    TaleMarkBox(
+        TaleMark(
+            TaleBookmarkPicto,
+            pluralStringResource(R.plurals.tale_bookmark, hidden, hidden),
+            revealAt?.let { stringResource(R.string.tale_bookmark_reveal, taleDayLabel(it)) },
+        ),
+    )
+}
+
+/** The bookmark box: sand, a thin edge, its drawn picto, its title and line; not touchable. */
+@Composable
+fun TaleMarkBox(mark: TaleMark) {
+    val title = mark.title
+    val day = mark.detail
     val shape = RoundedCornerShape(14.dp)
     Row(
         verticalAlignment = Alignment.Top,
@@ -312,7 +414,7 @@ fun TaleBookmark(hidden: Int, revealAt: Instant?) {
             .clearAndSetSemantics { contentDescription = listOfNotNull(title, day).joinToString(". ") },
     ) {
         val side = with(LocalDensity.current) { 20.sp.toDp() }
-        Icon(TaleBookmarkPicto, contentDescription = null, tint = Fam.BookmarkInk, modifier = Modifier.padding(top = 1.dp).size(side))
+        Icon(mark.picto, contentDescription = null, tint = Fam.BookmarkInk, modifier = Modifier.padding(top = 1.dp).size(side))
         Spacer(Modifier.width(10.dp))
         Column {
             Text(title, color = Fam.BookmarkInk, fontSize = FamSize.Note, lineHeight = 19.sp, fontWeight = FontWeight.ExtraBold)
@@ -362,11 +464,18 @@ fun taleStatus(tale: Tale, mine: TaleMine?): String {
 
 /** The single action of the story being written, or the calm line of the two last authors (I). */
 @Composable
-fun TaleOpenFoot(tale: Tale, mine: TaleMine?, actions: TaleTileActions, readOnly: Boolean) {
+fun TaleOpenFoot(tale: Tale, mine: TaleMine?, actions: TaleTileActions, readOnly: Boolean, kids: List<Member> = emptyList()) {
+    when (tale.status) {
+        TaleStatus.Ending -> return TaleEndingFoot(mine, actions, readOnly, kids, taleVoicesLeft(tale, mine, kids.map { it.id }).isNotEmpty())
+        TaleStatus.Voting -> return TaleVotingFoot(actions, readOnly, taleVoicesLeft(tale, mine, kids.map { it.id }).isEmpty(), kids.isNotEmpty())
+        TaleStatus.Revealed -> return
+        TaleStatus.Open -> Unit
+    }
     val wait = taleWait(tale.count, mine)
     val reveal = actions.onReveal?.takeIf { mine?.started == true && tale.count >= Tale.MIN_TO_REVEAL }
     Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        val write = @Composable { m: Modifier -> FamButton(stringResource(R.string.tale_write), onClick = actions.onWrite, modifier = m.fillMaxWidth(), enabled = !readOnly, icon = TaleQuillPicto) }
+        val writeLabel = stringResource(if (tale.countdown == 1) R.string.tale_write_last else R.string.tale_write)
+        val write = @Composable { m: Modifier -> FamButton(writeLabel, onClick = actions.onWrite, modifier = m.fillMaxWidth(), enabled = !readOnly, icon = TaleQuillPicto) }
         val unveil = @Composable { m: Modifier -> FamButton(stringResource(R.string.tale_reveal), onClick = { reveal?.invoke() }, modifier = m.fillMaxWidth(), kind = FamButtonKind.Secondary, enabled = !readOnly) }
         when {
             wait > 0 && reveal != null -> {
@@ -377,6 +486,81 @@ fun TaleOpenFoot(tale: Tale, mine: TaleMine?, actions: TaleTileActions, readOnly
             reveal != null -> TalePair(write, unveil)
             else -> write(Modifier)
         }
+    }
+}
+
+/**
+ * The foot while the ends are written (D, F): « Écrire ma fin » while a voice of mine has none, then
+ * « Ta fin · personne d'autre ne la voit » (and the end of each child I wrote for) and « Modifier ma
+ * fin » in outline. The ends are read on my phone only.
+ */
+@Composable
+private fun TaleEndingFoot(mine: TaleMine?, actions: TaleTileActions, readOnly: Boolean, kids: List<Member>, left: Boolean) {
+    Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        mine?.end?.let { TaleOwnEnd(stringResource(R.string.tale_my_end), it) }
+        kids.forEach { kid -> mine?.kids?.get(kid.id)?.end?.let { TaleOwnEnd(stringResource(R.string.tale_kid_end, kid.firstName), it) } }
+        if (left) {
+            FamButton(stringResource(R.string.tale_write_end), onClick = actions.onWrite, modifier = Modifier.fillMaxWidth(), enabled = !readOnly, icon = TaleQuillPicto)
+        } else {
+            FamButton(stringResource(R.string.tale_edit_end), onClick = actions.onWrite, modifier = Modifier.fillMaxWidth(), kind = FamButtonKind.Secondary, enabled = !readOnly, icon = TaleQuillPicto)
+        }
+    }
+}
+
+/** « Ta fin · personne d'autre ne la voit », then the end in serif: white, the sand edge (F). */
+@Composable
+fun TaleOwnEnd(title: String, end: String) {
+    val shape = RoundedCornerShape(14.dp)
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .clip(shape)
+            .background(Color.White)
+            .border(1.5.dp, Fam.BookmarkEdge, shape)
+            .padding(horizontal = 12.dp, vertical = 10.dp)
+            .semantics(mergeDescendants = true) { },
+    ) {
+        Text(title, color = Fam.BookmarkInk, fontSize = FamSize.Note, lineHeight = 19.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.padding(bottom = 4.dp))
+        Text(end, style = TextStyle(fontFamily = FontFamily.Serif, fontSize = FamSize.Text, lineHeight = 23.sp), color = Fam.Ink)
+    }
+}
+
+/**
+ * The foot of the vote (H, J): « Choisir la meilleure fin » while a voice of mine has not voted, then
+ * the soft green « Ton vote est enregistré. Il reste secret. » and « Changer mon vote » in outline.
+ * Never a partial result.
+ */
+@Composable
+private fun TaleVotingFoot(actions: TaleTileActions, readOnly: Boolean, voted: Boolean, withKids: Boolean) {
+    Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        if (voted) {
+            TaleVotedLine(stringResource(if (withKids) R.string.tale_voted_kids else R.string.tale_voted))
+            FamButton(stringResource(R.string.tale_change_vote), onClick = actions.onWrite, modifier = Modifier.fillMaxWidth(), kind = FamButtonKind.Secondary, enabled = !readOnly, icon = TaleUrnPicto)
+        } else {
+            FamButton(stringResource(R.string.tale_choose_end), onClick = actions.onWrite, modifier = Modifier.fillMaxWidth(), enabled = !readOnly, icon = TaleUrnPicto)
+        }
+    }
+}
+
+/** « Ton vote est enregistré. Il reste secret. »: pale green, the drawn tick; not touchable. */
+@Composable
+fun TaleVotedLine(text: String) {
+    val shape = RoundedCornerShape(14.dp)
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 48.dp)
+            .clip(shape)
+            .background(Fam.VotedPale)
+            .border(1.dp, Fam.VotedEdge, shape)
+            .padding(12.dp)
+            .semantics(mergeDescendants = true) { },
+    ) {
+        val side = with(LocalDensity.current) { 20.sp.toDp() }
+        Icon(TaleTickPicto, contentDescription = null, tint = Fam.VotedInk, modifier = Modifier.size(side))
+        Spacer(Modifier.width(10.dp))
+        Text(text, color = Fam.VotedInk, fontSize = FamSize.Note, lineHeight = 19.sp, fontWeight = FontWeight.ExtraBold)
     }
 }
 
