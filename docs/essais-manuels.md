@@ -2977,7 +2977,7 @@ Sur un téléphone en Android 10 ou plus :
 4. Road trip avec deux arrêts placés sur la carte et sans transport entre eux : « 🚗 105 km » s'affiche entre les deux. Le total compte dans « km parcourus » du carnet de baroudeur.
 5. Repasser en Classique : plus de « À bord » ni de km entre arrêts.
 6. Dans n'importe quel voyage, « Quel type d'étape ? » propose Vol, Train, Bus, Voiture et Bateau : trois tuiles puis deux, de la même taille (deux par ligne en grand texte).
-7. Une étape Bateau avec une heure de départ envoie le rappel de la veille à 18 h et du matin à 7 h, comme un vol : « Bateau pour Bastia à 20 h 00. »
+7. Une étape Bateau avec une heure de départ envoie le rappel du départ, comme un vol (voir « Voyages : le rappel du départ »).
 
 ## Voyages : la photo principale seulement ajoutée à la main (demande du 29/11 soir)
 
@@ -3526,3 +3526,15 @@ Un voyage en cours avec deux adultes qui ont partagé leur tracé du jour, et un
 8. « Retirer le partage » : la ligne disparaît de la carte « Aujourd'hui » et de la story.
 9. Le lendemain du retour (ou en avançant la date du téléphone), écran Stories : « 🗺 Le trajet complet » au-dessus du film de fin, une ligne par personne et par jour, chaque personne de la même couleur tous les jours, et ses km du voyage.
 10. Un invité d'une autre famille qui suit le voyage ne voit aucun tracé (ni story, ni carte, ni trajet).
+
+## Voyages : le rappel du départ (récit 112, AUDIT-31)
+
+**Publier Firebase : oui** (les heures et le texte), puis « APK de publication » (toucher la notification ouvre le trajet ; avant cette version, elle ouvre le voyage). Il faut un voyage à venir dont tu fais partie, et ses transports.
+
+1. Ajoute un vol « Lyon → Lisbonne » demain à 14 h 10, avec « AF 1234 » dans la note. **Attendu :** à 19 h (ou dans la demi-heure si tu l'ajoutes plus tard, même après 22 h), « Demain : vol AF 1234 à 14 h 10 », et dessous « Lyon → Lisbonne · (nom du voyage) ».
+2. Le jour du vol. **Attendu :** à 11 h (3 h avant, à la demi-heure d'avant : 14 h 40 donne 11 h 30), « Aujourd'hui : vol AF 1234 à 14 h 10 ». Un vol à 9 h ou 9 h 20 sonne à 6 h, jamais avant ; un vol avant 9 h n'a que le rappel de la veille. Sans heure de départ : 7 h.
+3. Le dernier jour du voyage, ou un trajet qui revient à la ville du premier départ sans rien après. **Attendu :** « Demain, retour : vol AF 1235 à 18 h 05 ».
+4. Une note sans numéro sûr (« Siège 12A », « Airbus A320 »). **Attendu :** « Demain : vol à 14 h 10 ».
+5. Touche la notification, appli ouverte puis fermée. **Attendu :** le voyage s'ouvre avec la feuille du trajet par-dessus (les villes, le départ, l'arrivée, la note) ; la fermer laisse sur la page du voyage. Un trajet supprimé entre-temps : la page du voyage seule.
+6. Mes notifications, « Voyages » éteint. **Attendu :** aucun rappel du départ.
+7. Un retour depuis un autre fuseau : 19 h et le matin sont ceux du lieu de départ.

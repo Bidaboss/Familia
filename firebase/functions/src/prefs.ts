@@ -83,7 +83,7 @@ export interface Filtered {
   /** Keeps the quiet hours and the settings, never held back by the burst cap (« J'aime » on a card of vœux, récit 149). */
   uncapped?: boolean;
   /**
-   * Sent at a waking hour where it is read (a departure abroad, audit 21/12 F12): the quiet hours,
+   * Timed for where it is read (a « rappel du départ », F12 and AUDIT-31): the quiet hours,
    * which are those of Paris, do not hold it; unlike [direct], the settings still apply.
    */
   awake?: boolean;

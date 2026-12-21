@@ -121,6 +121,7 @@ const send: Sender = async (token: string, notice: Notice, device?: Device) => {
       ...(notice.eventId ? { eventId: notice.eventId } : {}),
       ...(notice.listId ? { listId: notice.listId } : {}),
       ...(notice.tripId ? { tripId: notice.tripId } : {}),
+      ...(notice.stepId ? { stepId: notice.stepId } : {}),
       ...(notice.tripFamilyId ? { tripFamilyId: notice.tripFamilyId } : {}),
       ...(notice.weeklyQuestionId ? { weeklyQuestionId: notice.weeklyQuestionId } : {}),
       ...(notice.pollId ? { pollId: notice.pollId } : {}),
