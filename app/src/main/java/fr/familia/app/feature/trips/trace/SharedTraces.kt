@@ -13,11 +13,19 @@ object SharedTraces {
         traces.filter { it.day == day && it.line.size >= 2 }.distinctBy { it.memberId }.sortedWith(compareBy({ it.name }, { it.memberId }))
 
     /**
-     * The colour of each person, the same on every day and every screen of the trip: by the order of
-     * the ids of those who go (a trace is only shared by one of them).
+     * The colour of each person, the same on every day and every screen of the trip (traceColor):
+     * their own member colour ([memberColorOf], 0 to [memberColors] - 1, the one of their fiche,
+     * 20/12), so that their line matches their face. Two who go with the same colour, or one unknown
+     * (gone, another family), take a spare colour after the member ones, by the order of the ids.
      */
-    fun colorsOf(participantIds: List<String>): Map<String, Int> =
-        participantIds.distinct().sorted().withIndex().associate { (i, id) -> id to i }
+    fun colorsOf(participantIds: List<String>, memberColors: Int, memberColorOf: (String) -> Int?): Map<String, Int> {
+        val taken = mutableSetOf<Int>()
+        var spare = 0
+        return participantIds.distinct().sorted().associateWith { id ->
+            val own = memberColorOf(id)?.takeIf { it in 0 until memberColors && it !in taken }
+            if (own != null) own.also { taken += it } else memberColors + spare++
+        }
+    }
 
     /** The whole route (DESIGN-2): every day shared, by day then person, each a line of its own. */
     fun route(traces: List<SharedTrace>): List<SharedTrace> =

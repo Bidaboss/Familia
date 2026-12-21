@@ -409,7 +409,7 @@ fun TripDetailRoute(
             places = remember(places, shown.steps, shown.today) { fr.familia.app.feature.trips.trace.TodayPlaces.of(places, shown.steps, shown.today) },
             onOpenPlace = onOpenPlace,
             shared = sharedToday,
-            sharedColors = remember(shown.trip.participantIds) { fr.familia.app.feature.trips.trace.SharedTraces.colorsOf(shown.trip.participantIds) },
+            sharedColors = fr.familia.app.feature.trips.trace.rememberTraceColors(shown.trip.participantIds, shown.members),
             member = { id -> shown.members.firstOrNull { it.id == id } },
         )
     } else {

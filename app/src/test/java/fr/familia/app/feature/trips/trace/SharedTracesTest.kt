@@ -25,8 +25,15 @@ class SharedTracesTest {
     }
 
     @Test
-    fun `each person keeps their colour on every day and every screen, by those who go`() {
-        assertEquals(mapOf("m1" to 0, "m2" to 1, "m3" to 2), SharedTraces.colorsOf(listOf("m3", "m1", "m2", "m1")))
+    fun `each line takes the colour of the fiche, so it matches the face`() {
+        val chosen = mapOf("m1" to 4, "m2" to 9, "m3" to 0)
+        assertEquals(mapOf("m1" to 4, "m2" to 9, "m3" to 0), SharedTraces.colorsOf(listOf("m3", "m1", "m2", "m1"), 13) { chosen[it] })
+    }
+
+    @Test
+    fun `two with the same colour, or one unknown, take a spare colour after the member ones`() {
+        val chosen = mapOf("m1" to 4, "m2" to 4)
+        assertEquals(mapOf("m1" to 4, "m2" to 13, "m3" to 14), SharedTraces.colorsOf(listOf("m3", "m2", "m1"), 13) { chosen[it] })
     }
 
     @Test
