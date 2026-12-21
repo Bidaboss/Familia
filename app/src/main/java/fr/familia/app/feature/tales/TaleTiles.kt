@@ -386,21 +386,6 @@ fun taleMark(tale: Tale, mine: TaleMine?, kidIds: List<String>, hidden: Int, tod
     }
 }
 
-/**
- * « 2 phrases gardées secrètes · Toute l'histoire se dévoile dim. 27 déc. »: sand, a thin edge, the
- * drawn bookmark; not touchable. It takes the place of the grey traits, which looked like a loading.
- */
-@Composable
-fun TaleBookmark(hidden: Int, revealAt: Instant?) {
-    TaleMarkBox(
-        TaleMark(
-            TaleBookmarkPicto,
-            pluralStringResource(R.plurals.tale_bookmark, hidden, hidden),
-            revealAt?.let { stringResource(R.string.tale_bookmark_reveal, taleDayLabel(it)) },
-        ),
-    )
-}
-
 /** The bookmark box: sand, a thin edge, its drawn picto, its title and line; not touchable. */
 @Composable
 fun TaleMarkBox(mark: TaleMark) {

@@ -32,9 +32,6 @@ import fr.familia.app.core.ui.GlassInk
 import fr.familia.app.core.ui.creamGlass
 import java.util.Locale
 
-/** Corners of the tiles of a form: the glass radius (AUDIT-12, was 22 dp). */
-val FormTileShape = FamRadius.LargeShape
-
 /**
  * One question of a form (DESIGN-50, habillage v2 du 30/11 : maquette formulaire-evenement-v2),
  * shared by every form: a tile of cream glass ([creamGlass], [FamRadius.Large] corners, AUDIT-12), [icon] in a small

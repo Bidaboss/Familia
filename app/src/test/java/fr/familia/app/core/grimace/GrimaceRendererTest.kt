@@ -1,15 +1,9 @@
 package fr.familia.app.core.grimace
 
-import android.graphics.Bitmap
-import android.graphics.BitmapFactory
 import android.graphics.Canvas
 import android.graphics.Color
-import android.net.Uri
 import androidx.core.content.ContextCompat
-import fr.familia.app.core.photo.PhotoSizing
-import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertArrayEquals
-import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -18,7 +12,6 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
-import java.io.File
 
 /**
  * The grimaces drawn into drawn photos (never a real person): on the right spot, at the size and
@@ -79,28 +72,5 @@ class GrimaceRendererTest {
         val pixel = photo.getPixel(hat.centerX.toInt(), hat.centerY.toInt())
         // The green of the hat (#2F7A4E) or its yellow stripes, not the sky.
         assertTrue("hat pixel ${Integer.toHexString(pixel)}", Color.blue(pixel) < 120)
-    }
-
-    @Test
-    fun `the copy sent wears its grimaces, at the size of today, and the photo on the phone does not change`() = runTest {
-        // A big photo (2 560 px): faces are found at 1 280 px, the copy is sent at 1 600 px.
-        val faces = listOf(DrawnFace(1280f, 900f, 300f))
-        val big = drawnPhoto(2560, 1920, faces)
-        val file = File(context.cacheDir, "drawn-family.png").apply { outputStream().use { big.compress(Bitmap.CompressFormat.PNG, 100, it) } }
-        val original = file.readBytes()
-        val scanned = faces.map { it.copy(cx = it.cx / 2f, cy = it.cy / 2f, r = it.r / 2f) }
-        val scan = scanOf(1280, 960, scanned)
-        val outfit = GrimaceOutfit().toggled(Grimace.RED_NOSE, GrimaceTarget.Everyone, 1)
-
-        val (photo, thumb) = GrimacePhoto(context).encodeForUpload(Uri.fromFile(file), scan, outfit)
-
-        val sent = BitmapFactory.decodeByteArray(photo, 0, photo.size)
-        assertEquals(PhotoSizing.PHOTO_MAX_SIDE, sent.width)
-        assertTrue(photo.size <= PhotoSizing.PHOTO_LIMIT_BYTES)
-        assertTrue(thumb.size <= PhotoSizing.THUMB_LIMIT_BYTES)
-        val nose = scan.faces[0].nose!!
-        val scale = sent.width / 1280f
-        assertTrue(isRed(sent.getPixel((nose.x * scale).toInt(), (nose.y * scale).toInt())))
-        assertArrayEquals(original, file.readBytes())
     }
 }

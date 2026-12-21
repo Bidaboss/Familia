@@ -402,23 +402,6 @@ fun FeedHeader(
     }
 }
 
-/** The module of a card, in a small pill of its color. */
-@Composable
-fun FeedLabel(label: String, tone: FeedTone) {
-    Text(
-        label,
-        style = MaterialTheme.typography.labelLarge,
-        fontWeight = FontWeight.ExtraBold,
-        color = tone.label,
-        maxLines = 1,
-        overflow = TextOverflow.Ellipsis,
-        modifier = Modifier
-            .clip(FamRadius.SmallShape)
-            .background(tone.labelBackground)
-            .padding(horizontal = 8.dp, vertical = 2.dp),
-    )
-}
-
 /** « **Hugo** Champion ! », the last comment of a card, on one line (prototype: no colon). */
 @Composable
 fun FeedLastComment(name: String, text: String) {

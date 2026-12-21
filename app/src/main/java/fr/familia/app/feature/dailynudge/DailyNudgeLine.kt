@@ -13,30 +13,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
-import androidx.lifecycle.viewmodel.initializer
-import androidx.lifecycle.viewmodel.viewModelFactory
 import fr.familia.app.R
-import fr.familia.app.core.data.AppContainer
-import fr.familia.app.core.model.Member
 import fr.familia.app.core.theme.FamiliaTheme
 import fr.familia.app.core.ui.ClayCard
 import fr.familia.app.core.ui.ClayLink
 import fr.familia.app.core.ui.FamiliaPreviews
-
-/** The gesture of the day for the Accueil; null when there is nothing to say. */
-@Composable
-fun rememberDailyNudge(container: AppContainer?, currentMember: Member): DailyNudge? {
-    val viewModel: DailyNudgeViewModel = viewModel(
-        key = "dailyNudge-${currentMember.id}",
-        factory = viewModelFactory {
-            initializer { DailyNudgeViewModel(container?.goodNewsRepository, container?.memberRepository, currentMember.id) }
-        },
-    )
-    val nudge by viewModel.nudge.collectAsStateWithLifecycle()
-    return nudge
-}
 
 /**
  * One line of « À faire pour moi », without a card: the sentence, in the text color of the block

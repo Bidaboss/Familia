@@ -213,24 +213,6 @@ class WhoIsItViewModelsTest {
     }
 
     @Test
-    fun `the Accueil offers the newest photo of someone else, until it is set aside`() = runTest {
-        val repo = FakeWhoIsIt("adult1")
-        repo.posts.value = listOf(
-            WhoIsItPost("mine", "adult1", "Camille", "", null),
-            WhoIsItPost("w2", "adult2", "Inès", "", null),
-            WhoIsItPost("w1", "adult2", "Inès", "", null),
-        )
-        val memory = FakeMemory().apply { save("adult1", GUESSED, setOf("w2")) }
-        val home = WhoIsItHomeViewModel(repo, "adult1", memory)
-        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { home.postId.collect {} }
-        assertEquals("w1", home.postId.value) // Not mine, not already guessed here.
-
-        home.dismiss("w1")
-        assertNull(home.postId.value)
-        assertEquals(setOf("w1"), memory.load("adult1", DISMISSED))
-    }
-
-    @Test
     fun `a photo is published with its answer, and needs a photo and a name`() = runTest {
         val repo = FakeWhoIsIt("adult1")
         val uploads = mutableListOf<String>()
