@@ -13,7 +13,7 @@ import {
 } from './familyScope';
 import { catchUpTravelPlaceCopies, syncTravelPlaceCopies } from './travelPlaces';
 import { sendDepartureReminders } from './departures';
-import { type Deleted, type DeletedAuth, runParts, type Updated, type UpdatedAuth } from './triggerParts';
+import { type Deleted, type DeletedAuth, runParts, runWritten, type Updated, type UpdatedAuth, type Written } from './triggerParts';
 import { HttpsError as CallError, onCall, onRequest } from 'firebase-functions/v2/https';
 import { GuestMediaRefused, guestTripLinks, guestTripPeople } from './guestMedia';
 import { beforeUserCreated, HttpsError } from 'firebase-functions/v2/identity';
@@ -107,7 +107,11 @@ async function grow(what: string, work: () => Promise<unknown>): Promise<void> {
 }
 
 // A family of 13: one instance is plenty, and caps the cost if something loops.
-setGlobalOptions({ region: 'europe-west1', maxInstances: 1 });
+// AUDIT-1 (21/12): « gcf_gen1 » gives each function the processor of the first generation, 1/6 of a
+// processor for 256 Mo, instead of a whole one. Publishing stays under Google's cap of processors
+// per region, and the free share lasts longer. One request at a time per instance (Google's rule
+// below one processor): events that wait are delivered again by Google.
+setGlobalOptions({ region: 'europe-west1', maxInstances: 1, cpu: 'gcf_gen1' });
 
 // Avalanche du 21: no phone rings more than 3 times an hour, the rest goes out grouped (prefs.ts).
 capBursts();
@@ -322,11 +326,11 @@ export const onTravelPlaceWritten = onDocumentWritten('members/{memberId}/travel
 
 // « Avec qui ? » (demande de l'admin du 29/11): a member listed on trips before they had the app
 // gets them in their carnet once they have it (account linked, or a child given the app).
-export const onMemberWrittenCarnet = onDocumentWritten('members/{memberId}', async (event) => {
+const partMemberCarnet = async (event: Written<{ memberId: string }>) => {
   const before = event.data?.before.data() ?? null;
   const after = event.data?.after.data() ?? null;
   await catchUpTravelPlaceCopies(getFirestore(), event.params.memberId, before, after);
-});
+};
 
 // Une personne, une fiche (récit 145): the card of a member of several families is the same in
 // each (cardSync.ts). Each family's twin copies to the others; equal copies stop there.
@@ -900,7 +904,7 @@ const partTripParticipantsChanged = async (event: Updated<{ tripId: string }>) =
 
 // Voyage partagé (DEV-9, audit M1): a follower of another family stays only if the creator of the
 // trip is in that family and the account is a member there.
-export const onTripGuestsWritten = onDocumentWritten('trips/{tripId}', async (event) => {
+const partTripGuests = async (event: Written<{ tripId: string }>) => {
   const before = event.data?.before.data();
   const after = event.data?.after;
   if (!after?.exists || !guestsChanged(before, after.data())) return;
@@ -908,7 +912,7 @@ export const onTripGuestsWritten = onDocumentWritten('trips/{tripId}', async (ev
   await dropGuests(after.ref, await guestsToDrop(after.ref, trip));
   // Audit F1: names and families of the guests leave the trip, readable by all its followers.
   await moveOldGuestFields(after.ref, (await after.ref.get()).data() ?? {});
-});
+};
 
 // Audit F1: a name or a family of a guest written apart from the trip is checked the same way.
 export const onTripGuestDetailWritten = onDocumentWritten('trips/{tripId}/guests/{uid}', async (event) => {
@@ -1004,7 +1008,7 @@ export const onKinDeleted = onDocumentDeleted('kin/{kinId}', async (event) => {
 
 // Carnet de recettes (récit 38): a removed recipe takes its photos and comments with it, records
 // and files. Each part is tried even if another fails, then the first failure is raised.
-export const onRecipeDeleted = onDocumentDeleted('recipes/{recipeId}', async (event) => {
+const partRecipeDeleted = async (event: Deleted<{ recipeId: string }>) => {
   const recipe = getFirestore().collection('recipes').doc(event.params.recipeId);
   const results = await Promise.allSettled([
     getFirestore().recursiveDelete(recipe.collection('photos')),
@@ -1014,7 +1018,7 @@ export const onRecipeDeleted = onDocumentDeleted('recipes/{recipeId}', async (ev
   ]);
   const failed = results.find((r): r is PromiseRejectedResult => r.status === 'rejected');
   if (failed) throw failed.reason;
-});
+};
 
 // A comment of a recipe added or removed (never edited): who commented, kept on the thread of its card (récit 157).
 export const onRecipeCommentWritten = onDocumentWritten('recipes/{recipeId}/comments/{commentId}', async (event) => {
@@ -1024,13 +1028,13 @@ export const onRecipeCommentWritten = onDocumentWritten('recipes/{recipeId}/comm
 
 // Récit 114 (lot A1): a recipe belongs to its author only. One written by an older app with a
 // person of origin gets that person's first name as its origin text instead.
-export const onRecipeWritten = onDocumentWritten('recipes/{recipeId}', async (event) => {
+const partRecipeOrigin = async (event: Written<{ recipeId: string }>) => {
   const after = event.data?.after;
   if (!after?.exists) return;
   await dropOriginMember(getFirestore(), after.ref, after.data());
   // A new recipe: its tile rings (l'admin, 18/12), never an edit.
   if (!event.data?.before.exists) await announceRecipe(getFirestore(), send, event.params.recipeId, after.data(), new Date());
-});
+};
 
 // « Le mot de l'étape » (récit 88) written: its tile rings for those who read the trip (l'admin, 18/12).
 export const onTripWordCreated = onDocumentCreated('trips/{tripId}/words/{stepId}', async (event) => {
@@ -1132,15 +1136,6 @@ const sendHeld = async (token: string, notice: Notice & { goodNewsId?: string })
   }
   return send(token, notice);
 };
-
-/**
- * The Mode présentation (récit 48) was removed on 18/11 (PRODUIT-132). Its trigger stays, doing
- * nothing: « Publier Firebase » runs without --force and would stop on a function to delete. To
- * remove after the 21st, with the function deleted by hand in the console.
- */
-export const onPresentationWritten = onDocumentWritten('config/presentation', async () => {
-  // Nothing: config/presentation is ignored.
-});
 
 /**
  * Récit 135: a new iCal address, a new title or « Lire maintenant » (requestedAt) reads the
@@ -1512,10 +1507,22 @@ export const tale = onCall(async (request) => {
 
 // AUDIT-15 (11/12): one trigger per path and type. Each part above is tried even if another fails
 // (triggerParts.ts), then the first failure is raised; the twins « …Fam » follow (exportTwins).
-export const onMemberDeleted = onDocumentDeleted({ document: 'members/{memberId}', timeoutSeconds: 300 }, (event) => runParts(event, { partMemberDeleted, partMemberDeletedGifts, partMemberDeletedSurprises, partMemberDeletedCapsules, partMemberDeletedCard, partMemberDeletedShares, partMemberDeletedKin, partMemberDeletedAnswers }));
-export const onMemberUpdated = onDocumentUpdated('members/{memberId}', (event) => runParts(event, { partMemberCardChanged, partMemberBirthChanged, partMemberSignedInGuest, partMemberSignedIn }));
-export const onTripDeleted = onDocumentDeleted('trips/{tripId}', (event) => runParts(event, { partTripDeleted, partTripDeletedAccounts }));
-export const onTripUpdated = onDocumentUpdated('trips/{tripId}', (event) => runParts(event, { partTripParticipantsChanged, partTripChangedForAlbumsTrigger }));
+// AUDIT-1 (21/12): members, trips and recipes had a « written » beside their « deleted » or
+// « updated »; one « written » now sends each write to its parts (runWritten, triggerParts.ts).
+export const onMemberWritten = onDocumentWritten({ document: 'members/{memberId}', timeoutSeconds: 300 }, (event) => runWritten(event, {
+  written: { partMemberCarnet },
+  updated: { partMemberCardChanged, partMemberBirthChanged, partMemberSignedInGuest, partMemberSignedIn },
+  deleted: { partMemberDeleted, partMemberDeletedGifts, partMemberDeletedSurprises, partMemberDeletedCapsules, partMemberDeletedCard, partMemberDeletedShares, partMemberDeletedKin, partMemberDeletedAnswers },
+}));
+export const onTripWritten = onDocumentWritten('trips/{tripId}', (event) => runWritten(event, {
+  written: { partTripGuests },
+  updated: { partTripParticipantsChanged, partTripChangedForAlbumsTrigger },
+  deleted: { partTripDeleted, partTripDeletedAccounts },
+}));
+export const onRecipeWritten = onDocumentWritten('recipes/{recipeId}', (event) => runWritten(event, {
+  written: { partRecipeOrigin },
+  deleted: { partRecipeDeleted },
+}));
 export const onEventDeleted = onDocumentDeletedWithAuthContext('events/{eventId}', (event) => runParts(event, { partEventDeleted, partEventDeletedAccounts }));
 // « À apporter » dans la gazette (récit 155): the list follows the event to its new day.
 const partEventMovedBringList = (event: UpdatedAuth<{ eventId: string }>) =>

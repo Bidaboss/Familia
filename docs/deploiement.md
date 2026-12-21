@@ -150,7 +150,7 @@ Pour lire Monitoring, la fonction a besoin du rôle « Lecteur Monitoring ». Le
 
 Sans ce rôle, rien ne casse : la carte affiche « Familia n'a pas pu lire la consommation », avec dessous ce que Google a répondu (par exemple « Permission … denied » pour un rôle manquant, ou « Cloud Monitoring API has not been used … or it is disabled » : active alors l'API Cloud Monitoring dans **API et services**). Un jour en échec est relu toutes les 3 heures, donc la carte se corrige dans la matinée qui suit ton réglage. Le lendemain matin du rôle ajouté, elle affiche les chiffres.
 
-Pour une famille de 13 personnes, les notifications et le rappel restent dans la part gratuite. Les fonctions sont limitées à une seule instance, ce qui plafonne le coût même en cas de bug.
+Pour une famille de 13 personnes, les notifications et le rappel restent dans la part gratuite. Les fonctions sont limitées à une seule instance, ce qui plafonne le coût même en cas de bug. Depuis le 21/12/2026 (AUDIT-1), chacune n'a qu'un sixième de processeur (`cpu: 'gcf_gen1'`) : la publication reste sous le plafond de processeurs de Google par région, et la part gratuite dure plus longtemps. Une fonction traite alors un événement à la fois ; ceux qui attendent sont renvoyés par Google.
 
 ## Sauvegardes
 
