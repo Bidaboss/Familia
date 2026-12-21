@@ -164,7 +164,3 @@ val titleFontFamily: FontFamily
 @Composable
 @ReadOnlyComposable
 fun dayHeaderTextStyle(): TextStyle = dayHeaderStyle(LocalTitleFont.current, MaterialTheme.typography.titleLarge)
-
-@Composable
-@ReadOnlyComposable
-fun dayHeaderColor(): Color = LocalClayStyle.current.dayColor ?: MaterialTheme.colorScheme.primary

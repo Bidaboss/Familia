@@ -68,7 +68,6 @@ class WhoIsItPreferences(context: Context) : WhoIsItMemory {
     override fun save(memberId: String, kind: String, ids: Set<String>) = prefs.edit { putStringSet("whoIsIt-$kind-$memberId", ids) }
 }
 
-const val DISMISSED = "dismissed"
 const val GUESSED = "guessed"
 
 // --- One photo: guess, then the reveal -----------------------------------------------------------
@@ -300,46 +299,6 @@ class WhoIsItPostViewModel(
     private companion object {
         /** The rules compare with the server's clock: a second later, the reads are open. */
         const val REVEAL_MARGIN_MILLIS = 1_000L
-    }
-}
-
-// --- The Accueil: the newest photo still to guess ------------------------------------------------
-
-/**
- * The photo the chip of the Accueil offers: the newest of someone else, neither set aside nor
- * guessed on this phone. Once shown it stays, answer included, until set aside or the next day.
- */
-class WhoIsItHomeViewModel(
-    repo: WhoIsItRepository?,
-    private val memberId: String,
-    private val memory: WhoIsItMemory?,
-    val canDismiss: Boolean = true,
-) : ViewModel() {
-
-    private val guessedBefore = memory?.load(memberId, GUESSED).orEmpty()
-    private val dismissed = MutableStateFlow(memory?.load(memberId, DISMISSED).orEmpty())
-    private var shown: String? = null
-
-    val postId: StateFlow<String?> = combine(repo?.observeLatest(RECENT) ?: flowOf(emptyList()), dismissed) { posts, gone ->
-        val candidates = posts.filter { it.authorId != memberId && it.id !in gone && memberId !in it.guessers }
-        val kept = shown?.takeIf { id -> candidates.any { it.id == id } }
-        (kept ?: candidates.firstOrNull { it.id !in guessedBefore }?.id).also { shown = it }
-    }
-        .catch { e ->
-            if (e is CancellationException) throw e
-            emit(null)
-        }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
-
-    /** « Ne plus me montrer », for this photo and on this phone only. */
-    fun dismiss(id: String) {
-        if (!canDismiss) return
-        dismissed.update { it + id }
-        memory?.save(memberId, DISMISSED, dismissed.value)
-    }
-
-    private companion object {
-        const val RECENT = 20
     }
 }
 

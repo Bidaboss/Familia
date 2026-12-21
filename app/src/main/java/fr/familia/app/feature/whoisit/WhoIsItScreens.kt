@@ -64,8 +64,6 @@ import fr.familia.app.core.model.WhoIsItGuess
 import fr.familia.app.core.model.WhoIsItPost
 import fr.familia.app.core.photo.StorageImage
 import fr.familia.app.core.photo.keepPhotoAccess
-import fr.familia.app.core.theme.ClayTint
-import fr.familia.app.core.theme.FamiliaClay
 import fr.familia.app.core.theme.FamiliaTheme
 import fr.familia.app.core.ui.ClayCardTitle
 import fr.familia.app.core.ui.ClayLink
@@ -122,68 +120,6 @@ data class WhoIsItActions(
     val onPostpone: (LocalDate) -> Unit = {},
     val onRevealEarly: (Boolean) -> Unit = {},
 )
-
-/**
- * The photo, its hint and where the reveal stands. Before it: who answered (never what), my answer
- * to give or to change, and for its author « Dévoiler maintenant » and « Repousser ». After: the
- * answer and everyone's guesses with their soft badges. Used by the Accueil card and the page of a
- * photo. No score anywhere.
- */
-@Composable
-fun ColumnScope.WhoIsItPostContent(state: WhoIsItPostUiState.Ready, actions: WhoIsItActions) {
-    val muted = FamiliaClay.colors.onTintVariant(ClayTint.Plain)
-    val fullScreen = rememberFullScreenPhotos()
-    StorageImage(
-        path = state.post.photoPath,
-        contentDescription = stringResource(R.string.who_is_it_photo),
-        modifier = Modifier.fillMaxWidth().aspectRatio(4f / 3f).clip(RoundedCornerShape(16.dp)).opensFullScreen(fullScreen, listOf(state.post.photoPath)),
-        contentScale = ContentScale.Fit,
-        showLoading = true,
-    )
-    if (state.post.hint.isNotBlank()) Text(state.post.hint, style = MaterialTheme.typography.bodyLarge)
-    Text(stringResource(R.string.who_is_it_by, state.post.authorName), style = MaterialTheme.typography.bodyMedium, color = muted)
-    // « 🔒 Dévoilé dans 3 jours », then « ✅ Dévoilé ! ».
-    Text(
-        if (state.revealed) stringResource(R.string.who_is_it_revealed) else whoIsItStatus(state.post, Instant.now()),
-        style = MaterialTheme.typography.titleMedium,
-        fontWeight = FontWeight.Bold,
-    )
-    if (state.revealed) {
-        state.answer?.let { Answer(it) }
-        if (state.guesses.isNotEmpty()) {
-            Text(stringResource(R.string.who_is_it_guesses), style = MaterialTheme.typography.titleSmall)
-            state.guesses.forEach { guess ->
-                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text(guessLine(guess), style = MaterialTheme.typography.bodyMedium)
-                    WhoIsItBadges(guess, state.answer)
-                }
-            }
-        } else {
-            Text(stringResource(R.string.who_is_it_no_guess_yet), style = MaterialTheme.typography.bodyMedium, color = muted)
-        }
-        return
-    }
-    WhoIsItAnswered(state.answered, state.players)
-    Text(
-        stringResource(if (state.isAuthor) R.string.who_is_it_secret_author else R.string.who_is_it_secret),
-        style = MaterialTheme.typography.bodyMedium,
-        color = muted,
-    )
-    if (state.isAuthor) {
-        state.answer?.let {
-            ClayCardTitle(stringResource(R.string.who_is_it_my_solution), style = MaterialTheme.typography.titleSmall)
-            Text(it.year?.let { y -> stringResource(R.string.who_is_it_answer_year, it.who, y) } ?: it.who, style = MaterialTheme.typography.bodyLarge)
-        }
-        if (state.canMoveReveal) AuthorReveal(state, actions)
-        return
-    }
-    if (state.editing) {
-        GuessForm(state, actions)
-    } else {
-        state.myGuess?.let { Text(myGuessLine(it), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold) }
-        if (state.canGuess) ClayLink(stringResource(R.string.who_is_it_change_answer), onClick = actions.onEdit)
-    }
-}
 
 /** The name and the year, « Envoyer ma réponse », « Je ne sais pas » (an answer too). */
 @Composable
@@ -253,14 +189,6 @@ private fun Answer(answer: WhoIsItAnswer) {
         answer.year?.let { stringResource(R.string.who_is_it_answer_year, answer.who, it) } ?: answer.who,
         style = MaterialTheme.typography.bodyLarge,
     )
-}
-
-/** « Lou : Mamie Jeanne, vers 1962 », « Noé ne savait pas ». */
-@Composable
-private fun guessLine(guess: WhoIsItGuess): String = when {
-    guess.who.isBlank() -> stringResource(R.string.who_is_it_guess_none, guess.name)
-    guess.year != null -> stringResource(R.string.who_is_it_guess_line_year, guess.name, guess.who, guess.year)
-    else -> stringResource(R.string.who_is_it_guess_line, guess.name, guess.who)
 }
 
 /** « Ta réponse : Mamie Jeanne, vers 1962 ». */

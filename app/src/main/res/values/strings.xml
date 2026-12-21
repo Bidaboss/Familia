@@ -4210,6 +4210,7 @@
     <string name="phrases_voice_settings">Ce téléphone n’ouvre pas l’écran des voix. Passe par les Paramètres : Système, Langues, Synthèse vocale.</string>
     <string name="phrases_step_title">Phrases utiles en %1$s</string>
     <string name="phrases_step_all">Les %1$d phrases</string>
+    <string name="phrases_not_yet">Pas encore de phrases pour ce pays.</string>
     <string name="safety_step_title">Sécurité : %1$s</string>
     <string name="safety_call">%1$s : %2$s. Touche pour l’afficher dans le téléphone.</string>
     <string name="money_step_title">Monnaie : %1$s (%2$s)</string>
@@ -4989,6 +4990,7 @@
     <string name="about_places_title">À savoir</string>
     <string name="about_places_emergency">Urgences · %1$s</string>
     <string name="about_places_language">Langue · %1$s</string>
+    <string name="about_places_language_unknown">Langue</string>
     <string name="about_places_money">Monnaie · %1$s</string>
     <string name="about_places_all_phrases">Toutes les phrases</string>
     <string name="about_places_rate">environ %1$s %2$s</string>

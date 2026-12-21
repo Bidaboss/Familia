@@ -11,5 +11,9 @@ class VoiceMissingTest {
         assertFalse(voiceMissing(checked = false, available = emptySet(), language = PhraseLanguage.Spanish))
         assertTrue(voiceMissing(checked = true, available = setOf(PhraseLanguage.Italian), language = PhraseLanguage.Spanish))
         assertFalse(voiceMissing(checked = true, available = setOf(PhraseLanguage.Spanish), language = PhraseLanguage.Spanish))
+        // VOY-1: the Greek and Croatian voices are said missing the same way.
+        assertTrue(voiceMissing(checked = true, available = setOf(PhraseLanguage.Spanish), language = PhraseLanguage.Greek))
+        assertTrue(voiceMissing(checked = true, available = emptySet(), language = PhraseLanguage.Croatian))
+        assertFalse(voiceMissing(checked = true, available = setOf(PhraseLanguage.Greek, PhraseLanguage.Croatian), language = PhraseLanguage.Croatian))
     }
 }

@@ -14,7 +14,9 @@ import androidx.compose.ui.unit.dp
 import fr.familia.app.R
 import fr.familia.app.core.data.AppContainer
 import fr.familia.app.core.model.TripStep
+import fr.familia.app.core.theme.FamSize
 import fr.familia.app.feature.trips.TripTile
+import java.util.Locale
 
 /** What the page of a step shows of « Phrases utiles »: the language of its country and the first phrases. */
 data class StepPhrases(val country: String, val language: PhraseLanguage, val phrases: List<Phrase>)
@@ -30,14 +32,32 @@ fun stepPhrases(countryCode: String?): StepPhrases? {
 }
 
 /**
+ * A country abroad that has no table yet (VOY-1, règle 44), so that the page says « Pas encore de
+ * phrases pour ce pays » instead of nothing; null in France, without a country, or with a table.
+ */
+fun stepWithoutPhrases(countryCode: String?): String? {
+    val code = countryCode?.uppercase(Locale.ROOT)?.takeIf { it.length == 2 && it != "FR" } ?: return null
+    return code.takeIf { PhraseBook.languageOf(it) == null }
+}
+
+/**
  * « Phrases utiles » on the page of a step abroad (récit 112, règle 44): a large tile high on the page,
  * the first phrases with their speaker, and « Les 10 phrases » for the language of that country.
- * Nothing in France, nor while the phone has not placed the step.
+ * Nothing in France, nor while the phone has not placed the step; one line in a country without a table.
  */
 @Composable
 fun StepPhrasesTile(container: AppContainer?, step: TripStep, onOpen: ((country: String) -> Unit)?) {
     val steps = remember(step.id, step.lat, step.lng) { listOf(step) }
-    val shown = stepPhrases(rememberAbroadCountries(container, steps).firstOrNull()) ?: return
+    val country = rememberAbroadCountries(container, steps).firstOrNull()
+    val shown = stepPhrases(country)
+    if (shown == null) {
+        if (stepWithoutPhrases(country) != null) {
+            TripTile(Icons.Outlined.QuestionAnswer, stringResource(R.string.phrases_title)) {
+                Text(stringResource(R.string.phrases_not_yet), fontSize = FamSize.Text)
+            }
+        }
+        return
+    }
     val speaker = rememberSpeaker()
     TripTile(Icons.Outlined.QuestionAnswer, stringResource(R.string.phrases_step_title, shown.language.frenchName)) {
         shown.phrases.forEach { phrase -> PhraseRow(phrase, shown.language, speaker) }
