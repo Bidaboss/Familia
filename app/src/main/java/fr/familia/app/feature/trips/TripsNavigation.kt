@@ -226,7 +226,7 @@ fun NavGraphBuilder.tripsGraph(
         }
     }
     // Les comptes d'un voyage ou d'un événement sont retirés (01/12/2026) : la famille passe par Tricount.
-    // Les dépenses déjà saisies restent dans la base ; leurs écrans (feature/expenses) sont retirés du code (21/12).
+    // Les dépenses déjà saisies restent dans la base ; leur code est retiré (21/12).
     composable<TripPhotosDestination> { entry ->
         val route = entry.toRoute<TripPhotosDestination>()
         val tripId = route.tripId

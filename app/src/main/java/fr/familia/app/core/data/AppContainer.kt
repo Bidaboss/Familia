@@ -167,7 +167,6 @@ interface AppContainer {
 
     /** Tracer ma journée (récit 151): my own trace of a day, private. Null in « Voir comme ». */
     val dayTraceRepository: DayTraceRepository? get() = null
-    val expenseRepository: ExpenseRepository?
     val recipeRepository: RecipeRepository?
     val capsuleRepository: CapsuleRepository?
     val goodNewsRepository: GoodNewsRepository?
@@ -335,9 +334,6 @@ class FirebaseAppContainer(
     override val tripWordRepository: TripWordRepository? by lazy { familyRoot?.let { FirestoreTripWordRepository(it) } }
     override val tripPlaceRepository: TripPlaceRepository? by lazy { familyRoot?.let { FirestoreTripPlaceRepository(it) } }
     override val travelPlaceRepository: TravelPlaceRepository? by lazy { familyRoot?.let { FirestoreTravelPlaceRepository(it) } }
-
-    /** The accounts of a trip (récit 16 bis). */
-    override val expenseRepository: ExpenseRepository? by lazy { familyRoot?.let { FirestoreExpenseRepository(it) } }
 
     /** The recipe book (récit 38). */
     override val recipeRepository: RecipeRepository? by lazy { familyRoot?.let { FirestoreRecipeRepository(it) } }

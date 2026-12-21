@@ -3666,18 +3666,13 @@ service cloud.firestore {
     }
 
     // --- Comptes (récit 16 bis) -------------------------------------------------------------------
-    // The accounts of a trip (PRD rév. 193), a common brick: a book belongs to a container (a trip
-    // today, an event of the planning since PRODUIT-57), at expenseBooks/{containerType}_{containerId}, out of
-    // trips/ so the deletion of a trip never takes them by surprise. Only the adult participants of
-    // the container see and change them: the readers of the trip and the children never do.
-    // Amounts are whole euro cents. The sums of a split are checked by the app, which rules cannot
-    // add up; the history of each expense is written by the server alone.
+    // The accounts of a trip or of an event left the app on 01/12/2026 (the family uses Tricount). What
+    // was written stays at expenseBooks/{containerType}_{containerId}, read only (VOY-3, 21/12): the
+    // adult participants of the container still read it, the readers of the trip and the children never
+    // did, and nobody writes. The server removes a book with its container.
 
-
-    // An event (PRODUIT-57): those who said « Je viens », and its author. « Peut-être » does not
-    // share costs with the others.
-
-    // Who takes part in a container: the participants of a trip, those who come to an event.
+    // Who takes part in a container: the participants of a trip; those who said « Je viens » to an
+    // event, and its author.
     function takesPart(containerType, containerId, memberId) {
       return (containerType == 'trip' && memberId in tripOf(containerId).participantIds)
         || (containerType == 'event' && ((exists(eventPath(containerId)) && get(eventPath(containerId)).data.authorId == memberId)
@@ -3685,116 +3680,25 @@ service cloud.firestore {
             && fdoc('events/' + containerId + '/rsvps/' + memberId).status == 'yes')));
     }
 
-    // The creator of a book: the creator of the trip, the author of the event.
-
-    function canUseAccounts(containerType, containerId) {
+    function canReadBook(book) {
       return isMember()
         && me().profile == 'adult'
-        && containerType in ['trip', 'event']
-        && takesPart(containerType, containerId, myMemberId());
+        && takesPart(book.containerType, book.containerId, myMemberId());
     }
 
-    function bookOf(bookId) {
-      return fdoc('expenseBooks/' + bookId);
-    }
-
-    function canUseBook(book) {
-      return canUseAccounts(book.containerType, book.containerId);
-    }
-
-    function isValidBook(b, bookId) {
-      return only(b, ['containerType', 'containerId', 'creatorId', 'shares', 'memberShares', 'closed', 'createdAt', 'updatedAt'])
-        && b.containerType in ['trip', 'event']
-        && b.containerId is string
-        && bookId == b.containerType + '_' + b.containerId
-        && b.shares.size() >= 1 && b.shares.size() <= 13
-        // The shares of each person, optional: a book opened before has none.
-        && (!('memberShares' in b) || b.memberShares.size() <= 40)
-        && b.updatedAt == request.time;
-    }
-
-    // Any adult participant opens the book; the creator of the trip keeps the right to correct
-    // everything, to change the shares of each household and to close the accounts.
     match /{f=**}/expenseBooks/{bookId} {
-      allow read: if isMember() && (resource == null || canUseBook(resource.data));
-      allow create: if canUseAccounts(nd().containerType, nd().containerId)
-        && isValidBook(nd(), bookId)
-        && nd().creatorId == (nd().containerType == 'trip' ? tripOf(nd().containerId).creatorId : get(eventPath(nd().containerId)).data.authorId)
-        && nd().closed == false
-        && isNow('createdAt');
-      allow update: if canUseBook(resource.data)
-        && (wasByMe('creatorId') || isOwner())
-        && isValidBook(nd(), bookId)
-        && changedOnly(['shares', 'memberShares', 'closed', 'updatedAt'])
-        && (resource.data.closed == false
-          || changedOnly(['closed', 'updatedAt']));
+      allow read: if isMember() && (resource == null || canReadBook(resource.data));
     }
 
-    function isValidExpense(e, book) {
-      return hasExactly(e, ['title', 'amountCents', 'date', 'payerId', 'payerHouseholdId', 'category', 'mode',
-          'householdIds', 'amounts', 'currency', 'originalCents', 'rate', 'authorId', 'authorName', 'createdAt', 'updatedAt'])
-        && e.title.size() >= 1 && e.title.size() <= 80
-        && e.amountCents > 0 && e.amountCents <= 10000000
-        && isDay(e.date)
-        && takesPart(book.containerType, book.containerId, e.payerId)
-        && mdoc(e.payerId).householdId == e.payerHouseholdId
-        && e.category in ['lodging', 'transport', 'groceries', 'restaurant', 'activity', 'other']
-        && e.mode in ['shares', 'equal', 'amounts']
-        && e.householdIds is list && e.householdIds.size() >= 1 && e.householdIds.size() <= 13
-        && book.shares.keys().hasAll(e.householdIds)
-        && e.amounts is map
-        && (e.mode == 'amounts' ? only(e.amounts, e.householdIds) : e.amounts.size() == 0)
-        && e.originalCents > 0
-        && e.rate > 0
-        && (e.currency != 'EUR' || (e.rate == 1 && e.originalCents == e.amountCents))
-        && e.updatedAt == request.time;
-    }
-
-    // Each adult participant adds expenses, and changes or deletes their own; the creator of the
-    // trip corrects any of them. Nothing changes once the accounts are closed.
+    // The expenses, their history and the reimbursements.
     match /{f=**}/expenseBooks/{bookId}/expenses/{expenseId} {
-      allow read: if canUseBook(bookOf(bookId));
-      allow create: if canUseBook(bookOf(bookId))
-        && bookOf(bookId).closed == false
-        && isValidExpense(nd(), bookOf(bookId))
-        && byMe('authorId')
-        && myName('authorName')
-        && isNow('createdAt');
-      allow update: if canUseBook(bookOf(bookId))
-        && bookOf(bookId).closed == false
-        && (wasByMe('authorId') || bookOf(bookId).creatorId == myMemberId())
-        && isValidExpense(nd(), bookOf(bookId))
-        && same('authorId')
-        && same('authorName')
-        && same('createdAt');
-      allow delete: if canUseBook(bookOf(bookId))
-        && bookOf(bookId).closed == false
-        && (wasByMe('authorId') || bookOf(bookId).creatorId == myMemberId());
+      allow read: if canReadBook(fdoc('expenseBooks/' + bookId));
     }
-
-    // The history of an expense, written by the server on each change.
     match /{f=**}/expenseBooks/{bookId}/expenses/{expenseId}/history/{entryId} {
-      allow read: if canUseBook(bookOf(bookId));
+      allow read: if canReadBook(fdoc('expenseBooks/' + bookId));
     }
-
-    // « C'est remboursé », ticked by an adult of the household that received the money. It can be
-    // taken back by who ticked it, until the accounts are closed. No reminder is ever sent.
     match /{f=**}/expenseBooks/{bookId}/settlements/{settlementId} {
-      allow read: if canUseBook(bookOf(bookId));
-      allow create: if canUseBook(bookOf(bookId))
-        && bookOf(bookId).closed == false
-        && exactKeys(['fromHouseholdId', 'toHouseholdId', 'amountCents', 'confirmedBy', 'confirmedByName', 'createdAt'])
-        && byMe('confirmedBy')
-        && myName('confirmedByName')
-        && nd().toHouseholdId == me().householdId
-        && nd().fromHouseholdId != nd().toHouseholdId
-        && bookOf(bookId).shares.keys().hasAll([nd().fromHouseholdId, nd().toHouseholdId])
-        && nd().amountCents > 0
-        && nd().amountCents <= 10000000
-        && isNow('createdAt');
-      allow delete: if canUseBook(bookOf(bookId))
-        && bookOf(bookId).closed == false
-        && wasByMe('confirmedBy');
+      allow read: if canReadBook(fdoc('expenseBooks/' + bookId));
     }
 
     // --- Arbre généalogique (PRD, récit 40) ------------------------------------------------------

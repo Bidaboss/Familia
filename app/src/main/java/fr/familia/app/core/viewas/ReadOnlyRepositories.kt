@@ -29,7 +29,6 @@ import fr.familia.app.core.data.CapsuleRepository
 import fr.familia.app.core.data.CommentPage
 import fr.familia.app.core.data.EventCommentRepository
 import fr.familia.app.core.data.EventRepository
-import fr.familia.app.core.data.ExpenseRepository
 import fr.familia.app.core.data.FamilyData
 import fr.familia.app.core.data.FeedbackRepository
 import fr.familia.app.core.data.ExportRepository
@@ -60,11 +59,6 @@ import fr.familia.app.core.model.CapsuleLeftover
 import fr.familia.app.core.model.DayUsage
 import fr.familia.app.core.model.Event
 import fr.familia.app.core.model.MemberCard
-import fr.familia.app.core.model.Expense
-import fr.familia.app.core.model.ExpenseBook
-import fr.familia.app.core.model.ExpenseContainer
-import fr.familia.app.core.model.ExpenseHistoryEntry
-import fr.familia.app.core.model.ExpenseSettlement
 import fr.familia.app.core.model.Family
 import fr.familia.app.core.model.NotificationFamily
 import fr.familia.app.core.model.NotificationPrefs
@@ -99,7 +93,6 @@ import fr.familia.app.core.model.Rsvp
 import fr.familia.app.core.model.RsvpStatus
 import fr.familia.app.core.model.Souvenir
 import fr.familia.app.core.model.SouvenirCounters
-import fr.familia.app.core.model.Transfer
 import fr.familia.app.core.model.Trip
 import fr.familia.app.core.model.TripItem
 import fr.familia.app.core.model.TripStep
@@ -536,21 +529,6 @@ class ReadOnlyNotificationRepository(private val inner: NotificationRepository, 
     override suspend fun setFamilies(memberId: String, families: Map<NotificationFamily, Boolean>) = guard.refuse()
     override suspend fun setQuietHours(memberId: String, enabled: Boolean) = guard.refuse()
     override suspend fun setDailyPosts(memberId: String, daily: Boolean) = guard.refuse()
-}
-
-class ReadOnlyExpenseRepository(private val inner: ExpenseRepository, private val guard: ViewAsGuard) : ExpenseRepository {
-    override fun observeBook(container: ExpenseContainer): Flow<ExpenseBook?> = inner.observeBook(container)
-    override suspend fun openBook(container: ExpenseContainer, creatorId: String, shares: Map<String, Double>, memberShares: Map<String, Double>) = guard.refuse()
-    override suspend fun setShares(bookId: String, shares: Map<String, Double>, memberShares: Map<String, Double>) = guard.refuse()
-    override fun observeExpenses(bookId: String): Flow<List<Expense>> = inner.observeExpenses(bookId)
-    override fun observeSettlements(bookId: String): Flow<List<ExpenseSettlement>> = inner.observeSettlements(bookId)
-    override fun newExpenseId(bookId: String): String = inner.newExpenseId(bookId)
-    override fun observeHistory(bookId: String, expenseId: String): Flow<List<ExpenseHistoryEntry>> = inner.observeHistory(bookId, expenseId)
-    override suspend fun saveExpense(bookId: String, expense: Expense, me: Member, isNew: Boolean) = guard.refuse()
-    override suspend fun deleteExpense(bookId: String, expenseId: String) = guard.refuse()
-    override suspend fun setClosed(bookId: String, closed: Boolean) = guard.refuse()
-    override suspend fun settle(bookId: String, transfer: Transfer, me: Member) = guard.refuse()
-    override suspend fun unsettle(bookId: String, settlementId: String) = guard.refuse()
 }
 
 /**
