@@ -6,8 +6,11 @@ import java.time.LocalTime
 /** How often a series comes back (PRD, récit 54). */
 enum class RepeatFreq { Weekly, Monthly, Yearly }
 
-/** « Le 12 de chaque mois » or « le 2e dimanche de chaque mois ». */
-enum class MonthlyBy { Date, Weekday }
+/**
+ * « Le 12 de chaque mois », « le 2e dimanche de chaque mois », or « le dernier jour du mois » for a
+ * start on a 29, 30 or 31 (audit 21/12, F14).
+ */
+enum class MonthlyBy { Date, Weekday, Last }
 
 /**
  * The rule of a series, as the security rules check it: [interval] 2 only for every 2 weeks,
@@ -35,7 +38,11 @@ data class SeriesRule(
                 RepeatFreq.Weekly -> start.plusWeeks(k.toLong() * interval)
                 RepeatFreq.Monthly -> {
                     val month = start.withDayOfMonth(1).plusMonths(k.toLong())
-                    if (monthlyBy == MonthlyBy.Weekday) nthWeekday(month, start, nth) else dayIn(month, start.dayOfMonth)
+                    when (monthlyBy) {
+                        MonthlyBy.Weekday -> nthWeekday(month, start, nth)
+                        MonthlyBy.Last -> month.withDayOfMonth(minOf(start.dayOfMonth, month.lengthOfMonth()))
+                        else -> dayIn(month, start.dayOfMonth)
+                    }
                 }
                 RepeatFreq.Yearly -> dayIn(start.withDayOfMonth(1).plusYears(k.toLong()), start.dayOfMonth)
             }
@@ -89,8 +96,11 @@ data class EventSeries(
     }
 }
 
-/** What the form offers under « Se répète ». */
-enum class RepeatChoice { None, Weekly, Biweekly, MonthlyDate, MonthlyWeekday, Yearly }
+/** What the form offers under « Se répète ». [MonthlyLast] only when [offersLastDay]. */
+enum class RepeatChoice { None, Weekly, Biweekly, MonthlyDate, MonthlyWeekday, MonthlyLast, Yearly }
+
+/** « Le dernier jour du mois » makes sense from a 29, 30 or 31, the days some months lack. */
+fun offersLastDay(start: LocalDate): Boolean = start.dayOfMonth >= 29
 
 /** How a series ends. */
 sealed interface RepeatEnd {
@@ -109,6 +119,8 @@ fun ruleFor(choice: RepeatChoice, end: RepeatEnd, start: LocalDate): SeriesRule?
         RepeatChoice.Biweekly -> SeriesRule(RepeatFreq.Weekly, 2, null, start, until, count)
         RepeatChoice.MonthlyDate -> SeriesRule(RepeatFreq.Monthly, 1, MonthlyBy.Date, start, until, count)
         RepeatChoice.MonthlyWeekday -> SeriesRule(RepeatFreq.Monthly, 1, MonthlyBy.Weekday, start, until, count)
+        RepeatChoice.MonthlyLast ->
+            SeriesRule(RepeatFreq.Monthly, 1, if (offersLastDay(start)) MonthlyBy.Last else MonthlyBy.Date, start, until, count)
         RepeatChoice.Yearly -> SeriesRule(RepeatFreq.Yearly, 1, null, start, until, count)
     }
 }
@@ -117,7 +129,11 @@ fun ruleFor(choice: RepeatChoice, end: RepeatEnd, start: LocalDate): SeriesRule?
 fun choiceOf(rule: SeriesRule): Pair<RepeatChoice, RepeatEnd> {
     val choice = when (rule.freq) {
         RepeatFreq.Weekly -> if (rule.interval == 2) RepeatChoice.Biweekly else RepeatChoice.Weekly
-        RepeatFreq.Monthly -> if (rule.monthlyBy == MonthlyBy.Weekday) RepeatChoice.MonthlyWeekday else RepeatChoice.MonthlyDate
+        RepeatFreq.Monthly -> when (rule.monthlyBy) {
+            MonthlyBy.Weekday -> RepeatChoice.MonthlyWeekday
+            MonthlyBy.Last -> RepeatChoice.MonthlyLast
+            else -> RepeatChoice.MonthlyDate
+        }
         RepeatFreq.Yearly -> RepeatChoice.Yearly
     }
     val end = rule.until?.let { RepeatEnd.OnDay(it) } ?: rule.count?.let { RepeatEnd.After(it) } ?: RepeatEnd.Never

@@ -18,7 +18,8 @@ export const SERIES_DAYS_AHEAD = 365;
 export interface SeriesRule {
   freq: 'weekly' | 'monthly' | 'yearly';
   interval: number;
-  monthlyBy: 'date' | 'weekday' | null;
+  /** 'last': « le dernier jour du mois », for a start on a 29, 30 or 31 (audit 21/12, F14). */
+  monthlyBy: 'date' | 'weekday' | 'last' | null;
   start: string;
   until: string | null;
   count: number | null;
@@ -56,7 +57,8 @@ function nthWeekday(y: number, m: number, weekday: number, n: number): Date | nu
 
 /**
  * The days of [rule] in order, from its start, as RFC 5545 counts them: a 31 or a 29 February only
- * where it exists, a 5th Sunday only in the months that have one. [count] counts them all, even
+ * where it exists, a 5th Sunday only in the months that have one. « Le dernier jour du mois »
+ * ('last') takes the last day of a shorter month instead. [count] counts them all, even
  * those taken out ([exdates] only hides them). Stops after [to].
  */
 export function ruleDays(rule: SeriesRule, to: string): string[] {
@@ -75,7 +77,9 @@ export function ruleDays(rule: SeriesRule, to: string): string[] {
     } else if (rule.freq === 'monthly') {
       const y = y0 + Math.floor((m0 + k) / 12);
       const m = (m0 + k) % 12;
-      next = rule.monthlyBy === 'weekday' ? nthWeekday(y, m, weekday, nth) : (d0 <= daysIn(y, m) ? new Date(Date.UTC(y, m, d0)) : null);
+      if (rule.monthlyBy === 'weekday') next = nthWeekday(y, m, weekday, nth);
+      else if (rule.monthlyBy === 'last') next = new Date(Date.UTC(y, m, Math.min(d0, daysIn(y, m))));
+      else next = d0 <= daysIn(y, m) ? new Date(Date.UTC(y, m, d0)) : null;
     } else {
       const y = y0 + k;
       next = d0 <= daysIn(y, m0) ? new Date(Date.UTC(y, m0, d0)) : null;

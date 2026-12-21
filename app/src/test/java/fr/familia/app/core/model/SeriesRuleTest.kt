@@ -24,6 +24,19 @@ class SeriesRuleTest {
     }
 
     @Test
+    fun `the last day of each month from a 31 (audit 21-12, F14)`() {
+        val rule = SeriesRule(RepeatFreq.Monthly, 1, MonthlyBy.Last, d("2027-01-31"))
+        assertEquals(listOf("2027-01-31", "2027-02-28", "2027-03-31", "2027-04-30"), days(rule, "2027-04-30"))
+    }
+
+    @Test
+    fun `the last day choice only from a 29, 30 or 31`() {
+        assertEquals(false, offersLastDay(d("2027-01-28")))
+        assertEquals(true, offersLastDay(d("2027-01-29")))
+        assertEquals(RepeatChoice.MonthlyLast, choiceOf(ruleFor(RepeatChoice.MonthlyLast, RepeatEnd.Never, d("2027-01-31"))!!).first)
+    }
+
+    @Test
     fun `a 5th Sunday only in the months that have one`() {
         val rule = SeriesRule(RepeatFreq.Monthly, 1, MonthlyBy.Weekday, d("2027-01-31"))
         assertEquals(listOf("2027-01-31", "2027-05-30"), days(rule, "2027-06-30"))

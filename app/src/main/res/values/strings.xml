@@ -4062,6 +4062,8 @@
     <string name="event_repeat_monthly_weekday">Chaque mois, le %1$s %2$s</string>
     <string name="event_repeat_first">1er</string>
     <string name="event_repeat_nth">%1$de</string>
+    <string name="event_repeat_monthly_last">Chaque mois, le dernier jour</string>
+    <string name="event_repeat_skips_short">Les mois sans %1$d sont sautés. « Autre… » propose le dernier jour du mois.</string>
     <string name="event_repeat_yearly">Chaque année, le %1$s</string>
     <string name="event_repeat_date_first">Choisis d’abord le premier jour.</string>
     <string name="event_repeat_each_own">Chaque fois a ses propres réponses, son « Qui apporte quoi », son covoiturage et ses commentaires.</string>
