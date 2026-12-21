@@ -73,10 +73,8 @@ sealed interface UpdateStep {
 }
 
 /**
- * « Mettre à jour » without leaving the app: downloads the APK from Firebase Storage (CADRAGE-1, or
- * the Drive file for a version published before), checks its size and SHA-256, then hands it to
- * Android's installer. After a failure, « Réessayer ». Only without any APK details in config/app
- * does it still open the Drive folder.
+ * « Mettre à jour » without leaving the app: downloads the APK from Firebase Storage (CADRAGE-1),
+ * checks its size and SHA-256, then hands it to Android's installer. After a failure, « Réessayer ».
  */
 @Stable
 class InAppUpdater internal constructor(
@@ -117,11 +115,7 @@ class InAppUpdater internal constructor(
         }
         inBackground = false
         silent = false
-        val apk = update.apk
-        if (apk == null) {
-            openDownload(context, update.downloadUrl)
-            return
-        }
+        val apk = update.apk ?: return
         if (!ApkInstaller.canInstall(context)) {
             step = UpdateStep.AskPermission(update)
             return
@@ -158,7 +152,7 @@ class InAppUpdater internal constructor(
         scope.launch {
             val file = SilentUpdate.fileFor(context, update.versionCode)
             try {
-                val url = apk.storagePath?.let { storageUrl(it) } ?: apk.driveUrl ?: throw ApkDownloadException("No source")
+                val url = storageUrl(apk.storagePath)
                 withContext(Dispatchers.IO) {
                     var shown = -1
                     downloadApk(url, apk, file) { progress ->

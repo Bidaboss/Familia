@@ -60,7 +60,7 @@ Toujours dans cet ordre : **d'abord Firebase, puis l'APK**. Une nouvelle version
 4. Touche le bouton **Run workflow**, laisse la branche `main`, puis touche le bouton vert **Run workflow**.
 5. Attends la coche verte, environ 5 à 10 minutes (rafraîchis la page). Si c'est une croix rouge, voir « Taille des règles Firestore » plus bas ; relancer 15 minutes plus tard suffit souvent.
 6. Reviens dans **Actions**, choisis **APK de publication**, puis **Run workflow** sur `main`, et le bouton vert. Laisse la case **« Mise à jour obligatoire »** décochée : elle ne sert que si l'ancienne version ne peut vraiment plus marcher (on te le dira). Cochée, ceux qui n'ont pas mis à jour voient un écran qui leur demande de le faire avant tout.
-7. Attends la coche verte, environ 8 minutes. Le nouvel APK est sur le Drive et chacun voit « Nouvelle version disponible » en ouvrant l'appli.
+7. Attends la coche verte, environ 8 minutes. Le nouvel APK est dans le stockage Firebase et chacun voit « Nouvelle version disponible » en ouvrant l'appli.
 
 - Si la PR n'a touché que l'appli (rien sous `firebase/`), tu peux sauter les étapes 3 à 5. Si elle n'a touché que `firebase/`, tu peux sauter les étapes 6 et 7. Dans le doute, lance les deux : « Publier Firebase » sans changement ne casse rien, et « APK de publication » refuse poliment s'il n'y a rien de nouveau.
 - Exception rare : une PR qui dit **[apk-d-abord]** demande l'ordre inverse (l'APK d'abord, puis Firebase), parce qu'une règle nouvelle bloquerait l'ancienne version de l'appli.

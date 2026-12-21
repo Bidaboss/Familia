@@ -159,8 +159,8 @@ jobs:
       FAMILIA_TEST_KEYSTORE_PASSWORD: ${{ secrets.FAMILIA_TEST_KEYSTORE_PASSWORD }}
       FAMILIA_TEST_KEY_ALIAS: ${{ secrets.FAMILIA_TEST_KEY_ALIAS }}
       FAMILIA_TEST_KEY_PASSWORD: ${{ secrets.FAMILIA_TEST_KEY_PASSWORD }}
-      # No FAMILIA_DOWNLOAD_URL here (audit 2.4): the test APKs are public artifacts, so they carry
-      # no install link. Only « APK de publication » builds it in.
+      # No -PfamiliaRelease here (audit 2.4): the test APKs are public artifacts, never the family's
+      # app. Only « APK de publication » builds it in.
     steps:
       - uses: actions/checkout@v4
 

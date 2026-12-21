@@ -747,16 +747,16 @@
     <string name="app_versions_line">Version %1$s · ouverte le %2$s</string>
     <string name="app_versions_unknown">Ancienne version, pas encore mise à jour</string>
     <string name="share_app_title">Partager Familia</string>
-    <string name="share_app_help">Envoie le lien d’installation à toute la famille, par WhatsApp ou SMS.</string>
+    <string name="share_app_help">Envoie le fichier de l’appli à toute la famille, par WhatsApp (le fichier est trop lourd pour un mail).</string>
     <string name="share_app_card_title">La famille a son appli</string>
     <string name="share_app_card_line">Agenda, cadeaux, voyages et souvenirs au même endroit</string>
     <string name="share_app_card_button">Installe Familia</string>
     <string name="share_app_chooser">Partager Familia avec</string>
     <string name="share_app_owner_unknown">l’admin de la famille</string>
-    <string name="share_app_message">Bonjour à tous ! On a maintenant Familia, l’appli rien que pour notre famille.\n\n1. Télécharge l’appli : %1$s\n2. Ouvre le fichier et accepte l’installation si ton téléphone le demande.\n3. Ouvre Familia et connecte-toi avec ton compte Google.\n\nSi ton adresse n’est pas inscrite, demande à %2$s.</string>
+    <string name="share_app_message">Bonjour à tous ! On a maintenant Familia, l’appli rien que pour notre famille.\n\n1. Touche le fichier Familia joint à ce message.\n2. Accepte l’installation si ton téléphone le demande.\n3. Ouvre Familia et connecte-toi avec ton compte Google.\n\nSi ton adresse n’est pas inscrite, demande à %1$s.</string>
     <string name="invite_send">Envoyer l’invitation</string>
     <string name="invite_chooser">Envoyer l’invitation avec</string>
-    <string name="invite_message">Bonjour %1$s ! Bienvenue dans Familia, l’appli de notre famille.\n\n1. Ouvre ce lien et touche le fichier Familia : %2$s\n2. Touche « Télécharger », puis « Installer ». Si le téléphone dit que l’installation est bloquée, touche « Paramètres », autorise cette source, puis reviens en arrière.\n3. Ouvre Familia et connecte-toi avec ton compte Google %3$s.</string>
+    <string name="invite_message">Bonjour %1$s ! Bienvenue dans Familia, l’appli de notre famille.\n\n1. Touche le fichier Familia joint à ce message, puis « Installer ». Si le téléphone dit que l’installation est bloquée, touche « Paramètres », autorise cette source, puis reviens en arrière.\n2. Ouvre Familia et connecte-toi avec ton compte Google %2$s.</string>
     <string name="member_leave_title">Quitter la fiche ?</string>
     <string name="member_leave_body">Les changements de cette fiche ne sont pas enregistrés.</string>
     <string name="member_leave_keep">Continuer la fiche</string>
@@ -849,7 +849,7 @@
     <string name="sign_in_not_a_member">Ce compte ne fait pas partie de la famille. Demande à l’admin de la famille de t’ajouter, ou essaie un autre compte.</string>
     <string name="sign_in_in_progress">Connexion en cours</string>
     <string name="sign_in_use_another_account">Essayer un autre compte</string>
-    <string name="sign_in_firebase_missing">Cette version de l’appli n’est pas encore prête. Installe la prochaine version depuis le Drive.</string>
+    <string name="sign_in_firebase_missing">Cette version de l’appli n’est pas encore prête. Demande la prochaine version à l’admin de la famille.</string>
     <string name="sign_in_error_no_account">Aucun compte Google sur ce téléphone. Ajoute ton compte dans les réglages d’Android, puis réessaie.</string>
     <string name="sign_in_error_network">Pas de réseau, ou il est trop lent. Rapproche-toi de la box ou passe en 4G, puis touche « Réessayer ».</string>
     <string name="sign_in_retry">Réessayer</string>
@@ -1006,7 +1006,7 @@
     <string name="help_topic_reserve_title">Réserver un cadeau</string>
     <string name="help_topic_reserve_body">• Sur la liste d’un autre, touche « Je le prends »\n• Les autres voient qu’elle est prise : personne n’achète deux fois\n• La personne fêtée ne voit jamais les réservations\n• Si elle change ou retire l’idée, tu es prévenu</string>
     <string name="help_topic_updates_title">Mettre à jour l’appli</string>
-    <string name="help_topic_updates_body">• Familia cherche une nouvelle version à chaque retour dans l’appli\n• Elle propose de l’installer depuis le dossier Drive\n• À la main : ta photo en haut à droite, puis « Vérifier les mises à jour »</string>
+    <string name="help_topic_updates_body">• Familia cherche une nouvelle version à chaque retour dans l’appli\n• Elle la télécharge et l’installe elle-même, sans quitter l’appli\n• À la main : ta photo en haut à droite, puis « Vérifier les mises à jour »</string>
     <string name="help_topic_invite_title">Réservé à l’admin principal : inviter un membre</string>
     <string name="help_topic_invite_body">• Onglet Famille, « Gérer », puis « Ajouter un membre »\n• L’adresse Google peut attendre : ajoute-la quand tu veux l’inviter\n• Envoie-lui l’invitation par WhatsApp ou SMS</string>
     <string name="help_topic_export_title">Réservé à l’admin principal : sauvegarder les données</string>

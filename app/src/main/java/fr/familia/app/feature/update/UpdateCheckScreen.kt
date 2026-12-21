@@ -52,7 +52,7 @@ fun UpdateCheckScreen(
     state: UpdateCheckUiState,
     installedVersion: String,
     onCheck: () -> Unit,
-    onUpdate: (url: String) -> Unit,
+    onUpdate: () -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -62,7 +62,7 @@ fun UpdateCheckScreen(
         modifier = modifier,
         bottomBar = {
             if (state is UpdateCheckUiState.Available) {
-                StickyActionBar(stringResource(R.string.update_action), onClick = { onUpdate(state.update.downloadUrl) })
+                StickyActionBar(stringResource(R.string.update_action), onClick = onUpdate)
             }
         },
     ) { padding ->
@@ -119,7 +119,7 @@ private fun UpdateCheckScreenPreview() {
     FamiliaTheme {
         Surface {
             UpdateCheckScreen(
-                UpdateCheckUiState.Available(AppUpdate("0.2.0", "https://example.com")),
+                UpdateCheckUiState.Available(AppUpdate("0.2.0")),
                 installedVersion = "0.1.0",
                 onCheck = {},
                 onUpdate = {},

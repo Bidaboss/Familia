@@ -67,7 +67,6 @@ import fr.familia.app.feature.update.LocalUpdateOffer
 import fr.familia.app.feature.update.updateChanges
 import fr.familia.app.feature.update.updateRequired
 import fr.familia.app.feature.update.UpdateRequiredScreen
-import fr.familia.app.feature.update.openDownload
 import fr.familia.app.feature.update.UpdateReadyBanner
 import fr.familia.app.feature.update.UpdateStep
 import fr.familia.app.feature.update.UpdatePreferences
@@ -395,7 +394,7 @@ fun FamiliaApp(
             ?: flowOf(null)
     }
     val appConfig by configs.collectAsStateWithLifecycle(initialValue = null)
-    val update = appConfig?.let { availableUpdate(it, BuildConfig.VERSION_CODE, BuildConfig.DOWNLOAD_URL) }
+    val update = appConfig?.let { availableUpdate(it, BuildConfig.VERSION_CODE, BuildConfig.FAMILY_RELEASE) }
     val updater = rememberInAppUpdater()
     // Mise à jour silencieuse (CADRAGE-1, 20/12): Android 12+, permission given, on Wi-Fi (mobile data
     // after 3 days without Wi-Fi). The APK
@@ -436,7 +435,7 @@ fun FamiliaApp(
         UpdateRequiredScreen(
             installedVersionName = BuildConfig.VERSION_NAME,
             minVersionName = required?.minVersionName?.takeIf { it.isNotBlank() } ?: required?.minVersionCode.toString(),
-            onUpdate = { update?.let(updater::start) ?: openDownload(context, BuildConfig.DOWNLOAD_URL) },
+            onUpdate = { update?.let(updater::start) },
         )
         return
     }
@@ -584,7 +583,7 @@ fun FamiliaApp(
     // launch, in every family of the member (lead test, 20/12). A test APK never does, it is not the
     // family's app.
     LaunchedEffect(container, currentMember.id) {
-        if (BuildConfig.DOWNLOAD_URL.isBlank()) return@LaunchedEffect
+        if (!BuildConfig.FAMILY_RELEASE) return@LaunchedEffect
         val versions = container?.appVersionRepository ?: return@LaunchedEffect
         val elsewhere = otherFamiliesOf(container, currentMember)?.second.orEmpty()
             .mapNotNull { other -> other.container.appVersionRepository?.let { VersionTarget(it, other.meId) } }
