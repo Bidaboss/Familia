@@ -533,14 +533,14 @@ export async function voteTaleEnd(db: Firestore, send: Sender, caller: TaleCalle
   return answer;
 }
 
+/** What a « mine » keeps of the ends and the vote, never kept once the story shows (F1). */
+const VOICE_FIELDS = ['end', 'endKey', 'vote', 'kids'] as const;
+
 /**
  * The whole story shows: its sentences with their authors go on the tile, closed by the end the
  * family chose and followed by the others, then the single notice « L'histoire sans fin est prête ».
  * A story of a single sentence goes away without a word. Returns true when it was revealed now.
  */
-/** What a « mine » keeps of the ends and the vote, never kept once the story shows (F1). */
-const VOICE_FIELDS = ['end', 'endKey', 'vote', 'kids'] as const;
-
 export async function revealTale(db: Firestore, send: Sender, taleId: string, now: Date): Promise<boolean> {
   const ref = db.collection(TALES).doc(taleId);
   const secretRef = db.collection(TALE_LINES).doc(taleId);

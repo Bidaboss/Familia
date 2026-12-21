@@ -1693,7 +1693,7 @@ Module `tales`. La famille écrit une histoire une phrase à la fois ; chacun ne
 - Remise dans la gazette (158 bis, une fois) : `souvenirAt`, `souvenirById`, `souvenirByName`. La gazette lit les histoires remises depuis sa fenêtre (`souvenirAt >= since`, tuile verte X, même fil `tale:{id}`) ; le menu de Tout Familia lit les 60 dernières histoires.
 
 ### `tales/{taleId}/mine/{memberId}` (lecture : ce membre seul ; écriture : serveur seul)
-`{ started?, lastAt?, skipped?, skippedEnd?, skippedVote?, end?, endKey?, vote?, kids? }` : « Tu l'as lancée », la place de sa dernière phrase, « Pas cette fois » de Ma journée pour chaque temps (écrire la suite, la fin, voter), « Ta fin » et sa clé, « Ton vote » (la clé d'une fin de `ends`), et pour chaque enfant sans appli dont il écrit les fins : `kids.{childId} = { end?, endKey?, vote? }` (écrit chez chacun de ses parents). L'attente se calcule sur le téléphone : il manque `2` phrases si `lastAt == count`, `1` si `lastAt == count - 1`, sinon on peut écrire.
+`{ started?, lastAt?, skipped?, skippedEnd?, skippedVote?, end?, endKey?, vote?, kids? }` : « Tu l'as lancée », la place de sa dernière phrase, « Pas cette fois » de Ma journée pour chaque temps (écrire la suite, la fin, voter), « Ta fin » et sa clé, « Ton vote » (la clé d'une fin de `ends`), et pour chaque enfant sans appli dont il écrit les fins : `kids.{childId} = { end?, endKey?, vote? }` (écrit chez chacun de ses parents). À la révélation, `end`, `endKey`, `vote` et `kids` sont effacés de toutes les fiches (audit sécurité F1). L'attente se calcule sur le téléphone : il manque `2` phrases si `lastAt == count`, `1` si `lastAt == count - 1`, sinon on peut écrire.
 
 ### `taleLines/{taleId}` (lu par personne)
 `{ starterId, lines: [{ text, authorId, byId? }] }` : les phrases cachées.
@@ -1725,7 +1725,7 @@ Module `calendarFeed`, éteint par défaut. Interrupteur éteint : seul l'admin 
 
 `token` (texte, 43 caractères `A-Z a-z 0-9 _ -`, 32 octets tirés au hasard par l'appli), `updatedAt` (heure du serveur). Seul ce membre, adulte, le lit et l'écrit ; un enfant n'en a pas. L'admin principal peut le supprimer, ce qui coupe le lien. Écrire un nouveau `token` coupe l'ancien lien. Le document part avec le membre (`onMemberDeleted`).
 
-La fonction HTTP `calendarFeed` (europe-west1, GET `?t=<token>`) cherche le document dont le `token` est celui-là, vérifie que le membre existe encore et qu'il est adulte, puis sert les événements du planning qui le concernent, comme sur son Accueil (`concerns` de `logic.ts`), d'un mois avant à un an après aujourd'hui, en `text/calendar`. Jamais une occasion de cadeau ni une réservation. Lien inconnu : 404.
+La fonction HTTP `calendarFeed` (europe-west1, GET `?t=<token>`) cherche le document dont le `token` est celui-là, à la racine puis dans chaque `families/{fid}/calendarFeeds` (le flux ne contient alors que les événements de cette famille), vérifie que le membre existe encore et qu'il est adulte, puis sert les événements du planning qui le concernent, comme sur son Accueil (`concerns` de `logic.ts`), d'un mois avant à un an après aujourd'hui, en `text/calendar`. Jamais une occasion de cadeau ni une réservation. Lien inconnu : 404.
 
 ## On y va ensemble (PRD, récit 52)
 

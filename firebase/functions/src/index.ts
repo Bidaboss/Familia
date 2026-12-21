@@ -106,12 +106,12 @@ async function grow(what: string, work: () => Promise<unknown>): Promise<void> {
   }
 }
 
-// A family of 13: one instance is plenty, and caps the cost if something loops.
 // AUDIT-1 (21/12): « gcf_gen1 » gives each function the processor of the first generation, 1/6 of a
-// processor for 256 Mo, instead of a whole one. Publishing stays under Google's cap of processors
-// per region, and the free share lasts longer. One request at a time per instance (Google's rule
-// below one processor): events that wait are delivered again by Google.
-setGlobalOptions({ region: 'europe-west1', maxInstances: 1, cpu: 'gcf_gen1' });
+// processor for 256 Mo, instead of a whole one: publishing stays under Google's cap of processors
+// per region. Below one processor an instance serves one event at a time, and Google refuses (429)
+// what waits more than about 10 s: three instances take a burst (an album of photos), and still cap
+// the cost if something loops, at half a processor a function instead of a whole one before.
+setGlobalOptions({ region: 'europe-west1', maxInstances: 3, cpu: 'gcf_gen1' });
 
 // Avalanche du 21: no phone rings more than 3 times an hour, the rest goes out grouped (prefs.ts).
 capBursts();
