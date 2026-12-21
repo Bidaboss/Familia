@@ -48,10 +48,12 @@ import fr.familia.app.feature.trips.TripPage
 import fr.familia.app.R
 import fr.familia.app.core.data.AppContainer
 import fr.familia.app.core.money.RatesTable
+import fr.familia.app.core.place.PlaceArticle
 import fr.familia.app.feature.trips.money.number
 import fr.familia.app.feature.trips.money.stepCurrency
 import fr.familia.app.feature.trips.phrases.PhraseBook
 import fr.familia.app.feature.trips.phrases.PhraseRow
+import fr.familia.app.feature.trips.phrases.Speaker
 import fr.familia.app.feature.trips.phrases.rememberAbroadCountriesOrNull
 import fr.familia.app.feature.trips.phrases.rememberSpeaker
 import fr.familia.app.feature.trips.phrases.stepPhrases
@@ -175,28 +177,39 @@ private fun AboutPlace(container: AppContainer?, row: TimelineRow.Destination, l
         SkeletonList(count = 3)
         return
     }
-    val country = countries.firstOrNull()
+    var rates by remember { mutableStateOf<RatesTable?>(null) }
+    LaunchedEffect(container) { rates = container?.exchangeRates?.latest() }
+    var anecdote by remember(step.place) { mutableStateOf<PlaceArticle?>(null) }
+    LaunchedEffect(step.place, container) { anecdote = container?.placeAnecdotes?.about(step.place) }
+    AboutPlaceCards(step.id, name, countries.firstOrNull(), rates, anecdote, rememberSpeaker(), links)
+}
+
+/** Stateless: the cards of the destination [name], in [country] (null in France or when it is not known). */
+@Composable
+internal fun AboutPlaceCards(
+    stepId: String,
+    name: String,
+    country: String?,
+    rates: RatesTable?,
+    known: PlaceArticle?,
+    speaker: Speaker?,
+    links: AboutPlacesLinks,
+) {
     val safety = stepSafetyCountry(country)
     val phrases = stepPhrases(country)
     // Abroad without a table yet (VOY-1): the Langue card says so rather than vanishing.
     val noPhrases = phrases == null && stepWithoutPhrases(country) != null
     val currency = stepCurrency(country)
-    var rates by remember { mutableStateOf<RatesTable?>(null) }
-    LaunchedEffect(container) { rates = container?.exchangeRates?.latest() }
-    var anecdote by remember(step.place) { mutableStateOf<fr.familia.app.core.place.PlaceArticle?>(null) }
-    LaunchedEffect(step.place, container) { anecdote = container?.placeAnecdotes?.about(step.place) }
-    val speaker = rememberSpeaker()
 
     if (safety != null) {
         AboutCard("🚨 " + stringResource(R.string.about_places_emergency, frenchCountryName(safety))) {
             EmergencyButtons(safety)
         }
     }
-    val known = anecdote
     if (known != null || links.onAllAbout != null) {
         AboutCard("💡 " + stringResource(R.string.place_anecdote_title)) {
             if (known != null) Text(known.extract, fontSize = FamSize.Note, fontWeight = FontWeight.Bold, lineHeight = 20.sp)
-            links.onAllAbout?.let { open -> AboutLink(stringResource(R.string.destination_all_about, name)) { open(step.id) } }
+            links.onAllAbout?.let { open -> AboutLink(stringResource(R.string.destination_all_about, name)) { open(stepId) } }
         }
     }
     if (phrases != null) {
