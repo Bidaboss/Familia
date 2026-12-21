@@ -19,7 +19,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import fr.familia.app.R
@@ -173,19 +172,4 @@ internal fun previewGifts(): GiftsUiState.Success {
 @Composable
 private fun GiftsScreenPreview() {
     FamiliaTheme { Surface { GiftsScreen(previewGifts(), {}, {}) } }
-}
-
-/**
- * What the card of an « Envies » says: « 3 envies : Lego, vélo, livre… » once its ideas are read,
- * « Pas encore d'envie » when it holds none, and « Toute la famille la voit » while it loads.
- */
-@Composable
-internal fun wishesSubtitle(preview: WishPreview?, empty: Boolean, keptByMe: Boolean): String = when {
-    empty || preview?.count == 0 ->
-        stringResource(if (keptByMe) R.string.gifts_wishes_empty else R.string.gifts_wishes_none)
-    preview == null -> stringResource(R.string.gift_wishes_subtitle)
-    else -> {
-        val titles = preview.titles.joinToString(", ") + if (preview.count > preview.titles.size) "…" else ""
-        pluralStringResource(R.plurals.gifts_wishes_preview, preview.count, preview.count, titles)
-    }
 }

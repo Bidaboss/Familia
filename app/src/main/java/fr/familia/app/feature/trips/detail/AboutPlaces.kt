@@ -55,6 +55,7 @@ import fr.familia.app.feature.trips.phrases.PhraseRow
 import fr.familia.app.feature.trips.phrases.rememberAbroadCountriesOrNull
 import fr.familia.app.feature.trips.phrases.rememberSpeaker
 import fr.familia.app.feature.trips.phrases.stepPhrases
+import fr.familia.app.feature.trips.phrases.stepWithoutPhrases
 import fr.familia.app.feature.trips.safety.EmergencyButtons
 import fr.familia.app.feature.trips.safety.frenchCountryName
 import fr.familia.app.feature.trips.safety.stepSafetyCountry
@@ -177,6 +178,8 @@ private fun AboutPlace(container: AppContainer?, row: TimelineRow.Destination, l
     val country = countries.firstOrNull()
     val safety = stepSafetyCountry(country)
     val phrases = stepPhrases(country)
+    // Abroad without a table yet (VOY-1): the Langue card says so rather than vanishing.
+    val noPhrases = phrases == null && stepWithoutPhrases(country) != null
     val currency = stepCurrency(country)
     var rates by remember { mutableStateOf<RatesTable?>(null) }
     LaunchedEffect(container) { rates = container?.exchangeRates?.latest() }
@@ -202,6 +205,11 @@ private fun AboutPlace(container: AppContainer?, row: TimelineRow.Destination, l
             links.onOpenPhrases?.let { open -> AboutLink(stringResource(R.string.about_places_all_phrases)) { open(phrases.country) } }
         }
     }
+    if (noPhrases) {
+        AboutCard("💬 " + stringResource(R.string.about_places_language_unknown)) {
+            Text(stringResource(R.string.phrases_not_yet), fontSize = FamSize.Note, fontWeight = FontWeight.Bold, color = Soft)
+        }
+    }
     if (currency != null) {
         AboutCard("💶 " + stringResource(R.string.about_places_money, currency.name)) {
             rates?.perEuro(currency.code)?.let { perEuro ->
@@ -214,7 +222,7 @@ private fun AboutPlace(container: AppContainer?, row: TimelineRow.Destination, l
             links.onOpenMoney?.let { open -> AboutLink(stringResource(R.string.about_places_convert)) { open(currency.code) } }
         }
     }
-    if (safety == null && phrases == null && currency == null && known == null && links.onAllAbout == null) {
+    if (safety == null && phrases == null && !noPhrases && currency == null && known == null && links.onAllAbout == null) {
         Text(stringResource(R.string.about_places_nothing), fontSize = FamSize.Note, fontWeight = FontWeight.Bold, color = Soft, modifier = Modifier.padding(16.dp))
     }
 }
