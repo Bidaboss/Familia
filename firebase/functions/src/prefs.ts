@@ -403,6 +403,28 @@ export function nightFamily<N extends { title: string }>(group: Held<N>[], names
 }
 
 /**
+ * A group of the night split by person (C1 du renfort, 21/12): the items of another family join the
+ * family the group goes out as (see [nightFamily]) only when the card of [memberId] there has the
+ * same address; else each such family goes alone, to its own phones. So the same id given to two
+ * different people never carries one's night to the other.
+ */
+export async function samePersonGroups<N>(root: Firestore, memberId: string, group: Held<N>[]): Promise<Held<N>[][]> {
+  const of = (n: Held<N>) => n.heldIn ?? ROOT_FAMILY;
+  const fids = [...new Set(group.map(of))];
+  if (fids.length <= 1) return [group];
+  const lead = fids.includes(ROOT_FAMILY) ? ROOT_FAMILY : of(group[group.length - 1]);
+  const emails = new Map<string, string | null>();
+  for (const fid of fids) {
+    const card = await root.doc(`${fid === ROOT_FAMILY ? '' : `families/${fid}/`}members/${memberId}`).get();
+    const email = card.get('email');
+    emails.set(fid, typeof email === 'string' && email.trim() !== '' ? email.trim().toLowerCase() : null);
+  }
+  const leadEmail = emails.get(lead) ?? null;
+  const joins = (fid: string) => fid === lead || (leadEmail !== null && emails.get(fid) === leadEmail);
+  return [group.filter((n) => joins(of(n))), ...fids.filter((f) => !joins(f)).map((f) => group.filter((n) => of(n) === f))];
+}
+
+/**
  * From 8 h, what was held during the night goes out, once. Returns how many phones got something.
  * A channel that reached none of the member's phones (an error, the network) goes back to the
  * queue and is tried again by the next run, for a day at most.
@@ -439,8 +461,10 @@ export async function sendHeldNotices<N extends Filtered & { title: string; body
       groups.push(items.filter((n) => n.channel === channel));
     }
     for (const n of items.filter(alone)) groups.push([n]);
+    // The same id in two families is the same person only with the same address (C1 du renfort).
+    const byPerson: Held<N>[][] = legacy ? groups : (await Promise.all(groups.map((g) => samePersonGroups(root, queue.id, g)))).flat();
     const again: Held<N>[] = [];
-    for (const group of groups) {
+    for (const group of byPerson) {
       const { fid, items: plain } = legacy ? { fid: ROOT_FAMILY, items: group.map(({ heldAt: _heldAt, ...n }) => n as unknown as N) } : nightFamily(group, names);
       const [notice] = burstNotices(plain, 'Cette nuit dans Familia');
       let result = { sent: 0, failed: 0 };
