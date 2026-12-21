@@ -9,6 +9,9 @@ export const MAX_CARDS_PER_FILE = 3;
 export const TITLE_MAX = 40;
 export const BODY_MAX = 140;
 const TEXT_FIELDS = ['title', 'body', 'childTitle', 'childBody'];
+// Before « ? ! ; : », after « « » and before « » »: always U+00A0, never an ordinary space (the sign
+// could go alone to the next line in « Quoi de neuf ? ») nor U+202F (missing from the app's fonts).
+const BAD_SPACE = /[ \u202F][?!;:»]|«[ \u202F]/;
 const KNOWN_FIELDS = new Set(['id', ...TEXT_FIELDS, 'feature', 'open', 'adultsOnly']);
 
 /** The problems of one file, in simple French; empty when the file is good. */
@@ -38,6 +41,9 @@ export function checkFile(name, content) {
       const max = key.toLowerCase().includes('title') ? TITLE_MAX : BODY_MAX;
       if (typeof card[key] !== 'string') problems.push(`${where(index)} : « ${key} » doit être un texte.`);
       else if (card[key].length > max) problems.push(`${where(index)} : « ${key} » dépasse ${max} caractères.`);
+      else if (BAD_SPACE.test(card[key])) {
+        problems.push(`${where(index)} : « ${key} » veut une espace insécable (U+00A0) avant « ? ! ; : » et dans « ».`);
+      }
     }
     for (const key of ['feature', 'open']) {
       if (card[key] !== undefined && (typeof card[key] !== 'string' || !card[key])) {
@@ -159,7 +165,10 @@ export function correctionTitles(subjects) {
     .map((subject) => subject
       .replace(/\s*\(#\d+\)$/, '')
       .replace(/\s*\([^()]*\b(?:PRODUIT|DESIGN|BUG|CADEAUX|AIDE|VOYAGE|ORGA|COORD|DEV|PRD|récit)\b[^()]*\)\s*$/i, '')
-      .trim())
+      .trim()
+      // PR titles are typed with ordinary spaces: the card follows the same rule as the files.
+      .replace(/[ \u202F]+([?!;:»])/g, '\u00A0$1')
+      .replace(/«[ \u202F]+/g, '«\u00A0'))
     .filter((title) => title && !CORRECTIONS_HIDDEN.test(title));
 }
 

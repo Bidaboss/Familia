@@ -10,14 +10,14 @@
     {
       "id": "grimaces-photos",
       "title": "Des grimaces sur les photos",
-      "body": "Avant de publier, ajoute un nez de clown, une moustache ou des oreilles de chat : ta photo d'origine est gardée.",
+      "body": "Avant de publier, ajoute un nez de clown, une moustache ou des oreilles de chat : ta photo d'origine est gardée.",
       "childTitle": "Des grimaces sur tes photos",
       "childBody": "Mets un nez de clown ou des oreilles de chat sur ta photo avant de la publier."
     },
     {
       "id": "themes-speciaux",
       "title": "De nouveaux thèmes pour l'appli",
-      "body": "Dragon Ball, manga, animaux et dragon sympa : choisis ton thème dans les réglages d'apparence.",
+      "body": "Dragon Ball, manga, animaux et dragon sympa : choisis ton thème dans les réglages d'apparence.",
       "open": "appearance"
     }
   ]
