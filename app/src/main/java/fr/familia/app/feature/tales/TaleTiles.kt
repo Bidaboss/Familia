@@ -110,8 +110,8 @@ class TaleTileActions(
     val onSkipToEnd: (() -> Unit)? = null,
 )
 
-/** « dim. 27 déc. »: the day it shows. */
-fun taleDayLabel(at: Instant): String = frenchDate(at, "EEE d MMM")
+/** « dim. 27 déc. »: the day it shows, never cut across two lines (U+00A0, audit design 21/12). */
+fun taleDayLabel(at: Instant): String = frenchDate(at, "EEE d MMM").replace(' ', '\u00A0')
 
 /** « 27 DÉC. »: the yellow label of a revealed story. */
 fun taleDateLabel(at: Instant): String = frenchDate(at, "d MMM").uppercase(Locale.FRANCE)

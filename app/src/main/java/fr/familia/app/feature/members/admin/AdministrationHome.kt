@@ -317,6 +317,7 @@ internal fun AdminLine(
     end: LineEnd = LineEnd.Screen,
     round: Color = GlassColors.LilacPale,
     badge: Int = 0,
+    subtitleColor: Color = GlassColors.Soft,
 ) {
     val site = stringResource(R.string.administration_opens_site)
     val count = if (badge > 0) pluralStringResource(R.plurals.administration_badge, badge, badge) else null
@@ -336,7 +337,7 @@ internal fun AdminLine(
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(title, fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.titleSmall, color = GlassColors.Brown)
             if (subtitle != null) {
-                Text(subtitle, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.bodySmall, color = GlassColors.Soft)
+                Text(subtitle, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.bodySmall, color = subtitleColor)
             }
         }
         if (badge > 0) {

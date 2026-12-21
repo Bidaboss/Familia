@@ -307,7 +307,7 @@ class PollFeedCard(val poll: Poll, private val polls: PollRepository?) : FeedCar
     }
 }
 
-private enum class PollConfirm { Close, Delete }
+internal enum class PollConfirm { Close, Delete }
 
 /**
  * « 🙅 Pas concerné » under the answers of a child with the app (maquette non-concerne-v1, C); once
@@ -345,7 +345,7 @@ private val MineFill = Fam.AccentPale
 @Composable
 private fun PollTags(poll: Poll, now: Instant) {
     val tags = buildList {
-        add(if (poll.kind == Poll.Kind.Date) "🗓️ " + stringResource(R.string.poll_kind_date) else "🗳️ " + stringResource(R.string.poll_kind_choice))
+        add(if (poll.kind == Poll.Kind.Date) "${fr.familia.app.core.ui.Picto.Calendar.emoji} " + stringResource(R.string.poll_kind_date) else "🗳️ " + stringResource(R.string.poll_kind_choice))
         if (poll.kind == Poll.Kind.Choice && poll.multiple) add(stringResource(R.string.feed_poll_multiple))
         val closesAt = poll.closesAt
         when {
@@ -482,7 +482,7 @@ private fun DateRow(
 /** « ⋯ » of the creator: Modifier, Terminer, Supprimer, white and dark ink like the menu of a publication. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun PollMenu(actions: PollMenuActions, onModify: () -> Unit, onClose: () -> Unit, onDelete: () -> Unit, onDismiss: () -> Unit) {
+internal fun PollMenu(actions: PollMenuActions, onModify: () -> Unit, onClose: () -> Unit, onDelete: () -> Unit, onDismiss: () -> Unit) {
     ModalBottomSheet(onDismissRequest = onDismiss, containerColor = Color.White, contentColor = Fam.Ink) {
         Column(
             Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(bottom = 24.dp).navigationBarsPadding(),
@@ -498,11 +498,12 @@ private fun PollMenu(actions: PollMenuActions, onModify: () -> Unit, onClose: ()
 
 /** « Terminer le sondage ? » or « Supprimer ce sondage ? », the same words as the page of the poll. */
 @Composable
-private fun PollConfirmDialog(which: PollConfirm, onConfirm: () -> Unit, onDismiss: () -> Unit) {
+internal fun PollConfirmDialog(which: PollConfirm, onConfirm: () -> Unit, onDismiss: () -> Unit, help: Boolean = false) {
     val close = which == PollConfirm.Close
+    val closeBody = if (help) R.string.poll_help_close_body else R.string.poll_close_body
     FamConfirmDialog(
         title = stringResource(if (close) R.string.poll_close_title else R.string.poll_delete_title),
-        body = stringResource(if (close) R.string.poll_close_body else R.string.poll_delete_body),
+        body = stringResource(if (close) closeBody else R.string.poll_delete_body),
         confirm = stringResource(if (close) R.string.dialog_close_poll else R.string.dialog_delete_poll),
         danger = !close,
         onConfirm = onConfirm,

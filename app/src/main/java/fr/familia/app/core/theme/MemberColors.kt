@@ -19,8 +19,10 @@ val MemberColors: List<Color> = listOf(
     Color(0xFF8E4585),
     Color(0xFF7D5260),
     Color(0xFF5D5F5F),
-    Color(0xFF765A00),
-    Color(0xFF4A6267),
+    // Framboise and bleu nuit (audit design 21/12): moutarde 765A00 and ardoise 4A6267 were too close to
+    // olive and gris (ΔE under 10) on a small round or a trace of a trip. White initial: 5.9:1 and 11:1.
+    Color(0xFFC2185B),
+    Color(0xFF2C3E50),
 )
 
 val OnMemberColor: Color = Color.White

@@ -59,4 +59,16 @@ class FeedAutoCardsTest {
         val late = event.copy(createdAt = Instant.parse("2026-11-26T09:00:00Z"))
         assertEquals(late.createdAt, feedEventAt(late, Instant.parse("2026-11-27T12:00:00Z")))
     }
+
+    @Test
+    fun `a card come back up counts the days left, a card where planned counts nothing`() {
+        val planned = Instant.parse("2026-12-10T10:00:00Z")
+        val event = Event("e1", "Réveillon", LocalDate.of(2026, 12, 24), null, null, null, EventTarget.ForFamily, "noe", "Noé", createdAt = planned)
+        val back = feedEventAt(event, Instant.parse("2026-12-21T08:00:00Z"))
+        assertEquals(3L, comingBackInDays(event, back, LocalDate.of(2026, 12, 21)))
+        assertEquals(1L, comingBackInDays(event, back, LocalDate.of(2026, 12, 23)))
+        assertEquals(0L, comingBackInDays(event, back, LocalDate.of(2026, 12, 24)))
+        assertEquals(null, comingBackInDays(event, back, LocalDate.of(2026, 12, 25)))
+        assertEquals(null, comingBackInDays(event, planned, LocalDate.of(2026, 12, 21)))
+    }
 }

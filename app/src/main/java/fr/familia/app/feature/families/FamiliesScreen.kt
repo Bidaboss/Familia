@@ -12,8 +12,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -231,7 +229,12 @@ private fun FamilyRow(card: FamilyCard, isOpen: Boolean, onOpen: () -> Unit, onR
             Text(stringResource(R.string.families_rename))
         }
         if (onDelete != null) {
-            TextButton(onClick = onDelete, modifier = Modifier.heightIn(min = 56.dp)) {
+            // In the red of deleting (audit design 21/12): told apart from « Modifier » before the confirmation.
+            TextButton(
+                onClick = onDelete,
+                colors = androidx.compose.material3.ButtonDefaults.textButtonColors(contentColor = fr.familia.app.core.theme.Fam.Danger),
+                modifier = Modifier.heightIn(min = 56.dp),
+            ) {
                 Text(stringResource(R.string.families_delete_action))
             }
         }
@@ -242,7 +245,6 @@ private val FAMILY_DOT = 28.dp
 private val FAMILY_DOT_GAP = 14.dp
 
 /** The name, the color and, for a new family, the first household of the admin principal. */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun FamilyDialog(
     title: String,
@@ -279,29 +281,27 @@ private fun FamilyDialog(
                     )
                 }
                 Text(stringResource(R.string.families_color), style = MaterialTheme.typography.labelLarge)
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    MemberColors.indices.forEach { index ->
-                        val chosen = index == color
-                        val name = memberColorName(index)
-                        // 56 dp to touch, a round of 48 dp drawn inside (rule of the project).
+                fr.familia.app.core.ui.BalancedRows(MemberColors.size, 56.dp) { index ->
+                    val chosen = index == color
+                    val name = memberColorName(index)
+                    // 56 dp to touch, a round of 48 dp drawn inside (rule of the project).
+                    Box(
+                        Modifier
+                            .size(56.dp)
+                            .clip(CircleShape)
+                            .clickable(role = Role.RadioButton) { color = index }
+                            .semantics {
+                                selected = chosen
+                                contentDescription = name
+                            },
+                        contentAlignment = Alignment.Center,
+                    ) {
                         Box(
                             Modifier
-                                .size(56.dp)
-                                .clip(CircleShape)
-                                .clickable(role = Role.RadioButton) { color = index }
-                                .semantics {
-                                    selected = chosen
-                                    contentDescription = name
-                                },
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            Box(
-                                Modifier
-                                    .size(48.dp)
-                                    .background(MemberColors[index], CircleShape)
-                                    .border(if (chosen) 3.dp else 0.dp, if (chosen) MaterialTheme.colorScheme.onSurface else Color.Transparent, CircleShape),
-                            )
-                        }
+                                .size(48.dp)
+                                .background(MemberColors[index], CircleShape)
+                                .border(if (chosen) 3.dp else 0.dp, if (chosen) MaterialTheme.colorScheme.onSurface else Color.Transparent, CircleShape),
+                        )
                     }
                 }
             }

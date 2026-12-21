@@ -253,7 +253,7 @@ private fun EventPill(offers: List<PostEventOffer>, chosenId: String?, onChoose:
             ),
             modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
         ) {
-            Text(
+            fr.familia.app.core.ui.PictoText(
                 chosen?.let { stringResource(R.string.post_event_chosen, it.title) } ?: stringResource(R.string.post_event_chip),
                 fontSize = FamSize.Body,
                 fontWeight = FontWeight.Bold,

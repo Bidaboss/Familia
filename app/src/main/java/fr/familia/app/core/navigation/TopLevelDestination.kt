@@ -211,7 +211,7 @@ enum class TopLevelDestination(
     val double: Boolean = false,
 ) {
     Home(HomeRoute, R.string.nav_home, "🏡"),
-    Planning(PlanningRoute, R.string.nav_planning, "🗓️"),
+    Planning(PlanningRoute, R.string.nav_planning, fr.familia.app.core.ui.Picto.Calendar.emoji),
     Gifts(GiftsRoute, R.string.nav_gifts, "🎁", double = true),
     /** The Voyages tab (l'admin 22/11). */
     Trips(TripsDestination, R.string.nav_trips, "🧳", double = true),

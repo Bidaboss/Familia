@@ -19,6 +19,10 @@
     <string name="nav_members">Famille</string>
 
     <string name="planning_empty_title">Rien de prévu pour l’instant</string>
+    <string name="planning_legend_birthday">Anniversaire</string>
+    <string name="planning_legend_party">Fête, sortie</string>
+    <string name="planning_legend_trip">Voyage</string>
+    <string name="planning_legend_other">Autre</string>
     <string name="planning_empty_body">Les événements de la famille apparaîtront ici. Touche « Ajouter » pour créer le premier.</string>
     <string name="planning_add">Ajouter</string>
     <!-- Récit 75 : le « + Ajouter » du bas du Planning, et la carte des sondages. -->
@@ -264,7 +268,7 @@
     <string name="families_name_root_title">Nommer ta famille actuelle</string>
     <string name="families_rename">Modifier</string>
     <string name="families_edit_title">Modifier la famille</string>
-    <string name="families_add_existing">Ajouter un membre existant à %1$s</string>
+    <string name="families_add_existing">Ajouter un membre existant dans « %1$s »</string>
     <string name="families_add_existing_none">Tous les membres des autres familles sont déjà dans celle-ci.</string>
     <string name="families_add_existing_parents">Ses parents dans cette famille</string>
     <string name="families_add_existing_household">Dans quel foyer ?</string>
@@ -638,8 +642,8 @@
         <item>Prune</item>
         <item>Vieux rose</item>
         <item>Gris</item>
-        <item>Moutarde</item>
-        <item>Bleu ardoise</item>
+        <item>Framboise</item>
+        <item>Bleu nuit</item>
     </string-array>
     <string name="member_save">Enregistrer</string>
     <string name="action_done">Terminer</string>
@@ -1488,7 +1492,7 @@
     <string name="publish_poll_subtitle">Sondage · 👪 Toute la famille</string>
     <string name="publish_closes_pick">Choisir un jour</string>
     <string name="post_event_chip">🗓️ Événement</string>
-    <string name="post_event_chosen">✓ 🗓️ %1$s</string>
+    <string name="post_event_chosen">🗓️ ✓ %1$s</string>
     <string name="post_event_help">Les photos iront dans l’album de cet événement, au lieu des photos du mois.</string>
     <string name="post_event_none">Aucun événement</string>
     <!-- Vidéos dans la gazette (récit 120) -->
@@ -1575,7 +1579,6 @@
     <string name="feed_wishes_less">Voir moins</string>
     <string name="feed_tag_trip">Voyage</string>
     <string name="feed_tag_recipe">Recette</string>
-    <string name="feed_tag_help">Coup de main</string>
     <string name="feed_tag_question">Question</string>
     <string name="feed_tag_wishes">Envies</string>
     <string name="feed_tag_deal">Bon plan</string>
@@ -4433,6 +4436,14 @@
     <!-- The top of a card of la gazette (prototype, .fh): « Prénom » in bold, then what they did. -->
     <!-- Tuile événement compacte (04/12) : le titre n'est plus répété dans le bandeau. -->
     <string name="feed_action_planned_event">a planifié un événement</string>
+    <!-- BUG-1 (21/12) : la tuile d'un événement qui remonte à J-3 dit quand c'est, pas « a planifié ». -->
+    <plurals name="feed_event_coming_in">
+        <item quantity="one">c’est dans %1$d jour</item>
+        <item quantity="many">c’est dans %1$d jours</item>
+        <item quantity="other">c’est dans %1$d jours</item>
+    </plurals>
+    <string name="feed_event_coming_tomorrow">c’est demain</string>
+    <string name="feed_event_coming_today">c’est aujourd’hui</string>
     <string name="feed_action_deal">a partagé un bon plan</string>
     <string name="feed_action_address">a partagé une bonne adresse</string>
     <plurals name="feed_mosaic_photos">
@@ -4469,7 +4480,7 @@
         <item quantity="many">Encore %1$d dates à répondre, puis ta réponse part</item>
         <item quantity="other">Encore %1$d dates à répondre, puis ta réponse part</item>
     </plurals>
-    <string name="feed_poll_chosen">🗓️ Date retenue</string>
+    <string name="feed_poll_chosen">✓ Date retenue</string>
     <string name="feed_poll_date_counts">%1$d oui · %2$d peut-être</string>
     <string name="feed_poll_yes">Oui</string>
     <string name="feed_poll_maybe">Peut-être</string>
@@ -4482,10 +4493,13 @@
     </plurals>
     <string name="feed_poll_until">jusqu’au %1$s</string>
     <string name="feed_help_poll_from">À partir de %1$s</string>
-    <string name="feed_help_poll_said_yes">✓ Tu as dit oui</string>
     <string name="feed_help_poll_change">Tu peux changer d’avis tant que ce n’est pas complet.</string>
     <string name="feed_help_poll_complete">✓ Complet</string>
     <string name="feed_help_poll_complete_event">✓ Complet · événement créé</string>
+    <string name="feed_help_poll_answer">Ta réponse : %1$s</string>
+    <string name="feed_help_poll_can_spoken">Je peux</string>
+    <string name="feed_help_poll_see_answers">Voir les réponses</string>
+    <string name="feed_help_poll_me">Moi</string>
     <!-- Tuile envies (04/12) : « + 4 autres envies », sous les deux premières. -->
     <plurals name="feed_wishes_more">
         <item quantity="one">+ %1$d autre envie</item>
