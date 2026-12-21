@@ -115,3 +115,28 @@ describe('runWritten', () => {
     assert.equal(ran, true);
   });
 });
+
+// AUDIT-1 (21/12/2026): a sixth of a processor for all, a whole one for what comes by the hundred.
+describe('the processor of each function', () => {
+  const BURST = [
+    'onEventPhotoCreated', 'onEventPhotoDeleted', 'onTripPhotoCreated', 'onTripPhotoDeleted',
+    'onAlbumPhotoWritten', 'onEventCommentRemoved', 'onGoodNewsCommentRemoved', 'onGazetteCommentRemoved',
+    'onRecipeCommentWritten', 'onTravelPlaceWritten', 'onStepDeleted', 'onTripDocumentDeleted',
+    'onTripVoiceNoteDeleted', 'onGiftItemWritten', 'onRecipeWritten', 'onGoodNewsDeleted',
+    'onGazettePostDeleted',
+  ];
+
+  test('only the triggers of a burst, their twins and the sign-up have a whole processor', () => {
+    process.env.GCLOUD_PROJECT ??= 'demo-familia';
+    const functions = require('../src/index') as Record<string, { __endpoint?: { cpu?: unknown; concurrency?: unknown; maxInstances?: unknown } }>;
+    const whole = new Set([...BURST.flatMap((name) => [name, `${name}Fam`]), 'beforeFamilySignUp']);
+    for (const name of whole) assert.ok(functions[name]?.__endpoint, `${name} exists`);
+    for (const [name, fn] of Object.entries(functions)) {
+      const e = fn.__endpoint;
+      if (!e) continue;
+      assert.equal(e.cpu, whole.has(name) ? 1 : 'gcf_gen1', name);
+      assert.equal(e.maxInstances, whole.has(name) ? 1 : 3, name);
+      if (whole.has(name) && name !== 'beforeFamilySignUp') assert.equal(e.concurrency, 80, name);
+    }
+  });
+});
