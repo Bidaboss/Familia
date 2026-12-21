@@ -127,4 +127,14 @@ class TaleTest {
         assertTrue(mine.skippedVote)
         assertEquals(listOf(TaleBallotEnd("k1", "Une fin.")), fr.familia.app.core.data.taleBallotOf(listOf(mapOf("key" to "k1", "text" to "Une fin."), mapOf("text" to "sans clé"))))
     }
+
+    @Test
+    fun `a revealed end reads like a sentence, an empty one is dropped, the ends are counted`() {
+        val end = fr.familia.app.core.data.taleEndOf(mapOf("text" to "Et ils rirent.", "authorId" to "c", "authorName" to "Jules", "byId" to "d", "byName" to "Inès"))
+        assertEquals(TaleLine("Et ils rirent.", "c", "Jules", "d", "Inès"), end)
+        assertEquals(null, fr.familia.app.core.data.taleEndOf(mapOf("text" to " ", "authorId" to "a")))
+        val story = Tale("t", true, 3, "", null, null, end = end, otherEnds = listOf(TaleLine("Autre.", "a", "Camille")))
+        assertEquals(2, story.endsTotal)
+        assertEquals(0, story.copy(end = null, otherEnds = emptyList()).endsTotal)
+    }
 }

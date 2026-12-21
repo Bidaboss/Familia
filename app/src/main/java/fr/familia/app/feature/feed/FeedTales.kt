@@ -20,7 +20,7 @@ import fr.familia.app.core.model.writesTaleFor
 import fr.familia.app.core.ui.LocalIsOwner
 import fr.familia.app.core.ui.LocalSay
 import androidx.compose.ui.res.pluralStringResource
-import fr.familia.app.feature.tales.TaleRevealDialog
+import fr.familia.app.feature.tales.TaleSkipDialog
 import fr.familia.app.feature.tales.TaleOpenTile
 import fr.familia.app.feature.tales.TaleRevealedTile
 import fr.familia.app.feature.tales.TaleTileActions
@@ -83,27 +83,25 @@ class TaleOpenFeedCard(val tale: Tale, val mine: TaleMine?, private val tales: T
         val failed = stringResource(R.string.tale_failed)
         val scope = rememberCoroutineScope()
         var confirm by rememberSaveable { mutableStateOf(false) }
-        val reveal: () -> Unit = { confirm = true }
         TaleOpenTile(
             tale = tale,
             mine = mine,
             actions = TaleTileActions(
                 onWrite = { navigation.onWriteTale() },
-                onReveal = reveal,
-                onAdminReveal = reveal.takeIf { LocalIsOwner.current && mine?.started != true && tale.count >= Tale.MIN_TO_REVEAL },
+                // The admin principal alone, from 2 sentences, even when they began it (FIN-5).
+                onSkipToEnd = { confirm = true }.takeIf { LocalIsOwner.current && tale.count >= Tale.MIN_TO_REVEAL },
             ),
             readOnly = context.readOnly,
             kids = context.family.members.filter { writesTaleFor(context.me, it) },
             today = context.today,
         )
         if (confirm) {
-            TaleRevealDialog(
-                count = tale.count,
+            TaleSkipDialog(
                 onConfirm = {
                     confirm = false
                     scope.launch {
                         try {
-                            tales?.reveal(tale.id)
+                            tales?.skipToEnd(tale.id)
                         } catch (e: CancellationException) {
                             throw e
                         } catch (e: Exception) {

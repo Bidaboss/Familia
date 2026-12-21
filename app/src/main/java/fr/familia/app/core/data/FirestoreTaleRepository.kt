@@ -81,7 +81,7 @@ class FirestoreTaleRepository(private val db: FamilyRoot, private val functions:
     override suspend fun vote(taleId: String, key: String, forId: String?) =
         call("vote", "taleId" to taleId, "key" to key, "forId" to forId)
 
-    override suspend fun reveal(taleId: String) = call("reveal", "taleId" to taleId)
+    override suspend fun skipToEnd(taleId: String) = call("skipToEnd", "taleId" to taleId)
 
     override suspend fun skip(taleId: String) = call("skip", "taleId" to taleId)
 
@@ -123,6 +123,8 @@ internal fun DocumentSnapshot.toTale(): Tale? {
         warned = getBoolean("warned") == true,
         endsCount = getLong("endsCount")?.toInt() ?: 0,
         ends = taleBallotOf(get("ends")),
+        end = (get("end") as? Map<*, *>)?.let { taleEndOf(it) },
+        otherEnds = (get("otherEnds") as? List<*>).orEmpty().mapNotNull { (it as? Map<*, *>)?.let(::taleEndOf) },
     )
 }
 
@@ -131,6 +133,18 @@ fun taleBallotOf(value: Any?): List<TaleBallotEnd> = (value as? List<*>).orEmpty
     val m = e as? Map<*, *> ?: return@mapNotNull null
     val key = m["key"] as? String ?: return@mapNotNull null
     TaleBallotEnd(key, m["text"] as? String ?: "")
+}
+
+/** An end once revealed (`end`, `otherEnds`): the shape of a sentence, never hidden. */
+fun taleEndOf(m: Map<*, *>): TaleLine? {
+    val text = (m["text"] as? String)?.takeIf { it.isNotBlank() } ?: return null
+    return TaleLine(
+        text = text,
+        authorId = m["authorId"] as? String ?: "",
+        authorName = m["authorName"] as? String ?: "",
+        byId = (m["byId"] as? String)?.takeIf { it.isNotEmpty() },
+        byName = m["byName"] as? String ?: "",
+    )
 }
 
 /** `tales/{id}/mine/{memberId}`, pure. */

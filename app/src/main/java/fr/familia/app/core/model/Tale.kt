@@ -37,6 +37,10 @@ data class Tale(
     val endsCount: Int = 0,
     /** While the family votes: the ends without their authors, in the server's order. */
     val ends: List<TaleBallotEnd> = emptyList(),
+    /** Once revealed: the end the family chose (« Fin »), with its author like a sentence; null without one. */
+    val end: TaleLine? = null,
+    /** Once revealed: the other ends, mixed, with their authors (« Les autres fins »). */
+    val otherEnds: List<TaleLine> = emptyList(),
 ) {
     /** Sentences are still written (« Écrire la suite »). */
     val writing: Boolean get() = status == TaleStatus.Open
@@ -53,6 +57,9 @@ data class Tale(
     /** What one reads of the story being written: the two last sentences, or [last] alone. */
     val shown: List<String> get() = recent.filter { it.isNotBlank() }.takeLast(RECENT).ifEmpty { listOf(last).filter { it.isNotBlank() } }
 
+    /** The ends written, once revealed: the chosen one and the others (« 5 fins »). */
+    val endsTotal: Int get() = (if (end != null) 1 else 0) + otherEnds.size
+
     /** The first sentence, once revealed (the title in « Nos histoires »). */
     val first: String get() = lines.firstOrNull { !it.hidden }?.text.orEmpty()
 
@@ -66,7 +73,7 @@ data class Tale(
         /** Sentences of others to wait for after one's last (158 ter). */
         const val WAIT = 2
 
-        /** « Dévoiler » is offered from this many sentences. */
+        /** « Passer à la fin » (the admin principal) is offered from this many sentences. */
         const val MIN_TO_REVEAL = 2
 
         /** The ends are written at this many sentences (the server's TALE_MAX_LINES). */

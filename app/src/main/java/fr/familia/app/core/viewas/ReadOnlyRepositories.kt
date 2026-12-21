@@ -329,7 +329,7 @@ class ReadOnlyTaleRepository(private val inner: TaleRepository, private val guar
     override suspend fun write(taleId: String, text: String, seen: Int, forId: String?): TaleResult = guard.refuse()
     override suspend fun writeEnd(taleId: String, text: String, forId: String?): TaleResult = guard.refuse()
     override suspend fun vote(taleId: String, key: String, forId: String?): TaleResult = guard.refuse()
-    override suspend fun reveal(taleId: String): TaleResult = guard.refuse()
+    override suspend fun skipToEnd(taleId: String): TaleResult = guard.refuse()
     override suspend fun skip(taleId: String): TaleResult = guard.refuse()
     override suspend fun bringBack(taleId: String): TaleResult = guard.refuse()
     override suspend fun hide(taleId: String, index: Int): TaleResult = guard.refuse()

@@ -22,6 +22,7 @@ import fr.familia.app.core.model.Member
 import fr.familia.app.core.model.MemberProfile
 import fr.familia.app.core.model.Tale
 import fr.familia.app.core.model.TaleBallotEnd
+import fr.familia.app.core.model.TaleLine
 import fr.familia.app.core.model.TaleMine
 import fr.familia.app.core.model.TaleStatus
 import fr.familia.app.core.model.TaleVoice
@@ -34,7 +35,10 @@ import fr.familia.app.feature.feed.FeedContext
 import fr.familia.app.feature.feed.TaleOpenFeedCard
 import fr.familia.app.feature.home.MyDayBanner
 import fr.familia.app.feature.home.MyDayLine
+import fr.familia.app.feature.tales.TALE_END_OPEN
+import fr.familia.app.feature.tales.TALE_OTHER_ENDS_OPEN
 import fr.familia.app.feature.tales.TaleDayRow
+import fr.familia.app.feature.tales.TaleRevealedTile
 import fr.familia.app.feature.tales.TaleQuillPicto
 import fr.familia.app.feature.tales.TaleSheetActions
 import fr.familia.app.feature.tales.TaleSheetScreen
@@ -50,7 +54,7 @@ import java.time.LocalDate
 
 /**
  * Le concours de fins de « L'histoire sans fin » (maquette concours-de-fins-FIGE-v3): the tiles of each
- * time (A, A bis, B, D, F, H, J), the volets « Écrire ma fin » (E) and of the vote (I), and « Ma
+ * time (A, A bis, B, D, F, H, J, then revealed L and M), the volets « Écrire ma fin » (E) and of the vote (I), and « Ma
  * journée » (C, G, K). At 100 and 200 % on 360 dp, and at 100 % on 320 dp. Fictional names and
  * sentences only.
  */
@@ -130,6 +134,47 @@ class TaleContestScreenshotTest {
             TaleOpenFeedCard(story(30, TaleStatus.Voting, ends = ends), TaleMine(endKey = "k2", vote = "k3"), null).Content(asCamille)
         }
     }
+
+    private val revealed = Tale(
+        "t0", true, 30, "", started, revealAt = tomorrow, revealedAt = tomorrow, starterId = "a", authorCount = 3, status = TaleStatus.Revealed,
+        lines = listOf(
+            TaleLine("Un soir de décembre, un renne a atterri dans le jardin de Mamie, tout essoufflé.", "a", "Camille"),
+            TaleLine("Il portait autour du cou une petite clochette et une étiquette : « À livrer avant minuit ».", "d", "Inès"),
+            TaleLine("Mamie l'a fait entrer au chaud, et le chat s'est caché sous le buffet.", "c", "Jules", "d", "Inès"),
+        ) + List(27) { TaleLine(if (it % 2 == 0) before else last, if (it % 2 == 0) "a" else "d", if (it % 2 == 0) "Camille" else "Inès") },
+        end = TaleLine(myEnd, "d", "Inès"),
+        otherEnds = ends.filter { it.text != myEnd }.mapIndexed { i, e -> TaleLine(e.text, if (i % 2 == 0) "a" else "c", if (i % 2 == 0) "Camille" else "Jules", if (i % 2 == 0) null else "d", if (i % 2 == 0) "" else "Inès") },
+    )
+
+    /** L (at rest), M (the other ends unfolded, one open, the chosen one open), and the detail with the end last. */
+    private fun tilesRevealed(name: String, scale: Float) = capture(name, scale) {
+        Column(Modifier.fillMaxWidth().background(Fam.Cream).padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Caption("L · Dévoilée, au repos")
+            TaleRevealedTile(revealed, family.members, today, inDetail = false, onReadAll = {})
+            Caption("M · Les autres fins dépliées")
+            TaleRevealedTile(revealed, family.members, today, inDetail = false, onReadAll = {}, openedAtFirst = setOf(TALE_END_OPEN, TALE_OTHER_ENDS_OPEN, TALE_OTHER_ENDS_OPEN + 2))
+        }
+    }
+
+    private fun detailRevealed(name: String, scale: Float) = capture(name, scale) {
+        Column(Modifier.fillMaxWidth().background(Fam.Cream).padding(12.dp)) {
+            Caption("Détail · la fin en dernier")
+            TaleRevealedTile(revealed.copy(lines = revealed.lines.take(4), count = 4), family.members, today, inDetail = true, onReadAll = null, onHide = {})
+        }
+    }
+
+    @Test
+    fun revealed100() = tilesRevealed("tale_concours_devoilee_100", 1f)
+
+    @Test
+    fun revealed200() = tilesRevealed("tale_concours_devoilee_200", 2f)
+
+    @Test
+    @Config(qualifiers = "w320dp-h3000dp-xxhdpi")
+    fun revealed320() = tilesRevealed("tale_concours_devoilee_320dp", 1f)
+
+    @Test
+    fun detail100() = detailRevealed("tale_concours_detail_100", 1f)
 
     @Test
     fun tiles100() = tilesWriting("tale_concours_tuiles_100", 1f)

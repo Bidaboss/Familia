@@ -8,7 +8,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Density
 import com.github.takahirom.roborazzi.captureScreenRoboImage
 import fr.familia.app.core.theme.FamiliaTheme
-import fr.familia.app.feature.tales.TaleRevealDialog
+import fr.familia.app.feature.tales.TaleSkipDialog
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
@@ -18,10 +18,10 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 /**
- * « Dévoiler l'histoire ? » (l'admin 20/12, maquette tuile-histoire-FIGE-v2 état 5): the common window
- * before every « Dévoiler », « Annuler » then « Dévoiler » filled, the number of sentences in its
- * words. A window is its own screen: captured with the whole screen, at 100 and 200 %. A plain
- * activity, not the compose rule: its test dispatcher fails on exceptions left by other classes.
+ * « Passer à la fin ? » (concours de fins, maquette P): the common window before the admin's « Passer
+ * à la fin », « Annuler » then « Passer à la fin » filled. A window is its own screen: captured with
+ * the whole screen, at 100 and 200 %. A plain activity, not the compose rule: its test dispatcher
+ * fails on exceptions left by other classes.
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -34,7 +34,7 @@ class TaleConfirmScreenshotTest {
             FamiliaTheme(darkTheme = false) {
                 val density = LocalDensity.current
                 CompositionLocalProvider(LocalDensity provides Density(density.density, scale)) {
-                    TaleRevealDialog(count = 4, onConfirm = {}, onDismiss = {})
+                    TaleSkipDialog(onConfirm = {}, onDismiss = {})
                 }
             }
         }

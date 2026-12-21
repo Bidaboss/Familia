@@ -584,17 +584,16 @@ private fun Problems(state: TaleSheetUiState.Ready) {
 }
 
 /**
- * « Dévoiler l'histoire ? » (l'admin 20/12, maquette tuile-histoire-FIGE-v2 état 5): the common window
- * before every « Dévoiler », in the tile, the menu and for the admin, because it is not undone; the
- * [count] sentences in its words, « Annuler » then « Dévoiler » filled. The reveal of the 7th day or at
- * 30 sentences is the server's and asks nothing.
+ * « Passer à la fin ? » (concours de fins, maquette P): the common window before the admin's « Passer
+ * à la fin », because it is not undone; « Annuler » then « Passer à la fin » filled. The ends of the
+ * 7th day or of 30 sentences are the server's and ask nothing.
  */
 @Composable
-fun TaleRevealDialog(count: Int, onConfirm: () -> Unit, onDismiss: () -> Unit) {
+fun TaleSkipDialog(onConfirm: () -> Unit, onDismiss: () -> Unit) {
     FamConfirmDialog(
-        title = stringResource(R.string.tale_reveal_title),
-        body = pluralStringResource(R.plurals.tale_reveal_body, count, count),
-        confirm = stringResource(R.string.tale_reveal),
+        title = stringResource(R.string.tale_skip_title),
+        body = stringResource(R.string.tale_skip_body),
+        confirm = stringResource(R.string.tale_admin_skip),
         filled = true,
         onConfirm = onConfirm,
         onDismiss = onDismiss,

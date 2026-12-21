@@ -21,7 +21,7 @@
         <item quantity="other">%1$d auteurs</item>
     </plurals>
     <string name="tale_menu_a11y">ouvrir le menu de l’histoire</string>
-    <string name="tale_admin_reveal">Dévoiler l’histoire maintenant</string>
+    <string name="tale_admin_skip">Passer à la fin</string>
     <!-- TalkBack : « Histoire en cours, 4 phrases, à lire : … » -->
     <string name="tale_open_a11y">Histoire en cours, %1$s, à lire : %2$s</string>
     <plurals name="tale_hidden_sentences">
@@ -40,7 +40,6 @@
     <string name="tale_status_mine">Ta phrase · se dévoile %1$s</string>
     <string name="tale_status_started">Tu l’as lancée · se dévoile %1$s</string>
     <string name="tale_write">Écrire la suite</string>
-    <string name="tale_reveal">Dévoiler</string>
     <plurals name="tale_wait">
         <item quantity="one">Tu pourras écrire après %1$d autre phrase.</item>
         <item quantity="many">Tu pourras écrire après %1$d autres phrases.</item>
@@ -58,6 +57,16 @@
     <string name="tale_line_hidden">Phrase masquée par l’administrateur.</string>
     <string name="tale_line_a11y">Phrase %1$d, touche pour voir qui l’a écrite</string>
     <string name="tale_line_open_a11y">Phrase %1$d, écrite par %2$s</string>
+
+    <!-- La fin choisie et les autres fins (concours de fins, maquette L, M) -->
+    <string name="tale_ready_help_ends">Elle est prête ! %1$s, %2$s, %3$s. Touche une phrase pour voir qui l’a écrite.</string>
+    <string name="tale_end_tag">Fin</string>
+    <string name="tale_end_chosen">La fin choisie par la famille</string>
+    <string name="tale_end_a11y">Fin de l’histoire, choisie par la famille, touche pour voir qui l’a écrite</string>
+    <string name="tale_end_open_a11y">Fin de l’histoire, choisie par la famille, écrite par %1$s</string>
+    <string name="tale_other_ends">Les autres fins (%1$d)</string>
+    <string name="tale_other_end_a11y">Autre fin %1$d, touche pour voir qui l’a écrite</string>
+    <string name="tale_other_end_open_a11y">Autre fin %1$d, écrite par %2$s</string>
     <string name="tale_hide_line">Masquer cette phrase</string>
     <string name="tale_written_for">Écrit pour %1$s par %2$s</string>
     <string name="tale_started_by">%1$s · a lancé l’histoire</string>
@@ -98,12 +107,8 @@
         <item quantity="many">%1$s a écrit l’une des deux dernières phrases : encore %2$d phrases avant son tour.</item>
         <item quantity="other">%1$s a écrit l’une des deux dernières phrases : encore %2$d phrases avant son tour.</item>
     </plurals>
-    <string name="tale_reveal_title">Dévoiler l’histoire ?</string>
-    <plurals name="tale_reveal_body">
-        <item quantity="one">Toute la famille lira %1$d phrase et saura qui l’a écrite. Personne ne pourra plus écrire la suite.</item>
-        <item quantity="many">Toute la famille lira les %1$d phrases et saura qui les a écrites. Personne ne pourra plus écrire la suite.</item>
-        <item quantity="other">Toute la famille lira les %1$d phrases et saura qui les a écrites. Personne ne pourra plus écrire la suite.</item>
-    </plurals>
+    <string name="tale_skip_title">Passer à la fin ?</string>
+    <string name="tale_skip_body">On arrête d’écrire la suite. Chacun a 24 h pour écrire sa fin, puis la famille vote. Ça ne se défait pas.</string>
 
     <!-- La ligne de Publier (A, A bis) -->
     <string name="tale_row_start">Commencer une histoire</string>
@@ -211,7 +216,8 @@
     <string name="tale_menu_rule_1">Quelqu’un commence l’histoire avec une phrase.</string>
     <string name="tale_menu_rule_2">Chacun à son tour écrit la suite, en ne voyant que la dernière phrase.</string>
     <string name="tale_menu_rule_3">Après ta phrase, attends que 2 autres membres aient écrit.</string>
-    <string name="tale_menu_rule_4">Au bout de 7 jours, l’histoire se dévoile : touche une phrase pour voir qui l’a écrite.</string>
+    <string name="tale_menu_rule_4">À 30 phrases ou au bout de 7 jours, chacun écrit sa fin en secret, puis la famille vote pour sa préférée.</string>
+    <string name="tale_menu_rule_5">L’histoire se dévoile avec la fin choisie : touche une phrase pour voir qui l’a écrite.</string>
     <string name="tale_menu_current">En cours</string>
     <string name="tale_menu_start">✍️ Commencer une histoire</string>
     <string name="tale_menu_past">Nos histoires · %1$d</string>

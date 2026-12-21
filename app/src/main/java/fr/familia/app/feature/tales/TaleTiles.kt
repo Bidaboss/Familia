@@ -48,6 +48,7 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
@@ -101,10 +102,12 @@ const val TALE_TILE_LINES_HUGE = 3
 class TaleTileActions(
     /** « Écrire la suite »: the volet D. */
     val onWrite: () -> Unit = {},
-    /** « Dévoiler »: the confirmation (who began it); null: not offered. */
-    val onReveal: (() -> Unit)? = null,
-    /** The admin principal reveals from « ⋯ » of the band; null: not offered. */
-    val onAdminReveal: (() -> Unit)? = null,
+    /**
+     * « Passer à la fin » from « ⋯ » of the band, then the common confirmation: the admin principal
+     * alone, from 2 sentences (concours de fins, FIN-5); null: not offered. Who began it has no
+     * button of their own anymore.
+     */
+    val onSkipToEnd: (() -> Unit)? = null,
 )
 
 /** « dim. 27 déc. »: the day it shows. */
@@ -277,7 +280,7 @@ fun TaleOpenTile(
     val label = taleBandLabel(tale)
     GazetteTile(
         band = {
-            TaleBand(label, menu = actions.onAdminReveal?.takeIf { tale.writing }?.let { reveal -> { AdminMenu(reveal, readOnly) } })
+            TaleBand(label, menu = actions.onSkipToEnd?.takeIf { tale.writing }?.let { skip -> { AdminMenu(skip, readOnly) } })
         },
         onOpen = onOpen,
         modifier = modifier.then(edge),
@@ -288,7 +291,7 @@ fun TaleOpenTile(
 }
 
 @Composable
-private fun AdminMenu(onReveal: () -> Unit, readOnly: Boolean) {
+private fun AdminMenu(onSkipToEnd: () -> Unit, readOnly: Boolean) {
     var open by remember { mutableStateOf(false) }
     val label = stringResource(R.string.tale_menu_a11y)
     Box {
@@ -303,11 +306,12 @@ private fun AdminMenu(onReveal: () -> Unit, readOnly: Boolean) {
         }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             DropdownMenuItem(
-                text = { Text(stringResource(R.string.tale_admin_reveal), fontSize = FamSize.Body) },
+                text = { Text(stringResource(R.string.tale_admin_skip), fontSize = FamSize.Body) },
+                leadingIcon = { Icon(TaleQuillPicto, contentDescription = null, tint = Fam.Ink, modifier = Modifier.size(22.dp)) },
                 enabled = !readOnly,
                 onClick = {
                     open = false
-                    onReveal()
+                    onSkipToEnd()
                 },
                 modifier = Modifier.heightIn(min = 56.dp),
             )
@@ -472,20 +476,10 @@ fun TaleOpenFoot(tale: Tale, mine: TaleMine?, actions: TaleTileActions, readOnly
         TaleStatus.Open -> Unit
     }
     val wait = taleWait(tale.count, mine)
-    val reveal = actions.onReveal?.takeIf { mine?.started == true && tale.count >= Tale.MIN_TO_REVEAL }
     Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         val writeLabel = stringResource(if (tale.countdown == 1) R.string.tale_write_last else R.string.tale_write)
         val write = @Composable { m: Modifier -> FamButton(writeLabel, onClick = actions.onWrite, modifier = m.fillMaxWidth(), enabled = !readOnly, icon = TaleQuillPicto) }
-        val unveil = @Composable { m: Modifier -> FamButton(stringResource(R.string.tale_reveal), onClick = { reveal?.invoke() }, modifier = m.fillMaxWidth(), kind = FamButtonKind.Secondary, enabled = !readOnly) }
-        when {
-            wait > 0 && reveal != null -> {
-                TaleWaitLine(wait)
-                unveil(Modifier)
-            }
-            wait > 0 -> TaleWaitLine(wait)
-            reveal != null -> TalePair(write, unveil)
-            else -> write(Modifier)
-        }
+        if (wait > 0) TaleWaitLine(wait) else write(Modifier)
     }
 }
 
@@ -633,13 +627,19 @@ fun TaleRevealedBody(
     // Nothing is kept: the tile comes back closed at the next opening.
     var opened by remember(tale.id) { mutableStateOf(openedAtFirst) }
     var all by rememberSaveable(tale.id) { mutableStateOf(false) }
-    val limit = shownMax ?: if (isVeryLargeText()) TALE_TILE_LINES_HUGE else TALE_TILE_LINES
+    // With its « Fin », the gazette keeps 3 sentences so that the end shows without scrolling (maquette L).
+    val limit = shownMax ?: if (isVeryLargeText() || tale.end != null) TALE_TILE_LINES_HUGE else TALE_TILE_LINES
     val shown = if (inDetail) tale.lines else tale.lines.take(limit)
     Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 8.dp)) {
         val sentences = pluralStringResource(R.plurals.tale_sentences, tale.count, tale.count)
         val authors = pluralStringResource(R.plurals.tale_authors, tale.authorCount, tale.authorCount)
+        val ready = if (tale.endsTotal > 1) {
+            stringResource(R.string.tale_ready_help_ends, sentences, authors, pluralStringResource(R.plurals.tale_ends, tale.endsTotal, tale.endsTotal))
+        } else {
+            stringResource(R.string.tale_ready_help, sentences, authors)
+        }
         Text(
-            intro ?: stringResource(R.string.tale_ready_help, sentences, authors),
+            intro ?: ready,
             color = palette.softText,
             fontSize = FamSize.Text,
             fontWeight = FontWeight.Bold,
@@ -658,10 +658,133 @@ fun TaleRevealedBody(
                 onHide = onHide?.takeIf { inDetail && !line.hidden }?.let { hide -> { hide(index) } },
             )
         }
+        if (!inDetail && tale.lines.size > shown.size && onReadAll != null) {
+            TaleLink(readAllLabel ?: if (isVeryLargeText()) stringResource(R.string.tale_read_all_short) else stringResource(R.string.tale_read_all, tale.lines.size), null, onReadAll)
+        }
+        // The end chosen by the family, last of the story (maquette L; in the detail, after every sentence).
+        tale.end?.let { end ->
+            TaleChosenEnd(end, tale, members, today, open = all || TALE_END_OPEN in opened) {
+                opened = if (TALE_END_OPEN in opened) opened - TALE_END_OPEN else opened + TALE_END_OPEN
+            }
+        }
         if (inDetail) {
             TaleLink(stringResource(if (all) R.string.tale_hide_authors else R.string.tale_show_authors), all) { all = !all; if (!all) opened = emptySet() }
-        } else if (tale.lines.size > shown.size && onReadAll != null) {
-            TaleLink(readAllLabel ?: if (isVeryLargeText()) stringResource(R.string.tale_read_all_short) else stringResource(R.string.tale_read_all, tale.lines.size), null, onReadAll)
+        }
+    }
+    if (tale.otherEnds.isNotEmpty()) {
+        TaleOtherEnds(tale, members, today, all, opened) { index -> opened = if (index in opened) opened - index else opened + index }
+    }
+}
+
+/**
+ * The ends among the places opened ([TaleRevealedTile]'s openedAtFirst, captures): the chosen end;
+ * « Les autres fins » unfolded; the other end n is TALE_OTHER_ENDS_OPEN + n (from 1). Never a sentence.
+ */
+const val TALE_END_OPEN = -1
+const val TALE_OTHER_ENDS_OPEN = 10_000
+
+/**
+ * The « Fin » block (maquette L, M): the sand of the bookmark with its thin edge, « Fin » in Fredoka
+ * between two rules, the end in serif italic bold, « La fin choisie par la famille ». A touch tells
+ * who wrote it, like a sentence; no trophy, no number of votes. TalkBack: « Fin de l'histoire,
+ * choisie par la famille ».
+ */
+@Composable
+private fun TaleChosenEnd(end: TaleLine, tale: Tale, members: List<Member>, today: LocalDate, open: Boolean, onToggle: () -> Unit) {
+    val shape = RoundedCornerShape(16.dp)
+    val author = members.firstOrNull { it.id == end.authorId }
+    val who = taleAuthorLabel(end, tale, author, today, markStarter = false)
+    val spoken = if (open) stringResource(R.string.tale_end_open_a11y, who) else stringResource(R.string.tale_end_a11y)
+    Column(
+        Modifier
+            .padding(top = 10.dp, bottom = 4.dp)
+            .fillMaxWidth()
+            .clip(shape)
+            .background(Fam.Bookmark)
+            .border(1.dp, Fam.BookmarkEdge, shape)
+            .then(if (open) Modifier.border(1.5.dp, Fam.FaitTrait, shape) else Modifier)
+            .clickable(onClick = onToggle)
+            .semantics(mergeDescendants = true) {
+                role = Role.Button
+                contentDescription = "$spoken. ${end.text}"
+            }
+            .padding(start = 14.dp, end = 14.dp, top = 10.dp, bottom = 12.dp),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Box(Modifier.weight(1f).height(1.5.dp).background(Fam.BookmarkRule))
+            Text(
+                stringResource(R.string.tale_end_tag),
+                style = TextStyle(fontWeight = FontWeight.Bold, fontSize = FamSize.Figure, letterSpacing = 1.sp).inTitleFont(),
+                color = Fam.BookmarkInk,
+            )
+            Box(Modifier.weight(1f).height(1.5.dp).background(Fam.BookmarkRule))
+        }
+        Text(
+            end.text,
+            style = TextStyle(fontFamily = FontFamily.Serif, fontStyle = FontStyle.Italic, fontWeight = FontWeight.Bold, fontSize = FamSize.Title, lineHeight = 25.sp),
+            color = Fam.Ink,
+            modifier = Modifier.padding(top = 8.dp, bottom = 6.dp),
+        )
+        if (open) {
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(bottom = 6.dp)) {
+                GazetteAvatar(author, end.authorName, size = 32.dp, rim = 2.dp)
+                Spacer(Modifier.width(8.dp))
+                Text(who, color = Fam.FaitEncre, fontSize = FamSize.Text, fontWeight = FontWeight.Black)
+            }
+        }
+        Text(
+            stringResource(R.string.tale_end_chosen),
+            color = Fam.BookmarkInk,
+            fontSize = FamSize.Note,
+            fontWeight = FontWeight.Bold,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.fillMaxWidth(),
+        )
+    }
+}
+
+/**
+ * « Les autres fins (4) », folded on a line of 56 under a rule (maquette L); a touch unfolds them in
+ * place (M), mixed, without a rank. A touch on one tells who wrote it, like a sentence.
+ */
+@Composable
+private fun TaleOtherEnds(tale: Tale, members: List<Member>, today: LocalDate, all: Boolean, opened: Set<Int>, onToggle: (Int) -> Unit) {
+    var unfolded by rememberSaveable(tale.id) { mutableStateOf(TALE_OTHER_ENDS_OPEN in opened || all) }
+    val palette = LocalGazettePalette.current
+    val shown = stringResource(R.string.tale_menu_rules_shown)
+    val hidden = stringResource(R.string.tale_menu_rules_hidden)
+    Column(Modifier.fillMaxWidth()) {
+        Box(Modifier.fillMaxWidth().height(1.dp).background(palette.rule))
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = 56.dp)
+                .clickable(role = Role.Button) { unfolded = !unfolded }
+                .semantics { stateDescription = if (unfolded) shown else hidden }
+                .padding(horizontal = 16.dp),
+        ) {
+            Text(stringResource(R.string.tale_other_ends, tale.otherEnds.size), color = Fam.BandBlue, fontSize = FamSize.Text, fontWeight = FontWeight.Black, modifier = Modifier.weight(1f))
+            Text(if (unfolded) "⌃" else "⌄", color = Fam.BandBlue, fontSize = FamSize.Heading, fontWeight = FontWeight.Bold, modifier = Modifier.clearAndSetSemantics { })
+        }
+        if (unfolded) {
+            Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 10.dp)) {
+                tale.otherEnds.forEachIndexed { index, end ->
+                    if (index > 0) DottedRule()
+                    val at = TALE_OTHER_ENDS_OPEN + 1 + index
+                    TaleSentence(
+                        index = index,
+                        line = end,
+                        tale = tale,
+                        members = members,
+                        today = today,
+                        open = all || at in opened,
+                        onToggle = { onToggle(at) },
+                        onHide = null,
+                        isEnd = true,
+                    )
+                }
+            }
         }
     }
 }
@@ -713,6 +836,8 @@ private fun TaleSentence(
     open: Boolean,
     onToggle: () -> Unit,
     onHide: (() -> Unit)?,
+    /** One of « Les autres fins »: « Fin 2 » for TalkBack, never « a lancé l'histoire ». */
+    isEnd: Boolean = false,
 ) {
     val palette = LocalGazettePalette.current
     if (line.hidden) {
@@ -722,9 +847,14 @@ private fun TaleSentence(
         return
     }
     val author = members.firstOrNull { it.id == line.authorId }
-    val who = taleAuthorLabel(line, tale, author, today)
+    val who = taleAuthorLabel(line, tale, author, today, markStarter = !isEnd)
     val shape = RoundedCornerShape(12.dp)
-    val spoken = if (open) stringResource(R.string.tale_line_open_a11y, index + 1, who) else stringResource(R.string.tale_line_a11y, index + 1)
+    val spoken = when {
+        isEnd && open -> stringResource(R.string.tale_other_end_open_a11y, index + 1, who)
+        isEnd -> stringResource(R.string.tale_other_end_a11y, index + 1)
+        open -> stringResource(R.string.tale_line_open_a11y, index + 1, who)
+        else -> stringResource(R.string.tale_line_a11y, index + 1)
+    }
     Row(verticalAlignment = Alignment.Top, modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
         Column(
             Modifier
@@ -780,12 +910,12 @@ private fun HideMenu(onHide: () -> Unit) {
 
 /** « Noé », « Jules, 7 ans », « Écrit pour Jules par Inès », « Camille · a lancé l'histoire ». */
 @Composable
-fun taleAuthorLabel(line: TaleLine, tale: Tale, author: Member?, today: LocalDate): String {
+fun taleAuthorLabel(line: TaleLine, tale: Tale, author: Member?, today: LocalDate, markStarter: Boolean = true): String {
     val name = author?.firstName ?: line.authorName
     val base = when {
         line.byId != null -> stringResource(R.string.tale_written_for, name, line.byName)
         author != null && author.profile != MemberProfile.Adult -> ageOn(author, today)?.let { pluralStringResource(R.plurals.tale_child_age, it, name, it) } ?: name
         else -> name
     }
-    return if (line.authorId == tale.starterId && line.byId == null) stringResource(R.string.tale_started_by, base) else base
+    return if (markStarter && line.authorId == tale.starterId && line.byId == null) stringResource(R.string.tale_started_by, base) else base
 }

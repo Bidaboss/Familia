@@ -153,6 +153,9 @@ object Fam {
     val BookmarkEdge = Color(0xFFE2CDA9)
     val BookmarkInk = Color(0xFF6A4E2E)
 
+    /** The two rules around « Fin » on the sand of the chosen end (concours de fins, maquette L). */
+    val BookmarkRule = Color(0xFFC9A878)
+
     /** The sentence before the last one of a story being written: soft, still 5.8:1 on the cream. */
     val TaleSoft = Color(0xFF6E5E4E)
 

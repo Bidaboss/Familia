@@ -51,7 +51,7 @@ class FakeTales(
 
     override suspend fun vote(taleId: String, key: String, forId: String?) = answer("vote:$taleId:$key:$forId")
 
-    override suspend fun reveal(taleId: String) = answer("reveal:$taleId")
+    override suspend fun skipToEnd(taleId: String) = answer("skipToEnd:$taleId")
 
     override suspend fun skip(taleId: String) = answer("skip:$taleId")
 
