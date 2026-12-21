@@ -23,7 +23,7 @@ import org.robolectric.annotation.GraphicsMode
 
 /**
  * Ne plus perdre une saisie (audit global du 21/12, AUDIT-35): « Une idée ? Un souci ? » written,
- * sent, and the common question « Abandonner ta saisie ? », at 100 and 200 % (REG-108). Fictional text.
+ * sent, and the common question « Abandonner ta saisie ? », at 100, 130 and 200 % (REG-108). Fictional text.
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -59,6 +59,10 @@ class SaisiesScreenshotTest {
     fun feedbackForm() = capture("idee_souci_clair", form)
 
     @Test
+    @Config(fontScale = 1.3f)
+    fun feedbackForm130() = capture("idee_souci_police_130", form)
+
+    @Test
     @Config(fontScale = 2f)
     fun feedbackForm200() = capture("idee_souci_police_200", form)
 
@@ -66,11 +70,18 @@ class SaisiesScreenshotTest {
     fun feedbackSent() = capture("idee_souci_envoye_clair", sent)
 
     @Test
+    @Config(fontScale = 1.3f)
+    fun feedbackSent130() = capture("idee_souci_envoye_police_130", sent)
+
+    @Test
     @Config(fontScale = 2f)
     fun feedbackSent200() = capture("idee_souci_envoye_police_200", sent)
 
     @Test
     fun leaveQuestion() = window("abandonner_saisie_clair", 1f)
+
+    @Test
+    fun leaveQuestion130() = window("abandonner_saisie_police_130", 1.3f)
 
     @Test
     fun leaveQuestion200() = window("abandonner_saisie_police_200", 2f)
