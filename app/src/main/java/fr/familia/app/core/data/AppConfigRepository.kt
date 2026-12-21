@@ -29,6 +29,8 @@ data class AppConfig(
      */
     val minVersionCode: Long? = null,
     val minVersionName: String? = null,
+    /** What a shake of the Accueil plays, chosen by the admin principal (récit 159 ter); null: the default. */
+    val shakeShow: String? = null,
 )
 
 interface AppConfigRepository {
@@ -46,6 +48,9 @@ interface AppConfigRepository {
 
     /** The admin principal takes a souvenir of « Il y a N ans » away for everyone (the rules check it). */
     suspend fun hideMemory(key: String) = Unit
+
+    /** The admin principal chooses what a shake of the Accueil plays (the rules check the key). */
+    suspend fun setShakeShow(key: String) = Unit
 }
 
 class AppConfigOfflineException(cause: Throwable? = null) : Exception(cause)

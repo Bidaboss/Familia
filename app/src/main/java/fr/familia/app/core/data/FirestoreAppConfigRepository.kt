@@ -42,6 +42,10 @@ class FirestoreAppConfigRepository(private val db: FamilyRoot) : AppConfigReposi
         db.collection("config").document("app").set(mapOf("memoriesHidden" to FieldValue.arrayUnion(key)), SetOptions.merge()).await()
     }
 
+    override suspend fun setShakeShow(key: String) {
+        db.collection("config").document("app").set(mapOf("shakeShow" to key), SetOptions.merge()).await()
+    }
+
     private fun toConfig(snapshot: DocumentSnapshot?) = AppConfig(
         latestVersionCode = snapshot?.getLong("latestVersionCode"),
         latestVersionName = snapshot?.getString("latestVersionName"),
@@ -54,5 +58,6 @@ class FirestoreAppConfigRepository(private val db: FamilyRoot) : AppConfigReposi
         memoriesHidden = (snapshot?.get("memoriesHidden") as? List<*>).orEmpty().filterIsInstance<String>(),
         minVersionCode = snapshot?.getLong("minVersionCode"),
         minVersionName = snapshot?.getString("minVersionName"),
+        shakeShow = snapshot?.getString("shakeShow"),
     )
 }
