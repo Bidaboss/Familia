@@ -309,11 +309,12 @@ Les données sont lues sur le serveur, jamais dans le cache du téléphone. Hors
 | `minVersionCode`, `minVersionName` | nombre, texte, facultatifs | La plus ancienne version qui marche encore. Écrits seulement quand l'admin coche « Mise à jour obligatoire » en lançant « APK de publication » (la version publiée devient le minimum). Absents : personne n'est jamais bloqué. En dessous : écran plein « Cette version de Familia ne peut plus marcher » (maquette mise-a-jour v2, D) |
 | `features` | map texte → booléen | Les modules allumés pour la famille (`gifts`, `helpRequests`, `trips`, `home`…). Un module absent ou à `false` reste caché, sauf pour l'admin principal |
 | `discoverOrder` | liste de textes (20 au plus), facultatif | L'ordre d'« À découvrir » choisi par l'admin principal (clés des modules : `weeklyQuestion`, `recipes`…). Les clés inconnues sont ignorées, et les modules absents suivent dans l'ordre par défaut |
+| `shakeShow` | texte, facultatif | Ce que joue une secousse de l'Accueil, choisi par l'admin principal : `santa` (par défaut, absent compris) ou `season` |
 | `memoriesHidden` | liste de textes (300 au plus), facultatif | Les souvenirs d'« Il y a N ans » (récit 36) que l'admin principal a retirés pour tous : leurs clés (`news-{id}`, `trip-{tripId}-{photoId}`, `event-{eventId}-{photoId}`). Ajoutées une à une (`arrayUnion`) par lui seul ; la photo ou la Bonne nouvelle reste à sa place. |
 
 Le lien du dossier Drive n'est pas dans ce document : il est fixé dans l'appli (`BuildConfig.DOWNLOAD_URL`). Si un champ de l'APK manque ou paraît faux, l'appli ouvre ce dossier comme avant.
 
-Droits : tous les membres le lisent. Le workflow « APK de publication » écrit les champs de version et d'APK. Depuis l'appli, seul l'admin principal modifie `features` et `discoverOrder`, et rien d'autre (menu Administration, cartes « Modules » et « Ordre d'À découvrir »). Voir [mise-a-jour.md](mise-a-jour.md).
+Droits : tous les membres le lisent. Le workflow « APK de publication » écrit les champs de version et d'APK. Depuis l'appli, seul l'admin principal modifie `features`, `discoverOrder`, `memoriesHidden` et `shakeShow`, et rien d'autre (menu Administration, cartes « Modules » et « Ordre d'À découvrir »). Voir [mise-a-jour.md](mise-a-jour.md).
 
 ### `config/family` (carte DEV-8)
 

@@ -52,6 +52,9 @@ import fr.familia.app.feature.secrets.SecretStage
 import fr.familia.app.feature.secrets.SecretStageLayer
 import fr.familia.app.feature.secrets.ShakeGate
 import fr.familia.app.feature.secrets.ShakeOutcome
+import fr.familia.app.feature.secrets.ShakeShowChoice
+import com.airbnb.lottie.compose.LottieCompositionSpec
+import com.airbnb.lottie.compose.rememberLottieComposition
 import fr.familia.app.feature.secrets.rainKind
 import fr.familia.app.feature.secrets.rememberShakeOn
 import fr.familia.app.feature.secrets.secretSongHold
@@ -237,10 +240,21 @@ fun HomeRoute(
     val stage = remember { SecretStage() }
     val birthdayToday = (state as? HomeUiState.Ready)?.birthdays?.any { it.date == today } == true
     val shakeGate = remember { ShakeGate() }
+    // What a shake plays, chosen by the admin principal (Administration › Surprises cachées).
+    val shakeConfig = remember(container) { container?.appConfigRepository?.observeAppConfig()?.map { it.shakeShow }?.catch { emit(null) } ?: flowOf(null) }
+    val shakeChoice = ShakeShowChoice.fromKey(shakeConfig.collectAsStateWithLifecycle(initialValue = null).value)
+    // Read once in the background, so Santa Claus is ready before the first shake.
+    if (shakeChoice == ShakeShowChoice.Santa) rememberLottieComposition(LottieCompositionSpec.RawRes(R.raw.secret_santa_unicorn))
     val tick = rememberTick()
     ListenForShake(enabled = rememberShakeOn() && !LocalBatterySaving.current && LocalViewAs.current.viewed == null) { now ->
         when (shakeGate.onShake(now)) {
-            ShakeOutcome.Surprise -> if (stage.play(SecretShow.Rain(rainKind(today, birthdayToday), BouncingAnimals.random(), now.toInt()))) tick()
+            ShakeOutcome.Surprise -> {
+                val show = when (shakeChoice) {
+                    ShakeShowChoice.Santa -> SecretShow.Santa
+                    ShakeShowChoice.Season -> SecretShow.Rain(rainKind(today, birthdayToday), BouncingAnimals.random(), now.toInt())
+                }
+                if (stage.play(show)) tick()
+            }
             ShakeOutcome.Dizzy -> stage.play(SecretShow.Dizzy)
             ShakeOutcome.Nothing -> Unit
         }

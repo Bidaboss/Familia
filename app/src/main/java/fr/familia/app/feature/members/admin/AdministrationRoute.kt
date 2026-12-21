@@ -25,6 +25,13 @@ import fr.familia.app.core.family.allFamiliesFeedback
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.res.stringResource
+import fr.familia.app.R
+import fr.familia.app.core.ui.LocalSay
+import fr.familia.app.feature.secrets.ShakeShowChoice
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
@@ -110,6 +117,7 @@ fun AdministrationRoute(
         // No « Ordre d'À découvrir » any more (l'admin, 1/12): the section hides without its callback.
         calendarLinks = dataCards(container, currentMember, family),
         appVersions = appVersionsCard(container, family),
+        shakeShow = shakeShowCard(container),
         onOpenFamilies = onOpenFamilies.takeIf { container?.familiesRepository != null },
     )
 }
@@ -145,6 +153,23 @@ private fun appVersionsCard(container: AppContainer?, family: Family?): (@Compos
             AllAppVersionsSection(allAppVersionRows(all, config?.latestVersionCode))
         } else {
             AppVersionsSection(family, appVersionRows(family.members, seen, config?.latestVersionCode))
+        }
+    }
+}
+
+/** « Quand on secoue l'Accueil » (récit 159 ter): the show of a shake, for every family. */
+private fun shakeShowCard(container: AppContainer?): (@Composable () -> Unit)? {
+    val repository = container?.appConfigRepository ?: return null
+    return {
+        val configFlow = remember(repository) { repository.observeAppConfig().catch { } }
+        val config by configFlow.collectAsStateWithLifecycle(initialValue = null)
+        val scope = rememberCoroutineScope()
+        val say = LocalSay.current
+        val failed = stringResource(R.string.secrets_admin_show_failed)
+        ShakeShowSection(ShakeShowChoice.fromKey(config?.shakeShow)) { choice ->
+            scope.launch {
+                runCatching { repository.setShakeShow(choice.key) }.onFailure { if (it is CancellationException) throw it; say(failed) }
+            }
         }
     }
 }

@@ -48,6 +48,16 @@ describe('config/app', () => {
     await assertFails(setDoc(doc(as(env, SECOND_ADMIN), 'config/app'), { discoverOrder: ['recipes'] }, { merge: true }));
   });
 
+  test('the admin principal chooses what a shake of the Accueil plays, one of the known ones', async () => {
+    const db = as(env, ADMIN);
+    await assertSucceeds(setDoc(doc(db, 'config/app'), { shakeShow: 'season' }, { merge: true }));
+    await assertSucceeds(updateDoc(doc(db, 'config/app'), { shakeShow: 'santa' }));
+    await assertFails(updateDoc(doc(db, 'config/app'), { shakeShow: 'fireworks' }));
+    await assertFails(updateDoc(doc(db, 'config/app'), { shakeShow: 'season', latestVersionCode: 99 }));
+    await assertFails(setDoc(doc(as(env, ADULT), 'config/app'), { shakeShow: 'season' }, { merge: true }));
+    await assertFails(setDoc(doc(as(env, SECOND_ADMIN), 'config/app'), { shakeShow: 'season' }, { merge: true }));
+  });
+
   test('the admin principal takes a souvenir away for everyone, and only them', async () => {
     const db = as(env, ADMIN);
     await assertSucceeds(setDoc(doc(db, 'config/app'), { memoriesHidden: arrayUnion('trip-t1-a_1') }, { merge: true }));
