@@ -29,11 +29,11 @@ describe('departures, without the emulator', () => {
     assert.equal(due(null, '07:00'), true);
   });
 
-  test('« Demain : vol AF 1234 à 7 h 10 », « Lyon → Lisbonne · Portugal », and a tap opens the step', () => {
-    const flight = { ...step('flight', '07:10', 'Lyon → Lisbonne'), note: 'Vol AF1234, siège 12A' };
+  test('« Demain : vol AF 1234 à 7 h 10 », « Nantes → Lisbonne · Portugal », and a tap opens the step', () => {
+    const flight = { ...step('flight', '07:10', 'Nantes → Lisbonne'), note: 'Vol AF1234, siège 12A' };
     const eve = departureNotice('t1', { title: 'Portugal' }, 's1', flight, 'eve', false);
     assert.equal(eve.title, 'Demain\u00a0: vol AF 1234 à 7\u00a0h\u00a010');
-    assert.equal(eve.body, 'Lyon → Lisbonne · Portugal');
+    assert.equal(eve.body, 'Nantes → Lisbonne · Portugal');
     assert.equal(eve.tripId, 't1');
     assert.equal(eve.stepId, 's1');
     assert.equal(eve.channel, 'trips');
@@ -71,24 +71,24 @@ describe('departures, without the emulator', () => {
   test('the return: back to the first town with nothing after, or on the last day of the trip', () => {
     const at = (type: string, place: string, departDate: string, departTime: string | null = '10:00') => ({ type, place, departDate, departTime });
     const trip = { startDate: '2027-07-01', endDate: '2027-07-10' };
-    const out = at('flight', 'Lyon → Lisbonne', '2027-07-01');
+    const out = at('flight', 'Nantes → Lisbonne', '2027-07-01');
     const stay = at('lodging', 'Lisbonne', '2027-07-01', null);
     const middle = at('train', 'Lisbonne → Porto', '2027-07-05');
-    const back = at('flight', 'Porto → lyon', '2027-07-10');
+    const back = at('flight', 'Porto → nantes', '2027-07-10');
     const all = [back, middle, stay, out];
     assert.deepEqual([out, middle, back].map((s) => isReturn(trip, all, s)), [false, false, true]);
     // Home the day before the end; a last day with two legs; the only transport typed, on the last day.
-    const early = at('flight', 'Porto → Lyon', '2027-07-09');
+    const early = at('flight', 'Porto → Nantes', '2027-07-09');
     assert.equal(isReturn(trip, [out, early], early), true);
     const leg = at('flight', 'Porto → Madrid', '2027-07-10', '08:00');
     assert.equal(isReturn(trip, [out, leg, back], leg), true);
     assert.equal(isReturn(trip, [back], back), true);
     // Through the first town, then on; a trip of one day, whose first transport goes.
-    const again = at('train', 'Lyon → Nice', '2027-07-07');
-    const through = at('flight', 'Lisbonne → Lyon', '2027-07-06');
+    const again = at('train', 'Nantes → Nice', '2027-07-07');
+    const through = at('flight', 'Lisbonne → Nantes', '2027-07-06');
     assert.equal(isReturn(trip, [out, through, again], through), false);
     const day = { startDate: '2027-07-01', endDate: '2027-07-01' };
-    const home = at('train', 'Lisbonne → Lyon', '2027-07-01', '19:00');
+    const home = at('train', 'Lisbonne → Nantes', '2027-07-01', '19:00');
     assert.deepEqual([out, home].map((s) => isReturn(day, [out, home], s)), [false, true]);
   });
 
@@ -155,9 +155,9 @@ describe('departures against the emulator', () => {
   test('« retour » and the number of the note, from the trip as it is written', async () => {
     await db.doc('trips/t1').update({ startDate: '2027-07-01', endDate: '2027-07-10' });
     await db.doc('trips/t1/steps/s2').delete();
-    await db.doc('trips/t1/steps/s1').update({ place: 'Ajaccio → Lyon', note: 'AF 4321' });
+    await db.doc('trips/t1/steps/s1').update({ place: 'Ajaccio → Nantes', note: 'AF 4321' });
     await sendDepartureReminders(db, sender, new Date('2027-07-09T17:00:00Z'));
-    assert.deepEqual(bodies, ['Demain, retour : vol AF 4321 à 10 h 15 | Ajaccio → Lyon · Corse']);
+    assert.deepEqual(bodies, ['Demain, retour : vol AF 4321 à 10 h 15 | Ajaccio → Nantes · Corse']);
   });
 
   test('a return flight from Montréal rings at 19 h and 7 h in Montréal, not in Paris (F12)', async () => {

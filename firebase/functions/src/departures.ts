@@ -68,7 +68,7 @@ export function departureZone<T extends DepartureStep>(steps: T[], step: T): str
   return before ? zoneAt(before.lat, before.lng) : HOME_ZONE;
 }
 
-/** The two towns of a transport, « Lyon → Lisbonne » (StepForm.kt, routeParts); one town alone is where it goes. */
+/** The two towns of a transport, « Nantes → Lisbonne » (StepForm.kt, routeParts); one town alone is where it goes. */
 function townsOf(place: string): { from: string | null; to: string } {
   const [from, to] = place.split(/\s*(?:→|->)\s*/, 2);
   return to ? { from, to } : { from: null, to: from };
@@ -115,7 +115,7 @@ export function departureNumber(step: Pick<DepartureStep, 'type' | 'note'>): str
 
 const WORDS: Record<string, string> = { flight: 'vol', train: 'train', bus: 'bus', boat: 'bateau' };
 
-/** « Demain : vol AF 1234 à 7 h 10 », « Lyon → Lisbonne · Portugal »; [back]: « Demain, retour : … ». A tap opens the step. */
+/** « Demain : vol AF 1234 à 7 h 10 », « Nantes → Lisbonne · Portugal »; [back]: « Demain, retour : … ». A tap opens the step. */
 export function departureNotice(tripId: string, trip: Pick<TripData, 'title'>, stepId: string, step: DepartureStep, kind: DepartureKind, back: boolean): Notice {
   const when = `${kind === 'eve' ? 'Demain' : 'Aujourd’hui'}${back ? ', retour' : ''}`;
   const what = [WORDS[step.type] ?? 'départ', departureNumber(step)].filter(Boolean).join(' ');

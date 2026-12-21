@@ -2983,7 +2983,7 @@ Sur un téléphone en Android 10 ou plus :
 
 **Publier Firebase : oui** (les heures et le texte), puis « APK de publication » (toucher la notification ouvre le trajet ; avant cette version, elle ouvre le voyage). Il faut un voyage à venir dont tu fais partie, et ses transports.
 
-1. Ajoute un vol « Lyon → Lisbonne » demain à 14 h 10, avec « AF 1234 » dans la note. **Attendu :** à 19 h (ou dans la demi-heure si tu l'ajoutes plus tard, même après 22 h), « Demain : vol AF 1234 à 14 h 10 », et dessous « Lyon → Lisbonne · (nom du voyage) ».
+1. Ajoute un vol « Nantes → Lisbonne » demain à 14 h 10, avec « AF 1234 » dans la note. **Attendu :** à 19 h (ou dans la demi-heure si tu l'ajoutes plus tard, même après 22 h), « Demain : vol AF 1234 à 14 h 10 », et dessous « Nantes → Lisbonne · (nom du voyage) ».
 2. Le jour du vol. **Attendu :** à 11 h (3 h avant, à la demi-heure d'avant : 14 h 40 donne 11 h 30), « Aujourd'hui : vol AF 1234 à 14 h 10 ». Un vol à 9 h ou 9 h 20 sonne à 6 h, jamais avant ; un vol avant 9 h n'a que le rappel de la veille. Sans heure de départ : 7 h.
 3. Le dernier jour du voyage, ou un trajet qui revient à la ville du premier départ sans rien après. **Attendu :** « Demain, retour : vol AF 1235 à 18 h 05 ».
 4. Une note sans numéro sûr (« Siège 12A », « Airbus A320 »). **Attendu :** « Demain : vol à 14 h 10 ».
