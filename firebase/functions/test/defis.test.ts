@@ -117,6 +117,18 @@ describe('the launch', () => {
     assert.equal(await launchDefiOfMonth(db, new Date('2026-12-04T05:00:00Z')), '2026-12');
   });
 
+  test('every défi proposed: the list starts over, the one proposed longest ago first (F16)', async () => {
+    await list('A', 'B', 'C');
+    await db.doc('defiList/d0').update({ proposedMonth: '2026-10' });
+    await db.doc('defiList/d1').update({ proposedMonth: '2026-09' });
+    await db.doc('defiList/d2').update({ proposedMonth: '2026-11' });
+    assert.equal(await launchDefiOfMonth(db, FIRST), '2026-12');
+    assert.equal((await db.doc('defis/2026-12').get()).get('title'), 'B');
+    assert.equal((await db.doc('defiList/d1').get()).get('proposedMonth'), '2026-12');
+    assert.equal(await launchDefiOfMonth(db, new Date('2027-01-01T08:30:00Z')), '2027-01');
+    assert.equal((await db.doc('defis/2027-01').get()).get('title'), 'A');
+  });
+
   test('an empty list launches nothing, and the month before still ends', async () => {
     await db.doc('defis/2026-11').set({ title: 'Novembre', participantIds: ['m1'], posts: 2, endedAt: null });
     assert.equal(await launchDefiOfMonth(db, FIRST), null);

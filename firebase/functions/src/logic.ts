@@ -96,6 +96,8 @@ export interface Notice {
   reaction?: boolean;
   /** Keeps the night and the settings, but is never held back by the cap of 3 an hour (récit 149). */
   uncapped?: boolean;
+  /** Already timed for a waking hour where it is read (a departure abroad, F12): the night of Paris does not hold it. */
+  awake?: boolean;
   /**
    * AUDIT-2 (19/12): buttons on the notification, answered without opening the app. `rsvp`: « Je
    * viens » and « Peut-être » of a new event; `like`: « J'aime » of a new publication of the gazette.

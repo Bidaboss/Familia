@@ -82,6 +82,11 @@ export interface Filtered {
   postDigest?: boolean;
   /** Keeps the quiet hours and the settings, never held back by the burst cap (« J'aime » on a card of vœux, récit 149). */
   uncapped?: boolean;
+  /**
+   * Sent at a waking hour where it is read (a departure abroad, audit 21/12 F12): the quiet hours,
+   * which are those of Paris, do not hold it; unlike [direct], the settings still apply.
+   */
+  awake?: boolean;
 }
 
 export interface Prefs {
@@ -135,7 +140,7 @@ export async function loadPrefs(db: Firestore, memberIds: string[]): Promise<Map
 export async function audience(db: Firestore, memberIds: string[], notice: Filtered, now: Date): Promise<{ now: string[]; later: string[] }> {
   const prefs = await loadPrefs(db, memberIds);
   // What aims at the member directly rings even at night: a « rejoins-moi » cannot wait for 8 h.
-  const quiet = isQuietHour(now) && !notice.direct && FAMILY_OF[notice.channel] !== null;
+  const quiet = isQuietHour(now) && !notice.direct && !notice.awake && FAMILY_OF[notice.channel] !== null;
   const result = { now: [] as string[], later: [] as string[] };
   for (const id of memberIds) {
     const p = prefs.get(id) ?? DEFAULT_PREFS;
@@ -310,7 +315,7 @@ export async function sendBurstHeld<N extends Filtered & { title: string; body: 
   for (const queue of queues.docs) {
     const prefs = (await loadPrefs(db, [queue.id])).get(queue.id) ?? DEFAULT_PREFS;
     const waits = (notice: N): 'quietQueue' | null => {
-      if (isQuietHour(now) && prefs.quietHours && !notice.direct && FAMILY_OF[notice.channel] !== null) return 'quietQueue';
+      if (isQuietHour(now) && prefs.quietHours && !notice.direct && !notice.awake && FAMILY_OF[notice.channel] !== null) return 'quietQueue';
       return null;
     };
     const group = (items: (N & { heldAt?: string })[]) => burstNotices(items

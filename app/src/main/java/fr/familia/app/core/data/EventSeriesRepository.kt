@@ -51,7 +51,13 @@ class FirestoreEventSeriesRepository(private val db: FamilyRoot) : EventSeriesRe
             "rule" to mapOf(
                 "freq" to rule.freq.key(),
                 "interval" to rule.interval.toLong(),
-                "monthlyBy" to rule.monthlyBy?.let { if (it == MonthlyBy.Weekday) "weekday" else "date" },
+                "monthlyBy" to rule.monthlyBy?.let {
+                    when (it) {
+                        MonthlyBy.Weekday -> "weekday"
+                        MonthlyBy.Last -> "last"
+                        MonthlyBy.Date -> "date"
+                    }
+                },
                 "start" to rule.start.toString(),
                 "until" to rule.until?.toString(),
                 "count" to rule.count?.toLong(),
@@ -96,6 +102,7 @@ class FirestoreEventSeriesRepository(private val db: FamilyRoot) : EventSeriesRe
             interval = (r["interval"] as? Number)?.toInt() ?: 1,
             monthlyBy = when (r["monthlyBy"]) {
                 "weekday" -> MonthlyBy.Weekday
+                "last" -> MonthlyBy.Last
                 "date" -> MonthlyBy.Date
                 else -> null
             },

@@ -47,6 +47,7 @@ import androidx.compose.ui.unit.dp
 import fr.familia.app.R
 import fr.familia.app.core.model.RepeatChoice
 import fr.familia.app.core.model.RepeatEnd
+import fr.familia.app.core.model.offersLastDay
 import fr.familia.app.core.theme.FamRadius
 import fr.familia.app.core.ui.form.ChipGroup
 import fr.familia.app.core.ui.form.ChoiceTile
@@ -74,7 +75,8 @@ internal fun RepeatSection(
     var picking by rememberSaveable { mutableStateOf(false) }
     var ending by rememberSaveable { mutableStateOf(false) }
     val date = form.date
-    val choices = RepeatChoice.entries
+    // « Le dernier jour du mois » only from a 29, 30 or 31 (audit 21/12, F14).
+    val choices = RepeatChoice.entries.filter { it != RepeatChoice.MonthlyLast || (date != null && offersLastDay(date)) }
     val quick = listOf(
         RepeatChoice.None to R.string.event_repeat_once,
         RepeatChoice.Weekly to R.string.event_repeat_each_week,
@@ -125,6 +127,9 @@ internal fun RepeatSection(
                 }
             }
             if (ending || endInvalid) EndSection(form, endInvalid, onChange)
+            if (form.repeat == RepeatChoice.MonthlyDate && offersLastDay(date)) {
+                FormHint(stringResource(R.string.event_repeat_skips_short, date.dayOfMonth))
+            }
             FormHint(stringResource(R.string.event_repeat_each_own))
         }
     }
@@ -283,6 +288,7 @@ internal fun repeatLabel(choice: RepeatChoice, date: LocalDate?): String {
             val rank = if (nth == 1) stringResource(R.string.event_repeat_first) else stringResource(R.string.event_repeat_nth, nth)
             stringResource(R.string.event_repeat_monthly_weekday, rank, weekday)
         }
+        RepeatChoice.MonthlyLast -> stringResource(R.string.event_repeat_monthly_last)
         RepeatChoice.Yearly -> stringResource(R.string.event_repeat_yearly, frenchDate(date, "d MMMM"))
     }
 }

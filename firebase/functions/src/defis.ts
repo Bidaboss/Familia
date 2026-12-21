@@ -145,12 +145,15 @@ export async function launchDefiOfMonth(db: Firestore, now: Date): Promise<strin
     .sort((a, b) => Number(a.get('rank') ?? 0) - Number(b.get('rank') ?? 0));
   // The month a family gets its list, its défi is the one of the family of today (l'admin principal, 11/12).
   const sameAsFirst = await firstFamilyTitle(db, month);
-  const next = open.find((d) => sameAsFirst !== null && d.get('title') === sameAsFirst) ?? open[0];
+  // Every défi proposed once (audit 21/12, F16): the list starts over, the one proposed longest ago first.
+  const again = open.length === 0 ? nextAgain(list.docs.map((d) => ({ d, month: d.get('proposedMonth'), rank: d.get('rank') })), month) : null;
+  const next = open.find((d) => sameAsFirst !== null && d.get('title') === sameAsFirst) ?? open[0] ?? again;
+  const wasMonth = next?.get('proposedMonth') ?? null;
   return db.runTransaction(async (t) => {
     const [doc, previous, item] = await Promise.all([t.get(ref), t.get(before), next ? t.get(next.ref) : Promise.resolve(null)]);
     if (doc.exists) return null;
     if (previous.exists && !previous.get('endedAt')) t.update(before, { endedAt: now });
-    if (!next || !item?.exists || item.get('proposedMonth') != null) return null;
+    if (!next || !item?.exists || (item.get('proposedMonth') ?? null) !== wasMonth) return null;
     t.create(ref, {
       listId: next.id, month,
       title: item.get('title'), sentence: item.get('sentence'), emoji: item.get('emoji'),
@@ -160,6 +163,17 @@ export async function launchDefiOfMonth(db: Firestore, now: Date): Promise<strin
     t.update(next.ref, { proposedMonth: month });
     return month;
   });
+}
+
+/**
+ * When every défi of the list has been proposed: the one proposed longest ago (in the order of the
+ * admin for the same month), never one of [month] itself. Null for an empty list.
+ */
+export function nextAgain<T>(items: { d: T; month: unknown; rank: unknown }[], month: string): T | null {
+  const done = items
+    .filter((i) => typeof i.month === 'string' && i.month < month)
+    .sort((a, b) => String(a.month).localeCompare(String(b.month)) || Number(a.rank ?? 0) - Number(b.rank ?? 0));
+  return done[0]?.d ?? null;
 }
 
 /**

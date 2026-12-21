@@ -9,7 +9,7 @@ import { asFamily, getFirestore } from '../src/familyScope';
 import type { Notice } from '../src/logic';
 import type { Sender } from '../src/store';
 import {
-  advanceTales, bringBackTale, chosenEnd, cleanTaleText, deleteTaleStateOf, hideTaleLine, revealTale, skipTale, skipToEnd, startTale,
+  advanceTales, bringBackTale, chosenEnd, cleanTaleText, deleteTaleStateOf, hideTaleLine, revealTale, skipTale, skipToEnd, stageCloseAt, startTale,
   TALE_ENDS, TALE_LINES, TALE_LOCK, TALES, taleRevealAt, taleWait, voteTaleEnd, writeTale, writeTaleEnd, type TaleCaller,
 } from '../src/tales';
 
@@ -42,7 +42,7 @@ beforeEach(async () => {
     await db.recursiveDelete(db.collection(c));
   }
   for (const id of ['camille', 'ines', 'noe', 'lou']) {
-    await db.doc(`members/${id}`).set({ firstName: id === 'ines' ? 'Inès' : id[0].toUpperCase() + id.slice(1), profile: 'adult', householdId: 'h1', parentIds: [], isAdmin: false });
+    await db.doc(`members/${id}`).set({ firstName: id === 'ines' ? 'Inès' : id[0].toUpperCase() + id.slice(1), profile: 'adult', householdId: 'h1', parentIds: [], isAdmin: false, uid: `uid-${id}` });
     await db.doc(`members/${id}/devices/phone-${id}`).set({});
   }
   await db.doc('members/jules').set({ firstName: 'Jules', profile: 'childWithoutApp', householdId: 'h1', parentIds: ['ines'] });
@@ -316,8 +316,20 @@ describe('the days of a story (every 30 minutes)', () => {
     assert.equal((await db.doc(`${TALE_LINES}/${alone}`).get()).exists, false);
     assert.equal((await db.doc(`${TALE_ENDS}/${alone}`).get()).exists, false);
     assert.equal((await db.doc(`${TALES}/${alone}/mine/noe`).get()).exists, false);
-    // The day before rang (the story did not know yet it would stay alone), nothing after.
-    assert.ok(sent.every(([, n]) => n.title === 'L\'histoire sans fin touche à sa fin'));
+    // A single sentence: no notice the day before either (audit 21/12, F6), nothing after.
+    assert.equal(sent.length, 0);
+  });
+
+  test('a single sentence the day before: no notice; a 2nd sentence later still brings it (F6)', async () => {
+    const { sent, send } = fakeSender();
+    const taleId = await begin('noe', send);
+    sent.length = 0;
+    assert.equal(await advanceTales(db, send, new Date('2026-12-26T08:00:00Z')), 0);
+    assert.equal(sent.length, 0);
+    assert.notEqual((await db.doc(`${TALES}/${taleId}`).get()).get('warned'), true);
+    await write(taleId, 'ines', 'Suite.');
+    assert.equal(await advanceTales(db, send, new Date('2026-12-26T10:00:00Z')), 1);
+    assert.equal(sent.at(-1)?.[1].body, 'Demain, on écrit la fin.');
   });
 
   test('a story begun before the contest (revealAt only) has its ends at its old date', async () => {
@@ -404,6 +416,37 @@ describe('writing the end', () => {
     assert.deepEqual(tale?.end, { text: 'La seule fin.', authorId: 'lou', authorName: 'Lou' });
     assert.equal(tale?.otherEnds, undefined);
     assert.deepEqual(sent.map(([, n]) => n.title), Array(4).fill('L\'histoire sans fin est prête'));
+  });
+});
+
+describe('who is waited for (audit 21/12, F7)', () => {
+  test('an adult never signed in is not waited for, nor a child whose only parent never signed in', async () => {
+    await db.doc('members/lou').update({ uid: FieldValue.delete() });
+    await db.doc('members/zia').set({ firstName: 'Zia', profile: 'childWithoutApp', householdId: 'h2', parentIds: ['lou'] });
+    const taleId = await toEnding();
+    for (const by of ['camille', 'noe']) await end(taleId, by, `Une fin de ${by}.`);
+    await end(taleId, 'ines', 'Une fin d\'Inès.');
+    assert.equal((await taleOf(taleId))?.status, 'ending');
+    await end(taleId, 'ines', 'La fin du petit.', 'jules');
+    assert.equal((await taleOf(taleId))?.status, 'voting');
+  });
+});
+
+describe('a stage lasts at least 12 hours (audit 21/12, F8)', () => {
+  test('9 h the next day, or the day after when less than 12 h are left', () => {
+    assert.deepEqual(stageCloseAt(new Date('2026-12-20T08:00:00Z')), { at: new Date('2026-12-21T08:00:00Z'), later: false });
+    assert.deepEqual(stageCloseAt(new Date('2026-12-20T19:59:00Z')), { at: new Date('2026-12-21T08:00:00Z'), later: false });
+    assert.deepEqual(stageCloseAt(new Date('2026-12-20T22:00:00Z')), { at: new Date('2026-12-22T08:00:00Z'), later: true });
+    assert.deepEqual(stageCloseAt(new Date('2026-12-20T23:30:00Z')), { at: new Date('2026-12-22T08:00:00Z'), later: false });
+  });
+
+  test('« Passer à la fin » at 21 h 30: the ends until the day after tomorrow, and the notice says so', async () => {
+    const taleId = await begin();
+    await write(taleId, 'ines', 'Suite.');
+    const { sent, send } = fakeSender();
+    await skipToEnd(db, send, ADMIN, taleId, new Date('2026-12-20T20:30:00Z')); // 21 h 30, before « Calme la nuit »
+    assert.equal((await taleOf(taleId))?.votingAt.toDate().toISOString(), '2026-12-22T08:00:00.000Z');
+    assert.equal(sent[0][1].body, 'L\'histoire sans fin a besoin de ta fin, jusqu\'à après-demain 9 h.');
   });
 });
 
@@ -572,8 +615,8 @@ describe('Ma journée, the souvenir and the hidden sentence', () => {
 describe('each family apart (145 bis)', () => {
   test('a story of another family lives and rings there only', async () => {
     await db.doc('families/f2').set({ name: 'Famille 2' });
-    await db.doc('families/f2/members/zoe').set({ firstName: 'Zoé', profile: 'adult', householdId: 'h9', parentIds: [] });
-    await db.doc('families/f2/members/max').set({ firstName: 'Max', profile: 'adult', householdId: 'h9', parentIds: [] });
+    await db.doc('families/f2/members/zoe').set({ firstName: 'Zoé', profile: 'adult', householdId: 'h9', parentIds: [], uid: 'uid-zoe' });
+    await db.doc('families/f2/members/max').set({ firstName: 'Max', profile: 'adult', householdId: 'h9', parentIds: [], uid: 'uid-max' });
     await db.doc('families/f2/members/max/devices/phone-max').set({});
     await begin();
     const { sent, send } = fakeSender();

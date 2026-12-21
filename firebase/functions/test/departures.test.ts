@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { after, beforeEach, describe, test } from 'node:test';
 import { deleteApp, initializeApp } from 'firebase-admin/app';
 import { getFirestore } from 'firebase-admin/firestore';
-import { departureDue, departureNotice, departureWindow, sendDepartureReminders, type DepartureStep } from '../src/departures';
+import { departureDue, departureNotice, departureWindow, departureZone, sendDepartureReminders, zoneAt, type DepartureStep } from '../src/departures';
 
 const step = (type: string, departTime: string | null, place = 'Ajaccio'): DepartureStep => ({ type, place, departDate: '2027-07-10', departTime });
 
@@ -36,6 +36,18 @@ describe('departures, without the emulator', () => {
     assert.deepEqual(departureWindow(new Date('2027-07-10T05:00:00Z')), [{ kind: 'morning', day: '2027-07-10', hhmm: '07:00' }]);
     assert.deepEqual(departureWindow(new Date('2027-07-09T16:30:00Z')).map((w) => [w.kind, w.day]), [['morning', '2027-07-09'], ['eve', '2027-07-10']]);
   });
+
+  test('the hours where the step leaves: the place of the step before, or Paris (F12)', () => {
+    assert.equal(zoneAt(45.5, -73.57), 'America/Toronto');
+    assert.equal(zoneAt(null, undefined), 'Europe/Paris');
+    const out = { ...step('flight', '07:00', 'Montréal'), departDate: '2027-07-01', lat: 45.5, lng: -73.57 };
+    const back = { ...step('flight', '10:00', 'Paris'), departDate: '2027-07-10' };
+    assert.equal(departureZone([back, out], back), 'America/Toronto');
+    assert.equal(departureZone([back, out], out), 'Europe/Paris');
+    // 7 h in Paris is 1 h in Montréal: nothing yet; 7 h in Montréal is 13 h in Paris.
+    assert.deepEqual(departureWindow(new Date('2027-07-10T05:00:00Z'), 'America/Toronto'), []);
+    assert.deepEqual(departureWindow(new Date('2027-07-10T11:00:00Z'), 'America/Toronto'), [{ kind: 'morning', day: '2027-07-10', hhmm: '07:00' }]);
+  });
 });
 
 describe('departures against the emulator', () => {
@@ -68,5 +80,21 @@ describe('departures against the emulator', () => {
     await sendDepartureReminders(db, sender, new Date('2027-07-10T06:00:00Z')); // 8 h on the day
     await sendDepartureReminders(db, sender, new Date('2027-07-10T06:30:00Z'));
     assert.deepEqual(bodies, ["Corse : départ aujourd'hui | Vol pour Ajaccio à 10 h 15."]);
+  });
+
+  test('a return flight from Montréal rings at 18 h and 7 h in Montréal, not in Paris (F12)', async () => {
+    await db.doc('trips/t1/steps/s2').delete();
+    await db.doc('trips/t1/steps/s0').set({ type: 'flight', place: 'Montréal', departDate: '2027-07-01', departTime: '10:00', lat: 45.5, lng: -73.57 });
+    await db.doc('trips/t1/steps/s1').set({ type: 'flight', place: 'Paris', departDate: '2027-07-10', departTime: '10:00' });
+    await sendDepartureReminders(db, sender, new Date('2027-07-09T16:00:00Z')); // 18 h Paris, 12 h Montréal
+    await sendDepartureReminders(db, sender, new Date('2027-07-10T05:00:00Z')); // 7 h Paris, 1 h Montréal
+    assert.deepEqual(bodies, []);
+    await sendDepartureReminders(db, sender, new Date('2027-07-09T22:00:00Z')); // 18 h Montréal
+    assert.equal(bodies.length, 1);
+    assert.match((bodies as string[])[0], /départ demain \| Vol pour Paris à 10/);
+    bodies.length = 0;
+    await sendDepartureReminders(db, sender, new Date('2027-07-10T11:00:00Z')); // 7 h Montréal
+    assert.equal(bodies.length, 1);
+    assert.match((bodies as string[])[0], /départ aujourd'hui \| Vol pour Paris/);
   });
 });
