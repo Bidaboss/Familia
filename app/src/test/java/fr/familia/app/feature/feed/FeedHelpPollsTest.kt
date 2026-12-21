@@ -124,7 +124,7 @@ class FeedHelpPollsTest {
     }
 
     @Test
-    fun `the track of a coup de main: open to answer or change, inactive once complete, hidden otherwise`() {
+    fun `the track of a coup de main, open to answer or change, inactive once complete, hidden otherwise`() {
         val yes = PollVote("b", listOf(DateAnswer.Yes), votedBy = "b")
         val no = PollVote("b", listOf(DateAnswer.No), votedBy = "b")
         assertEquals(HelpTrack(null, enabled = true), helpTrack(poll("h"), emptyList(), "b", now, readOnly = false))
