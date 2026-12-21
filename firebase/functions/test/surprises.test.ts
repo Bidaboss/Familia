@@ -9,18 +9,39 @@ import { Sender } from '../src/store';
 import { sendBirthdayGiftReminders } from '../src/gifts';
 import {
   cancelSurpriseOffered, daysUntil, onSurpriseDateChanged, onSurpriseMemberDeclined, onWishChangedForSurprises, deleteMemberSurprises, isCancelAsked, deleteProposalRatings, deleteSurpriseContent, deleteTakeShares, isNewlyOffered, notebookHolders,
-  offeredGift, onSurpriseOffered, purgeOfferedSurprises, reminderKind, sendSurpriseReminders, surpriseEntryId, surpriseReminderNotice,
+  offeredGift, onSurpriseOffered, purgeOfferedSurprises, reminderKind, sendSurpriseReminders, surpriseEntryId, surpriseReminderNotice, surprisesReminderNotice,
   syncSurpriseNotebook, updateRatingAverage, updateTakeTotal, validAmount, validStars,
 } from '../src/surprises';
 
 describe('logic', () => {
-  test('the reminders: D-14, D-7, D-3, the day before, then every day from the day itself', () => {
+  test('the reminders: D-14, D-7, D-3, the day before, then the day, D+2 and D+7 only (AUDIT-1)', () => {
     assert.equal(daysUntil('2026-12-25', '2026-12-11'), 14);
     assert.equal(daysUntil('2026-12-25', '2026-12-27'), -2);
     assert.equal(daysUntil('2027-03-28', '2027-03-27'), 1); // Summer time starts in between.
-    assert.deepEqual([15, 14, 8, 7, 3, 2, 1, 0, -1, -30].map(reminderKind), [null, 'before', null, 'before', 'before', null, 'before', 'due', 'due', 'due']);
+    assert.deepEqual(
+      [15, 14, 8, 7, 3, 2, 1, 0, -1, -2, -3, -7, -8, -30].map(reminderKind),
+      [null, 'before', null, 'before', 'before', null, 'before', 'due', null, 'due', null, 'due', null, null],
+    );
     assert.match(surpriseReminderNotice('s1', 'Noël de Camille', 1).title, /demain/);
-    assert.match(surpriseReminderNotice('s1', 'Noël de Camille', 0).body, /C'est offert/);
+    assert.match(surpriseReminderNotice('s1', 'Noël de Camille', 0).body, /C'est aujourd'hui.*C'est offert/);
+    // After the day, no more « jour J »: the date that passed.
+    const late = surpriseReminderNotice('s1', 'Noël de Camille', -2, '2026-12-25');
+    assert.equal(late.body, 'C\'était le 25/12 : confirme « C\'est offert ».');
+    assert.doesNotMatch(late.title, /jour J/);
+    // Several the same day: one notification that names them all.
+    const two = surprisesReminderNotice([
+      { id: 's1', title: 'Noël de Camille', date: '2026-12-25', daysLeft: -2 },
+      { id: 's2', title: 'Noël de Hugo', date: '2026-12-25', daysLeft: -2 },
+    ]);
+    assert.equal(two.title, '2 surprises à confirmer');
+    assert.match(two.body, /« Noël de Camille » c'était le 25\/12, « Noël de Hugo » c'était le 25\/12/);
+    assert.equal(two.surpriseId, undefined);
+    const mixed = surprisesReminderNotice([
+      { id: 's1', title: 'A', date: '2026-12-25', daysLeft: 0 }, { id: 's2', title: 'B', date: '2026-12-28', daysLeft: 3 },
+    ]);
+    assert.equal(mixed.title, '2 surprises en préparation');
+    assert.match(mixed.body, /« A » aujourd'hui, « B » dans 3 jours\. Regarde .* C'est offert/);
+    assert.deepEqual(surprisesReminderNotice([{ id: 's1', title: 'A', date: '2026-12-25', daysLeft: 7 }]).surpriseId, 's1');
     assert.equal(surpriseReminderNotice('s1', 'Noël de Camille', 7).surpriseId, 's1');
   });
 
@@ -76,7 +97,7 @@ const people: Record<string, { firstName: string; profile: string; birthDate: st
 
 describe('functions', () => {
   beforeEach(async () => {
-    for (const c of ['surprises', 'openSurprises', 'offeredSurprises', 'config', 'members', 'notebooks', 'giftHistory', 'giftLists', 'quietQueue']) await db.recursiveDelete(db.collection(c));
+    for (const c of ['surprises', 'openSurprises', 'offeredSurprises', 'config', 'members', 'notebooks', 'giftHistory', 'giftLists', 'quietQueue', 'giftReminderDelays', 'notifyLog']) await db.recursiveDelete(db.collection(c));
     const batch = db.batch();
     for (const [id, m] of Object.entries(people)) {
       batch.set(db.doc(`members/${id}`), { ...m, email: null, householdId: 'h1', isAdmin: false, uid: null });
@@ -336,7 +357,7 @@ describe('functions', () => {
     assert.ok(!sent.some((x) => x.token === 'token-camille'));
   });
 
-  test('the reminders: to who has not validated before the day, to all from the day, muted never, beneficiary never', async () => {
+  test('the reminders: to who has not validated before the day, to all on the day, D+2 and D+7, muted never, beneficiary never', async () => {
     const { sent, send } = fakeSender();
     await db.doc('surprises/s1').update({ memberIds: ['ines', 'jade', 'hugo', 'camille'] });
     await db.doc('surprises/s1/members/ines').set({ validated: true });
@@ -347,24 +368,75 @@ describe('functions', () => {
     assert.deepEqual(sent.map((s) => s.token), ['token-jade']);
     assert.deepEqual([...told], ['jade']);
     sent.length = 0;
-    await sendSurpriseReminders(db, send, new Date('2026-12-26T09:00:00Z')); // The day after: still to confirm.
-    assert.deepEqual(sent.map((s) => s.token).sort(), ['token-ines', 'token-jade']);
+    // AUDIT-1: the day, D+2 and D+7 while nobody confirmed, nothing in between nor after.
+    const days = ['2026-12-25', '2026-12-26', '2026-12-27', '2026-12-28', '2027-01-01', '2027-01-02', '2027-01-10'];
+    const rung: string[] = [];
+    for (const day of days) {
+      sent.length = 0;
+      await sendSurpriseReminders(db, send, new Date(`${day}T09:00:00Z`));
+      if (sent.length > 0) rung.push(day);
+      if (sent.length > 0) assert.deepEqual(sent.map((s) => s.token).sort(), ['token-ines', 'token-jade']);
+    }
+    assert.deepEqual(rung, ['2026-12-25', '2026-12-27', '2027-01-01']);
     sent.length = 0;
     await db.doc('surprises/s1').update({ status: 'offered', offeredAt: new Date(), offeredBy: 'ines' });
     await sendSurpriseReminders(db, send, new Date('2026-12-27T09:00:00Z'));
     assert.equal(sent.length, 0);
   });
 
-  test('one notification a day: a surprise reminder holds back the birthday one', async () => {
+  test('several surprises to confirm the same day: one notification each', async () => {
     const { sent, send } = fakeSender();
-    // Camille's birthday on 9 December: D-14 on 25 November, nothing reserved in the old lists.
-    await db.doc('surprises/s1').update({ date: '2026-12-09', occasion: 'birthday' });
-    const told = await sendSurpriseReminders(db, send, new Date('2026-11-25T09:00:00Z'));
+    await db.doc('surprises/s2').set({ ...surprise, beneficiaryId: 'hugo', title: 'Noël de Hugo', memberIds: ['ines', 'camille'] });
+    await sendSurpriseReminders(db, send, new Date('2026-12-27T09:00:00Z'));
+    const by = new Map(sent.map((s) => [s.token, s.notice]));
+    assert.equal(sent.length, 3);
+    assert.equal(by.get('token-ines')?.title, '2 surprises à confirmer');
+    assert.match(by.get('token-ines')?.body ?? '', /Noël de Camille.*Noël de Hugo|Noël de Hugo.*Noël de Camille/);
+    assert.equal(by.get('token-jade')?.surpriseId, 's1');
+    assert.equal(by.get('token-camille')?.surpriseId, 's2');
+    assert.equal(by.get('token-camille')?.body, 'C\'était le 25/12 : confirme « C\'est offert ».');
+  });
+
+  test('one notification a day: a surprise reminder holds back the birthday one until the next day', async () => {
+    const { sent, send } = fakeSender();
+    // Camille's birthday on 9 December: D-21 on 18 November, the day of a D-7 of another surprise.
+    await db.doc('surprises/s1').update({ date: '2026-11-25' });
+    const told = await sendSurpriseReminders(db, send, new Date('2026-11-18T09:00:00Z'));
     assert.deepEqual([...told].sort(), ['ines', 'jade']);
     sent.length = 0;
-    await sendBirthdayGiftReminders(db, send, new Date('2026-11-25T09:00:00Z'), told);
-    // Hugo, not in the surprise, still gets the birthday reminder; Inès does not get a second one.
+    await sendBirthdayGiftReminders(db, send, new Date('2026-11-18T09:00:00Z'), told);
+    // Hugo, not in the surprise, gets it; Inès does not get a second notification today.
     assert.deepEqual(sent.map((s) => s.token), ['token-hugo']);
+    sent.length = 0;
+    // Told again the next day: hers waits one more day.
+    await sendBirthdayGiftReminders(db, send, new Date('2026-11-19T09:00:00Z'), new Set(['ines']));
+    assert.equal(sent.length, 0);
+    await sendBirthdayGiftReminders(db, send, new Date('2026-11-20T09:00:00Z'));
+    assert.deepEqual(sent.map((s) => s.token), ['token-ines']);
+    assert.equal(sent[0].notice.title, 'Anniversaire de Camille dans 19 jours');
+    sent.length = 0;
+    await sendBirthdayGiftReminders(db, send, new Date('2026-11-21T09:00:00Z'));
+    assert.equal(sent.length, 0);
+    assert.equal((await db.collection('giftReminderDelays').get()).size, 0);
+  });
+
+  test('a held birthday reminder goes once the birthday is past, never after', async () => {
+    const { sent, send } = fakeSender();
+    await db.doc('giftReminderDelays/camille_2026-12-09_21').set({ memberId: 'camille', birthday: '2026-12-09', second: false, recipientIds: ['ines'] });
+    await sendBirthdayGiftReminders(db, send, new Date('2026-12-09T09:00:00Z'));
+    assert.equal(sent.length, 0);
+    assert.equal((await db.collection('giftReminderDelays').get()).size, 0);
+  });
+
+  test('F2: no « Rien n\'est encore réservé » at D-14 while a surprise is in preparation', async () => {
+    const { sent, send } = fakeSender();
+    // Camille's birthday on 9 December: D-14 on 25 November; s1 (for Camille) is open.
+    await sendBirthdayGiftReminders(db, send, new Date('2026-11-25T09:00:00Z'));
+    assert.equal(sent.length, 0);
+    await db.doc('openSurprises/s1').delete();
+    await sendBirthdayGiftReminders(db, send, new Date('2026-11-25T09:00:00Z'));
+    assert.deepEqual(sent.map((s) => s.token).sort(), ['token-hugo', 'token-ines']);
+    assert.match(sent[0].notice.body, /Rien n'est encore réservé/);
   });
 
   test('the purge: 30 days after « C\'est offert », the history stays', async () => {

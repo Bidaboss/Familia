@@ -511,7 +511,8 @@ service cloud.firestore {
     // eventSeries/{seriesId}: what repeats (the texts, the time and the target of an event) and how.
     // The server writes the occurrences as ordinary events, events/{seriesId}_{AAAAMMJJ}, for the
     // 12 months to come; each has its own answers, « Qui apporte quoi », cars and comments.
-    // [rule]: freq weekly (every 1 or 2 weeks), monthly (same date, or same weekday: the 1st Sunday)
+    // [rule]: freq weekly (every 1 or 2 weeks), monthly (same date, same weekday: the 1st Sunday, or
+    // the last day of the month: 'last', audit 21/12 F14)
     // or yearly, from [start], until a day or for [count] times, or never. [exdates]: the days taken
     // out one by one (« Cette fois seulement » deleted). [applyFrom]: « celle-ci et les suivantes »,
     // the first day the texts apply to.
@@ -519,7 +520,7 @@ service cloud.firestore {
     function isValidRule(r) {
       return r.freq in ['weekly', 'monthly', 'yearly']
         && (r.interval == 1 || (r.interval == 2 && r.freq == 'weekly'))
-        && ((r.freq == 'monthly' && r.monthlyBy in ['date', 'weekday']) || (r.freq != 'monthly' && r.monthlyBy == null))
+        && ((r.freq == 'monthly' && r.monthlyBy in ['date', 'weekday', 'last']) || (r.freq != 'monthly' && r.monthlyBy == null))
         && isDay(r.start)
         && (r.until == null || (isDay(r.until) && r.until >= r.start))
         && (r.until == null || r.count == null);

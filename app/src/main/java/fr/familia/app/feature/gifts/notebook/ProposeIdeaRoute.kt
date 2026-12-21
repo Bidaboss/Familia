@@ -38,7 +38,6 @@ fun ProposeIdeaRoute(
         actions = ProposeIdeaActions(
             onBack = onBack,
             onSelectList = viewModel::selectList,
-            onTakeIt = viewModel::setTakeIt,
             onPropose = viewModel::propose,
         ),
     )

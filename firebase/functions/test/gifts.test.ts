@@ -81,6 +81,8 @@ describe('functions', () => {
   beforeEach(async () => {
     await db.recursiveDelete(db.collection('members'));
     await db.recursiveDelete(db.collection('giftLists'));
+    await db.recursiveDelete(db.collection('giftReminderDelays'));
+    await db.recursiveDelete(db.collection('openSurprises'));
     const batch = db.batch();
     for (const m of members) {
       batch.set(db.doc(`members/${m.id}`), member(m));

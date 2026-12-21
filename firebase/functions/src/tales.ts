@@ -137,12 +137,25 @@ export function nineInParis(now: Date, days: number): Date {
   return new Date(`${day}T08:00:00Z`);
 }
 
+/** The ends and the vote last at least this long, even when the admin skips at 23 h (audit 21/12, F8). */
+export const TALE_STAGE_MIN_MS = 12 * 60 * 60 * 1000;
+
+/**
+ * When a stage opened at [now] closes: 9 h in Paris the next day, or the day after when that leaves
+ * less than [TALE_STAGE_MIN_MS]. [later] says « après-demain » for the notice.
+ */
+export function stageCloseAt(now: Date): { at: Date; later: boolean } {
+  const next = nineInParis(now, 1);
+  if (next.getTime() - now.getTime() >= TALE_STAGE_MIN_MS) return { at: next, later: false };
+  return { at: nineInParis(now, 2), later: true };
+}
+
 /** 9 h in Paris, [TALE_DAYS] days after the day of [now]: the ends are written then. */
 export function taleRevealAt(now: Date): Date {
   return nineInParis(now, TALE_DAYS);
 }
 
-interface MemberCard { id: string; firstName: string; profile: string; householdId: string | null; parentIds: string[]; isAdmin: boolean }
+interface MemberCard { id: string; firstName: string; profile: string; householdId: string | null; parentIds: string[]; isAdmin: boolean; hasApp: boolean }
 
 function cardOf(id: string, snap: FirebaseFirestore.DocumentSnapshot): MemberCard {
   return {
@@ -152,6 +165,8 @@ function cardOf(id: string, snap: FirebaseFirestore.DocumentSnapshot): MemberCar
     householdId: (snap.get('householdId') as string | null | undefined) ?? null,
     parentIds: Array.isArray(snap.get('parentIds')) ? (snap.get('parentIds') as string[]) : [],
     isAdmin: snap.get('isAdmin') === true,
+    // Signed in once (a uid), as « Qui est-ce ? » counts its players (audit 21/12, F7).
+    hasApp: typeof snap.get('uid') === 'string' && String(snap.get('uid')) !== '',
   };
 }
 
@@ -175,12 +190,15 @@ export function writesFor(writer: MemberCard, child: MemberCard): boolean {
 }
 
 /**
- * Who writes an end and votes: each member with the app, and each child without it that someone
- * writes for. The ends close sooner once they all wrote one, the vote once they all voted.
+ * Who writes an end and votes: each member who signed in (a uid), and each child without the app
+ * that one of them writes for. An adult never signed in is not waited for (audit 21/12, F7). The
+ * ends close sooner once they all wrote one, the vote once they all voted.
  */
 function contestants(members: MemberCard[]): string[] {
   return members
-    .filter((m) => m.profile !== 'childWithoutApp' || members.some((w) => writesFor(w, m)))
+    .filter((m) => m.profile === 'childWithoutApp'
+      ? members.some((w) => w.hasApp && writesFor(w, m))
+      : m.hasApp)
     .map((m) => m.id);
 }
 
@@ -384,11 +402,12 @@ async function warnTale(db: Firestore, send: Sender, taleId: string, body: strin
  */
 export async function openEnding(db: Firestore, send: Sender, taleId: string, now: Date): Promise<boolean> {
   const ref = db.collection(TALES).doc(taleId);
+  const close = stageCloseAt(now);
   const opened = await db.runTransaction(async (tx) => {
     const [tale, secret] = await Promise.all([tx.get(ref), tx.get(db.collection(TALE_LINES).doc(taleId))]);
     if (!tale.exists || tale.get('status') !== 'open') return null;
     if (linesOf(secret.data()).length < 2) return 'alone' as const;
-    const votingAt = nineInParis(now, 1);
+    const votingAt = close.at;
     tx.update(ref, {
       status: 'ending', endsCount: 0, updatedAt: Timestamp.fromDate(now),
       endingAt: Timestamp.fromDate(now), votingAt: Timestamp.fromDate(votingAt), revealAt: Timestamp.fromDate(nineInParis(votingAt, 1)),
@@ -404,7 +423,7 @@ export async function openEnding(db: Firestore, send: Sender, taleId: string, no
   await announceTile(db, send, `${taleThreadId(taleId)}:ending`, {
     threadId: taleThreadId(taleId),
     title: 'À toi d\'écrire la fin',
-    body: 'L\'histoire sans fin a besoin de ta fin, jusqu\'à demain 9 h.',
+    body: `L'histoire sans fin a besoin de ta fin, jusqu'à ${close.later ? 'après-demain' : 'demain'} 9 h.`,
     recipientIds: await membersWithAppBut(db),
   }, now);
   return true;
@@ -454,6 +473,7 @@ export async function writeTaleEnd(db: Firestore, send: Sender, caller: TaleCall
  */
 export async function openVoting(db: Firestore, send: Sender, taleId: string, now: Date): Promise<boolean> {
   const ref = db.collection(TALES).doc(taleId);
+  const close = stageCloseAt(now);
   const opened = await db.runTransaction(async (tx) => {
     const [tale, secret] = await Promise.all([tx.get(ref), tx.get(db.collection(TALE_ENDS).doc(taleId))]);
     if (!tale.exists || tale.get('status') !== 'ending') return null;
@@ -462,7 +482,7 @@ export async function openVoting(db: Firestore, send: Sender, taleId: string, no
     tx.update(ref, {
       status: 'voting', updatedAt: Timestamp.fromDate(now), endsCount: ends.size,
       ends: mixed([...ends.values()].map((e) => ({ key: e.key, text: e.text }))),
-      votingAt: Timestamp.fromDate(now), revealAt: Timestamp.fromDate(nineInParis(now, 1)),
+      votingAt: Timestamp.fromDate(now), revealAt: Timestamp.fromDate(close.at),
     });
     return ends.size;
   });
@@ -471,7 +491,7 @@ export async function openVoting(db: Firestore, send: Sender, taleId: string, no
   await announceTile(db, send, `${taleThreadId(taleId)}:vote`, {
     threadId: taleThreadId(taleId),
     title: 'Choisis la meilleure fin',
-    body: `${opened} fins attendent ta voix, jusqu'à demain 9 h.`,
+    body: `${opened} fins attendent ta voix, jusqu'à ${close.later ? 'après-demain' : 'demain'} 9 h.`,
     recipientIds: await membersWithAppBut(db),
   }, now);
   return true;
@@ -652,7 +672,9 @@ export async function advanceTales(db: Firestore, send: Sender, now: Date): Prom
       if (endingAt === undefined) continue;
       if (endingAt <= t) {
         if (await openEnding(db, send, d.id, now)) moved++;
-      } else if (d.get('warned') !== true && nineInParis(new Date(endingAt), -1).getTime() <= t) {
+      } else if (d.get('warned') !== true && Number(d.get('count') ?? 0) >= 2 && nineInParis(new Date(endingAt), -1).getTime() <= t) {
+        // A story of a single sentence hears nothing: it would go away the next day (audit 21/12, F6).
+        // warned stays unset, so a 2nd sentence written later still brings the notice.
         await d.ref.update({ warned: true });
         await warnTale(db, send, d.id, 'Demain, on écrit la fin.', now);
         moved++;

@@ -62,6 +62,8 @@ describe('eventSeries', () => {
     await assertSucceeds(setDoc(ref(db, 'b'), series(ADULT, { rule: rule({ interval: 2, count: 10 }) })));
     await assertSucceeds(setDoc(ref(db, 'c'), series(ADULT, { rule: rule({ freq: 'monthly', monthlyBy: 'weekday', until: '2027-06-30' }) })));
     await assertSucceeds(setDoc(ref(db, 'd'), series(ADULT, { rule: rule({ freq: 'monthly', monthlyBy: 'date' }) })));
+    // « Le dernier jour du mois » (audit 21/12, F14).
+    await assertSucceeds(setDoc(ref(db, 'f'), series(ADULT, { rule: rule({ freq: 'monthly', monthlyBy: 'last', start: '2027-01-31' }) })));
     await assertSucceeds(setDoc(ref(db, 'e'), series(ADULT, { rule: rule({ freq: 'yearly' }) })));
     await assertSucceeds(getDoc(ref(as(env, NEIGHBOUR), 'a')));
     await assertFails(getDoc(ref(as(env, STRANGER), 'a')));
@@ -75,6 +77,8 @@ describe('eventSeries', () => {
       rule({ freq: 'monthly', interval: 2, monthlyBy: 'date' }),
       rule({ freq: 'monthly' }),
       rule({ monthlyBy: 'date' }),
+      rule({ monthlyBy: 'last' }),
+      rule({ freq: 'monthly', monthlyBy: 'first' }),
       rule({ until: '2026-12-01' }),
       rule({ until: '2027-01-01', count: 5 }),
     ]) {

@@ -26,6 +26,13 @@ describe('the days of a series, without the emulator', () => {
       ['2027-01-31', '2027-03-31', '2027-05-31']);
   });
 
+  test('every month on the last day (F14): a 31 becomes the 30, February its last day', () => {
+    assert.deepEqual(ruleDays(rule({ freq: 'monthly', monthlyBy: 'last', start: '2027-01-31' }), '2027-05-31'),
+      ['2027-01-31', '2027-02-28', '2027-03-31', '2027-04-30', '2027-05-31']);
+    assert.deepEqual(ruleDays(rule({ freq: 'monthly', monthlyBy: 'last', start: '2027-01-30' }), '2027-03-31'),
+      ['2027-01-30', '2027-02-28', '2027-03-30']);
+  });
+
   test('every month on the same weekday: the 1st Sunday, a 5th only in the months that have one', () => {
     assert.deepEqual(ruleDays(rule({ freq: 'monthly', monthlyBy: 'weekday', start: '2026-12-06' }), '2027-03-31'),
       ['2026-12-06', '2027-01-03', '2027-02-07', '2027-03-07']);

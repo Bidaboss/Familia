@@ -24,6 +24,19 @@ class SeriesRuleTest {
     }
 
     @Test
+    fun `the last day of each month from a 31 (audit 21-12, F14)`() {
+        val rule = SeriesRule(RepeatFreq.Monthly, 1, MonthlyBy.Last, d("2027-01-31"))
+        assertEquals(listOf("2027-01-31", "2027-02-28", "2027-03-31", "2027-04-30"), days(rule, "2027-04-30"))
+    }
+
+    @Test
+    fun `the last day choice only from a 29, 30 or 31`() {
+        assertEquals(false, offersLastDay(d("2027-01-28")))
+        assertEquals(true, offersLastDay(d("2027-01-29")))
+        assertEquals(RepeatChoice.MonthlyLast, choiceOf(ruleFor(RepeatChoice.MonthlyLast, RepeatEnd.Never, d("2027-01-31"))!!).first)
+    }
+
+    @Test
     fun `a 5th Sunday only in the months that have one`() {
         val rule = SeriesRule(RepeatFreq.Monthly, 1, MonthlyBy.Weekday, d("2027-01-31"))
         assertEquals(listOf("2027-01-31", "2027-05-30"), days(rule, "2027-06-30"))
@@ -61,10 +74,14 @@ class SeriesRuleTest {
     fun `a choice and its end come back from the rule`() {
         val start = d("2027-01-03")
         RepeatChoice.entries.filter { it != RepeatChoice.None }.forEach { choice ->
+            // « Le dernier jour du mois » is only offered from a 29, 30 or 31.
+            val from = if (choice == RepeatChoice.MonthlyLast) d("2027-01-31") else start
             listOf(RepeatEnd.Never, RepeatEnd.OnDay(d("2027-06-01")), RepeatEnd.After(5)).forEach { end ->
-                assertEquals(choice to end, choiceOf(ruleFor(choice, end, start)!!))
+                assertEquals(choice to end, choiceOf(ruleFor(choice, end, from)!!))
             }
         }
         assertNull(ruleFor(RepeatChoice.None, RepeatEnd.Never, start))
+        // From a 3, « dernier jour » would mean the 3: it is saved as « le 3 de chaque mois ».
+        assertEquals(MonthlyBy.Date, ruleFor(RepeatChoice.MonthlyLast, RepeatEnd.Never, start)!!.monthlyBy)
     }
 }
