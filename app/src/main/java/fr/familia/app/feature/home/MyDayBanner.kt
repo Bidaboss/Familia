@@ -440,17 +440,30 @@ internal fun myDayLines(
                 is HomeTodo.Answer -> {
                     val event = todo.event
                     val detail = event.time?.let { "${dayShortLabel(event.date, today)} · ${formatTime(it)}" } ?: dayShortLabel(event.date, today)
+                    val family = todo.family
                     // AUDIT-3 (17/12): the three answers of the page of the event under the line.
-                    add(MyDayLine("answer-${event.id}", fr.familia.app.core.ui.Picto.Calendar.emoji, event.title, detail, "", onAction = {}, onAnswer = { r1.onAnswer(event.id, it) }))
+                    // AUDIT-3 (21/12): an event of another family of mine, its name first, answered there.
+                    add(
+                        MyDayLine(
+                            family?.let { "answer-${it.id}-${event.id}" } ?: "answer-${event.id}",
+                            fr.familia.app.core.ui.Picto.Calendar.emoji,
+                            event.title,
+                            withFamily(family, detail),
+                            "",
+                            onAction = {},
+                            onAnswer = { status -> if (family != null) r1.onAnswerIn(family.id, event.id, status) else r1.onAnswer(event.id, status) },
+                        ),
+                    )
                 }
                 // « À apporter » (20/12): until the list is complete or I say « Non concerné »; once I bring
                 // something, « Ouvrir » instead of « Répondre ».
                 is HomeTodo.Bring -> {
                     val event = todo.event
                     val detail = "${dayShortLabel(event.date, today)} · ${pluralStringResource(R.plurals.bring_count, todo.taken, todo.taken, todo.total)}"
+                    val family = todo.family
                     add(
-                        MyDayLine("bring-${event.id}", "🧺", elidedStringResource(R.string.home_banner_bring_title, event.title), detail, if (todo.mine) openLabel else reply) {
-                            actions.onOpenEvent(event.id)
+                        MyDayLine(family?.let { "bring-${it.id}-${event.id}" } ?: "bring-${event.id}", "🧺", elidedStringResource(R.string.home_banner_bring_title, event.title), withFamily(family, detail), if (todo.mine) openLabel else reply) {
+                            if (family != null) actions.onOpenEventIn(family.id, event.id) else actions.onOpenEvent(event.id)
                         },
                     )
                 }
@@ -486,7 +499,7 @@ internal fun myDayLines(
         if (todayItems.size >= 2) {
             // « 2 choses aujourd'hui · Prochaine : Dentiste à 17 h 30 » (prototype v225): the Planning tells the rest.
             val first = todayItems.first()
-            val firstWhat = dayItemWhat(first)
+            val firstWhat = first.family?.let { "${dayItemWhat(first)} (${it.name})" } ?: dayItemWhat(first)
             val at = first.time?.let { "$firstWhat à ${formatTime(it)}" } ?: firstWhat
             add(
                 MyDayLine("day", fr.familia.app.core.ui.Picto.Calendar.emoji, pluralStringResource(R.plurals.home_banner_today_count, todayItems.size, todayItems.size), stringResource(R.string.home_banner_today_next, at), openLabel) {
@@ -496,7 +509,7 @@ internal fun myDayLines(
         } else if (next != null) {
             val (date, item) = next
             val day = dayShortLabel(date, today)
-            add(MyDayLine("day", dayItemEmoji(item), dayItemWhat(item), item.time?.let { "$day · ${formatTime(it)}" } ?: day, openLabel) { openDayItem(item, actions) })
+            add(MyDayLine("day", dayItemEmoji(item), dayItemWhat(item), withFamily(item.family, item.time?.let { "$day · ${formatTime(it)}" } ?: day), openLabel) { openDayItem(item, actions) })
         }
         // Le défi du mois (récit 35 ter): « Défi du mois : Le mois de Noël · 3 / 9 · encore 21 jours · Partager ›», all the month.
         onOpenChallenge?.let {
@@ -523,10 +536,17 @@ private fun dayItemEmoji(item: DayItem): String = when (item.open) {
     is DayOpen.Event -> fr.familia.app.core.ui.Picto.Calendar.emoji
 }
 
+/**
+ * AUDIT-3 (21/12): « Famille 2 · Demain · 18 h » for a line of another family of mine, as the Planning
+ * marks it; the line of the open family unchanged.
+ */
+internal fun withFamily(family: fr.familia.app.core.family.FamilyTag?, detail: String): String =
+    if (family == null) detail else "${family.name} · $detail"
+
 /** A thing of the frise opens its page, as its line of the day did; a birthday without envies opens the Planning. */
 private fun openDayItem(item: DayItem, actions: HomeActions) {
     when (val target = item.open) {
-        is DayOpen.Event -> actions.onOpenEvent(target.id)
+        is DayOpen.Event -> item.family?.let { actions.onOpenEventIn(it.id, target.id) } ?: actions.onOpenEvent(target.id)
         is DayOpen.Birthday -> actions.onOpenWishes?.invoke(target.memberId) ?: actions.onOpenPlanning()
     }
 }

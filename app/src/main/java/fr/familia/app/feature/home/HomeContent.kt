@@ -1,5 +1,6 @@
 package fr.familia.app.feature.home
 
+import fr.familia.app.core.family.FamilyTag
 import fr.familia.app.core.model.Birthday
 import fr.familia.app.core.model.BringItem
 import fr.familia.app.core.model.MemberProfile
@@ -32,8 +33,11 @@ import java.time.LocalDate
 sealed interface HomeTodo {
     val date: LocalDate
 
-    /** An event that concerns me, where I have not said if I come. */
-    data class Answer(val event: Event) : HomeTodo {
+    /**
+     * An event that concerns me, where I have not said if I come. [family]: the event is of another
+     * family of mine (AUDIT-3, 21/12), shown with its mark; null for the open family.
+     */
+    data class Answer(val event: Event, val family: FamilyTag? = null) : HomeTodo {
         override val date: LocalDate get() = event.date
     }
 
@@ -44,8 +48,9 @@ sealed interface HomeTodo {
      * « À apporter »: the list of an event I come to, where something is still free and I did not say
      * « Non concerné » (l'admin, 20/12: it stays until the list is complete, also once I answered it).
      * [taken] of its [total] lines are taken; [mine]: I (or a child I answer for) already bring something.
+     * [family]: of another family of mine (AUDIT-3), as for [Answer].
      */
-    data class Bring(val event: Event, val taken: Int, val total: Int, val mine: Boolean = false) : HomeTodo {
+    data class Bring(val event: Event, val taken: Int, val total: Int, val mine: Boolean = false, val family: FamilyTag? = null) : HomeTodo {
         override val date: LocalDate get() = event.date
     }
 }
@@ -264,4 +269,46 @@ internal fun homeState(
         canAskPoll = canAskPoll(me),
         upcoming = upcoming(me, family, events, today),
     )
+}
+
+/**
+ * Plusieurs familles (AUDIT-3, l'admin 21/12): what waits for me in another family of mine, for « Ma
+ * journée » only (the gazette stays the open family's): its events to answer and its lists « À
+ * apporter », and its events of the 7 days, each with the mark of [tag].
+ */
+internal data class HomeElsewhere(val tag: FamilyTag, val todos: List<HomeTodo> = emptyList(), val week: List<Event> = emptyList())
+
+/** [HomeElsewhere] of another family, from what the Accueil reads there, as for the open family. */
+internal fun elsewhere(
+    tag: FamilyTag,
+    me: Member,
+    family: Family,
+    today: LocalDate,
+    events: List<Event>,
+    answers: Map<String, List<Rsvp>>,
+    lists: Map<String, HomeBring>,
+): HomeElsewhere {
+    val bring = bringTodos(me, family, events, answers, lists, today).map { it.copy(family = tag) }
+    val todos = todos(me, family, events, answers, today, bring = bring).map { if (it is HomeTodo.Answer) it.copy(family = tag) else it }
+    return HomeElsewhere(tag, todos, week(me, family, events, today))
+}
+
+/**
+ * « Ma journée » of a member of several families (AUDIT-3): the lines of the open family and those of
+ * [others] together, by date, and the events of the other families in the days (« aujourd'hui », the
+ * next thing), marked. Nothing changes without another family.
+ */
+internal fun withOtherFamilies(state: HomeUiState.Ready, others: List<HomeElsewhere>): HomeUiState.Ready {
+    if (others.isEmpty()) return state
+    val todos = (state.todos + others.flatMap { it.todos }).sortedBy { it.date }.take(HomeWindow.TODO_SHOWN)
+    val days = state.days.map { day ->
+        val extra = others.flatMap { part -> part.week.filter { it.date == day.date }.map { eventDayItem(it).copy(family = part.tag) } }
+        if (extra.isEmpty()) {
+            day
+        } else {
+            val (party, dated) = day.items.partition { it.open is DayOpen.Birthday }
+            day.copy(items = party + (dated + extra).sortedWith(compareBy(nullsLast()) { it.time }))
+        }
+    }
+    return state.copy(todos = todos, days = days)
 }

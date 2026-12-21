@@ -7,10 +7,10 @@
 // The app writes announcements/{id}; this trigger sends it and writes back `delivery`. Data model:
 // docs/data-model.md.
 
-import { FieldValue, type Firestore } from 'firebase-admin/firestore';
+import { type Firestore } from 'firebase-admin/firestore';
 import { familyMembers, withApp } from './audience';
 import { Notice } from './logic';
-import { isQuietHour } from './prefs';
+import { holdForMorning, isQuietHour } from './prefs';
 import { notify, Sender } from './store';
 
 export interface AnnouncementData {
@@ -52,10 +52,7 @@ export async function onAnnouncementCreated(db: Firestore, send: Sender, id: str
     const notice = announcementNotice(id, a);
     if (isQuietHour(now) && !a.urgent) {
       // Not urgent at night: everyone gets it at 8 h, in the same queue as the rest of the night.
-      const item = { ...JSON.parse(JSON.stringify(notice)), heldAt: now.toISOString() };
-      const batch = db.batch();
-      for (const memberId of to) batch.set(db.collection('quietQueue').doc(memberId), { items: FieldValue.arrayUnion(item) }, { merge: true });
-      await batch.commit();
+      await holdForMorning(db, to, notice, now);
       delivery = 'morning';
     } else {
       await notify(db, send, to, notice, now);
