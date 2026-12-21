@@ -14,6 +14,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -106,6 +107,17 @@ fun feedEventAt(event: Event, now: Instant): Instant {
     return if (!now.isBefore(back) && planned.isBefore(back)) back else planned
 }
 
+/**
+ * How many days are left before [event] when its card stands come back up ([at] after its creation,
+ * feedEventAt), from 0 to 3; null for a card where it was planned (BUG-1, 21/12).
+ */
+fun comingBackInDays(event: Event, at: Instant, today: LocalDate): Long? {
+    val planned = event.createdAt ?: return null
+    if (!at.isAfter(planned)) return null
+    val days = java.time.temporal.ChronoUnit.DAYS.between(today, event.date)
+    return days.takeIf { it in 0..RESURFACE_DAYS }
+}
+
 /** The events of the fil: with their creation time, and not one of a series. */
 fun newEvents(events: List<Event>): List<Event> = events.filter { it.createdAt != null && it.seriesId == null }
 
@@ -151,7 +163,13 @@ class EventFeedCard(
         GazetteMemberTicket(
             member = author,
             name = author?.firstName ?: event.authorName,
-            subtitle = stringResource(R.string.feed_action_planned_event) + " · " + formatTime(at.atZone(FAMILY_ZONE).toLocalTime()),
+            subtitle = when (val days = comingBackInDays(event, at, context.today)) {
+                // BUG-1 (21/12): a card come back up 3 days before says when it is, not « a planifié · 8 h ».
+                null -> stringResource(R.string.feed_action_planned_event) + " · " + formatTime(at.atZone(FAMILY_ZONE).toLocalTime())
+                0L -> stringResource(R.string.feed_event_coming_today)
+                1L -> stringResource(R.string.feed_event_coming_tomorrow)
+                else -> pluralStringResource(R.plurals.feed_event_coming_in, days.toInt(), days.toInt())
+            },
             emoji = "🗓️",
             onOpen = { navigation.onOpenEvent(event.id) },
         ) {

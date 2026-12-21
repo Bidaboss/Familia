@@ -4433,6 +4433,14 @@
     <!-- The top of a card of la gazette (prototype, .fh): « Prénom » in bold, then what they did. -->
     <!-- Tuile événement compacte (04/12) : le titre n'est plus répété dans le bandeau. -->
     <string name="feed_action_planned_event">a planifié un événement</string>
+    <!-- BUG-1 (21/12) : la tuile d'un événement qui remonte à J-3 dit quand c'est, pas « a planifié ». -->
+    <plurals name="feed_event_coming_in">
+        <item quantity="one">c’est dans %1$d jour</item>
+        <item quantity="many">c’est dans %1$d jours</item>
+        <item quantity="other">c’est dans %1$d jours</item>
+    </plurals>
+    <string name="feed_event_coming_tomorrow">c’est demain</string>
+    <string name="feed_event_coming_today">c’est aujourd’hui</string>
     <string name="feed_action_deal">a partagé un bon plan</string>
     <string name="feed_action_address">a partagé une bonne adresse</string>
     <plurals name="feed_mosaic_photos">
