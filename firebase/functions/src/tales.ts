@@ -29,6 +29,7 @@
 //                             of Ma journée for each time, « Ta fin » and its key, « Ton vote » (the
 //                             key of an end), and the same for each child without the app they write
 //                             for: kids.{childId} = { end, endKey, vote }. Never anything about the others.
+//                             end, endKey, vote and kids go away when the story shows (audit F1).
 //   taleLines/{taleId}        read by nobody: { starterId, lines: [{ text, authorId, byId? }] }.
 //   taleEnds/{taleId}         read by nobody: { ends: { [authorId]: { text, key, byId? } },
 //                             votes: { [voterId]: key } }. Gone once the story is revealed.
@@ -532,6 +533,9 @@ export async function voteTaleEnd(db: Firestore, send: Sender, caller: TaleCalle
   return answer;
 }
 
+/** What a « mine » keeps of the ends and the vote, never kept once the story shows (F1). */
+const VOICE_FIELDS = ['end', 'endKey', 'vote', 'kids'] as const;
+
 /**
  * The whole story shows: its sentences with their authors go on the tile, closed by the end the
  * family chose and followed by the others, then the single notice « L'histoire sans fin est prête ».
@@ -559,6 +563,9 @@ export async function revealTale(db: Firestore, send: Sender, taleId: string, no
     const shown = lines.map((l) => shownAs(l.text, l.authorId, l.byId));
     const chosen = chosenId === null ? null : ends.get(chosenId)!;
     const others = [...ends].filter(([id]) => id !== chosenId).map(([id, e]) => shownAs(e.text, id, e.byId));
+    // Audit sécurité 21/12 F1: the « mine » of each member lose their ends, keys and votes, theirs
+    // and their children's: put side by side, they told who voted for whose end.
+    const mines = await tx.get(ref.collection(TALE_MINE));
     // Everyone shown on the tile counts: the sentences, the chosen end and the others (FIN, 21/12).
     const authorCount = new Set([...lines.map((l) => l.authorId), ...ends.keys()]).size;
     tx.update(ref, {
@@ -570,6 +577,9 @@ export async function revealTale(db: Firestore, send: Sender, taleId: string, no
     });
     // The votes are forgotten: nobody, not even the server, keeps who chose what.
     if (endsSnap.exists) tx.delete(endsRef);
+    for (const m of mines.docs) {
+      if (VOICE_FIELDS.some((f) => m.get(f) !== undefined)) tx.update(m.ref, Object.fromEntries(VOICE_FIELDS.map((f) => [f, FieldValue.delete()])));
+    }
     return { count: lines.length, authorCount, withEnd: chosen !== null };
   });
   if (done === null) return false;

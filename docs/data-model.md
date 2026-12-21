@@ -171,7 +171,7 @@ Droits :
 - **Lire** : tous les membres.
 - **Répondre, changer ou retirer sa réponse** : le membre lui-même, ou un adulte responsable s'il s'agit d'un enfant. Personne d'autre, pas même l'admin principal, ne répond à la place de quelqu'un.
 - L'événement et le membre doivent exister.
-- Quand un événement est supprimé, la Cloud Function `onEventDeleted` efface ses réponses et prévient la famille. Quand un membre est retiré, `onMemberDeleted` efface ses réponses à tous les événements.
+- Quand un événement est supprimé, la Cloud Function `onEventDeleted` efface ses réponses et prévient la famille. Quand un membre est retiré, `onMemberWritten` efface ses réponses à tous les événements.
 
 
 ### `events/{eventId}/photos/{authorId}_{slot}` (récit 41)
@@ -216,7 +216,7 @@ Les notifications gardées pendant les heures calmes d'un membre (`items`, chacu
 
 ### `config/presentation` et `presentationQueue/{memberId}` (récit 48, retirés le 18/11)
 
-Le Mode présentation a été retiré le 18/11 (PRODUIT-132). `config/presentation` peut rester dans Firestore : personne ne le lit plus, et les règles le ferment à tous. `onPresentationWritten` reste déclarée mais ne fait rien (« Publier Firebase » tourne sans `--force` et s'arrêterait sur une fonction à supprimer) ; elle sera retirée après le 21, avec la fonction effacée à la main dans la console. Ce qui pouvait rester dans `presentationQueue/{memberId}` part avec le membre ; plus rien n'y est écrit.
+Le Mode présentation a été retiré le 18/11 (PRODUIT-132). `config/presentation` peut rester dans Firestore : personne ne le lit plus, et les règles le ferment à tous. `onPresentationWritten`, qui ne faisait plus rien, a été retirée le 21/12 (AUDIT-1) : « Publier Firebase » tourne avec `--force` et supprime la fonction en ligne. Ce qui pouvait rester dans `presentationQueue/{memberId}` part avec le membre ; plus rien n'y est écrit.
 
 ### `welcomeQueue/family`, `notifyLog/{memberId}` et `burstQueue/{memberId}` (avalanche du 21)
 
@@ -270,7 +270,7 @@ Le code est dans `firebase/functions`, en TypeScript, et tourne en Europe (`euro
 | `onEventCreated` | Un événement est ajouté | Prévient les membres qui ont l'appli et que l'événement concerne, sauf l'auteur (PRD, récit 6, carte AVIS-7) |
 | `onEventUpdated` | Un événement est modifié | Idem, plus ceux qui ont répondu « Je viens » ou « Peut-être », seulement si un champ visible a changé |
 | `onEventDeleted` | Un événement est supprimé | Prévient comme une modification, puis efface ses réponses |
-| `onMemberDeleted` | Un membre est retiré | Efface ses réponses, ses téléphones et ses réglages |
+| `onMemberWritten` | Un membre est retiré | Efface ses réponses, ses téléphones et ses réglages |
 | `dayBeforeReminder` | Chaque jour à 18 h, heure de Paris | Rappelle l'événement du lendemain à ceux qui ont répondu « Je viens » ou « Peut-être ». Un enfant sans l'appli est rappelé à ses adultes responsables (PRD, récit 6 bis). |
 
 Un événement déjà passé ne prévient personne. L'auteur d'un changement est reconnu par son compte Firebase.
@@ -921,7 +921,7 @@ Les « ♥ Favorites » du membre : `favoriteIds` (liste d'ids de recettes, 500 
 
 Les photos du plat, sur le modèle des photos d'un voyage (`authorId`, `authorName`, `slot`, `createdAt`), avec 3 places par personne (`slot` de 1 à 3). Les fichiers sont dans Storage, à `recipes/{recipeId}/{authorId}/{slot}.jpg` (512 Ko au plus) et `{slot}-thumb.jpg` (64 Ko au plus), envoyés avant la fiche.
 
-Droits : tous les membres les voient. L'auteur de la recette et l'admin principal les ajoutent et les retirent. Quand la recette est supprimée, la fonction `onRecipeDeleted` efface ses photos et ses commentaires, les fiches comme les fichiers. Chaque partie est tentée même si une autre échoue.
+Droits : tous les membres les voient. L'auteur de la recette et l'admin principal les ajoutent et les retirent. Quand la recette est supprimée, la fonction `onRecipeWritten` (partie `partRecipeDeleted`) efface ses photos et ses commentaires, les fiches comme les fichiers. Chaque partie est tentée même si une autre échoue.
 
 ### `recipes/{recipeId}/comments/{commentId}`
 
@@ -995,7 +995,7 @@ Un mot court par étape, au plus (l'identifiant est celui de l'étape), avec jus
 | `hearts` | table `memberId` → `true` | Les cœurs. Chaque lecteur met ou retire le sien, rien d'autre |
 | `createdAt`, `updatedAt` | horodatages serveur | |
 
-Droits : les lecteurs du voyage le lisent. Un participant l'écrit, pour une étape qui existe ; seul son auteur change le texte et les photos ou le retire (l'admin principal aussi, pour le retirer). Le mot part avec son étape et avec son voyage (`onStepDeletedWord`, `onTripDeleted`).
+Droits : les lecteurs du voyage le lisent. Un participant l'écrit, pour une étape qui existe ; seul son auteur change le texte et les photos ou le retire (l'admin principal aussi, pour le retirer). Le mot part avec son étape et avec son voyage (`onStepDeletedWord`, `onTripWritten`).
 
 #### `trips/{tripId}/words/{stepId}/comments/{commentId}`
 
@@ -1116,7 +1116,7 @@ Droits : ceux qui suivent le voyage lisent ; un participant choisit, remplace ou
 
 Un voyage fait hors de l'appli (règle 38) : ni étape, ni kilomètre, ni photo. Privé : seul son membre le lit, l'ajoute et le supprime, l'admin principal compris ; jamais modifié. « Modifier le voyage » (26/11) remplace donc ses lieux : les anciens sont supprimés et les nouveaux écrits dans un même lot, en gardant le `tripId` (récit 123 suite). Absent de « Voir comme ».
 
-**Accompagnants (récit 123 suite).** La function `onTravelPlaceWritten` (`functions/src/travelPlaces.ts`) copie chaque lieu qui a des `companionIds` dans le carnet de chaque accompagnant, en `members/{accompagnant}/travelPlaces/{auteur}_{lieu}`, avec `tripId` = `{auteur}_{tripId}` et `sharedById`/`sharedByName`. Elle ne copie que vers un membre qui a l'appli, et le voyage d'un enfant ne va qu'à ses parents ou à d'autres enfants. Un membre sans l'appli peut être choisi (demande du 29/11) : son prénom s'affiche sur le voyage, sans copie. Quand il a l'appli (compte lié, ou enfant passé avec l'appli), la function `onMemberWrittenCarnet` lui copie les voyages qui le citent (requête de groupe `travelPlaces` sur `companionIds`, index dans `firestore.indexes.json`). Les copies suivent le lieu : elles sont modifiées et supprimées avec lui, ou quand l'accompagnant est retiré. Une copie ne déclenche rien, donc il n'y a pas de boucle. Le carnet reste privé, car chacun ne lit que le sien. Le client ne peut jamais écrire de copie (`sharedById` est refusé). L'accompagnant peut retirer la copie de son carnet : il écrit alors `members/{lui}/travelPlaceLeft/{auteur}_{tripId}` (`createdAt` seul, privé), et le serveur ne la recopie plus. `deleteMemberData` efface les copies d'un auteur supprimé et ses marques `travelPlaceLeft`. La suppression du membre l'efface (`deleteMemberData`). Tests : `firebase/tests/travelPlaces.test.mjs`.
+**Accompagnants (récit 123 suite).** La function `onTravelPlaceWritten` (`functions/src/travelPlaces.ts`) copie chaque lieu qui a des `companionIds` dans le carnet de chaque accompagnant, en `members/{accompagnant}/travelPlaces/{auteur}_{lieu}`, avec `tripId` = `{auteur}_{tripId}` et `sharedById`/`sharedByName`. Elle ne copie que vers un membre qui a l'appli, et le voyage d'un enfant ne va qu'à ses parents ou à d'autres enfants. Un membre sans l'appli peut être choisi (demande du 29/11) : son prénom s'affiche sur le voyage, sans copie. Quand il a l'appli (compte lié, ou enfant passé avec l'appli), la function `onMemberWritten` (partie `partMemberCarnet`) lui copie les voyages qui le citent (requête de groupe `travelPlaces` sur `companionIds`, index dans `firestore.indexes.json`). Les copies suivent le lieu : elles sont modifiées et supprimées avec lui, ou quand l'accompagnant est retiré. Une copie ne déclenche rien, donc il n'y a pas de boucle. Le carnet reste privé, car chacun ne lit que le sien. Le client ne peut jamais écrire de copie (`sharedById` est refusé). L'accompagnant peut retirer la copie de son carnet : il écrit alors `members/{lui}/travelPlaceLeft/{auteur}_{tripId}` (`createdAt` seul, privé), et le serveur ne la recopie plus. `deleteMemberData` efface les copies d'un auteur supprimé et ses marques `travelPlaceLeft`. La suppression du membre l'efface (`deleteMemberData`). Tests : `firebase/tests/travelPlaces.test.mjs`.
 
 ### `albumPhotos/{key}` et `albums/{albumKey}` (Albums v2, récit 130)
 
@@ -1173,7 +1173,7 @@ Les photos d'un voyage qui attendent d'être annoncées. Aucune notification ne 
 
 - `onTripStepUpdated` : au premier « bien arrivé » d'une étape, chaque lecteur qui a l'appli reçoit « Arrivée à Ajaccio », sauf celui qui l'a touché. Le texte nomme tous les participants, sans accorder « arrivé » à un prénom.
 - `arrivalReminder`, toutes les 30 minutes : les étapes dont `remindAt` est passé et qui n'ont pas de « bien arrivé ». Les participants qui ont l'appli reçoivent un rappel, puis `remindAt` est effacé pour qu'il ne parte qu'une fois. La famille n'est pas alertée. La requête porte sur tous les `steps` (index de groupe de collections dans `firestore.indexes.json`).
-- `onTripDeleted` : un voyage supprimé emporte ses étapes, sa liste, ses photos et leurs fichiers dans Storage (tout le dossier `trips/{tripId}/`).
+- `onTripWritten` : un voyage supprimé emporte ses étapes, sa liste, ses photos et leurs fichiers dans Storage (tout le dossier `trips/{tripId}/`).
 
 Les notifications des voyages portent `tripId` au lieu de `eventId` : un appui ouvre le voyage.
 
@@ -1648,7 +1648,7 @@ seul l'admin principal la reçoit.
 
 Plus d'écran, plus d'entrée dans le « + » de l'Accueil, plus de ligne dans Administration > Modules, plus de canal de notification (l'appli supprime le canal `thinkOfMe` du téléphone). Une clé `features.thinkOfMe` restée dans `config/app` est simplement ignorée. Côté serveur, `birthdayGiftReminders` ne lance plus de moment et rien n'est plus envoyé ; `onMomentCheerWritten` reste exporté sans rien faire, car « Publier Firebase » déploie sans `--force`.
 
-Les données restent en base, sans effacement : `moments/{id}` (`forMemberId`, `authorId`, `authorName`, `title`, `day`, `status`, `createdAt`, `startedAt`) et `momentCheers/{momentId}-{authorId}` (`momentId`, `forMemberId`, `authorId`, `authorName`, `text`, `createdAt`). Les règles les ferment à toute écriture nouvelle : elles se lisent comme avant (un moment `pending` seulement par l'ado, l'auteur et les adultes responsables) et se suppriment par leur auteur (ou le membre du moment). Un moment supprimé emporte ses encouragements (`onMomentDeleted`), et `onMemberDeleted` supprime ceux d'un membre supprimé.
+Les données restent en base, sans effacement : `moments/{id}` (`forMemberId`, `authorId`, `authorName`, `title`, `day`, `status`, `createdAt`, `startedAt`) et `momentCheers/{momentId}-{authorId}` (`momentId`, `forMemberId`, `authorId`, `authorName`, `text`, `createdAt`). Les règles les ferment à toute écriture nouvelle : elles se lisent comme avant (un moment `pending` seulement par l'ado, l'auteur et les adultes responsables) et se suppriment par leur auteur (ou le membre du moment). Un moment supprimé emporte ses encouragements (`onMomentDeleted`), et `onMemberWritten` supprime ceux d'un membre supprimé.
 
 ## La bienvenue (PRD, récit 43)
 
@@ -1656,7 +1656,7 @@ Les données restent en base, sans effacement : `moments/{id}` (`forMemberId`, `
 
 `at` (date). Écrit seulement par les fonctions, illisible par l'appli. Il marque qu'une bienvenue a été donnée, pour qu'elle ne parte qu'une fois.
 
-À la première connexion d'un membre (son `uid` passe de vide à rempli, `onMemberSignedIn`), si le module `welcome` est allumé, la famille qui a l'appli reçoit « Camille vient d'arriver », « Dis-lui bonjour ! » (canal `welcome`, donnée `welcomeOf` : l'appli ouvre la fiche). Rien ne part pour un membre sans foyer, ni pour un membre du foyer de test (`households/{id}.isTest == true`, lu par `functions/src/testHousehold.ts`). Si le module est éteint, rien n'est marqué : la bienvenue n'est pas perdue, mais elle ne partira qu'à une nouvelle première connexion. Quand un membre est supprimé, `onMemberDeleted` supprime aussi son `welcomes/{memberId}`.
+À la première connexion d'un membre (son `uid` passe de vide à rempli, `onMemberSignedIn`), si le module `welcome` est allumé, la famille qui a l'appli reçoit « Camille vient d'arriver », « Dis-lui bonjour ! » (canal `welcome`, donnée `welcomeOf` : l'appli ouvre la fiche). Rien ne part pour un membre sans foyer, ni pour un membre du foyer de test (`households/{id}.isTest == true`, lu par `functions/src/testHousehold.ts`). Si le module est éteint, rien n'est marqué : la bienvenue n'est pas perdue, mais elle ne partira qu'à une nouvelle première connexion. Quand un membre est supprimé, `onMemberWritten` supprime aussi son `welcomes/{memberId}`.
 
 ## « Qui est-ce ? » (PRD, récits 43 et 131)
 
@@ -1693,7 +1693,7 @@ Module `tales`. La famille écrit une histoire une phrase à la fois ; chacun ne
 - Remise dans la gazette (158 bis, une fois) : `souvenirAt`, `souvenirById`, `souvenirByName`. La gazette lit les histoires remises depuis sa fenêtre (`souvenirAt >= since`, tuile verte X, même fil `tale:{id}`) ; le menu de Tout Familia lit les 60 dernières histoires.
 
 ### `tales/{taleId}/mine/{memberId}` (lecture : ce membre seul ; écriture : serveur seul)
-`{ started?, lastAt?, skipped?, skippedEnd?, skippedVote?, end?, endKey?, vote?, kids? }` : « Tu l'as lancée », la place de sa dernière phrase, « Pas cette fois » de Ma journée pour chaque temps (écrire la suite, la fin, voter), « Ta fin » et sa clé, « Ton vote » (la clé d'une fin de `ends`), et pour chaque enfant sans appli dont il écrit les fins : `kids.{childId} = { end?, endKey?, vote? }` (écrit chez chacun de ses parents). L'attente se calcule sur le téléphone : il manque `2` phrases si `lastAt == count`, `1` si `lastAt == count - 1`, sinon on peut écrire.
+`{ started?, lastAt?, skipped?, skippedEnd?, skippedVote?, end?, endKey?, vote?, kids? }` : « Tu l'as lancée », la place de sa dernière phrase, « Pas cette fois » de Ma journée pour chaque temps (écrire la suite, la fin, voter), « Ta fin » et sa clé, « Ton vote » (la clé d'une fin de `ends`), et pour chaque enfant sans appli dont il écrit les fins : `kids.{childId} = { end?, endKey?, vote? }` (écrit chez chacun de ses parents). À la révélation, `end`, `endKey`, `vote` et `kids` sont effacés de toutes les fiches (audit sécurité F1). L'attente se calcule sur le téléphone : il manque `2` phrases si `lastAt == count`, `1` si `lastAt == count - 1`, sinon on peut écrire.
 
 ### `taleLines/{taleId}` (lu par personne)
 `{ starterId, lines: [{ text, authorId, byId? }] }` : les phrases cachées.
@@ -1723,9 +1723,9 @@ Module `calendarFeed`, éteint par défaut. Interrupteur éteint : seul l'admin 
 
 ### `calendarFeeds/{memberId}`
 
-`token` (texte, 43 caractères `A-Z a-z 0-9 _ -`, 32 octets tirés au hasard par l'appli), `updatedAt` (heure du serveur). Seul ce membre, adulte, le lit et l'écrit ; un enfant n'en a pas. L'admin principal peut le supprimer, ce qui coupe le lien. Écrire un nouveau `token` coupe l'ancien lien. Le document part avec le membre (`onMemberDeleted`).
+`token` (texte, 43 caractères `A-Z a-z 0-9 _ -`, 32 octets tirés au hasard par l'appli), `updatedAt` (heure du serveur). Seul ce membre, adulte, le lit et l'écrit ; un enfant n'en a pas. L'admin principal peut le supprimer, ce qui coupe le lien. Écrire un nouveau `token` coupe l'ancien lien. Le document part avec le membre (`onMemberWritten`).
 
-La fonction HTTP `calendarFeed` (europe-west1, GET `?t=<token>`) cherche le document dont le `token` est celui-là, vérifie que le membre existe encore et qu'il est adulte, puis sert les événements du planning qui le concernent, comme sur son Accueil (`concerns` de `logic.ts`), d'un mois avant à un an après aujourd'hui, en `text/calendar`. Jamais une occasion de cadeau ni une réservation. Lien inconnu : 404.
+La fonction HTTP `calendarFeed` (europe-west1, GET `?t=<token>`) cherche le document dont le `token` est celui-là, à la racine puis dans chaque `families/{fid}/calendarFeeds` (le flux ne contient alors que les événements de cette famille), vérifie que le membre existe encore et qu'il est adulte, puis sert les événements du planning qui le concernent, comme sur son Accueil (`concerns` de `logic.ts`), d'un mois avant à un an après aujourd'hui, en `text/calendar`. Jamais une occasion de cadeau ni une réservation. Lien inconnu : 404.
 
 ## On y va ensemble (PRD, récit 52)
 

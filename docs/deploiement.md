@@ -126,7 +126,7 @@ Le projet Familia (`familia-93286`) est déjà choisi dans `firebase/.firebaserc
 
 ## Vérifier après le déploiement
 
-1. Dans la console Firebase, ouvre **Functions** : cinq fonctions apparaissent, `onEventCreated`, `onEventUpdated`, `onEventDeleted`, `onMemberDeleted` et `dayBeforeReminder`.
+1. Dans la console Firebase, ouvre **Functions** : cinq fonctions apparaissent, `onEventCreated`, `onEventUpdated`, `onEventDeleted`, `onMemberWritten` et `dayBeforeReminder`.
 2. Ajoute un événement depuis un téléphone. L'autre téléphone reçoit « Nouvel événement » en quelques secondes.
 3. Le soir, à 18 h, ceux qui ont répondu « Je viens » ou « Peut-être » à un événement du lendemain reçoivent le rappel.
 
@@ -150,7 +150,7 @@ Pour lire Monitoring, la fonction a besoin du rôle « Lecteur Monitoring ». Le
 
 Sans ce rôle, rien ne casse : la carte affiche « Familia n'a pas pu lire la consommation », avec dessous ce que Google a répondu (par exemple « Permission … denied » pour un rôle manquant, ou « Cloud Monitoring API has not been used … or it is disabled » : active alors l'API Cloud Monitoring dans **API et services**). Un jour en échec est relu toutes les 3 heures, donc la carte se corrige dans la matinée qui suit ton réglage. Le lendemain matin du rôle ajouté, elle affiche les chiffres.
 
-Pour une famille de 13 personnes, les notifications et le rappel restent dans la part gratuite. Les fonctions sont limitées à une seule instance, ce qui plafonne le coût même en cas de bug.
+Pour une famille de 13 personnes, les notifications et le rappel restent dans la part gratuite. Depuis le 21/12/2026 (AUDIT-1), chaque fonction n'a qu'un sixième de processeur (`cpu: 'gcf_gen1'`) et 3 instances au plus, soit un demi-processeur au maximum, ce qui plafonne le coût même en cas de bug. La publication réserve ainsi moins de processeurs par région chez Google. Les déclencheurs qui reçoivent des rafales (photos, commentaires, lieux : `BURST` dans `index.ts`) gardent un processeur entier et 80 événements à la fois. Pour les autres, une instance traite un événement à la fois : si le journal d'une fonction montre des refus 429 (« no available instance »), augmente `maxInstances` pour elle.
 
 ## Sauvegardes
 
