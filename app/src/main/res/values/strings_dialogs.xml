@@ -44,6 +44,12 @@
     <string name="leave_guard_body">Ce que tu as écrit sera perdu.</string>
     <string name="leave_guard_discard">Abandonner</string>
     <string name="leave_guard_keep">Continuer</string>
+    <string name="voice_discard_title">Jeter cette note ?</string>
+    <string name="voice_discard">Jeter</string>
+    <string name="voice_keep">Garder</string>
+    <string name="story_discard_title">Abandonner ta story ?</string>
+    <string name="feedback_discard_title">Abandonner ce message ?</string>
+    <string name="feedback_keep">Continuer à écrire</string>
     <!-- Après une mise à jour silencieuse (REG-101). -->
     <string name="silent_update_done">Familia a été mise à jour</string>
     <string name="silent_update_whats_new">Quoi de neuf</string>

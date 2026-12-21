@@ -1,5 +1,6 @@
 package fr.familia.app.feature.trips.story
 
+import fr.familia.app.core.ui.rememberLeaveGuard
 import androidx.compose.foundation.background
 import fr.familia.app.core.theme.inRunningFont
 import fr.familia.app.core.ui.elidedStringResource
@@ -93,12 +94,21 @@ class StoryShareContent(
  */
 @Composable
 fun StoryShareSheet(content: StoryShareContent, state: StoryShareUiState, viewModel: StoryShareViewModel, onPublish: () -> Unit, onDismiss: () -> Unit) {
-    Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
+    // VOB-107 (AUDIT-35): a word written, a photo taken out or a video added, the ✕ and Retour ask first.
+    val dirty = state.caption.isNotBlank() || state.unticked.isNotEmpty() || state.videos.isNotEmpty()
+    val guard = rememberLeaveGuard(
+        dirty = dirty && !state.publishing,
+        onLeave = { viewModel.reset(); onDismiss() },
+        title = stringResource(R.string.story_discard_title),
+        body = null,
+        handleBack = false,
+    )
+    Dialog(onDismissRequest = guard::leave, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false, dismissOnClickOutside = false)) {
         Surface(color = TripPathColors.Sky, contentColor = TripPathColors.Ink, modifier = Modifier.fillMaxSize()) {
             Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().imePadding()) {
                 Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                     Surface(shape = CircleShape, color = Color.White, shadowElevation = 2.dp) {
-                        IconButton(onClick = onDismiss, modifier = Modifier.size(56.dp)) {
+                        IconButton(onClick = guard::leave, modifier = Modifier.size(56.dp)) {
                             Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.story_share_close), tint = TripPathColors.Ink)
                         }
                     }
