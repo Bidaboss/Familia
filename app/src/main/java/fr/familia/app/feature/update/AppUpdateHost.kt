@@ -8,6 +8,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -15,11 +16,15 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleStartEffect
 import fr.familia.app.BuildConfig
+import fr.familia.app.R
 import fr.familia.app.core.data.AppConfig
 import fr.familia.app.core.model.Member
+import fr.familia.app.core.ui.AppMessages
 import fr.familia.app.core.whatsnew.WhatsNew
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 
 /*
  * The update of the app as FamiliaApp hosts it (audit technique du 21/12, brief B): the offer read in
@@ -63,6 +68,23 @@ fun silentUpdateEffects(update: AppUpdate?, updater: InAppUpdater): Boolean {
         }
     }
     return silentNow
+}
+
+/** REG-101 (AUDIT-35): the app restarted by itself after a silent update; the member is told why, once. */
+@Composable
+fun SilentUpdateDoneMessage(onWhatsNew: () -> Unit) {
+    val appContext = LocalContext.current.applicationContext
+    val open by rememberUpdatedState(onWhatsNew)
+    LaunchedEffect(appContext) {
+        if (withContext(Dispatchers.IO) { SilentUpdate.justUpdated(appContext) }) {
+            // The message area of the app comes with the tabs, just after this.
+            withTimeoutOrNull(30_000L) { while (!AppMessages.ready) delay(300L) }
+            AppMessages.say(
+                appContext.getString(R.string.silent_update_done),
+                appContext.getString(R.string.silent_update_whats_new),
+            ) { open() }
+        }
+    }
 }
 
 /**

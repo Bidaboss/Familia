@@ -52,6 +52,7 @@ import fr.familia.app.feature.update.LocalInAppUpdater
 import fr.familia.app.feature.update.rememberInAppUpdater
 import fr.familia.app.feature.update.offeredUpdate
 import fr.familia.app.feature.update.requiredUpdateShown
+import fr.familia.app.feature.update.SilentUpdateDoneMessage
 import fr.familia.app.feature.update.silentUpdateEffects
 import fr.familia.app.feature.update.UpdateOffers
 import fr.familia.app.core.model.Family
@@ -362,6 +363,7 @@ fun FamiliaApp(
     val update = offeredUpdate(appConfig)
     val updater = rememberInAppUpdater()
     val silentNow = silentUpdateEffects(update, updater)
+    SilentUpdateDoneMessage(onWhatsNew = { navController.navigate(WhatsNewDestination) { launchSingleTop = true } })
     // The family is read live, for the dialog of an update.
     val liveFamilyFlow = remember(container) {
         container?.memberRepository?.observeFamily()?.catch { emit(Family(emptyList(), emptyList())) } ?: flowOf(null)

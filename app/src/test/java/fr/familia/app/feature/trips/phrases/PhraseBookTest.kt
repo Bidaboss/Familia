@@ -67,6 +67,8 @@ class PhraseBookTest {
     fun `a country abroad without a table says it has no phrases yet, never France`() {
         assertEquals("JP", stepWithoutPhrases("jp"))
         assertNull(stepWithoutPhrases("FR"))
+        // Where French is spoken, there is nothing to learn: no message either.
+        listOf("BE", "CH", "LU", "MC", "RE", "gp").forEach { assertNull(it, stepWithoutPhrases(it)) }
         assertNull(stepWithoutPhrases(null))
         assertNull(stepWithoutPhrases("GR"))
         assertNull(stepWithoutPhrases("HR"))

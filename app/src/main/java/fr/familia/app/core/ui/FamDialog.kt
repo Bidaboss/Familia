@@ -16,6 +16,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.DialogProperties
 import fr.familia.app.R
 import fr.familia.app.core.theme.Fam
 
@@ -27,6 +28,8 @@ import fr.familia.app.core.theme.Fam
  * a deletion. [dismiss] null: a single button (a reminder that only says « Continuer »). [content]
  * goes under the body (a field, a choice) when the window needs one. [filled]: [confirm] filled in
  * terracotta, for an action that cannot be undone and is not a deletion (« Dévoiler » a story).
+ * [dirty] (AUDIT-35): the window holds a form with something typed in it; a touch beside it does
+ * nothing and Retour asks « Abandonner ? » before [onDismiss]. « Annuler » still leaves at once.
  */
 @Composable
 fun FamConfirmDialog(
@@ -40,9 +43,35 @@ fun FamConfirmDialog(
     confirmEnabled: Boolean = true,
     filled: Boolean = false,
     content: (@Composable () -> Unit)? = null,
+    dirty: Boolean = false,
+) {
+    val guard = rememberLeaveGuard(dirty = dirty, onLeave = onDismiss, handleBack = false)
+    ConfirmWindow(
+        title, confirm, onConfirm, onDismiss, body, dismiss, danger, confirmEnabled, filled, content,
+        onDismissRequest = guard::leave,
+        properties = DialogProperties(dismissOnClickOutside = !dirty),
+    )
+}
+
+/** The window of [FamConfirmDialog], also the question « Abandonner ? » of [rememberLeaveGuard]. */
+@Composable
+internal fun ConfirmWindow(
+    title: String,
+    confirm: String,
+    onConfirm: () -> Unit,
+    onDismiss: () -> Unit,
+    body: String?,
+    dismiss: String?,
+    danger: Boolean,
+    confirmEnabled: Boolean,
+    filled: Boolean,
+    content: (@Composable () -> Unit)?,
+    onDismissRequest: () -> Unit = onDismiss,
+    properties: DialogProperties = DialogProperties(),
 ) {
     AlertDialog(
-        onDismissRequest = onDismiss,
+        onDismissRequest = onDismissRequest,
+        properties = properties,
         containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
         title = { Text(title, modifier = Modifier.semantics { heading() }) },
         text = when {

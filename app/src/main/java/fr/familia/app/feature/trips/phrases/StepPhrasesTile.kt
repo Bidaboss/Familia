@@ -33,12 +33,16 @@ fun stepPhrases(countryCode: String?): StepPhrases? {
 
 /**
  * A country abroad that has no table yet (VOY-1, règle 44), so that the page says « Pas encore de
- * phrases pour ce pays » instead of nothing; null in France, without a country, or with a table.
+ * phrases pour ce pays » instead of nothing; null in France, in a country or a territory where French is
+ * spoken (nothing to learn there), without a country, or with a table.
  */
 fun stepWithoutPhrases(countryCode: String?): String? {
-    val code = countryCode?.uppercase(Locale.ROOT)?.takeIf { it.length == 2 && it != "FR" } ?: return null
+    val code = countryCode?.uppercase(Locale.ROOT)?.takeIf { it.length == 2 && it !in FRENCH_SPOKEN } ?: return null
     return code.takeIf { PhraseBook.languageOf(it) == null }
 }
+
+/** France and its territories, then the neighbours where French is an official language. */
+private val FRENCH_SPOKEN = setOf("FR", "GP", "MQ", "GF", "RE", "YT", "PM", "BL", "MF", "WF", "PF", "NC", "BE", "CH", "LU", "MC")
 
 /**
  * « Phrases utiles » on the page of a step abroad (récit 112, règle 44): a large tile high on the page,

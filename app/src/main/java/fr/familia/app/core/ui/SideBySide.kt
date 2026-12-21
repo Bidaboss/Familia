@@ -2,8 +2,11 @@ package fr.familia.app.core.ui
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
@@ -40,11 +43,17 @@ fun isLargeText(): Boolean = LocalDensity.current.fontScale >= LARGE_TEXT_SCALE
  * Buttons that share a line, each with the same width; with large text, one per line on the whole
  * width instead (retour d'essai du 18/11, « Cassé » : un mot coupé en deux dans un bouton étroit).
  * [content] receives the modifier to give each button.
+ *
+ * [sameHeight]: on one line, the buttons take the height of the tallest (a label on 2 lines beside one
+ * on 1). Only on a line: given to the column, the first button would take all the height and the
+ * others 0 dp (AUDIT-34, Documents et Stories invisibles dès 130 %). So never put
+ * height(IntrinsicSize.Min) in [modifier] nor fillMaxHeight() on the item: ask [sameHeight].
  */
 @Composable
 fun SideBySide(
     modifier: Modifier = Modifier,
     spacing: Dp = 8.dp,
+    sameHeight: Boolean = false,
     content: @Composable (item: Modifier) -> Unit,
 ) {
     if (isLargeText()) {
@@ -52,8 +61,9 @@ fun SideBySide(
             content(Modifier.fillMaxWidth())
         }
     } else {
-        Row(modifier, horizontalArrangement = Arrangement.spacedBy(spacing)) {
-            content(Modifier.weight(1f))
+        val line = if (sameHeight) modifier.height(IntrinsicSize.Min) else modifier
+        Row(line, horizontalArrangement = Arrangement.spacedBy(spacing)) {
+            content(if (sameHeight) Modifier.weight(1f).fillMaxHeight() else Modifier.weight(1f))
         }
     }
 }

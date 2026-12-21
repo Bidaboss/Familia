@@ -10,6 +10,7 @@ import type { Firestore } from 'firebase-admin/firestore';
 import type { EventData, Member } from './logic';
 import { addDays, concerns, parisDay } from './logic';
 import { loadMembers } from './store';
+import { otherFamilies, rootOf, scopedFirestore } from './familyScope';
 
 /** A token as the app writes it: 32 random bytes in base64url. */
 export function isFeedToken(token: unknown): token is string {
@@ -98,9 +99,20 @@ const DAYS_AHEAD = 366;
  */
 export async function feedFor(db: Firestore, token: unknown, now: Date): Promise<string | null> {
   if (!isFeedToken(token)) return null;
-  const found = await db.collection('calendarFeeds').where('token', '==', token).limit(1).get();
-  if (found.empty) return null;
-  const memberId = found.docs[0].id;
+  const root = rootOf(db);
+  const found = await root.collection('calendarFeeds').where('token', '==', token).limit(1).get();
+  if (!found.empty) return feedOf(root, found.docs[0].id, now);
+  // Audit sécurité 21/12 F2: a member of another family wrote their link in families/{fid}/calendarFeeds.
+  // Their feed is built in that family only: its members and its events, never those of the root.
+  for (const fid of await otherFamilies(root)) {
+    const theirs = await root.collection(`families/${fid}/calendarFeeds`).where('token', '==', token).limit(1).get();
+    if (!theirs.empty) return feedOf(scopedFirestore(root, fid), theirs.docs[0].id, now);
+  }
+  return null;
+}
+
+/** The feed of [memberId] in the family of [db], or null for a member gone or a child. */
+async function feedOf(db: Firestore, memberId: string, now: Date): Promise<string | null> {
   const members = await loadMembers(db);
   const me = members.find((m) => m.id === memberId);
   if (!me || me.profile !== 'adult') return null;

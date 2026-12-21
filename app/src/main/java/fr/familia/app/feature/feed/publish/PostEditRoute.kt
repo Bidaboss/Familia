@@ -1,5 +1,6 @@
 package fr.familia.app.feature.feed.publish
 
+import fr.familia.app.core.ui.UnsavedWork
 import fr.familia.app.core.ui.FamConfirmDialog
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -170,6 +171,8 @@ fun PostEditSheet(
     var confirmLeave by rememberSaveable { mutableStateOf(false) }
     val anyChanges = hasChanges(state) || pollEditing?.hasChanges == true || taleReady?.text?.isNotBlank() == true
     val anySaving = (state as? PostEditUiState.Editing)?.isSaving == true || pollEditing?.isSaving == true || taleReady?.sending == true
+    // REG-101: the silent update waits while something is typed here.
+    UnsavedWork.Track(anyChanges)
     val keep by rememberUpdatedState(anyChanges || anySaving)
     val saving by rememberUpdatedState(anySaving)
     val sheet = rememberModalBottomSheetState(

@@ -39,4 +39,12 @@
     <string name="dialog_delete_family">Supprimer la famille</string>
     <string name="dialog_delete_expense">Supprimer la dépense</string>
     <string name="dialog_delete_feedback">Supprimer le message</string>
+    <!-- Ne plus perdre une saisie (audit global du 21/12, AUDIT-35). -->
+    <string name="leave_guard_title">Abandonner ta saisie ?</string>
+    <string name="leave_guard_body">Ce que tu as écrit sera perdu.</string>
+    <string name="leave_guard_discard">Abandonner</string>
+    <string name="leave_guard_keep">Continuer</string>
+    <!-- Après une mise à jour silencieuse (REG-101). -->
+    <string name="silent_update_done">Familia a été mise à jour</string>
+    <string name="silent_update_whats_new">Quoi de neuf</string>
 </resources>

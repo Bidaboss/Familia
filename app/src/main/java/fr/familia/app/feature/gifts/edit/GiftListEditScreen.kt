@@ -1,5 +1,6 @@
 package fr.familia.app.feature.gifts.edit
 
+import fr.familia.app.core.ui.UnsavedWork
 import fr.familia.app.core.ui.FamDialogButton
 import fr.familia.app.core.ui.FamConfirmDialog
 import androidx.activity.compose.BackHandler
@@ -94,6 +95,8 @@ fun GiftListEditScreen(
 ) {
     var confirmLeave by rememberSaveable { mutableStateOf(false) }
     val hasChanges = (state as? GiftListEditUiState.Editing)?.hasChanges == true
+    // REG-101: the silent update waits while something is typed here.
+    UnsavedWork.Track(hasChanges)
     BackHandler(enabled = hasChanges) { confirmLeave = true }
     if (confirmLeave) {
         FamConfirmDialog(

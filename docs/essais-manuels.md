@@ -3526,3 +3526,11 @@ Un voyage en cours avec deux adultes qui ont partagé leur tracé du jour, et un
 8. « Retirer le partage » : la ligne disparaît de la carte « Aujourd'hui » et de la story.
 9. Le lendemain du retour (ou en avançant la date du téléphone), écran Stories : « 🗺 Le trajet complet » au-dessus du film de fin, une ligne par personne et par jour, chaque personne de la même couleur tous les jours, et ses km du voyage.
 10. Un invité d'une autre famille qui suit le voyage ne voit aucun tracé (ni story, ni carte, ni trajet).
+
+## Voyages : le globe de la liste en vue satellite (VOY-2)
+
+Sur un vrai téléphone, avec l'APK de publication (l'APK de test n'a pas la clé Mapbox).
+
+1. Ouvrir « Voyages ». **Attendu :** le globe montre les vraies couleurs de la Terre (terres vertes et ocre, mers bleues), comme celui d'un voyage, jamais des continents blancs. Aucun nom de pays, aucune frontière, aucune route ; il tourne, avec les étoiles et les points des voyages.
+2. Les premières secondes, ou avec un réseau lent : des terres beiges et des mers bleues, que les images recouvrent en arrivant.
+3. Zoomer avec deux doigts : les images restent, toujours sans écriture.

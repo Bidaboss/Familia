@@ -1,5 +1,6 @@
 package fr.familia.app.feature.gifts.surprise
 
+import fr.familia.app.core.ui.UnsavedWork
 import fr.familia.app.core.ui.FamDialogButton
 import fr.familia.app.core.ui.elidedStringResource
 import fr.familia.app.core.ui.FamConfirmDialog
@@ -104,6 +105,8 @@ fun SurpriseEditScreen(
     var confirmLeave by rememberSaveable { mutableStateOf(false) }
     val editing = state as? SurpriseEditUiState.Editing
     val hasChanges = editing?.hasChanges == true
+    // REG-101: the silent update waits while something is typed here.
+    UnsavedWork.Track(hasChanges)
     BackHandler(enabled = hasChanges) { confirmLeave = true }
     if (confirmLeave) {
         FamConfirmDialog(

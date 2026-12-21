@@ -200,8 +200,13 @@ internal fun KinDialog(kin: Kin?, onSave: (Kin, KinPhotoChange?) -> Unit, onDism
     val bornValue = Kin.parseDate(born)
     val diedValue = if (living) "" else Kin.parseDate(died)
     val valid = firstName.isNotBlank() && bornValue != null && diedValue != null
+    // FAM-101: a touch beside the window or Retour no longer drops what was typed.
+    val changed = firstName != kin?.firstName.orEmpty() || lastName != kin?.lastName.orEmpty() ||
+        living != (kin?.living ?: false) || born != kin?.born.orEmpty() || died != kin?.died.orEmpty() ||
+        note != kin?.note.orEmpty() || newPhoto != null || photoRemoved
     FamConfirmDialog(
         title = stringResource(if (kin == null) R.string.genealogy_kin_add else R.string.genealogy_kin_edit),
+        dirty = changed,
         confirm = stringResource(R.string.genealogy_save),
         confirmEnabled = valid,
         onConfirm = {
