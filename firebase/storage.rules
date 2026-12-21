@@ -483,13 +483,13 @@ service firebase.storage {
       allow delete: if isFamMember() && authorIn(resource.name.split('/')) == famMemberId();
     }
 
-    // La chanson cachée de l'Accueil (surprises cachées): secrets/song, ONE song for every family,
-    // played after a finger held 5 s on the Accueil. Anyone signed in with a verified address fetches
-    // it by its exact path (no listing), a member of another family too: no document is read on the
-    // way, as for releases below. Only the admin principal sends it, in place of the old one: a sound
-    // (audio/*) of at most 15 Mo. Never kept in the public repository: the admin picks it on the phone.
+    // La chanson cachée de l'Accueil (surprises cachées): secrets/song, the song of the family of
+    // today, played after a finger held 5 s on the Accueil. Only its members fetch it, by its exact
+    // path (no listing): never a stranger, nor (for now) a member of another family, where nothing
+    // plays. Only the admin principal sends it, in place of the old one: a sound (audio/*) of at most
+    // 15 Mo. Never kept in the public repository: the admin picks it on the phone.
     match /secrets/song {
-      allow get: if hasVerifiedEmail();
+      allow get: if isMember();
       allow create, update: if isMember() && isOwner()
         && request.resource.contentType.matches('audio/.*')
         && request.resource.size > 0

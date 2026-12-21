@@ -42,7 +42,7 @@ import java.io.File
 data class SecretSongInfo(val name: String?, val sizeBytes: Long)
 
 /**
- * The song of the long press (secrets/song in Cloud Storage, one for every family). Each phone keeps
+ * The song of the long press (secrets/song in Cloud Storage, read by the family of today). Each phone keeps
  * a copy in its own files and fetches it again only when the admin changed it (its MD5).
  */
 class SecretSongStore(context: Context) {

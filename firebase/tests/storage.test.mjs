@@ -951,10 +951,12 @@ describe('secret song of the Accueil (surprises cachées)', () => {
     await assertFails(uploadString(ref(storageAs(ADMIN), 'secrets/other'), 'x', 'raw', mp3));
   });
 
-  test('anyone signed in with a verified address fetches it, nobody removes it', async () => {
+  test('only a member of the family fetches it, nobody removes it', async () => {
     await uploadString(ref(storageAs(ADMIN), song), 'x', 'raw', mp3);
     await assertSucceeds(getBytes(ref(storageAs(ADULT), song)));
-    await assertSucceeds(getMetadata(ref(storageAs(STRANGER), song)));
+    await assertSucceeds(getMetadata(ref(storageAs(NEIGHBOUR), song)));
+    await assertFails(getBytes(ref(storageAs(STRANGER), song)));
+    await assertFails(getMetadata(ref(storageAs(STRANGER), song)));
     await assertFails(getBytes(ref(env.unauthenticatedContext().storage(), song)));
     await assertFails(getBytes(ref(unverified(ADULT), song)));
     await assertFails(deleteObject(ref(storageAs(ADMIN), song)));
