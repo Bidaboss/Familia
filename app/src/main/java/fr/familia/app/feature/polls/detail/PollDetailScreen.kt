@@ -159,7 +159,7 @@ fun PollDetailScreen(
         Box(Modifier.padding(padding).fillMaxSize()) {
             when (state) {
                 PollDetailUiState.Loading -> SkeletonList(Modifier.fillMaxSize().padding(horizontal = ClaySpacing.screen, vertical = 16.dp), count = 3)
-                PollDetailUiState.Error -> ErrorState(onRetry = onRetry)
+                PollDetailUiState.Error -> ErrorState(onRetry = onRetry, title = stringResource(R.string.poll_error_title))
                 PollDetailUiState.Missing -> GlassInk {
                     EmptyState(
                         icon = Icons.Outlined.Poll,

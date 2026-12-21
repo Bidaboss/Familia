@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import fr.familia.app.core.data.GenealogyRepository
 import fr.familia.app.core.data.KinPhotoChange
 import fr.familia.app.core.data.MemberRepository
+import fr.familia.app.core.data.Reloads
 import fr.familia.app.core.model.Family
 import fr.familia.app.core.model.GenealogyTree
 import fr.familia.app.core.model.Kin
@@ -98,31 +99,37 @@ class GenealogyViewModel(
 
     private var family = Family(emptyList(), emptyList())
 
+    private val reloads = Reloads()
+
+    /** « Réessayer », or the network is back: a failed read is over, so this starts a new one. */
+    fun retry() = reloads.again()
+
     val uiState: StateFlow<GenealogyUiState> =
         if (genealogy == null || members == null) {
             MutableStateFlow(GenealogyUiState.Ready(GenealogyTree(emptyList(), emptyList(), emptyList()), emptyMap(), currentMemberId))
         } else {
-            combine(
-                members.observeFamily(),
-                genealogy.observeKin(),
-                genealogy.observeLinks(),
-                // My words are a nicety: without them, the tree still shows.
-                genealogy.observeWords(currentMemberId).onStart { emit(emptyMap()) }.catch { e -> if (e is CancellationException) throw e else emit(emptyMap()) },
-            ) { family, kin, links, words ->
-                this.family = family
-                val me = family.members.firstOrNull { it.id == currentMemberId }
-                val ready: GenealogyUiState = GenealogyUiState.Ready(
-                    tree = GenealogyTree(family.members, kin, links),
-                    words = words,
-                    me = currentMemberId,
-                    isOwner = me != null && family.isOwner(me),
-                    chefOf = me?.takeIf { it.isAdmin }?.householdId,
-                    householdNames = family.households.associate { it.id to it.name },
-                )
-                ready
-            }
-                .catch { e -> if (e is CancellationException) throw e else emit(GenealogyUiState.Failed) }
-                .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), GenealogyUiState.Loading)
+            reloads.states<GenealogyUiState>(GenealogyUiState.Loading) {
+                combine(
+                    members.observeFamily(),
+                    genealogy.observeKin(),
+                    genealogy.observeLinks(),
+                    // My words are a nicety: without them, the tree still shows.
+                    genealogy.observeWords(currentMemberId).onStart { emit(emptyMap()) }.catch { e -> if (e is CancellationException) throw e else emit(emptyMap()) },
+                ) { family, kin, links, words ->
+                    this.family = family
+                    val me = family.members.firstOrNull { it.id == currentMemberId }
+                    val ready: GenealogyUiState = GenealogyUiState.Ready(
+                        tree = GenealogyTree(family.members, kin, links),
+                        words = words,
+                        me = currentMemberId,
+                        isOwner = me != null && family.isOwner(me),
+                        chefOf = me?.takeIf { it.isAdmin }?.householdId,
+                        householdNames = family.households.associate { it.id to it.name },
+                    )
+                    ready
+                }
+                    .catch { e -> if (e is CancellationException) throw e else emit(GenealogyUiState.Failed) }
+            }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), GenealogyUiState.Loading)
         }
 
     private val _actionFailed = MutableStateFlow(false)

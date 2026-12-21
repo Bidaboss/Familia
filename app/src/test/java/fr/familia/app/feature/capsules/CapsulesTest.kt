@@ -5,9 +5,11 @@ import fr.familia.app.core.data.CapsuleRepository
 import fr.familia.app.core.model.Capsule
 import fr.familia.app.feature.events.FakeMembers
 import fr.familia.app.testing.MainDispatcherRule
+import java.io.IOException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -137,5 +139,27 @@ class CapsulesTest {
         val c = capsule("k9", "adult1", listOf("kid1"), "2027-01-01").copy(photoCount = 2)
         assertEquals("capsules/adult1/k9/2.jpg", c.photoPath(2))
         assertEquals("capsules/adult1/k9/1-thumb.jpg", c.photoPath(1, thumbnail = true))
+    }
+
+    @Test
+    fun `not read is not « introuvable », and « Réessayer » reads the capsules again`() = runTest {
+        var down = true
+        val fake = FakeCapsules(listOf(forMeOpened))
+        val repo = object : CapsuleRepository by fake {
+            override fun observeOpenedFor(memberId: String): Flow<List<Capsule>> = if (down) flow { throw IOException("down") } else fake.observeOpenedFor(memberId)
+            override fun observeCapsule(id: String): Flow<Capsule?> = if (down) flow { throw IOException("down") } else fake.observeCapsule(id)
+        }
+        val list = CapsulesViewModel(repo, FakeMembers(), "adult1")
+        val detail = CapsuleDetailViewModel(repo, FakeMembers(), "adult1", "k1")
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { list.uiState.collect {} }
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { detail.uiState.collect {} }
+        assertEquals(CapsulesUiState.Failed, list.uiState.value)
+        assertEquals(CapsuleDetailUiState.Error, detail.uiState.value)
+
+        down = false
+        list.retry()
+        detail.retry()
+        assertTrue(list.uiState.value is CapsulesUiState.Ready)
+        assertTrue(detail.uiState.value is CapsuleDetailUiState.Ready)
     }
 }

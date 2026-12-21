@@ -17,6 +17,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
@@ -35,8 +36,9 @@ import fr.familia.app.core.welcome.OliveMascot
  *
  * [inCard]: the rest of the screen is fine (the gazette under « Aujourd'hui »), so the error stays
  * in a cream card, olive tree on the left. Otherwise it takes the whole page.
- * Offline, it says the screen will come back by itself, and has no button.
- * [title] names what did not load in a card (« La gazette n'a pas chargé »).
+ * Offline, it says that what was already seen stays readable; the screen loads again by itself when
+ * the network is back ([OnNetworkBack], TRA-105), and « Réessayer » stays for who does not want to wait.
+ * [title] names what did not load (« La gazette n'a pas chargé »), on every screen (TRA-29).
  */
 @Composable
 fun ErrorState(
@@ -46,7 +48,9 @@ fun ErrorState(
     title: String? = null,
 ) {
     val online = LocalOnline.current
-    val heading = if (online) title ?: stringResource(R.string.error_state_title) else stringResource(R.string.error_state_offline_title)
+    OnNetworkBack(onRetry)
+    if (!online) NothingToRead.Track()
+    val headline = if (online) title ?: stringResource(R.string.error_state_title) else stringResource(R.string.error_state_offline_title)
     val body = stringResource(if (online) R.string.error_state_body else R.string.error_state_offline_body)
     val announce = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
     if (inCard) {
@@ -60,13 +64,11 @@ fun ErrorState(
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
                 OliveMascot(48.dp, grey = true) // Decorative: the title says it.
                 Column(announce.weight(1f)) {
-                    Text(heading, style = MaterialTheme.typography.titleSmall, color = Fam.Ink)
+                    Text(headline, style = MaterialTheme.typography.titleSmall, color = Fam.Ink, modifier = Modifier.semantics { heading() })
                     Text(body, style = MaterialTheme.typography.bodySmall, color = Fam.InkSoft)
                 }
             }
-            if (online) {
-                GlassButton(stringResource(R.string.action_retry), onRetry, Modifier.fillMaxWidth(), strong = true)
-            }
+            GlassButton(stringResource(R.string.action_retry), onRetry, Modifier.fillMaxWidth(), strong = true)
         }
     } else {
         Column(
@@ -78,13 +80,17 @@ fun ErrorState(
         ) {
             OliveMascot(96.dp, grey = true) // Decorative: the title says it.
             Column(announce, verticalArrangement = Arrangement.spacedBy(12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                Text(heading, style = MaterialTheme.typography.titleLarge, color = Fam.Ink, textAlign = TextAlign.Center)
+                Text(
+                    headline,
+                    style = MaterialTheme.typography.titleLarge,
+                    color = Fam.Ink,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.semantics { heading() },
+                )
                 Text(body, style = MaterialTheme.typography.bodyMedium, color = Fam.InkSoft, textAlign = TextAlign.Center)
             }
-            if (online) {
-                Spacer(Modifier.height(8.dp)) // 20 dp before the button, with the 12 of the column.
-                GlassButton(stringResource(R.string.action_retry), onRetry, Modifier.widthIn(min = 200.dp), strong = true)
-            }
+            Spacer(Modifier.height(8.dp)) // 20 dp before the button, with the 12 of the column.
+            GlassButton(stringResource(R.string.action_retry), onRetry, Modifier.widthIn(min = 200.dp), strong = true)
         }
     }
 }

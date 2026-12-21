@@ -231,7 +231,7 @@ fun GiftListScreen(
                         }
                     },
                 )
-                GiftListUiState.Error -> ErrorState(onRetry = actions.onRetry)
+                GiftListUiState.Error -> ErrorState(onRetry = actions.onRetry, title = stringResource(R.string.gift_list_error_title))
                 is GiftListUiState.Success -> Content(state, actions)
             }
         }

@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import fr.familia.app.core.data.CapsuleReadMarks
 import fr.familia.app.core.data.CapsuleRepository
 import fr.familia.app.core.data.MemberRepository
+import fr.familia.app.core.data.Reloads
 import fr.familia.app.core.data.openedCapsuleOrder
 import fr.familia.app.core.data.sealedCapsuleOrder
 import fr.familia.app.core.model.Capsule
@@ -56,28 +57,34 @@ class CapsulesViewModel(
     readMarks: CapsuleReadMarks? = null,
 ) : ViewModel() {
 
+    private val reloads = Reloads()
+
+    /** « Réessayer », or the network is back: a failed read is over, so this starts a new one. */
+    fun retry() = reloads.again()
+
     val uiState: StateFlow<CapsulesUiState> =
         if (capsules == null || members == null) {
             MutableStateFlow(CapsulesUiState.Ready(emptyList(), emptyList())) // Firebase not configured (previews).
         } else {
-            combine(
-                capsules.observeWrittenBy(currentMemberId),
-                capsules.observeOpenedFor(currentMemberId),
-                members.observeFamily(),
-                readMarks?.read ?: flowOf(null),
-            ) { mine, forMe, family, read ->
-                // A capsule one wrote for oneself shows once.
-                val opened = (forMe + mine.filter { it.isOpened }).distinctBy { it.id }.sortedWith(openedCapsuleOrder)
-                val (toRead, seen) = opened.partition { isToRead(it, currentMemberId, read) }
-                val ready: CapsulesUiState = CapsulesUiState.Ready(
-                    opened = seen.map { capsuleRow(it, family, currentMemberId) },
-                    sealed = mine.filterNot { it.isOpened }.sortedWith(sealedCapsuleOrder).map { capsuleRow(it, family, currentMemberId) },
-                    toRead = toRead.map { capsuleRow(it, family, currentMemberId) },
-                )
-                ready
-            }
-                .catch { e -> if (e is CancellationException) throw e else emit(CapsulesUiState.Failed) }
-                .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), CapsulesUiState.Loading)
+            reloads.states<CapsulesUiState>(CapsulesUiState.Loading) {
+                combine(
+                    capsules.observeWrittenBy(currentMemberId),
+                    capsules.observeOpenedFor(currentMemberId),
+                    members.observeFamily(),
+                    readMarks?.read ?: flowOf(null),
+                ) { mine, forMe, family, read ->
+                    // A capsule one wrote for oneself shows once.
+                    val opened = (forMe + mine.filter { it.isOpened }).distinctBy { it.id }.sortedWith(openedCapsuleOrder)
+                    val (toRead, seen) = opened.partition { isToRead(it, currentMemberId, read) }
+                    val ready: CapsulesUiState = CapsulesUiState.Ready(
+                        opened = seen.map { capsuleRow(it, family, currentMemberId) },
+                        sealed = mine.filterNot { it.isOpened }.sortedWith(sealedCapsuleOrder).map { capsuleRow(it, family, currentMemberId) },
+                        toRead = toRead.map { capsuleRow(it, family, currentMemberId) },
+                    )
+                    ready
+                }
+                    .catch { e -> if (e is CancellationException) throw e else emit(CapsulesUiState.Failed) }
+            }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), CapsulesUiState.Loading)
         }
 }
 
@@ -86,6 +93,9 @@ sealed interface CapsuleDetailUiState {
 
     /** Removed meanwhile, or not readable (still sealed for someone else). */
     data object Missing : CapsuleDetailUiState
+
+    /** Not read (no network, a server error): it may well still be there. */
+    data object Error : CapsuleDetailUiState
 
     /** [envelope]: opened for me, not opened from its envelope yet (récit 132): the envelope shows first. */
     data class Ready(val row: CapsuleRow, val removeFailed: Boolean = false, val envelope: Boolean = false) : CapsuleDetailUiState
@@ -105,22 +115,28 @@ class CapsuleDetailViewModel(
 
     private val removal = MutableStateFlow<Boolean?>(null) // null: nothing asked; true: removed; false: failed.
 
+    private val reloads = Reloads()
+
+    /** « Réessayer », or the network is back: a failed read is over, so this starts a new one. */
+    fun retry() = reloads.again()
+
     val uiState: StateFlow<CapsuleDetailUiState> =
         if (capsules == null || members == null) {
             MutableStateFlow(CapsuleDetailUiState.Missing)
         } else {
-            combine(capsules.observeCapsule(capsuleId), members.observeFamily(), removal, readMarks?.read ?: flowOf(null)) { capsule, family, removed, read ->
-                val state: CapsuleDetailUiState = when {
-                    removed == true -> CapsuleDetailUiState.Removed
-                    capsule == null -> CapsuleDetailUiState.Missing
-                    // The rules already hide it; this keeps a sealed one closed if a cache still holds it.
-                    capsule.authorId != currentMemberId && currentMemberId !in capsule.openedFor -> CapsuleDetailUiState.Missing
-                    else -> CapsuleDetailUiState.Ready(capsuleRow(capsule, family, currentMemberId), removed == false, envelope = isToRead(capsule, currentMemberId, read))
+            reloads.states<CapsuleDetailUiState>(CapsuleDetailUiState.Loading) {
+                combine(capsules.observeCapsule(capsuleId), members.observeFamily(), removal, readMarks?.read ?: flowOf(null)) { capsule, family, removed, read ->
+                    val state: CapsuleDetailUiState = when {
+                        removed == true -> CapsuleDetailUiState.Removed
+                        capsule == null -> CapsuleDetailUiState.Missing
+                        // The rules already hide it; this keeps a sealed one closed if a cache still holds it.
+                        capsule.authorId != currentMemberId && currentMemberId !in capsule.openedFor -> CapsuleDetailUiState.Missing
+                        else -> CapsuleDetailUiState.Ready(capsuleRow(capsule, family, currentMemberId), removed == false, envelope = isToRead(capsule, currentMemberId, read))
+                    }
+                    state
                 }
-                state
-            }
-                .catch { e -> if (e is CancellationException) throw e else emit(CapsuleDetailUiState.Missing) }
-                .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), CapsuleDetailUiState.Loading)
+                    .catch { e -> if (e is CancellationException) throw e else emit(CapsuleDetailUiState.Error) }
+            }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), CapsuleDetailUiState.Loading)
         }
 
     /** « Ouvrir la capsule »: the envelope opens, and the capsule leaves « À lire ». */

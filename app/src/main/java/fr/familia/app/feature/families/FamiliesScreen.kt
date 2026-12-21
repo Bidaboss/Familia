@@ -93,7 +93,7 @@ fun FamiliesScreen(
     val root = families.firstOrNull { it.isRoot }
     GlassPage(title = stringResource(R.string.families_title), onBack = onBack, modifier = modifier) { padding ->
         if (loadFailed) {
-            ErrorState(onRetry = onRetry, modifier = Modifier.padding(padding))
+            ErrorState(onRetry = onRetry, modifier = Modifier.padding(padding), title = stringResource(R.string.families_error_title))
             return@GlassPage
         }
         Box(Modifier.padding(padding).fillMaxSize()) {

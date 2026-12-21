@@ -1,6 +1,7 @@
 package fr.familia.app.feature.capsules
 
 import androidx.annotation.StringRes
+import fr.familia.app.core.ui.ErrorState
 import fr.familia.app.core.ui.elidedStringResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -18,7 +19,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.HourglassEmpty
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -44,7 +44,6 @@ import fr.familia.app.core.model.Capsule
 import fr.familia.app.core.theme.FamSize
 import fr.familia.app.core.theme.FamiliaTheme
 import fr.familia.app.core.ui.ClaySpacing
-import fr.familia.app.core.ui.EmptyState
 import fr.familia.app.core.ui.FamiliaFab
 import fr.familia.app.core.ui.FamiliaFabDefaults
 import fr.familia.app.core.ui.FamiliaPreviews
@@ -73,6 +72,7 @@ fun CapsulesScreen(
     /** « Nouvelle capsule », once the form exists. */
     onAdd: (() -> Unit)? = null,
     today: LocalDate = familyToday(),
+    onRetry: () -> Unit = {},
 ) {
     val fab = rememberFabScroll()
     GlassPage(
@@ -83,10 +83,10 @@ fun CapsulesScreen(
         Box(Modifier.padding(padding).fillMaxSize()) {
             when (state) {
                 CapsulesUiState.Loading -> LoadingState(Modifier.align(Alignment.Center))
-                CapsulesUiState.Failed -> EmptyState(
-                    icon = Icons.Outlined.HourglassEmpty,
+                CapsulesUiState.Failed -> ErrorState(
+                    onRetry = onRetry,
+                    modifier = Modifier.padding(ClaySpacing.screen).creamGlass(),
                     title = stringResource(R.string.capsules_error_title),
-                    body = stringResource(R.string.capsules_error_body),
                 )
                 is CapsulesUiState.Ready -> CapsuleList(state, today, onOpen, Modifier.nestedScroll(fab.connection))
             }

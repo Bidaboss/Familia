@@ -14,9 +14,12 @@ import fr.familia.app.core.model.WhoIsItAnswer
 import fr.familia.app.core.model.WhoIsItGuess
 import fr.familia.app.core.model.WhoIsItPost
 import fr.familia.app.testing.MainDispatcherRule
+import java.io.IOException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.emitAll
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
@@ -308,5 +311,30 @@ class WhoIsItBackgroundSendTest {
         val editing = vm.uiState.value as WhoIsItEditUiState.Editing
         assertEquals(WhoIsItSaveFailure.Failed, editing.failure)
         assertFalse(editing.sending)
+    }
+
+    @Test
+    fun `a photo not read is not « introuvable », and « Réessayer » reads it again`() = runTest {
+        var down = true
+        val fake = FakeWhoIsIt("adult1")
+        val repo = object : WhoIsItRepository by fake {
+            override fun observeLatest(count: Int): Flow<List<WhoIsItPost>> = if (down) flow { throw IOException("down") } else fake.observeLatest(count)
+            override fun observePost(id: String): Flow<WhoIsItPost?> = flow { if (down) throw IOException("down") else emitAll(fake.observePost(id)) }
+        }
+        val list = WhoIsItListViewModel(repo)
+        val post = WhoIsItPostViewModel(repo, "adult1", "Camille", "w1", isOwner = false, clock = { NOW })
+        val gone = WhoIsItPostViewModel(fake, "adult1", "Camille", "removed", isOwner = false, clock = { NOW })
+        listOf(list.uiState, post.uiState, gone.uiState).forEach { state ->
+            backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { state.collect {} }
+        }
+        assertEquals(WhoIsItListUiState.Error, list.uiState.value)
+        assertEquals(WhoIsItPostUiState.Error, post.uiState.value)
+        assertEquals(WhoIsItPostUiState.Missing, gone.uiState.value)
+
+        down = false
+        list.retry()
+        post.retry()
+        assertTrue(list.uiState.value is WhoIsItListUiState.Ready)
+        assertTrue(post.uiState.value is WhoIsItPostUiState.Ready)
     }
 }

@@ -9,6 +9,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import fr.familia.app.core.data.AppContainer
+import fr.familia.app.core.data.Reloads
 import fr.familia.app.core.model.Member
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.catch
@@ -24,11 +25,14 @@ data object OfferedSurprisesDestination
 @Composable
 fun OfferedSurprisesRoute(container: AppContainer?, currentMember: Member, onBack: () -> Unit) {
     val repository = container?.surpriseRepository
-    val states = remember(repository, currentMember.id) {
-        repository?.observeOffered(currentMember.id)
-            ?.map<_, OfferedSurprisesState> { OfferedSurprisesState.Ready(it) }
-            ?.catch { emit(OfferedSurprisesState.Error) }
-            ?: flowOf(OfferedSurprisesState.Error)
+    val reloads = remember(repository, currentMember.id) { Reloads() }
+    val states = remember(reloads) {
+        reloads.states<OfferedSurprisesState>(OfferedSurprisesState.Loading) {
+            repository?.observeOffered(currentMember.id)
+                ?.map<_, OfferedSurprisesState> { OfferedSurprisesState.Ready(it) }
+                ?.catch { emit(OfferedSurprisesState.Error) }
+                ?: flowOf(OfferedSurprisesState.Error)
+        }
     }
     val state by states.collectAsStateWithLifecycle(initialValue = OfferedSurprisesState.Loading)
     val scope = rememberCoroutineScope()
@@ -49,5 +53,6 @@ fun OfferedSurprisesRoute(container: AppContainer?, currentMember: Member, onBac
         },
         actionFailed = failed,
         onFailureShown = { failed = false },
+        onRetry = reloads::again,
     )
 }

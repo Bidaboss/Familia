@@ -1,5 +1,6 @@
 package fr.familia.app.feature.gifts.surprise.admin
 
+import fr.familia.app.core.ui.ErrorState
 import fr.familia.app.core.ui.FamDialogButton
 import fr.familia.app.core.data.FAMILY_ZONE
 import fr.familia.app.core.ui.FamConfirmDialog
@@ -75,6 +76,7 @@ fun OfferedSurprisesScreen(
     onCancel: (String) -> Unit,
     actionFailed: Boolean = false,
     onFailureShown: () -> Unit = {},
+    onRetry: () -> Unit = {},
 ) {
     var cancelling by rememberSaveable { mutableStateOf<String?>(null) }
     GlassPage(
@@ -85,9 +87,10 @@ fun OfferedSurprisesScreen(
         Box(Modifier.padding(padding).fillMaxSize()) {
             when (state) {
                 OfferedSurprisesState.Loading -> SkeletonList(Modifier.fillMaxSize().padding(horizontal = ClaySpacing.screen, vertical = 16.dp))
-                OfferedSurprisesState.Error -> GlassMessage(
-                    stringResource(R.string.offered_surprises_error_title),
-                    stringResource(R.string.offered_surprises_error_body),
+                OfferedSurprisesState.Error -> ErrorState(
+                    onRetry = onRetry,
+                    modifier = Modifier.padding(ClaySpacing.screen).creamGlass(),
+                    title = stringResource(R.string.surprises_error_title),
                 )
                 is OfferedSurprisesState.Ready -> if (state.surprises.isEmpty()) {
                     GlassMessage(
@@ -192,7 +195,7 @@ private fun GlassNote(text: String) {
     }
 }
 
-/** Nothing to show (empty or unreadable): 🎁, a title and a sentence in one glass card. */
+/** Nothing to show: 🎁, a title and a sentence in one glass card. */
 @Composable
 private fun GlassMessage(title: String, body: String) {
     Column(

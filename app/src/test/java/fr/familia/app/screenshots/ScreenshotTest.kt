@@ -549,7 +549,7 @@ class ScreenshotTest {
     }
 
     @Test
-    fun updateRequiredLight() = capture("mise_a_jour_obligatoire") { UpdateRequiredScreen("1.0.3", "1.0.8", {}) }
+    fun updateRequiredLight() = capture("mise_a_jour_obligatoire") { UpdateRequiredScreen("1.0.3", "1.0.8", {}, helpName = "Camille") }
 
     @Test
     @Config(fontScale = 1.3f)
@@ -578,6 +578,9 @@ class ScreenshotTest {
     @Test
     @Config(fontScale = 2f)
     fun updateCheckFontScale200() = capture("verifier_mises_a_jour_police_200") { updateCheck(UpdateCheckUiState.Offline) }
+
+    @Test
+    fun updateCheckOffline() = capture("verifier_mises_a_jour_hors_reseau") { updateCheck(UpdateCheckUiState.Offline) }
 
     @Composable
     private fun updateCheck(state: UpdateCheckUiState) {
@@ -642,6 +645,10 @@ class ScreenshotTest {
     @Test
     @Config(fontScale = 2f)
     fun notificationsFontScale200() = capture("notifications_police_200") { notifications(allowed = false) }
+
+    @Test
+    @Config(fontScale = 1.3f)
+    fun notificationsFontScale130() = capture("notifications_police_130") { notifications(allowed = false) }
 
     @Composable
     private fun notifications(allowed: Boolean) = Surface {

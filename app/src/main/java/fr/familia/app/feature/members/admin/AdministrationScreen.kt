@@ -152,7 +152,7 @@ fun AdministrationScreen(
         Box(Modifier.padding(padding).fillMaxSize()) {
             when (state) {
                 AdministrationUiState.Loading -> SkeletonList(Modifier.fillMaxSize().padding(horizontal = ClaySpacing.screen, vertical = 16.dp))
-                AdministrationUiState.Error -> ErrorState(onRetry = onRetry)
+                AdministrationUiState.Error -> ErrorState(onRetry = onRetry, title = stringResource(R.string.administration_error_title))
                 AdministrationUiState.NotAllowed -> EmptyState(
                     icon = Icons.Outlined.AdminPanelSettings,
                     title = stringResource(R.string.administration_not_allowed_title),

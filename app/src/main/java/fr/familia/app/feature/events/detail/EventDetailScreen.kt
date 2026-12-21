@@ -137,7 +137,7 @@ fun EventDetailScreen(
                         GlassButton(stringResource(R.string.event_detail_back_to_planning), onClick = onBack, strong = true)
                     },
                 )
-                EventDetailUiState.Error -> ErrorState(onRetry = onRetry)
+                EventDetailUiState.Error -> ErrorState(onRetry = onRetry, title = stringResource(R.string.event_error_title))
                 is EventDetailUiState.Success -> Content(state, onAnswer, onAddToCalendar, album, header, calendarOffer)
             }
         }

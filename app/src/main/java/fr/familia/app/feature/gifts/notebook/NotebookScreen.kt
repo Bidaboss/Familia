@@ -117,7 +117,7 @@ fun NotebookScreen(state: NotebookUiState, actions: NotebookActions, modifier: M
         Box(Modifier.padding(padding).fillMaxSize().nestedScroll(fab.connection)) {
             when (state) {
                 NotebookUiState.Loading -> SkeletonList(Modifier.fillMaxSize().padding(horizontal = ClaySpacing.screen, vertical = 16.dp))
-                NotebookUiState.Error -> ErrorState(onRetry = actions.onRetry)
+                NotebookUiState.Error -> ErrorState(onRetry = actions.onRetry, title = stringResource(R.string.notebook_error_title))
                 is NotebookUiState.Success -> Content(state, actions)
             }
             if (state is NotebookUiState.Success) {

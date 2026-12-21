@@ -1,5 +1,7 @@
 package fr.familia.app.feature.planning
 
+import androidx.compose.ui.res.stringResource
+import fr.familia.app.R
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -75,7 +77,7 @@ fun PlanningScreen(
     Box(modifier.fillMaxSize().nestedScroll(fab.connection)) {
         when (state) {
             PlanningUiState.Loading -> SkeletonList(Modifier.fillMaxSize().padding(horizontal = ClaySpacing.screen, vertical = 16.dp))
-            PlanningUiState.Error -> ErrorState(onRetry = onRetry)
+            PlanningUiState.Error -> ErrorState(onRetry = onRetry, title = stringResource(R.string.planning_error_title))
             is PlanningUiState.Success -> {
                 val pollsCard: @Composable () -> Unit = { if (onOpenPolls != null) PlanningPollsCard(polls, onOpenPolls) }
                 PlanningV2(

@@ -77,7 +77,7 @@ fun WhoIsItListRoute(container: AppContainer?, onOpen: (String) -> Unit, onAdd: 
     val viewModel: WhoIsItListViewModel = viewModel(factory = viewModelFactory { initializer { WhoIsItListViewModel(container?.whoIsItRepository) } })
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val viewingAs = LocalViewAs.current.viewed != null
-    WhoIsItListScreen(state, onOpen, onAdd = if (viewingAs) null else onAdd, onBack = onBack, meId = meId)
+    WhoIsItListScreen(state, onOpen, onAdd = if (viewingAs) null else onAdd, onBack = onBack, meId = meId, onRetry = viewModel::retry)
 }
 
 /** A removed photo closes its page. */
@@ -90,7 +90,7 @@ fun WhoIsItPostRoute(container: AppContainer?, currentMember: Member, postId: St
         if (state is WhoIsItPostUiState.Ready) seen = true
         if (seen && state == WhoIsItPostUiState.Missing) onBack()
     }
-    WhoIsItPostScreen(state, actionsOf(viewModel), onDelete = viewModel::delete, onBack = onBack)
+    WhoIsItPostScreen(state, actionsOf(viewModel), onDelete = viewModel::delete, onBack = onBack, onRetry = viewModel::retry)
 }
 
 /** The published photo opens in place of the form. */

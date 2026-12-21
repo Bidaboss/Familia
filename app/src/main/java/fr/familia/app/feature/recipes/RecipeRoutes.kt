@@ -81,6 +81,7 @@ fun RecipesRoute(
         onAuthors = viewModel::pickAuthors,
         onClear = viewModel::clearFilters,
         photoOf = photoOf,
+        onRetry = viewModel::retry,
     )
 }
 
@@ -146,6 +147,7 @@ fun RecipeDetailRoute(container: AppContainer?, currentMember: Member, recipeId:
         state = state,
         onEdit = onEdit,
         onRemove = viewModel::remove,
+        onRetry = viewModel::retry,
         onBack = onBack,
         photos = {
             val empty = if (photos.canAdd) R.string.recipe_photos_empty_author else R.string.recipe_photos_empty

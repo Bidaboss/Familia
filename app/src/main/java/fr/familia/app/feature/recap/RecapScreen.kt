@@ -92,7 +92,7 @@ fun RecapScreen(
     GlassPage(title = stringResource(R.string.recap_title), onBack = onBack, modifier = modifier) { padding ->
         when (state) {
             RecapUiState.Loading -> SkeletonList(Modifier.fillMaxSize().padding(padding).padding(16.dp))
-            RecapUiState.Error -> ErrorState(onRetry = onRetry, modifier = Modifier.padding(padding))
+            RecapUiState.Error -> ErrorState(onRetry = onRetry, modifier = Modifier.padding(padding), title = stringResource(R.string.recap_error_title))
             is RecapUiState.Ready -> LazyColumn(
                 modifier = Modifier.fillMaxSize().padding(padding),
                 contentPadding = PaddingValues(16.dp),

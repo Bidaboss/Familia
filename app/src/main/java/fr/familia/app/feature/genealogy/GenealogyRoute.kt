@@ -34,6 +34,7 @@ fun GenealogyRoute(
         actionFailed = failed,
         onFailureShown = viewModel::failureShown,
         treeOfLife = true,
+        onRetry = viewModel::retry,
     )
 }
 
@@ -57,6 +58,7 @@ fun GenealogyTab(
         onBack = null,
         treeOfLife = true,
         inFamilyTab = true,
+        onRetry = viewModel::retry,
     )
     GenealogyFailure(failed, viewModel::failureShown)
 }

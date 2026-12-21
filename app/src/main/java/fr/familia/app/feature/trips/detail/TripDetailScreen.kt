@@ -227,7 +227,7 @@ fun TripDetailScreen(
                     title = stringResource(R.string.trip_missing_title),
                     body = stringResource(R.string.trip_missing_body),
                 )
-                TripDetailUiState.Error -> ErrorState(onRetry = onRetry)
+                TripDetailUiState.Error -> ErrorState(onRetry = onRetry, title = stringResource(R.string.trip_error_title))
                 is TripDetailUiState.Success -> if (illustrated) {
                     PathContent(
                         state, onEditStep, onArrived, onClearArrival, checklist, photos, photoActions, onSeePhotos, packing, openAt, onOpenMap, onOpenWord, onOpenPacking, packingCount, satelliteToken, cover, timeline, onOpenDocuments, onOpenEnrich,

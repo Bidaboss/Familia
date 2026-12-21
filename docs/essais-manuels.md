@@ -1087,7 +1087,7 @@ Avec le deuxième téléphone de test, sous Android 13 ou plus, et Familia dési
 1. Sur ton téléphone, **Famille**, une fiche, « Envoyer l'invitation », par SMS vers le deuxième téléphone. **Attendu :** le message dit en trois étapes quoi faire : ouvrir le lien et toucher le fichier, « Télécharger » puis « Installer » (avec quoi faire si c'est bloqué), puis se connecter avec l'adresse Google notée.
 2. Sur le deuxième téléphone, suis le message. Si Android dit que l'installation est bloquée, touche « Paramètres », autorise la source, puis reviens. **Attendu :** l'installation se termine.
 3. Ouvre Familia et connecte-toi. Va jusqu'au dernier écran du tuto, « Rester prévenu », et touche « Autoriser ». Dans la fenêtre d'Android, touche « Ne pas autoriser ». **Attendu :** l'appli s'ouvre sur l'Accueil. Tu ne restes pas bloqué sur le tuto.
-4. Ta photo en haut à droite, puis les réglages des notifications. **Attendu :** le message « Les notifications de Familia sont bloquées sur ce téléphone… », avec un bouton vers les réglages d'Android.
+4. Ta photo en haut à droite, puis les réglages des notifications. **Attendu :** la carte rouge « Les notifications sont coupées sur ce téléphone », avec le bouton « Les rallumer » ; les interrupteurs sont grisés, « Coupé par le téléphone ».
 5. Recommence sur un téléphone où Familia vient d'être réinstallée, et touche « Autoriser » dans la fenêtre d'Android. **Attendu :** l'appli s'ouvre aussi sur l'Accueil.
 
 ## Démo du 21 : la photo du repas chez ceux qui la reçoivent
