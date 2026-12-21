@@ -60,10 +60,13 @@ class TripsGlobeTest {
         assertEquals(labelImageId("Nice"), labelImageId("Nice"))
     }
 
-    // 25/11, 7 h 50 (« Ok globe C »): the globe of the list is Standard Satellite, its own size.
+    // 25/11, 7 h 50 (« Ok globe C »): the globe of the list is C, its own size.
     @Test fun theListGlobeIsTheOneTheAdminKept() {
         assertEquals(GlobeLook.Standard, GlobeLook.LIST_DEFAULT)
-        assertEquals(com.mapbox.maps.Style.STANDARD_SATELLITE, GlobeLook.LIST_DEFAULT.styleUri)
+        // VOY-2 (21/12): the same imagery as the map of a trip; Standard Satellite left the lands white.
+        assertEquals(com.mapbox.maps.Style.SATELLITE_STREETS, GlobeLook.LIST_DEFAULT.styleUri)
+        // So the drawn Earth waits under the images, and takes over when they never come.
+        assertTrue(globeNeedsImagery(GlobeLook.LIST_DEFAULT.styleUri))
         assertEquals(1.0, GLOBE_LIST_ZOOM, 0.0)
         assertEquals(listOf("C"), GlobeLook.entries.map { it.letter })
     }
