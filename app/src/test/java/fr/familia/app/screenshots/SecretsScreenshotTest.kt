@@ -24,6 +24,12 @@ import fr.familia.app.feature.secrets.BirthdayCake
 import fr.familia.app.feature.secrets.RainKind
 import fr.familia.app.feature.secrets.SecretFrame
 import fr.familia.app.feature.secrets.SecretShow
+import fr.familia.app.feature.secrets.ShakeShowChoice
+import fr.familia.app.feature.members.admin.ShakeShowSection
+import fr.familia.app.R
+import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalContext
+import com.airbnb.lottie.LottieCompositionFactory
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -56,6 +62,12 @@ class SecretsScreenshotTest {
 
     @Test
     fun stillSnow() = frame("secret_pluie_animations_coupees", SecretShow.Rain(RainKind.Snow, DefiAnimal.PENGUIN, 7), 0.5f, still = true)
+
+    @Test
+    fun santaRising() = santa("secret_pere_noel_arrive", 0.08f)
+
+    @Test
+    fun santaRiding() = santa("secret_pere_noel_licorne", 0.5f)
 
     @Test
     fun leavesFall() = frame("secret_logo_feuilles", SecretShow.Bloom(3), 0.25f)
@@ -96,9 +108,18 @@ class SecretsScreenshotTest {
                     onAddHousehold = {},
                     onDeleteHousehold = {},
                     onOpenExport = {},
+                    shakeShow = { ShakeShowSection(ShakeShowChoice.Santa) {} },
                     initialPage = page,
                 )
             }
+        }
+    }
+
+    private fun santa(name: String, progress: Float) = capture(name) {
+        val context = LocalContext.current
+        val composition = remember { LottieCompositionFactory.fromRawResSync(context, R.raw.secret_santa_unicorn).value }
+        Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF7FA7C4), Color(0xFFE9DCC7))))) {
+            SecretFrame(SecretShow.Santa, progress, still = false, logo = null, santa = composition)
         }
     }
 

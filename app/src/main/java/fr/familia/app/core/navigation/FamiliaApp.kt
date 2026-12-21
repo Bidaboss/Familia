@@ -979,7 +979,7 @@ fun FamiliaApp(
                                     PhotoHomeHeader(
                                         firstName = currentMember.firstName,
                                         today = today,
-                                        avatar = { AccountButton(currentMember, onClick = { accountOpen = true }, secretRoll = true) },
+                                        avatar = { AccountButton(currentMember) { accountOpen = true } },
                                         summary = summary,
                                         familySwitch = familySwitch,
                                     )

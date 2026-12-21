@@ -18,7 +18,12 @@ sealed interface SecretShow {
         override val durationMs = 4_500
     }
 
-    /** 5 touches on the logo: the tree loses its leaves, then blooms again. */
+    /** After a shake, when the admin chose it: Santa Claus on his unicorn comes up from the bottom. */
+    data object Santa : SecretShow {
+        override val durationMs = 4_200
+    }
+
+    /** 5 touches on « Bonjour 👋 »: the leaves fall, then everything blooms again. */
     data class Bloom(val seed: Int) : SecretShow {
         override val durationMs = 4_000
     }
@@ -35,7 +40,7 @@ sealed interface SecretShow {
 }
 
 /**
- * The stage of the Accueil: one show at a time, and where the logo is (the leaves fall from it).
+ * The stage of the Accueil: one show at a time, and where the leaves fall from.
  * Provided by the Accueil only: nothing plays anywhere else.
  */
 @Stable
@@ -43,8 +48,8 @@ class SecretStage {
     var show by mutableStateOf<SecretShow?>(null)
         private set
 
-    /** The middle of the logo, in the coordinates of the root; null while it is not on screen. */
-    var logoCenter by mutableStateOf<Offset?>(null)
+    /** Where the leaves of [SecretShow.Bloom] fall from (the 👋 of « Bonjour »), in the coordinates of the root. */
+    var bloomFrom by mutableStateOf<Offset?>(null)
 
     /** Plays [next] unless a show is already playing; true when it starts. */
     fun play(next: SecretShow): Boolean {

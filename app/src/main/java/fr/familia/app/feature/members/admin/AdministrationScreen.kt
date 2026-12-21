@@ -117,6 +117,8 @@ fun AdministrationScreen(
     calendarLinks: (@Composable () -> Unit)? = null,
     /** « Versions de l'appli » (l'admin, 20/12): who runs which version, in « Suivi »; hidden when null. */
     appVersions: (@Composable () -> Unit)? = null,
+    /** « Quand on secoue l'Accueil » at the top of « Surprises cachées »; hidden when null. */
+    shakeShow: (@Composable () -> Unit)? = null,
     /** « Familles » (récit 145): create and open another family; hidden when null. */
     onOpenFamilies: (() -> Unit)? = null,
     /** The screen open at first (screenshots of a tile). */
@@ -174,7 +176,7 @@ fun AdministrationScreen(
                         AdminPage.Feedback -> FeedbackPage(links)
                         AdminPage.Follow -> FollowPage(onOpenUsage, consumption, appVersions)
                         AdminPage.Data -> DataPage(links)
-                        AdminPage.Secrets -> SecretsPage()
+                        AdminPage.Secrets -> SecretsPage(shakeShow)
                         // Opened straight from their tile: never a screen of their own.
                         AdminPage.Surprises, AdminPage.ViewAs, AdminPage.Families -> Unit
                     }

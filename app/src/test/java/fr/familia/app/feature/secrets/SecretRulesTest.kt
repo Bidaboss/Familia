@@ -71,6 +71,14 @@ class SecretRulesTest {
     }
 
     @Test
+    fun `Santa Claus by default, the season when the admin chose it`() {
+        assertEquals(ShakeShowChoice.Santa, ShakeShowChoice.fromKey(null))
+        assertEquals(ShakeShowChoice.Santa, ShakeShowChoice.fromKey("unknown"))
+        assertEquals(ShakeShowChoice.Season, ShakeShowChoice.fromKey("season"))
+        assertEquals(ShakeShowChoice.Santa, ShakeShowChoice.fromKey("santa"))
+    }
+
+    @Test
     fun `the nest never bounces`() {
         assertFalse(fr.familia.app.feature.defis.tree.DefiAnimal.NEST in BouncingAnimals)
         assertEquals(11, BouncingAnimals.size)

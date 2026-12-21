@@ -400,6 +400,7 @@ class ReadOnlyAppConfigRepository(private val inner: AppConfigRepository, privat
     override suspend fun fetchAppConfig(): AppConfig = inner.fetchAppConfig()
     override suspend fun setDiscoverOrder(keys: List<String>) = guard.refuse()
     override suspend fun hideMemory(key: String) = guard.refuse()
+    override suspend fun setShakeShow(key: String) = guard.refuse()
 }
 
 /**
