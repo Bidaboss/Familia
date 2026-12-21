@@ -74,10 +74,14 @@ class SeriesRuleTest {
     fun `a choice and its end come back from the rule`() {
         val start = d("2027-01-03")
         RepeatChoice.entries.filter { it != RepeatChoice.None }.forEach { choice ->
+            // « Le dernier jour du mois » is only offered from a 29, 30 or 31.
+            val from = if (choice == RepeatChoice.MonthlyLast) d("2027-01-31") else start
             listOf(RepeatEnd.Never, RepeatEnd.OnDay(d("2027-06-01")), RepeatEnd.After(5)).forEach { end ->
-                assertEquals(choice to end, choiceOf(ruleFor(choice, end, start)!!))
+                assertEquals(choice to end, choiceOf(ruleFor(choice, end, from)!!))
             }
         }
         assertNull(ruleFor(RepeatChoice.None, RepeatEnd.Never, start))
+        // From a 3, « dernier jour » would mean the 3: it is saved as « le 3 de chaque mois ».
+        assertEquals(MonthlyBy.Date, ruleFor(RepeatChoice.MonthlyLast, RepeatEnd.Never, start)!!.monthlyBy)
     }
 }
