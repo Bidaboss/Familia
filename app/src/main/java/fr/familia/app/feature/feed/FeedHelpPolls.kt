@@ -199,7 +199,7 @@ private val DayShort = DateTimeFormatter.ofPattern("EEE", Locale.FRANCE)
 private val LongDay = DateTimeFormatter.ofPattern("EEEE d MMMM", Locale.FRANCE)
 private val CalendarShape = RoundedCornerShape(12.dp)
 private val CompleteShape = RoundedCornerShape(14.dp)
-private val SeeShape = RoundedCornerShape(24.dp)
+private val SeeShape = RoundedCornerShape(28.dp)
 
 /**
  * « VEN 26 » in a block of 44 at least (coins 12, [Fam.Sand], the day and its number in terracotta), and
@@ -286,14 +286,14 @@ private fun HelpComplete(poll: Poll) {
     )
 }
 
-/** « Voir les réponses » of the author: outlined, 48 high, it opens the page of the demand (rule 9). */
+/** « Voir les réponses » of the author: outlined, 56 high (the touch of the project; 48 on the maquette), it opens the page of the demand (rule 9). */
 @Composable
 private fun HelpSeeAnswers(onOpen: () -> Unit) {
     Box(
         contentAlignment = Alignment.Center,
         modifier = Modifier
             .fillMaxWidth()
-            .heightIn(min = 48.dp)
+            .heightIn(min = 56.dp)
             .clip(SeeShape)
             .background(Fam.AnswerTrack)
             .border(1.5.dp, Fam.AnswerEdge, SeeShape)
