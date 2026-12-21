@@ -22,7 +22,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -217,7 +216,7 @@ class StoryFeedCard(val trip: Trip, val shown: StoryShown, override val at: Inst
             val env = LocalFeedSocialEnv.current
             // Récit 151, écran G: the traces shared that day close the story (read only once it is open).
             val traces = fr.familia.app.feature.trips.trace.rememberSharedTraces(env?.container, trip.id, shown.day)
-            val colors = remember(trip.participantIds) { fr.familia.app.feature.trips.trace.SharedTraces.colorsOf(trip.participantIds) }
+            val colors = fr.familia.app.feature.trips.trace.rememberTraceColors(trip.participantIds, context.family.members)
             StoryViewer(shown, context, env, onClose = { open = false }, traces = traces, traceColors = colors)
         }
     }

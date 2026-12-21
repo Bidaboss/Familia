@@ -9,10 +9,6 @@ import org.junit.Test
 
 class ShareFamiliaTest {
 
-    private companion object {
-        const val LINK = "https://example.org/familia"
-    }
-
     private fun member(profile: MemberProfile) =
         Member("m1", "Camille", null, null, "h1", profile, isAdmin = false, parentIds = emptyList(), uid = null)
 
@@ -20,17 +16,16 @@ class ShareFamiliaTest {
 
     @Test
     fun `only the admin principal may share the app, not the other adults`() {
-        assertTrue(canShareApp(member("noe", MemberProfile.Adult), "noe", LINK))
-        assertFalse(canShareApp(member("ines", MemberProfile.Adult), "noe", LINK))
-        assertFalse(canShareApp(member("lou", MemberProfile.ChildWithApp), "noe", LINK))
-        assertFalse(canShareApp(member("noe", MemberProfile.Adult), null, LINK))
-        assertFalse(canShareApp(null, "noe", LINK))
+        assertTrue(canShareApp(member("noe", MemberProfile.Adult), "noe", familyRelease = true))
+        assertFalse(canShareApp(member("ines", MemberProfile.Adult), "noe", familyRelease = true))
+        assertFalse(canShareApp(member("lou", MemberProfile.ChildWithApp), "noe", familyRelease = true))
+        assertFalse(canShareApp(member("noe", MemberProfile.Adult), null, familyRelease = true))
+        assertFalse(canShareApp(null, "noe", familyRelease = true))
     }
 
     @Test
-    fun `without an install link (a local build), nobody is offered the button`() {
-        assertFalse(canShareApp(member("noe", MemberProfile.Adult), "noe", " "))
-        assertFalse(hasInstallLink(""))
+    fun `a test apk or a local build never offers the button`() {
+        assertFalse(canShareApp(member("noe", MemberProfile.Adult), "noe", familyRelease = false))
     }
 
     @Test

@@ -1,5 +1,6 @@
 package fr.familia.app.feature.members.admin
 
+import fr.familia.app.BuildConfig
 import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
 import fr.familia.app.feature.custody.rememberCustody
@@ -15,7 +16,6 @@ import fr.familia.app.core.model.Family
 import fr.familia.app.core.model.Member
 import fr.familia.app.core.model.crashGroups
 import fr.familia.app.core.model.newCount
-import fr.familia.app.core.share.hasInstallLink
 import fr.familia.app.core.share.shareApp
 import fr.familia.app.core.viewas.LocalViewAs
 import fr.familia.app.core.family.FamilyAccess
@@ -107,7 +107,7 @@ fun AdministrationRoute(
         viewAsMembers = viewAsMembers,
         onViewAs = startViewAs,
         // Only the admin principal opens Administration: the name in the message is their own.
-        onShareApp = if (hasInstallLink()) { { shareApp(context, currentMember.firstName) } } else null,
+        onShareApp = if (BuildConfig.FAMILY_RELEASE) { { shareApp(context, currentMember.firstName) } } else null,
         onOpenFeedback = onOpenFeedback,
         feedbackUnseen = newCount(feedback),
         onOpenCrashes = onOpenCrashes.takeIf { container?.crashRepository != null },

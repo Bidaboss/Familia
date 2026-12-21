@@ -379,11 +379,11 @@ Limites connues de cette première partie : ce que le serveur cache à l'admin (
 
 ## Partager Familia avec toute la famille (récit 1 bis bis, rév. 229)
 
-Pas d'interrupteur : le bouton n'est là que pour l'admin principal, dans la version famille (le lien vient du secret FAMILIA_DOWNLOAD_URL, comme l'invitation). Les autres adultes ne le voient plus.
+Pas d'interrupteur : le bouton n'est là que pour l'admin principal, dans la version famille (`BuildConfig.FAMILY_RELEASE`, comme le fichier joint à l'invitation). Les autres adultes ne le voient plus.
 
 1. Avec l'admin principal, touche ta photo en haut à droite, puis **Partager Familia**. **Attendu :** le partage d'Android s'ouvre, WhatsApp en tête s'il est installé.
-2. Choisis WhatsApp. **Attendu :** le message est déjà écrit et tu peux le modifier avant d'envoyer : l'accueil, le lien du dossier Drive, trois étapes, puis « Si ton adresse n'est pas inscrite, demande à » suivi du prénom de l'admin principal.
-3. Vérifie le lien. **Attendu :** c'est le même que dans « Envoyer l'invitation », sans rien après (aucun jeton, aucune adresse).
+2. Choisis WhatsApp. **Attendu :** le fichier « Familia.apk » est joint, et le message est déjà écrit : l'accueil, trois étapes (toucher le fichier joint), puis « Si ton adresse n'est pas inscrite, demande à » suivi du prénom de l'admin principal.
+3. Sur un autre téléphone, touche le fichier reçu. **Attendu :** Android propose d'installer Familia (après avoir autorisé WhatsApp à installer des applis la première fois).
 4. Avec l'admin principal, ouvre **Administration** et touche **Partager Familia**. **Attendu :** le même message.
 5. Avec un autre adulte, même un chef de famille, touche sa photo. **Attendu :** pas de ligne Partager Familia.
 6. Avec un compte enfant, touche sa photo. **Attendu :** pas de ligne Partager Familia.

@@ -303,7 +303,7 @@ Les données sont lues sur le serveur, jamais dans le cache du téléphone. Hors
 |---|---|---|
 | `latestVersionCode` | nombre | Le `versionCode` de la dernière version publiée |
 | `latestVersionName` | texte | Son nom affiché, par exemple « 0.2.0 » |
-| `apkFileId` | texte | L'identifiant Drive de l'APK, pour le télécharger depuis l'appli (récit 6 quater) |
+| `apkStoragePath` | texte | La place de l'APK dans le stockage Firebase (`releases/familia-<versionCode>.apk`), pour le télécharger depuis l'appli (récit 6 quater, CADRAGE-1) |
 | `apkSize` | nombre | Sa taille en octets, vérifiée après le téléchargement |
 | `apkSha256` | texte | Son empreinte SHA-256 (64 caractères hexadécimaux), vérifiée avant l'installation |
 | `minVersionCode`, `minVersionName` | nombre, texte, facultatifs | La plus ancienne version qui marche encore. Écrits seulement quand l'admin coche « Mise à jour obligatoire » en lançant « APK de publication » (la version publiée devient le minimum). Absents : personne n'est jamais bloqué. En dessous : écran plein « Cette version de Familia ne peut plus marcher » (maquette mise-a-jour v2, D) |
@@ -312,7 +312,7 @@ Les données sont lues sur le serveur, jamais dans le cache du téléphone. Hors
 | `shakeShow` | texte, facultatif | Ce que joue une secousse de l'Accueil, choisi par l'admin principal : `santa` (par défaut, absent compris) ou `season` |
 | `memoriesHidden` | liste de textes (300 au plus), facultatif | Les souvenirs d'« Il y a N ans » (récit 36) que l'admin principal a retirés pour tous : leurs clés (`news-{id}`, `trip-{tripId}-{photoId}`, `event-{eventId}-{photoId}`). Ajoutées une à une (`arrayUnion`) par lui seul ; la photo ou la Bonne nouvelle reste à sa place. |
 
-Le lien du dossier Drive n'est pas dans ce document : il est fixé dans l'appli (`BuildConfig.DOWNLOAD_URL`). Si un champ de l'APK manque ou paraît faux, l'appli ouvre ce dossier comme avant.
+Si un champ de l'APK manque ou paraît faux, l'appli ne propose pas la mise à jour. L'ancien champ `apkFileId` (identifiant Drive) est effacé par le workflow depuis le 20/12/2026.
 
 Droits : tous les membres le lisent. Le workflow « APK de publication » écrit les champs de version et d'APK. Depuis l'appli, seul l'admin principal modifie `features`, `discoverOrder`, `memoriesHidden` et `shakeShow`, et rien d'autre (menu Administration, cartes « Modules » et « Ordre d'À découvrir »). Voir [mise-a-jour.md](mise-a-jour.md).
 

@@ -39,12 +39,11 @@ android {
         versionCode = releaseCode ?: 1
         versionName = (findProperty("familiaVersionName") as String?)
             ?: "${rootProject.file("VERSION").readText().trim()}.0-dev"
-        // The Drive folder where the main admin puts each new APK (DEV-6). It is in the invitation
-        // and behind the "Mettre à jour" button. It comes from the GitHub secret FAMILIA_DOWNLOAD_URL
-        // (or keystore.properties), so the public repository does not show it. Empty otherwise: the
-        // workflow « APK de publication » refuses to build without it.
-        val downloadUrl = signingValue("FAMILIA_DOWNLOAD_URL").orEmpty().trim()
-        buildConfigField("String", "DOWNLOAD_URL", "\"${downloadUrl.replace("\"", "")}\"")
+        // True only in the family's app, built by « APK de publication » (-PfamiliaRelease=true): it
+        // offers the updates and sends its own file in « Partager Familia » and the invitation
+        // (CADRAGE-1, no more Drive). A test APK or a local build never does.
+        val familyRelease = findProperty("familiaRelease") == "true"
+        buildConfigField("boolean", "FAMILY_RELEASE", familyRelease.toString())
         // The public token (pk.) of the street map (PRODUIT-147). Only « APK de publication » has it,
         // from the GitHub secret MAPBOX_PUBLIC_TOKEN (or keystore.properties): never in the repository,
         // never in the test APKs, which are public artifacts. Empty: the drawn map stays.
@@ -93,7 +92,7 @@ android {
         // « Familia Test » (06/12): the release build, same speed and same R8, installed next to the
         // family's app. It takes the id and the test key of the debug APKs (fr.familia.app.test), so it
         // can never replace Familia, and it is named « Familia Test » on the phone (src/essai). Built
-        // only by the workflow « APK de test »: no Drive link, so it never offers « Mettre à jour », and
+        // only by the workflow « APK de test »: FAMILY_RELEASE stays false, so it never offers « Mettre à jour », and
         // nothing is announced to the family. Same Firebase project as Familia (DEV-1).
         create("essai") {
             initWith(getByName("release"))

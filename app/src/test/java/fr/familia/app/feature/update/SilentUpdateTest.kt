@@ -30,8 +30,8 @@ class SilentUpdateTest {
     private val app: Application = ApplicationProvider.getApplicationContext()
     private val bytes = ByteArray(1000) { it.toByte() }
     private val sha = MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }
-    private val apk = ApkFile(null, bytes.size.toLong(), sha, "releases/familia-42.apk")
-    private val update = AppUpdate("1.0.42", "https://example.com", apk, versionCode = 42)
+    private val apk = ApkFile("releases/familia-42.apk", bytes.size.toLong(), sha)
+    private val update = AppUpdate("1.0.42", apk, versionCode = 42)
 
     @Test
     fun `the app declares the permission to update itself without a question`() {
