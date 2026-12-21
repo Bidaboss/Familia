@@ -91,7 +91,7 @@ class TaleTest {
     }
 
     @Test
-    fun `the voices left: mine then each child, for the end then for the vote`() {
+    fun `the voices left are mine then each child, for the end then for the vote`() {
         val ending = tale(count = 30).copy(status = TaleStatus.Ending)
         assertEquals(listOf(null, "c"), taleVoicesLeft(ending, null, listOf("c")))
         val wrote = TaleMine(end = "Fin.", endKey = "k1")

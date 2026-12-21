@@ -171,7 +171,7 @@ class TaleSheetViewModelTest {
     }
 
     @Test
-    fun `the vote: never my own end, the one touched is sent`() = runTest {
+    fun `the vote never takes my own end, the one touched is sent`() = runTest {
         val ends = listOf(TaleBallotEnd("k1", "Ma fin."), TaleBallotEnd("k2", "Une autre."), TaleBallotEnd("k3", "Encore une."))
         val voting = ending.copy(status = TaleStatus.Voting, ends = ends)
         val tales = FakeTales(MutableStateFlow(listOf(voting)), MutableStateFlow(TaleMine(end = "Ma fin.", endKey = "k1")))
@@ -208,7 +208,7 @@ class TaleSheetViewModelTest {
     }
 
     @Test
-    fun `the time passed under the fingers: said, nothing lost`() = runTest {
+    fun `the time passed under the fingers is said, nothing lost`() = runTest {
         val latest = MutableStateFlow(listOf(ending))
         val tales = FakeTales(latest)
         val vm = vm(tales)
