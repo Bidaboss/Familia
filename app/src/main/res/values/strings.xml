@@ -503,7 +503,7 @@
     <string name="usage_all_families">Cumul : %1$s</string>
     <string name="usage_missing">Pas lu cette fois, hors du cumul : %1$s. Réessaie plus tard.</string>
     <string name="usage_health_all_title">Santé des familles</string>
-    <string name="usage_reads_total_all">%1$d documents lus par les téléphones de toutes les familles</string>
+    <string name="usage_reads_total_all">%1$d documents lus par les téléphones de toutes les familles</string>
     <string name="usage_person_families">Familles : %1$s</string>
     <string name="usage_active">Membres actifs : %1$d sur 7 jours, %2$d sur 30 jours (sur %3$d avec l’appli).</string>
     <string name="usage_opens_title">Ouvertures de l’appli, 30 derniers jours</string>
