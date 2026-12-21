@@ -170,7 +170,7 @@ class EventFeedCard(
                 1L -> stringResource(R.string.feed_event_coming_tomorrow)
                 else -> pluralStringResource(R.plurals.feed_event_coming_in, days.toInt(), days.toInt())
             },
-            emoji = "🗓️",
+            emoji = fr.familia.app.core.ui.Picto.Calendar.emoji,
             onOpen = { navigation.onOpenEvent(event.id) },
         ) {
             Text(event.title, style = GazettePostStyle.copy(fontWeight = FontWeight.Bold), maxLines = 2, overflow = TextOverflow.Ellipsis)

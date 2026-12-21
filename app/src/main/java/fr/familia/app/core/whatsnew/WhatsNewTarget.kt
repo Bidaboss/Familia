@@ -9,7 +9,7 @@ import androidx.compose.ui.graphics.Color
  */
 enum class WhatsNewTarget(val key: String, val emoji: String, val tint: Color) {
     Home("home", "🏡", WhatsNewTints.Yellow),
-    Planning("planning", "🗓️", WhatsNewTints.Blue),
+    Planning("planning", fr.familia.app.core.ui.Picto.Calendar.emoji, WhatsNewTints.Blue),
     Gifts("gifts", "🎁", WhatsNewTints.Pink),
     HelpRequests("helpRequests", "🤝", WhatsNewTints.Peach),
     Members("members", "👪", WhatsNewTints.Green),

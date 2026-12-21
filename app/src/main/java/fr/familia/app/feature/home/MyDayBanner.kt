@@ -441,7 +441,7 @@ internal fun myDayLines(
                     val event = todo.event
                     val detail = event.time?.let { "${dayShortLabel(event.date, today)} · ${formatTime(it)}" } ?: dayShortLabel(event.date, today)
                     // AUDIT-3 (17/12): the three answers of the page of the event under the line.
-                    add(MyDayLine("answer-${event.id}", "🗓️", event.title, detail, "", onAction = {}, onAnswer = { r1.onAnswer(event.id, it) }))
+                    add(MyDayLine("answer-${event.id}", fr.familia.app.core.ui.Picto.Calendar.emoji, event.title, detail, "", onAction = {}, onAnswer = { r1.onAnswer(event.id, it) }))
                 }
                 // « À apporter » (20/12): until the list is complete or I say « Non concerné »; once I bring
                 // something, « Ouvrir » instead of « Répondre ».
@@ -489,7 +489,7 @@ internal fun myDayLines(
             val firstWhat = dayItemWhat(first)
             val at = first.time?.let { "$firstWhat à ${formatTime(it)}" } ?: firstWhat
             add(
-                MyDayLine("day", "🗓️", pluralStringResource(R.plurals.home_banner_today_count, todayItems.size, todayItems.size), stringResource(R.string.home_banner_today_next, at), openLabel) {
+                MyDayLine("day", fr.familia.app.core.ui.Picto.Calendar.emoji, pluralStringResource(R.plurals.home_banner_today_count, todayItems.size, todayItems.size), stringResource(R.string.home_banner_today_next, at), openLabel) {
                     actions.onOpenPlanning()
                 },
             )
@@ -520,7 +520,7 @@ private fun dayItemWhat(item: DayItem): String =
 
 private fun dayItemEmoji(item: DayItem): String = when (item.open) {
     is DayOpen.Birthday -> "🎂"
-    is DayOpen.Event -> "🗓️"
+    is DayOpen.Event -> fr.familia.app.core.ui.Picto.Calendar.emoji
 }
 
 /** A thing of the frise opens its page, as its line of the day did; a birthday without envies opens the Planning. */

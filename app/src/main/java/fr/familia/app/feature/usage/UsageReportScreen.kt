@@ -2,6 +2,7 @@ package fr.familia.app.feature.usage
 
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -88,11 +89,16 @@ private fun ReadyContent(state: UsageUiState.Ready, today: LocalDate) {
         val all = state.familyNames.isNotEmpty()
         if (state.missing.isNotEmpty()) {
             item(key = "missing") {
+                // A warning, not an error (audit design 21/12): ⏳ on the pale amber of what waits, the ink as text.
                 GlassCard {
-                    Text(
-                        stringResource(R.string.usage_missing, state.missing.joinToString(", ")),
+                    fr.familia.app.core.ui.PictoText(
+                        "⏳ " + stringResource(R.string.usage_missing, state.missing.joinToString(", ")),
                         style = MaterialTheme.typography.bodyLarge,
-                        color = MaterialTheme.colorScheme.error,
+                        color = fr.familia.app.core.theme.Fam.Ink,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .background(fr.familia.app.core.theme.Fam.WaitsPale, fr.familia.app.core.theme.FamRadius.SmallShape)
+                            .padding(horizontal = 12.dp, vertical = 10.dp),
                     )
                 }
             }

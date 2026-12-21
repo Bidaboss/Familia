@@ -5,6 +5,25 @@ import android.media.AudioAttributes
 import android.media.MediaPlayer
 import android.net.Uri
 import android.provider.OpenableColumns
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.scale
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.drawText
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.unit.dp
+import fr.familia.app.core.theme.Fam
+import fr.familia.app.core.ui.animationsOff
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.runtime.Composable
@@ -163,6 +182,7 @@ fun Modifier.secretSongHold(enabled: Boolean): Modifier {
         if (enabled && SecretSongStore.firstCheck()) store.refresh()
     }
     val playing = player.playing
+    val mark = songMark(playing)
     DisposableEffect(playing, view) {
         if (playing) view.keepScreenOn = true
         onDispose { if (playing) view.keepScreenOn = false }
@@ -178,7 +198,7 @@ fun Modifier.secretSongHold(enabled: Boolean): Modifier {
         }
     }
     if (!enabled && !playing) return this
-    return this.pointerInput(player, enabled) {
+    return this.then(mark).pointerInput(player, enabled) {
         awaitEachGesture {
             val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
             if (player.playing) {
@@ -208,6 +228,42 @@ fun Modifier.secretSongHold(enabled: Boolean): Modifier {
         }
     }
 }
+
+/**
+ * While the song plays, a ♪ that beats in a white round at the top of the Accueil (audit design 21/12):
+ * the child who touches a tile sees why it did not open, the touch stops the song. Still when the phone
+ * turns animations off. Drawn over the screen, it takes no touch.
+ */
+@Composable
+private fun songMark(playing: Boolean): Modifier {
+    if (!playing) return Modifier
+    val context = LocalContext.current
+    val measurer = rememberTextMeasurer()
+    val style = MaterialTheme.typography.titleLarge.copy(color = Fam.Accent, fontWeight = FontWeight.ExtraBold)
+    val top = WindowInsets.statusBars.getTop(LocalDensity.current)
+    val beat = if (animationsOff(context)) {
+        1f
+    } else {
+        val transition = rememberInfiniteTransition(label = "song")
+        val scale by transition.animateFloat(1f, 1.18f, infiniteRepeatable(tween(SONG_BEAT_MS), RepeatMode.Reverse), label = "beat")
+        scale
+    }
+    return Modifier.drawWithContent {
+        drawContent()
+        val radius = SONG_MARK_RADIUS.toPx()
+        val center = Offset(size.width / 2f, top + SONG_MARK_TOP.toPx() + radius)
+        scale(beat, center) {
+            drawCircle(Fam.Filet, radius + 2.dp.toPx(), center)
+            drawCircle(Color.White, radius, center)
+            val note = measurer.measure("♪", style)
+            drawText(note, topLeft = Offset(center.x - note.size.width / 2f, center.y - note.size.height / 2f))
+        }
+    }
+}
+
+private val SONG_MARK_RADIUS = 22.dp
+private val SONG_MARK_TOP = 12.dp
+private const val SONG_BEAT_MS = 500
 
 private suspend fun AwaitPointerEventScope.consumeUntilUp() {
     do {

@@ -165,7 +165,7 @@ internal fun FicheEmoji(emoji: String, size: Dp = 48.dp) {
         Modifier.size(size).clip(CircleShape).background(EmojiRound).clearAndSetSemantics { },
         contentAlignment = Alignment.Center,
     ) {
-        Text(emoji, fontSize = FamSize.Heading)
+        fr.familia.app.core.ui.ModuleEmoji(emoji, FamSize.Heading)
     }
 }
 

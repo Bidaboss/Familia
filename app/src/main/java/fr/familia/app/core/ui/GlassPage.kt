@@ -175,7 +175,8 @@ fun GlassButton(
         ),
         modifier = modifier.heightIn(min = 56.dp),
     ) {
-        Text(text, fontWeight = FontWeight.ExtraBold, fontSize = FamSize.Body, textAlign = TextAlign.Center)
+        // « 🗓️ Choisir le sam. 19 »: the app draws the calendar, never the « July 17 » of an old phone.
+        PictoText(text, fontWeight = FontWeight.ExtraBold, fontSize = FamSize.Body, textAlign = TextAlign.Center)
     }
 }
 

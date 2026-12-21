@@ -268,10 +268,10 @@ private fun KindTile(kind: Poll.Kind, selected: Boolean, modifier: Modifier, onC
             .selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
             .padding(horizontal = 12.dp, vertical = 8.dp),
     ) {
-        Text(
+        fr.familia.app.core.ui.PictoText(
             when (kind) {
                 Poll.Kind.Choice -> "🗳️ "
-                Poll.Kind.Date -> "🗓️ "
+                Poll.Kind.Date -> "${fr.familia.app.core.ui.Picto.Calendar.emoji} "
                 Poll.Kind.Help -> "🤝 "
             } + kindLabel(kind),
             color = Fam.Ink,

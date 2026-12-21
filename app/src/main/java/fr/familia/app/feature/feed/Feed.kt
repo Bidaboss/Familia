@@ -193,7 +193,7 @@ fun feedDayShortLabel(date: LocalDate, today: LocalDate): String =
 fun feedDayEmoji(date: LocalDate, today: LocalDate): String = when (date) {
     today -> "☀️"
     today.minusDays(1) -> "🌙"
-    else -> "🗓️"
+    else -> fr.familia.app.core.ui.Picto.Calendar.emoji
 }
 
 /** The badge of « Le fil »: the cards of the others since I last looked. */

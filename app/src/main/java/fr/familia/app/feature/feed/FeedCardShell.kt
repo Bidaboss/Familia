@@ -180,7 +180,7 @@ private fun PlainOrGlassCard(
  * information, never touched.
  */
 enum class FeedTag(val emoji: String, @StringRes val word: Int, val background: Color, val ink: Color) {
-    Event("🗓️", R.string.feed_tag_event, FamPastels[3], Fam.Mention),
+    Event(fr.familia.app.core.ui.Picto.Calendar.emoji, R.string.feed_tag_event, FamPastels[3], Fam.Mention),
     /** A publication shared for the défi of the month (récit 35 ter). */
     Defi("🏆", R.string.feed_tag_defi, FamPastels[4], Color(0xFF7A5A00)),
     Poll("📊", R.string.feed_tag_poll, FamPastels[0], Color(0xFF1F5E96)),
@@ -214,7 +214,7 @@ fun FeedTagLabel(tag: FeedTag, modifier: Modifier = Modifier) {
             .padding(horizontal = 10.dp, vertical = 4.dp)
             .clearAndSetSemantics { contentDescription = word },
     ) {
-        Text("${tag.emoji} $word", color = tag.ink, fontSize = FamSize.Note, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        fr.familia.app.core.ui.PictoText("${tag.emoji} $word", color = tag.ink, fontSize = FamSize.Note, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 
@@ -496,7 +496,7 @@ fun FeedDayHeader(
                 .padding(start = 5.dp, end = 16.dp, top = 5.dp, bottom = 5.dp),
         ) {
             Box(Modifier.size(32.dp).clip(CircleShape).background(ring), contentAlignment = Alignment.Center) {
-                Text(emoji, fontSize = FamSize.Body, modifier = Modifier.clearAndSetSemantics { })
+                fr.familia.app.core.ui.ModuleEmoji(emoji, FamSize.Body, Modifier.clearAndSetSemantics { })
             }
             Spacer(Modifier.width(10.dp))
             var step by remember(label, fallback) { mutableIntStateOf(0) }
