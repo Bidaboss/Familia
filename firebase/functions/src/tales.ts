@@ -1,49 +1,73 @@
-// « L'histoire sans fin » (récits 158, 158 bis, 158 ter): the family writes a story one sentence
-// at a time. Each one sees only the three last sentences, without their authors; 7 days after it began (or
-// sooner, by who began it), the whole story shows and a tap on a sentence tells who wrote it.
+// « L'histoire sans fin » (récits 158, 158 bis, 158 ter) and its contest of ends (concours de fins,
+// 21/12): the family writes a story one sentence at a time. Each one sees only the two last
+// sentences, without their authors. At 30 sentences or 7 days after it began, each member writes an
+// end; the family votes for the best one, in secret; then the whole story shows, closed by the end
+// chosen, and a tap on a sentence or an end tells who wrote it.
 //
 // Every write goes through the function « tale » (index.ts), never straight from the phone, so
-// that the hidden sentences live where only the server reads:
+// that the hidden sentences, ends and votes live where only the server reads:
 //
 //   tales/{taleId}            read by every member, written by the server only:
-//                             { status: 'open' | 'revealed', count, last, recent, startedAt,
-//                               revealAt, updatedAt } while it is written: the number of sentences,
-//                             the last one and the two last ([recent], the oldest first), without
-//                             their authors, the day it shows. Once revealed, also
-//                             { revealedAt, lines: [{ text, authorId, authorName, byId?, byName?,
-//                             hidden? }], starterId, starterName, authorCount }. A story brought
-//                             back to the gazette (158 bis): { souvenirAt, souvenirById, souvenirByName }.
-//   tales/{taleId}/mine/{m}   read by that member only: { started, lastAt, skipped }: « Tu l'as
-//                             lancée », the place of their last sentence (« Ta phrase », the wait),
-//                             « Pas cette fois » of Ma journée. Never anything about the others.
+//                             { status: 'open' | 'ending' | 'voting' | 'revealed', count, last,
+//                             recent, startedAt, endingAt, votingAt, revealAt, warned?, updatedAt }:
+//                             the number of sentences, the last one and the two last ([recent], the
+//                             oldest first), without their authors; when the ends are written
+//                             ([endingAt]), when the vote opens ([votingAt]), when it shows
+//                             ([revealAt]), each moved forward when a time comes sooner; [warned]
+//                             once « L'histoire sans fin touche à sa fin » rang. While the ends are
+//                             written: { endsCount }. While the family votes: { ends: [{ key, text }] }
+//                             without authors, mixed (each phone mixes them again for its member).
+//                             Once revealed, also { revealedAt, lines: [{ text, authorId, authorName,
+//                             byId?, byName?, hidden? }], starterId, starterName, authorCount, end?,
+//                             otherEnds? }: [end] the one chosen, [otherEnds] the others mixed, each
+//                             { text, authorId, authorName, byId?, byName? }. NEVER a number of votes.
+//                             A story brought back to the gazette (158 bis): { souvenirAt,
+//                             souvenirById, souvenirByName }.
+//   tales/{taleId}/mine/{m}   read by that member only: { started, lastAt, skipped, skippedEnd,
+//                             skippedVote, end, endKey, vote, kids }: « Tu l'as lancée », the place
+//                             of their last sentence (« Ta phrase », the wait), « Pas cette fois »
+//                             of Ma journée for each time, « Ta fin » and its key, « Ton vote » (the
+//                             key of an end), and the same for each child without the app they write
+//                             for: kids.{childId} = { end, endKey, vote }. Never anything about the others.
 //   taleLines/{taleId}        read by nobody: { starterId, lines: [{ text, authorId, byId? }] }.
+//   taleEnds/{taleId}         read by nobody: { ends: { [authorId]: { text, key, byId? } },
+//                             votes: { [voterId]: key } }. Gone once the story is revealed.
 //
-// Rules of the game (maquette histoire-sans-fin-FIGE-v6, section 6):
-//   - one story at a time per family; a sentence is 1 to 200 characters, text only, line breaks
-//     turned into spaces, never changed nor removed by its author;
-//   - one writes again only once 2 sentences of others came after one's last (158 ter): the authors
-//     of the two last sentences cannot write;
-//   - a parent writes for a child of their own without the app (« J'écris pour »); the sentence
-//     counts for the child;
+// Rules of the game (maquette histoire-sans-fin-FIGE-v6, concours-de-fins-FIGE-v3):
+//   - one story at a time per family, until it is revealed; a sentence or an end is 1 to 200
+//     characters, text only, line breaks turned into spaces; a sentence is never changed nor removed
+//     by its author, an end is changed until the vote opens;
+//   - one writes again only once 2 sentences of others came after one's last (158 ter);
+//   - a parent writes and votes for a child of their own without the app (« J'écris pour »);
 //   - written at the same time: the first one to reach the server passes, the other is told the
 //     story moved (the phone keeps the text and shows the new last sentence);
-//   - revealed at 9 h, 7 days after it began (the run of every 30 minutes), at 30 sentences, or
-//     sooner by who began it or the admin principal (2 sentences at least); a story of a single
-//     sentence goes away without a word at its date;
-//   - two notices only: when it begins and when it shows; nothing per sentence, no reminder;
+//   - the end is near (« On prévient »): at the 27th sentence or at 9 h the day before the 7th day,
+//     whichever comes first; one notice;
+//   - the ends are written (« On écrit la fin »): from the 30th sentence or 9 h the 7th day, until
+//     9 h the next day or until every member wrote one; no more sentences;
+//   - the vote: until 9 h the next day or until every member voted; one vote a member, never for
+//     their own end, changed until it closes; a tie or no vote: drawn by lot, and nothing tells it;
+//   - no end: the story shows without one; a single end: chosen without a vote, shown at once;
+//   - only the admin principal ends it sooner (« Passer à la fin », 2 sentences at least): the ends
+//     are written at once, without the notice of the day before;
+//   - a story of a single sentence goes away without a word at its 7th day;
+//   - five notices at most: it begins, the end is near, write the end, vote, it shows; nothing per
+//     sentence, no reminder; each one keeps « Calme la nuit »;
 //   - brought back to the gazette once by who began it or the admin principal, without a notice;
 //   - the admin principal hides a sentence of a revealed story.
 //
 // Each family has its own stories (familyScope): the function runs in the family the phone names,
 // and only for a member of it.
 
-import { Timestamp, type Firestore, type Transaction } from 'firebase-admin/firestore';
+import { randomBytes, randomInt } from 'node:crypto';
+import { FieldPath, FieldValue, Timestamp, type Firestore, type Transaction } from 'firebase-admin/firestore';
 import { announceTile } from './gazetteTiles';
 import { addDays, parisDay } from './logic';
 import type { Sender } from './store';
 
 export const TALES = 'tales';
 export const TALE_LINES = 'taleLines';
+export const TALE_ENDS = 'taleEnds';
 export const TALE_MINE = 'mine';
 /**
  * `taleLock/open` {taleId}: the one document every « Commencer » reads in its transaction, so two
@@ -52,24 +76,30 @@ export const TALE_MINE = 'mine';
  */
 export const TALE_LOCK = 'taleLock';
 export const TALE_LOCK_ID = 'open';
-/** The longest sentence. */
+/** The longest sentence, or end. */
 export const TALE_TEXT_MAX = 200;
-/** Revealed at once when it reaches this many sentences. */
+/** The ends are written once it reaches this many sentences. */
 export const TALE_MAX_LINES = 30;
-/** Days between the beginning and the reveal. */
+/** The family is told the end is near at this sentence (« Plus que 3 phrases »). */
+export const TALE_WARN_LINES = TALE_MAX_LINES - 3;
+/** Days between the beginning and the writing of the ends. */
 export const TALE_DAYS = 7;
 /** How many of the last sentences a member reads while the story is written (l'admin, 20/12: 2 since the bookmark). */
 export const TALE_RECENT = 2;
 /** How many sentences of others must come after one's last before one writes again (158 ter). */
 export const TALE_WAIT = 2;
 
+/** A story not revealed yet: written, its ends written, or voted. */
+export const TALE_UNDERWAY = ['open', 'ending', 'voting'] as const;
+
 export interface TaleLine { text: string; authorId: string; byId?: string }
+interface TaleEnd { text: string; key: string; byId?: string }
 
 /** What a refused action tells the phone, so it shows the right words (maquette E, F). */
 export type TaleRefusal =
   | { ok: false; reason: 'moved'; count: number; last: string }
   | { ok: false; reason: 'wait'; missing: number }
-  | { ok: false; reason: 'open' | 'closed' | 'text' | 'notAllowed' | 'tooShort' | 'already' };
+  | { ok: false; reason: 'open' | 'closed' | 'text' | 'notAllowed' | 'tooShort' | 'already' | 'own' };
 
 export type TaleAnswer = { ok: true; taleId: string } | TaleRefusal;
 
@@ -94,9 +124,9 @@ export function taleWait(lines: readonly Pick<TaleLine, 'authorId'>[], authorId:
   return 0;
 }
 
-/** 9 h in Paris, [TALE_DAYS] days after the day of [now]. */
-export function taleRevealAt(now: Date): Date {
-  const day = addDays(parisDay(now), TALE_DAYS);
+/** 9 h in Paris, [days] days after the day of [now]. */
+export function nineInParis(now: Date, days: number): Date {
+  const day = addDays(parisDay(now), days);
   // 9 h in Paris is 8 h UTC in winter, 7 h in summer: take the one that reads 09 in Paris.
   for (const utcHour of [8, 7]) {
     const at = new Date(`${day}T0${utcHour}:00:00Z`);
@@ -107,13 +137,14 @@ export function taleRevealAt(now: Date): Date {
   return new Date(`${day}T08:00:00Z`);
 }
 
+/** 9 h in Paris, [TALE_DAYS] days after the day of [now]: the ends are written then. */
+export function taleRevealAt(now: Date): Date {
+  return nineInParis(now, TALE_DAYS);
+}
+
 interface MemberCard { id: string; firstName: string; profile: string; householdId: string | null; parentIds: string[]; isAdmin: boolean }
 
-async function memberCard(db: Firestore, id: string | null | undefined, tx?: Transaction): Promise<MemberCard | null> {
-  if (!id) return null;
-  const ref = db.collection('members').doc(id);
-  const snap = tx ? await tx.get(ref) : await ref.get();
-  if (!snap.exists) return null;
+function cardOf(id: string, snap: FirebaseFirestore.DocumentSnapshot): MemberCard {
   return {
     id,
     firstName: String(snap.get('firstName') ?? ''),
@@ -124,6 +155,18 @@ async function memberCard(db: Firestore, id: string | null | undefined, tx?: Tra
   };
 }
 
+async function memberCard(db: Firestore, id: string | null | undefined, tx?: Transaction): Promise<MemberCard | null> {
+  if (!id) return null;
+  const ref = db.collection('members').doc(id);
+  const snap = tx ? await tx.get(ref) : await ref.get();
+  return snap.exists ? cardOf(id, snap) : null;
+}
+
+async function allMembers(db: Firestore): Promise<MemberCard[]> {
+  const docs = await db.collection('members').get();
+  return docs.docs.map((d) => cardOf(d.id, d));
+}
+
 /** A parent of [child] (parentIds), or a chef de famille of its household, writes for it (« J'écris pour »). */
 export function writesFor(writer: MemberCard, child: MemberCard): boolean {
   return child.profile === 'childWithoutApp'
@@ -131,8 +174,23 @@ export function writesFor(writer: MemberCard, child: MemberCard): boolean {
     && (child.parentIds.includes(writer.id) || (writer.isAdmin && writer.householdId !== null && writer.householdId === child.householdId));
 }
 
+/**
+ * Who writes an end and votes: each member with the app, and each child without it that someone
+ * writes for. The ends close sooner once they all wrote one, the vote once they all voted.
+ */
+function contestants(members: MemberCard[]): string[] {
+  return members
+    .filter((m) => m.profile !== 'childWithoutApp' || members.some((w) => writesFor(w, m)))
+    .map((m) => m.id);
+}
+
+/** Who sees the end or the vote of [child] on their phone (kids.{childId} of their « mine »). */
+function guardiansOf(members: MemberCard[], child: MemberCard): string[] {
+  return members.filter((w) => writesFor(w, child)).map((w) => w.id);
+}
+
 async function openTaleId(db: Firestore, tx?: Transaction): Promise<string | null> {
-  const query = db.collection(TALES).where('status', '==', 'open').limit(1);
+  const query = db.collection(TALES).where('status', 'in', [...TALE_UNDERWAY]).limit(1);
   const snap = tx ? await tx.get(query) : await query.get();
   return snap.empty ? null : snap.docs[0].id;
 }
@@ -140,6 +198,58 @@ async function openTaleId(db: Firestore, tx?: Transaction): Promise<string | nul
 function linesOf(data: FirebaseFirestore.DocumentData | undefined): TaleLine[] {
   const lines = data?.lines;
   return Array.isArray(lines) ? lines.filter((l): l is TaleLine => typeof l?.text === 'string' && typeof l?.authorId === 'string') : [];
+}
+
+function endsOf(data: FirebaseFirestore.DocumentData | undefined): Map<string, TaleEnd> {
+  const ends = new Map<string, TaleEnd>();
+  const raw = data?.ends;
+  if (raw && typeof raw === 'object') {
+    for (const [authorId, e] of Object.entries(raw as Record<string, Partial<TaleEnd>>)) {
+      if (typeof e?.text === 'string' && typeof e?.key === 'string') ends.set(authorId, { text: e.text, key: e.key, ...(e.byId ? { byId: e.byId } : {}) });
+    }
+  }
+  return ends;
+}
+
+function votesOf(data: FirebaseFirestore.DocumentData | undefined): Map<string, string> {
+  const votes = new Map<string, string>();
+  const raw = data?.votes;
+  if (raw && typeof raw === 'object') {
+    for (const [voterId, key] of Object.entries(raw as Record<string, unknown>)) if (typeof key === 'string') votes.set(voterId, key);
+  }
+  return votes;
+}
+
+/** A copy in a random order. */
+function mixed<T>(items: readonly T[]): T[] {
+  const out = [...items];
+  for (let i = out.length - 1; i > 0; i--) {
+    const j = randomInt(i + 1);
+    [out[i], out[j]] = [out[j], out[i]];
+  }
+  return out;
+}
+
+/**
+ * The end the family chose: the one with the most votes (votes for an end that is gone do not
+ * count); a tie, or no vote at all, drawn by lot among those. Returns its author.
+ */
+export function chosenEnd(ends: ReadonlyMap<string, Pick<TaleEnd, 'key'>>, votes: ReadonlyMap<string, string>): string | null {
+  if (ends.size === 0) return null;
+  const tally = new Map<string, number>();
+  for (const [authorId] of ends) tally.set(authorId, 0);
+  const authorOfKey = new Map([...ends].map(([authorId, e]) => [e.key, authorId]));
+  for (const key of votes.values()) {
+    const authorId = authorOfKey.get(key);
+    if (authorId !== undefined) tally.set(authorId, (tally.get(authorId) ?? 0) + 1);
+  }
+  const best = Math.max(...tally.values());
+  const tied = [...tally].filter(([, n]) => n === best).map(([authorId]) => authorId);
+  return tied[randomInt(tied.length)];
+}
+
+function validId(id: unknown): id is string {
+  return typeof id === 'string' && id !== '' && !id.includes('/');
 }
 
 /** The tile of a story, and what a tap on its notice opens. */
@@ -150,6 +260,21 @@ export function taleThreadId(taleId: string): string {
 async function membersWithAppBut(db: Firestore, ...ids: (string | null)[]): Promise<string[]> {
   const docs = await db.collection('members').select('profile').get();
   return docs.docs.filter((d) => d.get('profile') !== 'childWithoutApp' && !ids.includes(d.id)).map((d) => d.id);
+}
+
+/**
+ * The member an action counts for: the caller, or a child without the app they write for
+ * ([forId]). Null when the caller may not.
+ */
+async function actingAs(db: Firestore, caller: TaleCaller, forId: unknown): Promise<{ me: MemberCard; as: MemberCard } | null> {
+  const me = await memberCard(db, caller.memberId);
+  if (!me || me.profile === 'childWithoutApp') return null;
+  if (typeof forId === 'string' && forId !== '' && forId !== me.id) {
+    const child = await memberCard(db, forId);
+    if (!child || !writesFor(me, child)) return null;
+    return { me, as: child };
+  }
+  return { me, as: me };
 }
 
 /**
@@ -164,16 +289,22 @@ export async function startTale(db: Firestore, send: Sender, caller: TaleCaller,
   const ref = db.collection(TALES).doc();
   const lock = db.collection(TALE_LOCK).doc(TALE_LOCK_ID);
   const started = await db.runTransaction(async (tx) => {
-    // The lock first: its last story still open means one is being written.
+    // The lock first: its last story not revealed yet means one is underway.
     const held = await tx.get(lock);
     const lastId = held.get('taleId');
-    if (typeof lastId === 'string' && lastId !== '' && !lastId.includes('/')) {
+    if (validId(lastId)) {
       const last = await tx.get(db.collection(TALES).doc(lastId));
-      if (last.exists && last.get('status') === 'open') return false;
+      if (last.exists && (TALE_UNDERWAY as readonly string[]).includes(last.get('status'))) return false;
     }
     if ((await openTaleId(db, tx)) !== null) return false;
     const at = Timestamp.fromDate(now);
-    tx.create(ref, { status: 'open', count: 1, last: clean, recent: [clean], startedAt: at, revealAt: Timestamp.fromDate(taleRevealAt(now)), updatedAt: at });
+    const endingAt = taleRevealAt(now);
+    const votingAt = nineInParis(endingAt, 1);
+    tx.create(ref, {
+      status: 'open', count: 1, last: clean, recent: [clean], startedAt: at,
+      endingAt: Timestamp.fromDate(endingAt), votingAt: Timestamp.fromDate(votingAt), revealAt: Timestamp.fromDate(nineInParis(votingAt, 1)),
+      updatedAt: at,
+    });
     tx.create(db.collection(TALE_LINES).doc(ref.id), { starterId: me.id, lines: [{ text: clean, authorId: me.id }] });
     tx.create(ref.collection(TALE_MINE).doc(me.id), { started: true, lastAt: 1, skipped: false });
     tx.set(lock, { taleId: ref.id, at });
@@ -191,24 +322,21 @@ export async function startTale(db: Firestore, send: Sender, caller: TaleCaller,
 
 /**
  * « Envoyer ma phrase » after the sentence number [seen] the phone showed. [forId]: a child the
- * caller writes for. At 30 sentences the story shows.
+ * caller writes for. At the 27th sentence the family is told the end is near; at the 30th, the ends
+ * are written.
  */
 export async function writeTale(
   db: Firestore, send: Sender, caller: TaleCaller, taleId: unknown, text: unknown, seen: unknown, forId: unknown, now: Date,
 ): Promise<TaleAnswer> {
-  if (typeof taleId !== 'string' || taleId === '' || taleId.includes('/')) return { ok: false, reason: 'closed' };
+  if (!validId(taleId)) return { ok: false, reason: 'closed' };
   const clean = cleanTaleText(text);
   if (clean === null) return { ok: false, reason: 'text' };
-  const me = await memberCard(db, caller.memberId);
-  if (!me || me.profile === 'childWithoutApp') return { ok: false, reason: 'notAllowed' };
-  let authorId = me.id;
-  if (typeof forId === 'string' && forId !== '' && forId !== me.id) {
-    const child = await memberCard(db, forId);
-    if (!child || !writesFor(me, child)) return { ok: false, reason: 'notAllowed' };
-    authorId = child.id;
-  }
+  const who = await actingAs(db, caller, forId);
+  if (!who) return { ok: false, reason: 'notAllowed' };
+  const { me } = who;
+  const authorId = who.as.id;
   const ref = db.collection(TALES).doc(taleId);
-  const answer = await db.runTransaction(async (tx): Promise<TaleAnswer | 'full'> => {
+  const answer = await db.runTransaction(async (tx): Promise<TaleAnswer | 'warn' | 'full'> => {
     const [tale, secret] = await Promise.all([tx.get(ref), tx.get(db.collection(TALE_LINES).doc(taleId))]);
     if (!tale.exists || tale.get('status') !== 'open' || !secret.exists) return { ok: false, reason: 'closed' };
     const lines = linesOf(secret.data());
@@ -219,12 +347,165 @@ export async function writeTale(
     const line: TaleLine = authorId === me.id ? { text: clean, authorId } : { text: clean, authorId, byId: me.id };
     // The whole list, not arrayUnion: two equal sentences of the same author must both stay.
     const all = [...lines, line];
+    const warn = all.length >= TALE_WARN_LINES && tale.get('warned') !== true;
     tx.update(secret.ref, { lines: all });
-    tx.update(ref, { count: count + 1, last: clean, recent: all.slice(-TALE_RECENT).map((l) => l.text), updatedAt: Timestamp.fromDate(now) });
+    tx.update(ref, {
+      count: count + 1, last: clean, recent: all.slice(-TALE_RECENT).map((l) => l.text), updatedAt: Timestamp.fromDate(now),
+      ...(warn ? { warned: true } : {}),
+    });
     tx.set(ref.collection(TALE_MINE).doc(authorId), { lastAt: count + 1 }, { merge: true });
-    return count + 1 >= TALE_MAX_LINES ? 'full' : { ok: true, taleId };
+    if (count + 1 >= TALE_MAX_LINES) return 'full';
+    return warn ? 'warn' : { ok: true, taleId };
   });
   if (answer === 'full') {
+    await openEnding(db, send, taleId, now);
+    return { ok: true, taleId };
+  }
+  if (answer === 'warn') {
+    await warnTale(db, send, taleId, 'Plus que 3 phrases. Puis chacun écrira sa fin.', now);
+    return { ok: true, taleId };
+  }
+  return answer;
+}
+
+/** « L'histoire sans fin touche à sa fin »: once a story, to the whole family with the app. */
+async function warnTale(db: Firestore, send: Sender, taleId: string, body: string, now: Date): Promise<void> {
+  await announceTile(db, send, `${taleThreadId(taleId)}:warn`, {
+    threadId: taleThreadId(taleId),
+    title: 'L\'histoire sans fin touche à sa fin',
+    body,
+    recipientIds: await membersWithAppBut(db),
+  }, now);
+}
+
+/**
+ * « On écrit la fin »: no more sentences; each member writes an end until 9 h the next day. A
+ * story of a single sentence goes away without a word instead. Returns true when the ends open now.
+ */
+export async function openEnding(db: Firestore, send: Sender, taleId: string, now: Date): Promise<boolean> {
+  const ref = db.collection(TALES).doc(taleId);
+  const opened = await db.runTransaction(async (tx) => {
+    const [tale, secret] = await Promise.all([tx.get(ref), tx.get(db.collection(TALE_LINES).doc(taleId))]);
+    if (!tale.exists || tale.get('status') !== 'open') return null;
+    if (linesOf(secret.data()).length < 2) return 'alone' as const;
+    const votingAt = nineInParis(now, 1);
+    tx.update(ref, {
+      status: 'ending', endsCount: 0, updatedAt: Timestamp.fromDate(now),
+      endingAt: Timestamp.fromDate(now), votingAt: Timestamp.fromDate(votingAt), revealAt: Timestamp.fromDate(nineInParis(votingAt, 1)),
+    });
+    tx.set(db.collection(TALE_ENDS).doc(taleId), { ends: {}, votes: {} });
+    return true;
+  });
+  if (opened === null) return false;
+  if (opened === 'alone') {
+    await deleteTale(db, taleId);
+    return false;
+  }
+  await announceTile(db, send, `${taleThreadId(taleId)}:ending`, {
+    threadId: taleThreadId(taleId),
+    title: 'À toi d\'écrire la fin',
+    body: 'L\'histoire sans fin a besoin de ta fin, jusqu\'à demain 9 h.',
+    recipientIds: await membersWithAppBut(db),
+  }, now);
+  return true;
+}
+
+/**
+ * « Envoyer ma fin » (or « Modifier ma fin »): the end of the caller, or of a child they write for
+ * ([forId]), changed until the vote opens. Once every member wrote one, the vote opens at once.
+ */
+export async function writeTaleEnd(db: Firestore, send: Sender, caller: TaleCaller, taleId: unknown, text: unknown, forId: unknown, now: Date): Promise<TaleAnswer> {
+  if (!validId(taleId)) return { ok: false, reason: 'closed' };
+  const clean = cleanTaleText(text);
+  if (clean === null) return { ok: false, reason: 'text' };
+  const who = await actingAs(db, caller, forId);
+  if (!who) return { ok: false, reason: 'notAllowed' };
+  const members = await allMembers(db);
+  const authorId = who.as.id;
+  const ref = db.collection(TALES).doc(taleId);
+  const endsRef = db.collection(TALE_ENDS).doc(taleId);
+  const answer = await db.runTransaction(async (tx): Promise<TaleAnswer | 'all'> => {
+    const [tale, secret] = await Promise.all([tx.get(ref), tx.get(endsRef)]);
+    if (!tale.exists || tale.get('status') !== 'ending' || !secret.exists) return { ok: false, reason: 'closed' };
+    const ends = endsOf(secret.data());
+    const end: TaleEnd = { text: clean, key: ends.get(authorId)?.key ?? randomBytes(6).toString('hex'), ...(authorId !== who.me.id ? { byId: who.me.id } : {}) };
+    ends.set(authorId, end);
+    tx.update(endsRef, new FieldPath('ends', authorId), end);
+    tx.update(ref, { endsCount: ends.size, updatedAt: Timestamp.fromDate(now) });
+    const mine = { end: clean, endKey: end.key };
+    if (authorId === who.me.id) {
+      tx.set(ref.collection(TALE_MINE).doc(authorId), mine, { merge: true });
+    } else {
+      for (const g of guardiansOf(members, who.as)) tx.set(ref.collection(TALE_MINE).doc(g), { kids: { [authorId]: mine } }, { merge: true });
+    }
+    return contestants(members).every((id) => ends.has(id)) ? 'all' : { ok: true, taleId };
+  });
+  if (answer === 'all') {
+    await openVoting(db, send, taleId, now);
+    return { ok: true, taleId };
+  }
+  return answer;
+}
+
+/**
+ * « On vote »: the ends without their authors, mixed, until 9 h the next day. No end: the story
+ * shows without one; a single end: chosen without a vote, shown at once. Returns true when the vote
+ * or the reveal happened now.
+ */
+export async function openVoting(db: Firestore, send: Sender, taleId: string, now: Date): Promise<boolean> {
+  const ref = db.collection(TALES).doc(taleId);
+  const opened = await db.runTransaction(async (tx) => {
+    const [tale, secret] = await Promise.all([tx.get(ref), tx.get(db.collection(TALE_ENDS).doc(taleId))]);
+    if (!tale.exists || tale.get('status') !== 'ending') return null;
+    const ends = endsOf(secret.data());
+    if (ends.size < 2) return 'reveal' as const;
+    tx.update(ref, {
+      status: 'voting', updatedAt: Timestamp.fromDate(now), endsCount: ends.size,
+      ends: mixed([...ends.values()].map((e) => ({ key: e.key, text: e.text }))),
+      votingAt: Timestamp.fromDate(now), revealAt: Timestamp.fromDate(nineInParis(now, 1)),
+    });
+    return ends.size;
+  });
+  if (opened === null) return false;
+  if (opened === 'reveal') return revealTale(db, send, taleId, now);
+  await announceTile(db, send, `${taleThreadId(taleId)}:vote`, {
+    threadId: taleThreadId(taleId),
+    title: 'Choisis la meilleure fin',
+    body: `${opened} fins attendent ta voix, jusqu'à demain 9 h.`,
+    recipientIds: await membersWithAppBut(db),
+  }, now);
+  return true;
+}
+
+/**
+ * « Voter pour cette fin » (or « Changer mon vote »): the vote of the caller, or of a child they
+ * vote for ([forId]), never for their own end. Once every member voted, the story shows.
+ */
+export async function voteTaleEnd(db: Firestore, send: Sender, caller: TaleCaller, taleId: unknown, key: unknown, forId: unknown, now: Date): Promise<TaleAnswer> {
+  if (!validId(taleId)) return { ok: false, reason: 'closed' };
+  const who = await actingAs(db, caller, forId);
+  if (!who) return { ok: false, reason: 'notAllowed' };
+  const members = await allMembers(db);
+  const voterId = who.as.id;
+  const ref = db.collection(TALES).doc(taleId);
+  const endsRef = db.collection(TALE_ENDS).doc(taleId);
+  const answer = await db.runTransaction(async (tx): Promise<TaleAnswer | 'all'> => {
+    const [tale, secret] = await Promise.all([tx.get(ref), tx.get(endsRef)]);
+    if (!tale.exists || tale.get('status') !== 'voting' || !secret.exists) return { ok: false, reason: 'closed' };
+    const ends = endsOf(secret.data());
+    if (typeof key !== 'string' || ![...ends.values()].some((e) => e.key === key)) return { ok: false, reason: 'closed' };
+    if (ends.get(voterId)?.key === key) return { ok: false, reason: 'own' };
+    const votes = votesOf(secret.data());
+    votes.set(voterId, key);
+    tx.update(endsRef, new FieldPath('votes', voterId), key);
+    if (voterId === who.me.id) {
+      tx.set(ref.collection(TALE_MINE).doc(voterId), { vote: key }, { merge: true });
+    } else {
+      for (const g of guardiansOf(members, who.as)) tx.set(ref.collection(TALE_MINE).doc(g), { kids: { [voterId]: { vote: key } } }, { merge: true });
+    }
+    return contestants(members).every((id) => votes.has(id)) ? 'all' : { ok: true, taleId };
+  });
+  if (answer === 'all') {
     await revealTale(db, send, taleId, now);
     return { ok: true, taleId };
   }
@@ -232,70 +513,90 @@ export async function writeTale(
 }
 
 /**
- * The whole story shows: its sentences with their authors go on the tile, then the single notice
- * « L'histoire sans fin est prête ». A story of a single sentence goes away without a word.
- * Returns true when it was revealed now.
+ * The whole story shows: its sentences with their authors go on the tile, closed by the end the
+ * family chose and followed by the others, then the single notice « L'histoire sans fin est prête ».
+ * A story of a single sentence goes away without a word. Returns true when it was revealed now.
  */
 export async function revealTale(db: Firestore, send: Sender, taleId: string, now: Date): Promise<boolean> {
   const ref = db.collection(TALES).doc(taleId);
   const secretRef = db.collection(TALE_LINES).doc(taleId);
+  const endsRef = db.collection(TALE_ENDS).doc(taleId);
   const done = await db.runTransaction(async (tx) => {
-    const [tale, secret] = await Promise.all([tx.get(ref), tx.get(secretRef)]);
-    if (!tale.exists || tale.get('status') !== 'open') return null;
+    const [tale, secret, endsSnap] = await Promise.all([tx.get(ref), tx.get(secretRef), tx.get(endsRef)]);
+    if (!tale.exists || !(TALE_UNDERWAY as readonly string[]).includes(tale.get('status'))) return null;
     const lines = linesOf(secret.data());
     if (lines.length < 2) return 'alone' as const;
-    const ids = [...new Set(lines.flatMap((l) => [l.authorId, ...(l.byId ? [l.byId] : [])]).concat(String(secret.get('starterId') ?? '')))].filter((id) => id !== '');
+    const ends = endsOf(endsSnap.data());
+    const chosenId = chosenEnd(ends, votesOf(endsSnap.data()));
+    const ids = [...new Set([...lines, ...[...ends].map(([authorId, e]) => ({ authorId, byId: e.byId }))]
+      .flatMap((l) => [l.authorId, ...(l.byId ? [l.byId] : [])]).concat(String(secret.get('starterId') ?? '')))].filter((id) => id !== '');
     const cards = new Map<string, MemberCard | null>();
     for (const id of ids) cards.set(id, await memberCard(db, id, tx));
     const name = (id: string) => cards.get(id)?.firstName.trim() ?? '';
+    const shownAs = (text: string, authorId: string, byId?: string) =>
+      ({ text, authorId, authorName: name(authorId), ...(byId ? { byId, byName: name(byId) } : {}) });
     const starterId = String(secret.get('starterId') ?? '');
-    const shown = lines.map((l) => ({ text: l.text, authorId: l.authorId, authorName: name(l.authorId), ...(l.byId ? { byId: l.byId, byName: name(l.byId) } : {}) }));
-    const authorCount = new Set(lines.map((l) => l.authorId)).size;
+    const shown = lines.map((l) => shownAs(l.text, l.authorId, l.byId));
+    const chosen = chosenId === null ? null : ends.get(chosenId)!;
+    const others = [...ends].filter(([id]) => id !== chosenId).map(([id, e]) => shownAs(e.text, id, e.byId));
+    const authorCount = new Set([...lines.map((l) => l.authorId), ...(chosenId === null ? [] : [chosenId])]).size;
     tx.update(ref, {
       status: 'revealed', revealedAt: Timestamp.fromDate(now), updatedAt: Timestamp.fromDate(now),
       lines: shown, starterId, starterName: name(starterId), authorCount,
+      ends: FieldValue.delete(),
+        ...(chosen && chosenId ? { end: shownAs(chosen.text, chosenId, chosen.byId) } : {}),
+      ...(others.length > 0 ? { otherEnds: mixed(others) } : {}),
     });
-    return { count: lines.length, authorCount };
+    // The votes are forgotten: nobody, not even the server, keeps who chose what.
+    if (endsSnap.exists) tx.delete(endsRef);
+    return { count: lines.length, authorCount, withEnd: chosen !== null };
   });
   if (done === null) return false;
   if (done === 'alone') {
     await deleteTale(db, taleId);
     return false;
   }
+  const authors = `${done.authorCount} ${done.authorCount > 1 ? 'auteurs' : 'auteur'}`;
   await announceTile(db, send, `${taleThreadId(taleId)}:ready`, {
     threadId: taleThreadId(taleId),
     title: 'L\'histoire sans fin est prête',
-    body: `${done.count} phrases, ${done.authorCount} ${done.authorCount > 1 ? 'auteurs' : 'auteur'}. Qui a écrit quoi ?`,
+    body: done.withEnd
+      ? `${done.count} phrases, ${authors}, et la fin choisie par la famille.`
+      : `${done.count} phrases, ${authors}. Qui a écrit quoi ?`,
     recipientIds: await membersWithAppBut(db),
   }, now);
   return true;
 }
 
-/** « Dévoiler »: who began it or the admin principal, from 2 sentences. */
-export async function revealTaleNow(db: Firestore, send: Sender, caller: TaleCaller, taleId: unknown, now: Date): Promise<TaleAnswer> {
-  if (typeof taleId !== 'string' || taleId === '' || taleId.includes('/')) return { ok: false, reason: 'closed' };
+/**
+ * « Passer à la fin » (FIN-5): the admin principal only, from 2 sentences; the ends are written at
+ * once, without the notice of the day before. Who began the story no longer ends it.
+ */
+export async function skipToEnd(db: Firestore, send: Sender, caller: TaleCaller, taleId: unknown, now: Date): Promise<TaleAnswer> {
+  if (!validId(taleId)) return { ok: false, reason: 'closed' };
+  if (!caller.isOwner) return { ok: false, reason: 'notAllowed' };
   const [tale, secret] = await Promise.all([db.collection(TALES).doc(taleId).get(), db.collection(TALE_LINES).doc(taleId).get()]);
   if (!tale.exists || tale.get('status') !== 'open') return { ok: false, reason: 'closed' };
-  if (!caller.isOwner && (caller.memberId === null || secret.get('starterId') !== caller.memberId)) return { ok: false, reason: 'notAllowed' };
   if (linesOf(secret.data()).length < 2) return { ok: false, reason: 'tooShort' };
-  await revealTale(db, send, taleId, now);
+  await openEnding(db, send, taleId, now);
   return { ok: true, taleId };
 }
 
-/** « Pas cette fois » of Ma journée: this story leaves the caller's list, for them only. */
+/** « Pas cette fois » of Ma journée: this story leaves the caller's list for its present time, for them only. */
 export async function skipTale(db: Firestore, caller: TaleCaller, taleId: unknown): Promise<TaleAnswer> {
-  if (typeof taleId !== 'string' || taleId === '' || taleId.includes('/')) return { ok: false, reason: 'closed' };
+  if (!validId(taleId)) return { ok: false, reason: 'closed' };
   if (caller.memberId === null) return { ok: false, reason: 'notAllowed' };
   const ref = db.collection(TALES).doc(taleId);
   const tale = await ref.get();
-  if (!tale.exists || tale.get('status') !== 'open') return { ok: false, reason: 'closed' };
-  await ref.collection(TALE_MINE).doc(caller.memberId).set({ skipped: true }, { merge: true });
+  const field = ({ open: 'skipped', ending: 'skippedEnd', voting: 'skippedVote' } as Record<string, string>)[String(tale.get('status'))];
+  if (!tale.exists || field === undefined) return { ok: false, reason: 'closed' };
+  await ref.collection(TALE_MINE).doc(caller.memberId).set({ [field]: true }, { merge: true });
   return { ok: true, taleId };
 }
 
 /** « Remettre dans la gazette » (158 bis): who began it or the admin principal, once, no notice. */
 export async function bringBackTale(db: Firestore, caller: TaleCaller, taleId: unknown, now: Date): Promise<TaleAnswer> {
-  if (typeof taleId !== 'string' || taleId === '' || taleId.includes('/')) return { ok: false, reason: 'closed' };
+  if (!validId(taleId)) return { ok: false, reason: 'closed' };
   const ref = db.collection(TALES).doc(taleId);
   return db.runTransaction(async (tx): Promise<TaleAnswer> => {
     const tale = await tx.get(ref);
@@ -310,7 +611,7 @@ export async function bringBackTale(db: Firestore, caller: TaleCaller, taleId: u
 
 /** The admin principal hides the sentence [index] of a revealed story: no text, no author. */
 export async function hideTaleLine(db: Firestore, caller: TaleCaller, taleId: unknown, index: unknown): Promise<TaleAnswer> {
-  if (typeof taleId !== 'string' || taleId === '' || taleId.includes('/')) return { ok: false, reason: 'closed' };
+  if (!validId(taleId)) return { ok: false, reason: 'closed' };
   if (!caller.isOwner) return { ok: false, reason: 'notAllowed' };
   const ref = db.collection(TALES).doc(taleId);
   return db.runTransaction(async (tx): Promise<TaleAnswer> => {
@@ -324,25 +625,49 @@ export async function hideTaleLine(db: Firestore, caller: TaleCaller, taleId: un
   });
 }
 
-/** The story, its secret and every « mine » (a story of a single sentence at its date). */
+/** The story, its secrets and every « mine » (a story of a single sentence at its date). */
 export async function deleteTale(db: Firestore, taleId: string): Promise<void> {
   await db.recursiveDelete(db.collection(TALES).doc(taleId));
   await db.collection(TALE_LINES).doc(taleId).delete();
+  await db.collection(TALE_ENDS).doc(taleId).delete();
 }
 
-/** Every 30 minutes: the story whose date passed shows (or goes away with a single sentence). */
-export async function revealDueTales(db: Firestore, send: Sender, now: Date): Promise<number> {
-  const open = await db.collection(TALES).where('status', '==', 'open').get();
-  let shown = 0;
-  for (const d of open.docs) {
-    const at = d.get('revealAt') as Timestamp | undefined;
-    if (!at || at.toMillis() > now.getTime()) continue;
-    if (await revealTale(db, send, d.id, now)) shown++;
+const at = (d: FirebaseFirestore.QueryDocumentSnapshot, field: string) => (d.get(field) as Timestamp | undefined)?.toMillis();
+
+/**
+ * Every 30 minutes, each story whose time came moves on: the end is near the day before its 7th
+ * day, the ends open its 7th day (or a story of a single sentence goes away), the vote opens 24 h
+ * later, it shows 24 h after. Returns how many stories moved.
+ */
+export async function advanceTales(db: Firestore, send: Sender, now: Date): Promise<number> {
+  const underway = await db.collection(TALES).where('status', 'in', [...TALE_UNDERWAY]).get();
+  const t = now.getTime();
+  let moved = 0;
+  for (const d of underway.docs) {
+    const status = d.get('status');
+    if (status === 'open') {
+      // A story begun before the contest of ends has only revealAt, its 7th day.
+      const endingAt = at(d, 'endingAt') ?? at(d, 'revealAt');
+      if (endingAt === undefined) continue;
+      if (endingAt <= t) {
+        if (await openEnding(db, send, d.id, now)) moved++;
+      } else if (d.get('warned') !== true && nineInParis(new Date(endingAt), -1).getTime() <= t) {
+        await d.ref.update({ warned: true });
+        await warnTale(db, send, d.id, 'Demain, on écrit la fin.', now);
+        moved++;
+      }
+    } else if (status === 'ending') {
+      const votingAt = at(d, 'votingAt');
+      if (votingAt !== undefined && votingAt <= t && await openVoting(db, send, d.id, now)) moved++;
+    } else {
+      const revealAt = at(d, 'revealAt');
+      if (revealAt !== undefined && revealAt <= t && await revealTale(db, send, d.id, now)) moved++;
+    }
   }
-  return shown;
+  return moved;
 }
 
-/** A member removed: their « mine » of each story goes (their sentences stay, as written). */
+/** A member removed: their « mine » of each story goes (their sentences and ends stay, as written). */
 export async function deleteTaleStateOf(db: Firestore, memberId: string): Promise<void> {
   const tales = await db.collection(TALES).select().get();
   for (const t of tales.docs) {
