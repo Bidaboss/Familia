@@ -503,7 +503,7 @@
     <string name="usage_all_families">Cumul : %1$s</string>
     <string name="usage_missing">Pas lu cette fois, hors du cumul : %1$s. Réessaie plus tard.</string>
     <string name="usage_health_all_title">Santé des familles</string>
-    <string name="usage_reads_total_all">%1$d documents lus par les téléphones de toutes les familles</string>
+    <string name="usage_reads_total_all">%1$d documents lus par les téléphones de toutes les familles</string>
     <string name="usage_person_families">Familles : %1$s</string>
     <string name="usage_active">Membres actifs : %1$d sur 7 jours, %2$d sur 30 jours (sur %3$d avec l’appli).</string>
     <string name="usage_opens_title">Ouvertures de l’appli, 30 derniers jours</string>
@@ -4484,7 +4484,7 @@
     <string name="feed_help_poll_change">Tu peux changer d’avis tant que ce n’est pas complet.</string>
     <string name="feed_help_poll_complete">✓ Complet</string>
     <string name="feed_help_poll_complete_event">✓ Complet · événement créé</string>
-    <string name="feed_help_poll_answer">Ta réponse : %1$s</string>
+    <string name="feed_help_poll_answer">Ta réponse : %1$s</string>
     <string name="feed_help_poll_can_spoken">Je peux</string>
     <string name="feed_help_poll_see_answers">Voir les réponses</string>
     <string name="feed_help_poll_me">Moi</string>
