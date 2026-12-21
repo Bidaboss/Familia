@@ -514,7 +514,8 @@ async function activeMemberIds(db: Firestore, surpriseId: string, memberIds: unk
 // --- Rappels (brief § 7 et § 9): at 10 h in the existing task, one a day at most, « Calme la nuit » kept ---
 //
 // Before the day: D-14, D-7, D-3 and the day before, to the members who have not validated yet. From the
-// day itself: every day until « C'est offert », to every member. Muted (⚙ of the surprise): nothing.
+// day itself (AUDIT-1, 21/12): the day, D+2 and D+7 only, to every member, then nothing. Muted (⚙ of
+// the surprise): nothing. A member with several surprises that day gets them in one notification.
 
 /** Days from [today] to [date], both « AAAA-MM-JJ »: negative once the date has passed. */
 export function daysUntil(date: string, today: string): number {
@@ -523,31 +524,69 @@ export function daysUntil(date: string, today: string): number {
 
 export type ReminderKind = 'before' | 'due';
 
+/** AUDIT-1 (21/12): after the date, three reminders only (the day, D+2, D+7), then the surprise is quiet. */
+export const DUE_REMINDER_DAYS = [0, -2, -7];
+
 export function reminderKind(daysLeft: number): ReminderKind | null {
-  if (daysLeft <= 0) return 'due';
+  if (DUE_REMINDER_DAYS.includes(daysLeft)) return 'due';
   return [14, 7, 3, 1].includes(daysLeft) ? 'before' : null;
 }
 
+/** « 25/12 » for « 2026-12-25 ». */
+function shortDay(date: string): string {
+  return `${date.slice(8, 10)}/${date.slice(5, 7)}`;
+}
+
+/** When the surprise is, seen from today: « demain », « dans 7 jours », « aujourd'hui », « c'était le 25/12 ». */
+function whenSaid(daysLeft: number, date: string): string {
+  if (daysLeft > 1) return `dans ${daysLeft} jours`;
+  if (daysLeft === 1) return 'demain';
+  return daysLeft === 0 ? 'aujourd\'hui' : `c'était le ${shortDay(date)}`;
+}
+
+const CONFIRM = 'Une fois les cadeaux donnés, confirme « C\'est offert ».';
+const VALIDATE = 'Regarde les propositions et valide ta participation.';
+
 /** The text stays neutral: the lock screen of a shared phone shows no gift (audit 2.2, PRIVATE_CHANNELS). */
-export function surpriseReminderNotice(surpriseId: string, title: string, daysLeft: number): Notice {
+export function surpriseReminderNotice(surpriseId: string, title: string, daysLeft: number, date = ''): Notice {
   if (daysLeft <= 0) {
-    return { channel: 'gifts', title: `« ${title} » : c'est le jour J`, body: 'Une fois les cadeaux donnés, confirme « C\'est offert ».', surpriseId, tag: `surprise-${surpriseId}` };
+    const body = daysLeft === 0 ? `C'est aujourd'hui. ${CONFIRM}` : `C'était le ${shortDay(date)} : confirme « C'est offert ».`;
+    return { channel: 'gifts', title: `« ${title} »`, body, surpriseId, tag: `surprise-${surpriseId}` };
   }
-  const when = daysLeft === 1 ? 'demain' : `dans ${daysLeft} jours`;
+  return { channel: 'gifts', title: `« ${title} » ${whenSaid(daysLeft, date)}`, body: VALIDATE, surpriseId, tag: `surprise-${surpriseId}` };
+}
+
+/** One surprise reminded to a member today. */
+export interface DueSurprise { id: string; title: string; date: string; daysLeft: number }
+
+/** Several surprises the same day (AUDIT-1): one notification that names them all. */
+export function surprisesReminderNotice(items: DueSurprise[]): Notice {
+  if (items.length === 1) {
+    const [one] = items;
+    return surpriseReminderNotice(one.id, one.title, one.daysLeft, one.date);
+  }
+  const due = items.some((i) => i.daysLeft <= 0);
+  const before = items.some((i) => i.daysLeft > 0);
+  const names = items.map((i) => `« ${i.title} » ${whenSaid(i.daysLeft, i.date)}`).join(', ');
+  const ask = [before ? VALIDATE : null, due ? CONFIRM : null].filter((x) => x !== null).join(' ');
   return {
-    channel: 'gifts', title: `« ${title} » ${when}`, body: 'Regarde les propositions et valide ta participation.', surpriseId, tag: `surprise-${surpriseId}`,
+    channel: 'gifts',
+    title: before ? `${items.length} surprises en préparation` : `${items.length} surprises à confirmer`,
+    body: `${names}. ${ask}`,
+    tag: 'surprises-du-jour',
   };
 }
 
 /**
- * The reminders of the day. Returns who got one, so the birthday reminders of the same task do not
- * send a second notification to them today (one a day at most).
+ * The reminders of the day, one notification per member at most. Returns who got one, so the
+ * birthday reminders of the same task wait until the next day for them (gifts.ts).
  */
 export async function sendSurpriseReminders(db: Firestore, send: Sender, now: Date): Promise<Set<string>> {
   const today = parisDay(now);
   const told = new Set<string>();
   const surprises = await db.collection('surprises').where('status', '==', 'preparing').get();
   if (surprises.empty) return told;
+  const byMember = new Map<string, DueSurprise[]>();
   for (const s of surprises.docs) {
     const date = s.get('date');
     if (typeof date !== 'string') continue;
@@ -555,16 +594,26 @@ export async function sendSurpriseReminders(db: Firestore, send: Sender, now: Da
     const kind = reminderKind(daysLeft);
     if (!kind) continue;
     const beneficiaryId = s.get('beneficiaryId');
-    let ids = (await activeMemberIds(db, s.id, s.get('memberIds'), true)).filter((id) => id !== beneficiaryId && !told.has(id));
+    let ids = (await activeMemberIds(db, s.id, s.get('memberIds'), true)).filter((id) => id !== beneficiaryId);
     if (kind === 'before') {
       const rows = await s.ref.collection('members').get();
       const validated = new Set(rows.docs.filter((d) => d.get('validated') === true).map((d) => d.id));
       ids = ids.filter((id) => !validated.has(id));
     }
-    const recipients = ids;
-    if (recipients.length === 0) continue;
-    await notify(db, send, recipients, surpriseReminderNotice(s.id, String(s.get('title') ?? ''), daysLeft), now);
-    for (const id of recipients) told.add(id);
+    const item = { id: s.id, title: String(s.get('title') ?? ''), date, daysLeft };
+    for (const id of ids) byMember.set(id, [...(byMember.get(id) ?? []), item]);
+  }
+  // The members with the same surprises share one send.
+  const groups = new Map<string, { items: DueSurprise[]; ids: string[] }>();
+  for (const [id, items] of byMember) {
+    const key = items.map((i) => i.id).join('|');
+    const group = groups.get(key) ?? { items, ids: [] };
+    group.ids.push(id);
+    groups.set(key, group);
+  }
+  for (const { items, ids } of groups.values()) {
+    await notify(db, send, ids, surprisesReminderNotice(items), now);
+    for (const id of ids) told.add(id);
   }
   return told;
 }
