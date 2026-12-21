@@ -21,13 +21,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
-import androidx.lifecycle.viewmodel.initializer
-import androidx.lifecycle.viewmodel.viewModelFactory
 import fr.familia.app.R
-import fr.familia.app.core.data.AppContainer
-import fr.familia.app.core.model.Member
 import fr.familia.app.core.photo.StorageImage
 import fr.familia.app.core.theme.ClayTint
 import fr.familia.app.core.theme.FamiliaClay
@@ -42,31 +36,6 @@ import fr.familia.app.feature.goodnews.postedLabel
 import fr.familia.app.feature.goodnews.previewGoodNewsItems
 import fr.familia.app.feature.goodnews.whoLabel
 import java.time.Instant
-
-/**
- * The « Bonnes nouvelles » card of the home screen (récit 32): the last three of the last 14 days,
- * or a call to publish when there is none. Placed by the home screen.
- */
-@Composable
-fun GoodNewsHomeCard(
-    container: AppContainer?,
-    currentMember: Member,
-    onOpenFeed: () -> Unit,
-    onOpen: (postId: String) -> Unit,
-    onPublish: () -> Unit,
-    modifier: Modifier = Modifier,
-    /** Beside the challenge on the Accueil (DESIGN-20): one news, the whole card opens the feed. */
-    compact: Boolean = false,
-) {
-    val viewModel: GoodNewsHomeViewModel = viewModel(
-        key = "goodNewsHome",
-        factory = viewModelFactory {
-            initializer { GoodNewsHomeViewModel(container?.goodNewsRepository, container?.memberRepository, currentMember.id) }
-        },
-    )
-    val state by viewModel.uiState.collectAsStateWithLifecycle()
-    if (compact) GoodNewsCompactContent(state, onOpenFeed, onPublish, modifier) else GoodNewsHomeContent(state, onOpenFeed, onOpen, onPublish, modifier)
-}
 
 @Composable
 fun GoodNewsHomeContent(

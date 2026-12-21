@@ -5,10 +5,6 @@ import androidx.compose.foundation.indication
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.remember
-import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.material3.LocalTextStyle
-import androidx.compose.ui.text.rememberTextMeasurer
-import androidx.compose.ui.unit.TextUnit
 import fr.familia.app.core.photo.StorageImage
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.text.font.FontFamily
@@ -16,14 +12,9 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import fr.familia.app.R
 import androidx.compose.ui.semantics.role
-import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.layout.wrapContentHeight
-import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.combinedClickable
-import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -41,7 +32,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -57,7 +47,6 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -143,15 +132,8 @@ internal fun gazettePalette(): GazettePalette = GazettePalette.Light
 /** Past 115 % of font, the band and the foot change their layout (spec §3, §4, §6). */
 internal const val GAZETTE_BIG_FONT = 1.15f
 
-/** Under 340 dp of screen the foot keeps only its icons (spec §6). */
-internal const val GAZETTE_NARROW_DP = 340
-
 @Composable
 internal fun gazetteBigFont(): Boolean = LocalDensity.current.fontScale > GAZETTE_BIG_FONT
-
-/** The words of the foot give way to the icons on a narrow screen or with a large font. */
-@Composable
-internal fun gazetteIconsOnly(): Boolean = gazetteBigFont() || LocalConfiguration.current.screenWidthDp < GAZETTE_NARROW_DP
 
 private val TileShape = FamGazetteShapes.Tile
 
