@@ -404,7 +404,7 @@ private fun VoiceChoice(mine: String, children: List<Member>, forId: String?, on
                 contentAlignment = Alignment.Center,
                 modifier = Modifier
                     .weight(1f)
-                    .heightIn(min = 50.dp)
+                    .heightIn(min = 56.dp)
                     .clip(RoundedCornerShape(25.dp))
                     .background(if (on) Fam.Ink else Color.Transparent)
                     .selectable(selected = on, role = Role.Tab) { onChoose(id) }
