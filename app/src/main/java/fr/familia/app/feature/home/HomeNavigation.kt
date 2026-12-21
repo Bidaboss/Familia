@@ -55,6 +55,7 @@ fun NavGraphBuilder.homeGraph(
 ) {
     composable<HomeTabRoute> {
         val shownPhoto = photo()
+        val context = androidx.compose.ui.platform.LocalContext.current
         // Manga: the texts written on its paper in ink, on the Accueil only (thèmes spéciaux).
         androidx.compose.runtime.CompositionLocalProvider(
             fr.familia.app.core.theme.LocalPhotoInk provides if (shownPhoto != null) fr.familia.app.core.theme.accueilInk() else null,
@@ -65,6 +66,14 @@ fun NavGraphBuilder.homeGraph(
                 photo = shownPhoto,
                 actions = HomeActions(
                     onOpenEvent = { id -> navController.navigate(EventDetailDestination(id)) },
+                    onOpenEventIn = { familyId, id ->
+                        fr.familia.app.core.family.openInFamily(
+                            context,
+                            container,
+                            familyId,
+                            androidx.core.os.bundleOf(fr.familia.app.core.notifications.FamiliaMessagingService.EXTRA_EVENT_ID to id),
+                        )
+                    },
                     onOpenPlanning = { navController.navigateToTab(TopLevelDestination.Planning) },
                     onOpenWishes = { id -> navController.navigate(GiftListDestination(wishesListId(id))) },
                     onOpenList = { id -> navController.navigate(GiftListDestination(id)) },

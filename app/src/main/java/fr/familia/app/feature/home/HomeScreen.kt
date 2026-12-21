@@ -97,6 +97,8 @@ import java.time.YearMonth
 /** Where each row of the home screen leads. Null: the row is not a link (its module is off). */
 class HomeActions(
     val onOpenEvent: (String) -> Unit = {},
+    /** An event of another family of mine (AUDIT-3): the app opens that family, then the event. */
+    val onOpenEventIn: (familyId: String, eventId: String) -> Unit = { _, _ -> },
     val onOpenPlanning: () -> Unit = {},
     val onOpenWishes: ((memberId: String) -> Unit)? = null,
     val onOpenList: (String) -> Unit = {},
@@ -174,6 +176,10 @@ fun HomeRoute(
         },
     )
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    // Plusieurs familles (AUDIT-3): « Ma journée » also shows what waits in my other families.
+    LaunchedEffect(container, currentMember.email) {
+        viewModel.setOtherFamilies(loadHomeFamilies(container, currentMember))
+    }
     val today = familyToday()
     val answerFailed by viewModel.answerFailed.collectAsStateWithLifecycle()
     val context = LocalContext.current
@@ -359,7 +365,10 @@ fun HomeRoute(
             onOpenTrip = actions.onOpenTrip,
         ),
         actions = actions,
-        r1 = HomeR1bisActions(onAnswer = viewModel::answer),
+        r1 = HomeR1bisActions(
+            onAnswer = { id, status -> viewModel.answer(id, status) },
+            onAnswerIn = { familyId, id, status -> viewModel.answer(id, status, familyId) },
+        ),
     )
     }
     SecretStageLayer(stage, Modifier.matchParentSize())

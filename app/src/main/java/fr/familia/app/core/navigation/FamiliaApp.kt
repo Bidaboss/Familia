@@ -204,7 +204,7 @@ import fr.familia.app.feature.polls.canAskPoll
 import fr.familia.app.core.share.shareApp
 import fr.familia.app.feature.onboarding.OnboardingPreferences
 import fr.familia.app.feature.onboarding.OnboardingRoute
-import kotlinx.coroutines.CancellationException
+import fr.familia.app.core.notifications.registerInEveryFamily
 import fr.familia.app.feature.home.homeGraph
 import fr.familia.app.feature.planning.planningGraph
 import fr.familia.app.feature.polls.pollsGraph
@@ -308,21 +308,16 @@ fun FamiliaApp(
     onMemberOpened: () -> Unit = {},
     navController: NavHostController = rememberNavController(),
 ) {
-    // Each time the app opens, this phone is (re)registered for the notifications of this member;
-    // never in « Voir comme », where the phone stays the admin's.
+    // Each time the app opens, this phone is (re)registered for the notifications of this member, in
+    // each of their families (F9, 21/12); never in « Voir comme », where the phone stays the admin's.
     val viewingAs = LocalViewAs.current.viewed != null
     val appContext = LocalContext.current.applicationContext
     LaunchedEffect(currentMember.id, viewingAs) {
         if (viewingAs) return@LaunchedEffect
         // The documents of the trips soon or under way, copied on Wi-Fi to open without network (récit 137).
         if (container != null) OfflineDocuments.schedule(appContext, currentMember.id)
-        try {
-            container?.notificationRepository?.registerThisDevice(currentMember.id)
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            // Offline or no Play services: the next opening tries again.
-        }
+        // Offline or no Play services: the next opening tries again (each family by itself).
+        if (container != null) registerInEveryFamily(container, currentMember)
     }
     // First launch on this phone: the tutorial comes first, and asks for the notifications on its
     // last screen (spec « tuto et aide », récit 25).

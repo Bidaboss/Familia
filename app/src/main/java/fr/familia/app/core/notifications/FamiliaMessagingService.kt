@@ -11,8 +11,17 @@ import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import com.google.firebase.messaging.FirebaseMessagingService
 import com.google.firebase.messaging.RemoteMessage
+import com.google.firebase.FirebaseApp
+import com.google.firebase.auth.FirebaseAuth
+import fr.familia.app.FamiliaApplication
 import fr.familia.app.MainActivity
 import fr.familia.app.R
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 
 /**
  * Receives the notifications of the Cloud Functions. When the app is closed, Android shows them by
@@ -152,12 +161,35 @@ class FamiliaMessagingService : FirebaseMessagingService() {
     }
 
     /**
-     * A new token arrives rarely (reinstall, cleared data). The app registers the current token
-     * each time it opens (NotificationRepository.registerThisDevice), which covers it.
+     * A new token (reinstall, cleared data, renewed by Google): written at once in every family of
+     * the member signed in on this phone (F11, 21/12), as each opening of the app does (F9). Nobody
+     * signed in, or no network: nothing, the next opening registers it.
      */
-    override fun onNewToken(token: String) = Unit
+    override fun onNewToken(token: String) {
+        val app = applicationContext as? FamiliaApplication ?: return
+        tokenScope.launch {
+            try {
+                if (FirebaseApp.getApps(app).isEmpty()) return@launch
+                val email = FirebaseAuth.getInstance().currentUser?.email ?: return@launch
+                val container = app.container
+                withTimeoutOrNull(TOKEN_TIMEOUT_MS) {
+                    val me = container.memberRepository?.findByEmail(email) ?: return@withTimeoutOrNull
+                    registerInEveryFamily(container, me)
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                // The next opening of the app registers it.
+            }
+        }
+    }
 
     companion object {
+        /** Where a new token is written, away from the thread of the service. */
+        private val tokenScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+
+        private const val TOKEN_TIMEOUT_MS = 30_000L
+
         /** Same key as the `data` of the Cloud Functions. */
         const val EXTRA_EVENT_ID = "eventId"
 

@@ -14,6 +14,10 @@
 // them, an answer to « Mes demandes », the consumption alert of the admin principal.
 //
 // quietQueue/{memberId} holds the notices kept for the morning (`items`); only the functions use it.
+// Plusieurs familles (F10, 21/12): it stays at the root for every family, as notifyLog, so that a
+// member of two families gets one night and one count of the hour (règle du 06/12, « comptés
+// ensemble »). An item held for another family carries `heldIn` (its id): at 8 h it goes out as
+// that family, and a night of two families names each item of the other one.
 //
 // The Mode présentation (récit 48) was removed on 18/11 (PRODUIT-132): config/presentation, if it
 // still exists, is ignored.
@@ -22,6 +26,7 @@
 // settings may still hold `evening*` keys, ignored.
 
 import { FieldValue, type Firestore } from 'firebase-admin/firestore';
+import { inFamilyOf, ROOT_FAMILY, rootOf, scopedFirestore, servedFamily } from './familyScope';
 import type { Channel } from './logic';
 
 export type Family = 'planning' | 'reminders' | 'gifts' | 'goodNews' | 'comments' | 'helpRequests' | 'trips' | 'weekly';
@@ -189,13 +194,7 @@ export function setClockForTests(next: () => Date): void {
 /** The single way out for a notice: filtered by each member's settings, held during quiet hours. */
 export async function deliver<N extends Filtered>(db: Firestore, send: AnySender<N>, memberIds: string[], notice: N, now: Date = noticeTime()): Promise<number> {
   const { now: ready, later } = await audience(db, memberIds, notice, now);
-  if (later.length > 0) {
-    // Firestore refuses undefined fields: the notice is kept as plain JSON.
-    const item = { ...JSON.parse(JSON.stringify(notice)), heldAt: now.toISOString() };
-    const batch = db.batch();
-    for (const id of later) batch.set(db.collection('quietQueue').doc(id), { items: FieldValue.arrayUnion(item) }, { merge: true });
-    await batch.commit();
-  }
+  if (later.length > 0) await holdForMorning(db, later, notice, now);
   // What was held above for the night is not counted: it was not sent.
   const { go, wait } = burstCap && cappable(notice) ? await splitBurst(db, ready, now) : { go: ready, wait: [] };
   if (wait.length > 0) {
@@ -241,9 +240,12 @@ export function cappable(notice: Filtered): boolean {
   return !NEVER_CAPPED.has(notice.channel) && notice.fromOwner !== true && notice.newPost !== true && notice.postDigest !== true && notice.uncapped !== true;
 }
 
-/** Takes one of [memberId]'s places of the hour, if one is left (a transaction, so two sends never take the same). */
+/**
+ * Takes one of [memberId]'s places of the hour, if one is left (a transaction, so two sends never
+ * take the same). At the root for every family (F10): two families share the same 3 places.
+ */
 async function takeSlot(db: Firestore, memberId: string, now: Date): Promise<boolean> {
-  const ref = db.collection(NOTIFY_LOG).doc(memberId);
+  const ref = rootOf(db).collection(NOTIFY_LOG).doc(memberId);
   return db.runTransaction(async (tx) => {
     const since = now.getTime() - BURST_WINDOW_MS;
     const at = ((await tx.get(ref)).get('at') as string[] | undefined ?? []).filter((t) => Date.parse(t) > since);
@@ -328,7 +330,7 @@ export async function sendBurstHeld<N extends Filtered & { title: string; body: 
       const item = { ...JSON.parse(JSON.stringify(notice)), heldAt: now.toISOString() };
       const queueName = waits(notice);
       if (queueName !== null) {
-        await db.collection(queueName).doc(queue.id).set({ items: FieldValue.arrayUnion(item) }, { merge: true });
+        await holdForMorning(db, [queue.id], notice, now);
         continue;
       }
       let result = { sent: 0, failed: 0 };
@@ -366,38 +368,88 @@ export function morningNotices<N extends Filtered & { title: string; body: strin
 /** A notice of the night that still cannot go out after a day is dropped: it is no longer news. */
 const MAX_HELD_MS = 24 * 60 * 60 * 1000;
 
+/** A notice kept for 8 h: what [deliver] stores, with the family it was held for (F10). */
+type Held<N> = N & { heldAt?: string; heldIn?: string };
+
+/**
+ * Keeps [notice] for 8 h for [memberIds], in the quietQueue of the root whatever family is being
+ * served (F10): an item of another family carries `heldIn`. Firestore refuses undefined fields: the
+ * notice is kept as plain JSON.
+ */
+export async function holdForMorning(db: Firestore, memberIds: string[], notice: object, now: Date): Promise<void> {
+  if (memberIds.length === 0) return;
+  const scope = servedFamily();
+  const item = { ...JSON.parse(JSON.stringify(notice)), heldAt: now.toISOString(), ...(scope ? { heldIn: scope.fid } : {}) };
+  const root = rootOf(db);
+  const batch = root.batch();
+  for (const id of memberIds) batch.set(root.collection('quietQueue').doc(id), { items: FieldValue.arrayUnion(item) }, { merge: true });
+  await batch.commit();
+}
+
+/**
+ * The family a group of the night goes out as: the family of today when one of its items is
+ * of it, else the family of the last item. The items of another family than that one start with
+ * « Nom de la famille · », so a night of two families says which is which.
+ */
+export function nightFamily<N extends { title: string }>(group: Held<N>[], names: ReadonlyMap<string, string>): { fid: string; items: N[] } {
+  const of = (n: Held<N>) => n.heldIn ?? ROOT_FAMILY;
+  const fid = group.some((n) => of(n) === ROOT_FAMILY) ? ROOT_FAMILY : of(group[group.length - 1]);
+  const items = group.map(({ heldAt: _heldAt, heldIn, ...n }) => {
+    const plain = n as unknown as N;
+    const other = (heldIn ?? ROOT_FAMILY) !== fid;
+    return other ? { ...plain, title: `${names.get(heldIn ?? '') ?? 'Famille'} · ${plain.title}` } : plain;
+  });
+  return { fid, items };
+}
+
 /**
  * From 8 h, what was held during the night goes out, once. Returns how many phones got something.
  * A channel that reached none of the member's phones (an error, the network) goes back to the
  * queue and is tried again by the next run, for a day at most.
+ *
+ * The queue is at the root for every family (F10): the run of the family of today sends it all,
+ * each group as its family (the phones and the name of that family). The run of another family only
+ * empties what its own folder may still hold from before 21/12.
  */
 export async function sendHeldNotices<N extends Filtered & { title: string; body: string; tag?: string }>(db: Firestore, send: AnySender<N>, now: Date): Promise<number> {
   if (isQuietHour(now)) return 0;
-  const queues = await db.collection('quietQueue').get();
+  const legacy = servedFamily() !== null;
+  const root = rootOf(db);
+  const queues = await (legacy ? db : root).collection('quietQueue').get();
+  if (queues.empty) return 0;
+  const names = new Map<string, string>();
+  if (!legacy) {
+    for (const card of (await root.collection('families').get()).docs) names.set(card.id, (card.get('name') as string | undefined)?.trim() || 'Famille');
+  }
   let sent = 0;
   for (const queue of queues.docs) {
     // Taken and emptied at once, so two runs never send the same night twice.
     const items = await db.runTransaction(async (tx) => {
       const doc = await tx.get(queue.ref);
       tx.delete(queue.ref);
-      return ((doc.get('items') as (N & { heldAt?: string })[] | undefined) ?? []);
+      return ((doc.get('items') as Held<N>[] | undefined) ?? []);
     });
     // One notice for the whole night, a surprise apart on its own channel (no avalanche at 8 h):
     // the shared items go together, each private channel by itself.
     // A message of the admin principal (récit 69) goes alone too, whole, so its tap opens it.
     const alone = (n: N) => n.channel === 'admin';
     const shared = items.filter((n) => !PRIVATE_CHANNELS.has(n.channel) && !alone(n));
-    const groups: (N & { heldAt?: string })[][] = shared.length > 0 ? [shared] : [];
+    const groups: Held<N>[][] = shared.length > 0 ? [shared] : [];
     for (const channel of new Set(items.map((n) => n.channel).filter((c) => PRIVATE_CHANNELS.has(c)))) {
       groups.push(items.filter((n) => n.channel === channel));
     }
     for (const n of items.filter(alone)) groups.push([n]);
-    const again: (N & { heldAt?: string })[] = [];
+    const again: Held<N>[] = [];
     for (const group of groups) {
-      const [notice] = burstNotices(group.map(({ heldAt: _heldAt, ...n }) => n as unknown as N), 'Cette nuit dans Familia');
+      const { fid, items: plain } = legacy ? { fid: ROOT_FAMILY, items: group.map(({ heldAt: _heldAt, ...n }) => n as unknown as N) } : nightFamily(group, names);
+      const [notice] = burstNotices(plain, 'Cette nuit dans Familia');
       let result = { sent: 0, failed: 0 };
       try {
-        result = await sendCounting(db, send, [queue.id], notice);
+        // The family of today (or the folder of a legacy run) as it is; another family as itself:
+        // its phones, and « Nom · » with its id on the notice (getMessaging of familyScope).
+        result = legacy || fid === ROOT_FAMILY
+          ? await sendCounting(db, send, [queue.id], notice)
+          : await inFamilyOf(fid, () => sendCounting(scopedFirestore(root, fid), send, [queue.id], notice));
       } catch (e) {
         console.error('quietQueue: send failed', queue.id, e);
         result = { sent: 0, failed: 1 };
@@ -415,11 +467,23 @@ export async function sendHeldNotices<N extends Filtered & { title: string; body
 
 /** A member who leaves takes their held notices with them. */
 export async function deleteQuietQueueOf(db: Firestore, memberId: string): Promise<void> {
-  await db.collection('quietQueue').doc(memberId).delete();
+  // The night is shared by the families of the member (F10): only what was held for the family
+  // they leave goes. Their count of the hour (a few times of the last hour) goes only with the
+  // family of today, a twin leaves it to their other families.
+  const fid = servedFamily()?.fid ?? ROOT_FAMILY;
+  const night = rootOf(db).collection('quietQueue').doc(memberId);
+  await db.runTransaction(async (tx) => {
+    const items = ((await tx.get(night)).get('items') as { heldIn?: string }[] | undefined) ?? [];
+    const kept = items.filter((n) => (n.heldIn ?? ROOT_FAMILY) !== fid);
+    if (kept.length === 0) tx.delete(night);
+    else if (kept.length < items.length) tx.set(night, { items: kept });
+  });
+  // What a family folder may still hold from before 21/12.
+  if (fid !== ROOT_FAMILY) await db.collection('quietQueue').doc(memberId).delete();
   // What the résumé du soir (removed on 30/11) may have left behind.
   await db.collection('eveningQueue').doc(memberId).delete();
   // What the Mode présentation (removed on 18/11) may have left behind.
   await db.collection('presentationQueue').doc(memberId).delete();
   await db.collection(BURST_QUEUE).doc(memberId).delete();
-  await db.collection(NOTIFY_LOG).doc(memberId).delete();
+  if (fid === ROOT_FAMILY) await db.collection(NOTIFY_LOG).doc(memberId).delete();
 }

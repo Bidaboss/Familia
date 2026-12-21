@@ -9,6 +9,7 @@ import fr.familia.app.core.data.PollRepository
 import fr.familia.app.core.data.RsvpRepository
 import fr.familia.app.core.data.TripRepository
 import fr.familia.app.core.data.currentDayFlow
+import fr.familia.app.core.family.FamilyTag
 import fr.familia.app.core.model.Event
 import fr.familia.app.core.model.Family
 import fr.familia.app.core.model.Poll
@@ -57,6 +58,14 @@ class HomeViewModel(
     private val bring: BringRepository? = null,
 ) : ViewModel() {
 
+    /** Plusieurs familles (AUDIT-3): the other families of a member of several, for « Ma journée ». */
+    private val others = MutableStateFlow<List<HomeSource>>(emptyList())
+
+    /** The other families of a member of several, found once signed in; never for a member of one. */
+    fun setOtherFamilies(sources: List<HomeSource>) {
+        others.value = sources
+    }
+
     /** Read once and shared by the cards, so no card adds its own listener on the family. */
     private val family: Flow<Family>? =
         members?.observeFamily()?.shareIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), replay = 1)
@@ -69,14 +78,14 @@ class HomeViewModel(
             } else {
                 // Only the weeks the home screen shows, and only my own answers (lectures Firestore).
                 val window = events.observeBetween(day, day.plusDays(HomeWindow.TODO_DAYS))
-                val answersFlow = myAnswers(window)
-                combine(
+                val answersFlow = myAnswers(rsvps, currentMemberId, window)
+                val open: Flow<HomeUiState> = combine(
                     shared,
                     window,
                     answersFlow,
                     combine(followedTrips(shared, day), openPolls()) { t, p -> t to p },
                     // Firestore shares one listener between identical queries: the window is read once.
-                    bringLists(shared, window, answersFlow, day),
+                    bringLists(bring, currentMemberId, shared, window, answersFlow, day),
                 ) { fam, list, answers, extras, lists ->
                     val me = fam.members.firstOrNull { it.id == currentMemberId }
                     if (me == null) {
@@ -91,6 +100,8 @@ class HomeViewModel(
                     if (e is CancellationException) throw e
                     emit(HomeUiState.Ready(day))
                 }
+                // AUDIT-3: what waits for me in my other families joins « Ma journée », marked.
+                combine(open, otherFamiliesLines(day)) { state, parts -> if (state is HomeUiState.Ready) withOtherFamilies(state, parts) else state }
             }
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), HomeUiState.Loading)
@@ -113,20 +124,51 @@ class HomeViewModel(
     }
 
     /**
-     * The lists « À apporter » of the events I come or may come to (19/12): their lines and who said
-     * « Non concerné », two small listeners per such event. Read again only when those events change.
+     * AUDIT-3 (l'admin, 21/12): for each other family of mine, its events to answer, its lists « À
+     * apporter » and its events of the week, read as for the open family. A family that cannot load
+     * is left out, the others still show.
+     */
+    private fun otherFamiliesLines(day: LocalDate): Flow<List<HomeElsewhere>> =
+        others.flatMapLatest { sources ->
+            if (sources.isEmpty()) {
+                flowOf(emptyList())
+            } else {
+                combine(
+                    sources.map { source ->
+                        val theirs = source.members.observeFamily().shareIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), replay = 1)
+                        val window = source.events.observeBetween(day, day.plusDays(HomeWindow.TODO_DAYS))
+                        val answers = myAnswers(source.rsvps, source.meId, window)
+                        combine(theirs, window, answers, bringLists(source.bring, source.meId, theirs, window, answers, day)) { fam, list, mine, lists ->
+                            val me = fam.members.firstOrNull { it.id == source.meId }
+                            if (me == null) HomeElsewhere(source.tag) else elsewhere(source.tag, me, fam, day, list, mine, lists)
+                        }
+                            .onStart { emit(HomeElsewhere(source.tag)) }
+                            .catch { e ->
+                                if (e is CancellationException) throw e
+                                emit(HomeElsewhere(source.tag))
+                            }
+                    },
+                ) { it.toList() }
+            }
+        }
+
+    /**
+     * The lists « À apporter » of the events [memberId] comes or may come to (19/12): their lines and
+     * who said « Non concerné », two small listeners per such event. Read again only when those events change.
      */
     private fun bringLists(
+        bringRepo: BringRepository?,
+        memberId: String,
         family: Flow<Family>,
         window: Flow<List<Event>>,
         answers: Flow<Map<String, List<Rsvp>>>,
         day: LocalDate,
     ): Flow<Map<String, HomeBring>> {
-        val repo = bring ?: return flowOf(emptyMap())
+        val repo = bringRepo ?: return flowOf(emptyMap())
         // Only the events that have a list (bringLists, one small query): no listener on the others.
         val withList = bonus(repo.observeLists(day).map { lists -> lists.map { it.eventId }.toSet() }, emptySet())
         val ids = combine(family, window, answers, withList) { fam, list, mine, listed ->
-            val me = fam.members.firstOrNull { it.id == currentMemberId } ?: return@combine emptyList()
+            val me = fam.members.firstOrNull { it.id == memberId } ?: return@combine emptyList()
             bringCandidates(me, fam, list, mine, day).map { it.id }.filter { it in listed }
         }.distinctUntilChanged()
         return ids.flatMapLatest { list ->
@@ -172,15 +214,18 @@ class HomeViewModel(
 
     /**
      * My own answer to an event, straight from « À faire » (R1 bis). The card leaves the list once
-     * the answer is read back, as if it was given on the event.
+     * the answer is read back, as if it was given on the event. [familyId]: an event of another
+     * family of mine (AUDIT-3), answered there as the member I am there.
      */
-    fun answer(eventId: String, status: RsvpStatus) {
-        val repo = rsvps ?: return
+    fun answer(eventId: String, status: RsvpStatus, familyId: String? = null) {
+        val source = familyId?.let { id -> others.value.firstOrNull { it.tag.id == id } ?: return }
+        val repo = (if (source != null) source.rsvps else rsvps) ?: return
+        val memberId = source?.meId ?: currentMemberId
         viewModelScope.launch {
             try {
                 // Offline, the write waits in the cache and is sent later: not a failure.
                 withTimeoutOrNull(ANSWER_TIMEOUT_MILLIS) {
-                    repo.setRsvp(eventId, currentMemberId, status, answeredBy = currentMemberId)
+                    repo.setRsvp(eventId, memberId, status, answeredBy = memberId)
                 }
             } catch (e: CancellationException) {
                 throw e
@@ -194,14 +239,14 @@ class HomeViewModel(
         _answerFailed.value = false
     }
 
-    /** My answers to the events of [window]; read again only when the list of events changes. */
-    private fun myAnswers(window: Flow<List<Event>>): Flow<Map<String, List<Rsvp>>> {
-        val repo = rsvps ?: return flowOf(emptyMap())
+    /** The answers of [memberId] to the events of [window]; read again only when the list of events changes. */
+    private fun myAnswers(answersRepo: RsvpRepository?, memberId: String, window: Flow<List<Event>>): Flow<Map<String, List<Rsvp>>> {
+        val repo = answersRepo ?: return flowOf(emptyMap())
         return window.map { list -> list.map { it.id } }
             .distinctUntilChanged()
             .flatMapLatest { ids ->
                 // Unreadable: every answer stays unknown rather than « à répondre » (note C de #317).
-                repo.observeAnswersOf(currentMemberId, ids).catch { e ->
+                repo.observeAnswersOf(memberId, ids).catch { e ->
                     if (e is CancellationException) throw e
                     emit(ids.associateWith { emptyList<Rsvp>() })
                 }
@@ -219,3 +264,13 @@ class HomeViewModel(
 }
 
 private const val ANSWER_TIMEOUT_MILLIS = 10_000L
+
+/** Another family of a member of several (AUDIT-3): its repositories, its mark, and who the member is there. */
+class HomeSource(
+    val tag: FamilyTag,
+    val events: EventRepository,
+    val members: MemberRepository,
+    val meId: String,
+    val rsvps: RsvpRepository? = null,
+    val bring: BringRepository? = null,
+)

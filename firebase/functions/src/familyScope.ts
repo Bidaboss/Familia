@@ -67,16 +67,27 @@ export function inRootFamily(ref: DocumentReference): boolean {
 
 // --- Firestore, Storage and Messaging of the family being served ---------------------------------
 
+const ROOT_DB = Symbol('rootFirestore');
+
 /** A Firestore whose paths fall under families/{fid}/ (the documents and queries it gives are the real ones). */
 export function scopedFirestore(db: Firestore, fid: string): Firestore {
   return new Proxy(db, {
     get(target, prop, receiver) {
+      if (prop === ROOT_DB) return target;
       if (prop === 'collection') return (path: string) => target.collection(inFamily(fid, path));
       if (prop === 'doc') return (path: string) => target.doc(inFamily(fid, path));
       const value = Reflect.get(target, prop, receiver);
       return typeof value === 'function' ? value.bind(target) : value;
     },
   });
+}
+
+/**
+ * The Firestore of the root behind [db], whatever family is being served: for what a member's
+ * families share on purpose (F10, 21/12: the count of the hour and the night of each phone).
+ */
+export function rootOf(db: Firestore): Firestore {
+  return (db as Firestore & { [ROOT_DB]?: Firestore })[ROOT_DB] ?? db;
 }
 
 export function getFirestore(): Firestore {
