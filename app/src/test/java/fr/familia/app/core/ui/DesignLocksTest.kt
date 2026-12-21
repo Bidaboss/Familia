@@ -61,6 +61,24 @@ class DesignLocksTest {
     }
 
     @Test
+    fun `SideBySide gets the same height by its parameter, never by hand`() {
+        val found = sources().flatMap { file -> handMadeSameHeight(file.readText()).map { "${file.path()}:$it" } }.toList()
+        assertTrue(
+            "Hauteur commune à la main dans SideBySide (AUDIT-34 : en grande police, le 1er bouton prend toute la hauteur, " +
+                "les autres 0 dp). Utilise SideBySide(sameHeight = true) : ${found.joinToString()}",
+            found.isEmpty(),
+        )
+    }
+
+    @Test
+    fun `the reader of SideBySide sees the height made by hand`() {
+        assertTrue(handMadeSameHeight("SideBySide(Modifier.fillMaxWidth().height(IntrinsicSize.Min)) { item -> A(item) }") == listOf(1))
+        assertTrue(handMadeSameHeight("SideBySide(spacing = 12.dp) { item ->\n  QuickButton(tool, item.fillMaxHeight())\n}") == listOf(2))
+        assertTrue(handMadeSameHeight("SideBySide(Modifier.fillMaxWidth(), sameHeight = true) { item -> A(item) }").isEmpty())
+        assertTrue(handMadeSameHeight("Row(Modifier.height(IntrinsicSize.Min)) { A(Modifier.weight(1f).fillMaxHeight()) }").isEmpty())
+    }
+
+    @Test
     fun `a TextStyle written on a screen keeps the font of the theme`() {
         val found = sources().filterNot { it.path() == "fr/familia/app/core/theme/Type.kt" }
             .flatMap { file -> bareTextStyles(file.readText()).map { "${file.path()}:$it" } }.toList()
@@ -181,6 +199,28 @@ class DesignLocksTest {
             val args = source.substring(call.range.last + 1, end)
             if ("Modifier.weight(1f)" in args) source.substring(0, call.range.first).count { it == '\n' } + 1 else null
         }.toList()
+
+        private val sideBySideCall = Regex("""\bSideBySide\(""")
+        private val itemStretched = Regex("""\bitem\.fillMax(Height|Size)\(""")
+
+        /** The lines where a SideBySide gets IntrinsicSize in its arguments, or an item is stretched by hand. */
+        fun handMadeSameHeight(source: String): List<Int> {
+            fun lineOf(index: Int) = source.substring(0, index).count { it == '\n' } + 1
+            val inArgs = sideBySideCall.findAll(source).mapNotNull { call ->
+                var end = call.range.last + 1
+                var depth = 1
+                while (depth > 0 && end < source.length) {
+                    when (source[end]) {
+                        '(' -> depth++
+                        ')' -> depth--
+                    }
+                    end++
+                }
+                if ("IntrinsicSize" in source.substring(call.range.last + 1, end)) lineOf(call.range.first) else null
+            }
+            val stretched = itemStretched.findAll(source).map { lineOf(it.range.first) }
+            return (inArgs + stretched).distinct().sorted().toList()
+        }
 
         private val textStyleCall = Regex("""(?<![\w.])(?:androidx\.compose\.ui\.text\.)?TextStyle\(""")
         private val themedFont = Regex("""^\.in(Running|Label|Title)Font\(\)""")
