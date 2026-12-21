@@ -219,6 +219,7 @@ fun PostEditSheet(
                         onChoose = taleViewModel::choose,
                         onWriteFor = taleViewModel::writeFor,
                         onSend = taleViewModel::send,
+                        onPick = taleViewModel::pick,
                     ),
                     onBackToPost = if (taleFromRow) ({ taleMode = false }) else null,
                     onClose = { if (anyChanges) confirmLeave = true else close() },

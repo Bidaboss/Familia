@@ -1680,34 +1680,42 @@ La photo est dans Storage à `whoIsIt/{authorId}/{postId}/photo.jpg` (512 Ko au 
 
 `who` (0 à 80 caractères, vide pour « Je ne sais pas »), `year` (entier ou null), `name` (le prénom de celui qui devine), `createdAt` (l'heure de la dernière écriture). Une par membre, à son nom ; l'auteur ne devine pas sa propre photo. Chacun lit la sienne et la change jusqu'au dévoilement ; celles des autres se lisent une fois dévoilé. Après, plus de nouvelle devinette. Une photo d'avant la v2 garde l'ancienne règle : une devinette, jamais changée.
 
-## L'histoire sans fin (PRD, récits 158, 158 bis et 158 ter)
+## L'histoire sans fin (PRD, récits 158, 158 bis et 158 ter ; concours de fins du 21/12)
 
-Module `tales`. La famille écrit une histoire une phrase à la fois ; chacun ne voit que les trois dernières phrases, sans leurs auteurs. Une seule histoire en cours par famille. Tout passe par la fonction appelable `tale` (`functions/src/tales.ts`) : aucun téléphone n'écrit ces documents, et les phrases cachées ne quittent jamais le serveur. Rien dans Quoi de neuf.
+Module `tales`. La famille écrit une histoire une phrase à la fois ; chacun ne voit que les deux dernières phrases, sans leurs auteurs. À 30 phrases ou le 7e jour, chacun écrit une fin, puis la famille vote en secret pour la meilleure (concours de fins, spec `produit/histoire-fin/spec-concours-de-fins.md`). Une seule histoire en cours par famille, jusqu'au dévoilement. Tout passe par la fonction appelable `tale` (`functions/src/tales.ts`) : aucun téléphone n'écrit ces documents, et les phrases cachées, les fins et les votes ne quittent jamais le serveur avec leurs auteurs. Rien dans Quoi de neuf.
 
 ### `tales/{taleId}` (lecture : membres ; écriture : serveur seul)
-- En cours : `{ status: 'open', count, last, recent, startedAt, revealAt, updatedAt }` : le nombre de phrases, la dernière phrase et les deux dernières (`recent`, la plus ancienne d'abord ; trois sur une histoire écrite avant le 21/12, le téléphone n'en garde que deux ; absent sur une histoire en cours avant le 20/12 jusqu'à sa prochaine phrase : le téléphone montre alors `last`), sans auteur, la date de dévoilement (9 h à Paris, 7 jours après le jour du lancement).
-- Dévoilée : `status: 'revealed'`, `revealedAt`, `lines: [{ text, authorId, authorName, byId?, byName?, hidden? }]` (`authorId` = pour qui la phrase compte ; `byId` = le parent qui a écrit pour un enfant sans appli ; `hidden: true` = masquée par l'admin principal, sans texte ni auteur), `starterId`, `starterName`, `authorCount`.
+- Le déroulé : `status` = `open` (on écrit) → `ending` (on écrit la fin) → `voting` (on vote) → `revealed`. Dates prévues, avancées quand un temps arrive plus tôt : `endingAt` (9 h à Paris, 7 jours après le jour du lancement), `votingAt` (9 h le lendemain de l'ouverture des fins), `revealAt` (9 h le lendemain de l'ouverture du vote). Une histoire lancée avant le 21/12 n'a que `revealAt` (son 7e jour) : il sert d'`endingAt`. `warned: true` une fois « L'histoire sans fin touche à sa fin » envoyée (27e phrase ou 9 h la veille du 7e jour).
+- En cours : `{ count, last, recent, startedAt, updatedAt }` : le nombre de phrases, la dernière phrase et les deux dernières (`recent`, la plus ancienne d'abord ; trois sur une histoire écrite avant le 21/12, le téléphone n'en garde que deux ; absent sur une histoire en cours avant le 20/12 jusqu'à sa prochaine phrase : le téléphone montre alors `last`), sans auteur.
+- On écrit la fin : `endsCount`, le nombre de fins écrites.
+- On vote : `ends: [{ key, text }]`, les fins sans auteur, dans un ordre mélangé par le serveur (le téléphone les mélange encore pour son membre).
+- Dévoilée : `status: 'revealed'`, `revealedAt`, `lines: [{ text, authorId, authorName, byId?, byName?, hidden? }]` (`authorId` = pour qui la phrase compte ; `byId` = le parent qui a écrit pour un enfant sans appli ; `hidden: true` = masquée par l'admin principal, sans texte ni auteur), `starterId`, `starterName`, `authorCount` (auteurs des phrases et de la fin choisie), `end?` (la fin choisie par la famille) et `otherEnds?` (les autres, mélangées), chacune `{ text, authorId, authorName, byId?, byName? }`. Aucun nombre de voix, nulle part.
 - Remise dans la gazette (158 bis, une fois) : `souvenirAt`, `souvenirById`, `souvenirByName`. La gazette lit les histoires remises depuis sa fenêtre (`souvenirAt >= since`, tuile verte X, même fil `tale:{id}`) ; le menu de Tout Familia lit les 60 dernières histoires.
 
 ### `tales/{taleId}/mine/{memberId}` (lecture : ce membre seul ; écriture : serveur seul)
-`{ started?, lastAt?, skipped? }` : « Tu l'as lancée », la place de sa dernière phrase, « Pas cette fois » de Ma journée. L'attente se calcule sur le téléphone : il manque `2` phrases si `lastAt == count`, `1` si `lastAt == count - 1`, sinon on peut écrire.
+`{ started?, lastAt?, skipped?, skippedEnd?, skippedVote?, end?, endKey?, vote?, kids? }` : « Tu l'as lancée », la place de sa dernière phrase, « Pas cette fois » de Ma journée pour chaque temps (écrire la suite, la fin, voter), « Ta fin » et sa clé, « Ton vote » (la clé d'une fin de `ends`), et pour chaque enfant sans appli dont il écrit les fins : `kids.{childId} = { end?, endKey?, vote? }` (écrit chez chacun de ses parents). L'attente se calcule sur le téléphone : il manque `2` phrases si `lastAt == count`, `1` si `lastAt == count - 1`, sinon on peut écrire.
 
 ### `taleLines/{taleId}` (lu par personne)
 `{ starterId, lines: [{ text, authorId, byId? }] }` : les phrases cachées.
+
+### `taleEnds/{taleId}` (lu par personne)
+`{ ends: { [authorId]: { text, key, byId? } }, votes: { [voterId]: key } }` : les fins et les votes. Effacé au dévoilement : personne ne garde qui a voté pour quoi.
 
 ### `taleLock/open` (lu par personne)
 `{ taleId, at }` : la dernière histoire commencée. Chaque `start` lit ce document dans sa transaction : deux débuts au même instant se heurtent dessus, le second voit le premier et reçoit `open` (une requête vide lue en transaction ne verrouille rien).
 
 ### La fonction `tale`
 Entrée `{ familyId, action, … }` ; l'appelant doit être membre de la famille (son adresse Google vérifiée dans ses `memberEmails`), ou l'admin principal pour ce qui lui revient.
-- `start { text }` : première phrase (1 à 200 caractères, retours à la ligne remplacés par une espace). Refus `open` si une histoire est en cours.
-- `write { taleId, text, seen, forId? }` : `seen` = le nombre de phrases affiché ; s'il a changé, refus `moved` avec `count` et `last` (écriture simultanée). Refus `wait` avec `missing` si l'auteur est l'un des deux derniers (158 ter). `forId` : un enfant sans appli dont l'appelant est parent ou chef de foyer. À 30 phrases, dévoilement immédiat.
-- `reveal { taleId }` : celui qui l'a lancée ou l'admin principal, dès 2 phrases (sinon `tooShort`).
-- `skip { taleId }` : « Pas cette fois ».
+- `start { text }` : première phrase (1 à 200 caractères, retours à la ligne remplacés par une espace). Refus `open` si une histoire n'est pas encore dévoilée.
+- `write { taleId, text, seen, forId? }` : `seen` = le nombre de phrases affiché ; s'il a changé, refus `moved` avec `count` et `last` (écriture simultanée). Refus `wait` avec `missing` si l'auteur est l'un des deux derniers (158 ter). `forId` : un enfant sans appli dont l'appelant est parent ou chef de foyer. À la 27e phrase, on prévient ; à la 30e, on écrit la fin.
+- `writeEnd { taleId, text, forId? }` : sa fin (ou celle de son enfant sans appli), 1 à 200 caractères, modifiable tant que le vote n'est pas ouvert. Dès que chaque membre avec l'appli et chaque enfant sans appli qui a un parent en a une, le vote s'ouvre tout de suite.
+- `vote { taleId, key, forId? }` : une voix par membre (le parent vote aussi pour son enfant sans appli), modifiable ; refus `own` pour sa propre fin. Dès que tous ont voté, l'histoire se dévoile.
+- `skipToEnd { taleId }` : « Passer à la fin », l'admin principal seul, dès 2 phrases (sinon `tooShort`) : on écrit la fin tout de suite, sans la notification de la veille. `reveal` (envoyé par une appli plus ancienne) fait la même chose. Celui qui a lancé l'histoire n'a plus de bouton à part.
+- `skip { taleId }` : « Pas cette fois » du temps en cours.
 - `bringBack { taleId }` : remise dans la gazette, une fois (`already` ensuite), sans notification.
 - `hide { taleId, index }` : l'admin principal masque une phrase d'une histoire dévoilée.
 
-Réponse `{ ok: true, taleId }` ou `{ ok: false, reason }`. Deux notifications seulement, comme les tuiles de la gazette (`gazetteTileNotices`, fil `tale:{taleId}`) : « L'histoire sans fin commence » (toute la famille avec l'appli, sauf celui qui l'a lancée) et « L'histoire sans fin est prête » (toute la famille). Le passage des 30 minutes (`arrivalReminder`) dévoile l'histoire dont la date est passée ; une histoire d'une seule phrase disparaît alors sans bruit. J'aime et commentaires (`gazetteThreads/tale:{taleId}`) seulement une fois dévoilée.
+Réponse `{ ok: true, taleId }` ou `{ ok: false, reason }`. Cinq notifications au plus, comme les tuiles de la gazette (`gazetteTileNotices`, fil `tale:{taleId}`, toutes sous « Calme la nuit ») : « L'histoire sans fin commence » (toute la famille avec l'appli, sauf celui qui l'a lancée), « L'histoire sans fin touche à sa fin », « À toi d'écrire la fin », « Choisis la meilleure fin » et « L'histoire sans fin est prête » (toute la famille). Le passage des 30 minutes (`arrivalReminder`) fait avancer l'histoire dont l'heure est venue : on prévient la veille du 7e jour, on écrit la fin le 7e jour (une histoire d'une seule phrase disparaît alors sans bruit), le vote 24 h plus tard, le dévoilement 24 h après. Aucune fin : dévoilement sans fin ; une seule fin : choisie sans vote, dévoilement tout de suite ; égalité ou aucun vote : tirage au sort, rien ne le signale. J'aime et commentaires (`gazetteThreads/tale:{taleId}`) seulement une fois dévoilée.
 
 ## Le planning dans mon agenda (PRD, récit 49)
 

@@ -88,7 +88,7 @@ fun talesMenuState(list: List<Tale>, mine: TaleMine?): TalesMenuState {
 
 /**
  * U, V: stateless. [onWrite] opens the volet (B or D), [onOpen] a past story (W). [tales] does the
- * « Dévoiler » of the tile (null in the captures). [readOnly] (« Voir comme »): the buttons greyed.
+ * « Passer à la fin » of the admin (null in the captures). [readOnly] (« Voir comme »): the buttons greyed.
  */
 @Composable
 fun TalesMenuScreen(
@@ -154,7 +154,7 @@ private fun SectionTitle(text: String) {
 
 private val RuleShape = RoundedCornerShape(16.dp)
 
-/** « 📜 La règle du jeu », a line of 56 that unfolds into its 4 lines on a pale blue box. */
+/** « 📜 La règle du jeu », a line of 56 that unfolds into its 5 lines on a pale blue box. */
 @Composable
 private fun TaleRules(openAtFirst: Boolean) {
     var open by rememberSaveable { mutableStateOf(openAtFirst) }
@@ -181,7 +181,7 @@ private fun TaleRules(openAtFirst: Boolean) {
         }
         if (open) {
             Column(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                listOf(R.string.tale_menu_rule_1, R.string.tale_menu_rule_2, R.string.tale_menu_rule_3, R.string.tale_menu_rule_4).forEach { rule ->
+                listOf(R.string.tale_menu_rule_1, R.string.tale_menu_rule_2, R.string.tale_menu_rule_3, R.string.tale_menu_rule_4, R.string.tale_menu_rule_5).forEach { rule ->
                     Text(stringResource(rule), color = Fam.Ink, fontSize = FamSize.Text, fontWeight = FontWeight.SemiBold)
                 }
             }

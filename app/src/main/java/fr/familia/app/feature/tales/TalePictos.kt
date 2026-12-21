@@ -9,7 +9,7 @@ import androidx.compose.ui.graphics.vector.addPathNodes
 import androidx.compose.ui.unit.dp
 
 /*
- * The three pictos of the tile of the story being written (maquette tuile-histoire-FIGE-v2), drawn
+ * The pictos of the tile of the story being written (maquette tuile-histoire-FIGE-v2), drawn
  * with one stroke of 2 on 24, in place of emojis: the bookmark, the quill of « Écrire la suite », the
  * hourglass of the two last authors. Drawn in black: the Icon that shows one gives its color.
  */
@@ -36,3 +36,12 @@ val TaleQuillPicto: ImageVector by lazy { stroked("plume", "M4 20l4-1L19 8a2.1 2
 
 /** « Tu pourras écrire après … »: an hourglass. */
 val TaleHourglassPicto: ImageVector by lazy { stroked("sablier", "M7 3h10M7 21h10M8 3c0 5 8 5 8 9s-8 4-8 9M16 3c0 5-8 5-8 9s8 4 8 9") }
+
+/** « Plus que 3 phrases avant la fin », « Demain, on écrit la fin »: a bell (concours de fins). */
+val TaleBellPicto: ImageVector by lazy { stroked("cloche", "M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z", "M10 20.5a2 2 0 0 0 4 0") }
+
+/** « 5 fins à départager »: a ballot box with its ticked paper. */
+val TaleUrnPicto: ImageVector by lazy { stroked("urne", "M4 13h16v7H4z", "M8 13V5h8v8", "M10 9l1.6 1.6L14.5 7.5") }
+
+/** « Ton vote est enregistré »: a tick. */
+val TaleTickPicto: ImageVector by lazy { stroked("coche", "M5 12.5l4.5 4.5L19 7.5") }

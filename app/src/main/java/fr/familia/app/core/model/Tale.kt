@@ -26,9 +26,39 @@ data class Tale(
     val souvenirByName: String = "",
     /** The last sentences, the oldest first (empty on a story written before 20/12; three before the bookmark). */
     val recent: List<String> = emptyList(),
+    /** The time of the story (concours de fins, 21/12): written, its ends written, voted, revealed. */
+    val status: TaleStatus = if (revealed) TaleStatus.Revealed else TaleStatus.Open,
+    /** When the ends are written, when the vote opens (planned, moved forward when a time comes sooner). */
+    val endingAt: Instant? = null,
+    val votingAt: Instant? = null,
+    /** « L'histoire sans fin touche à sa fin » rang (the 27th sentence or the day before the 7th day). */
+    val warned: Boolean = false,
+    /** The ends written so far (while they are written), or offered to the vote. */
+    val endsCount: Int = 0,
+    /** While the family votes: the ends without their authors, in the server's order. */
+    val ends: List<TaleBallotEnd> = emptyList(),
+    /** Once revealed: the end the family chose (« Fin »), with its author like a sentence; null without one. */
+    val end: TaleLine? = null,
+    /** Once revealed: the other ends, mixed, with their authors (« Les autres fins »). */
+    val otherEnds: List<TaleLine> = emptyList(),
 ) {
+    /** Sentences are still written (« Écrire la suite »). */
+    val writing: Boolean get() = status == TaleStatus.Open
+
+    /**
+     * « Plus que 3 phrases avant la fin », 2, then 1 (« Encore une phrase ») from the 27th sentence
+     * (l’admin, 21/12); null before, or once the ends are written.
+     */
+    val countdown: Int? get() = (MAX_LINES - count).takeIf { writing && count >= WARN_LINES && it > 0 }
+
+    /** « Demain, on écrit la fin »: the day before the 7th day rang before the 27th sentence. */
+    val endsTomorrow: Boolean get() = writing && warned && countdown == null
+
     /** What one reads of the story being written: the two last sentences, or [last] alone. */
     val shown: List<String> get() = recent.filter { it.isNotBlank() }.takeLast(RECENT).ifEmpty { listOf(last).filter { it.isNotBlank() } }
+
+    /** The ends written, once revealed: the chosen one and the others (« 5 fins »). */
+    val endsTotal: Int get() = (if (end != null) 1 else 0) + otherEnds.size
 
     /** The first sentence, once revealed (the title in « Nos histoires »). */
     val first: String get() = lines.firstOrNull { !it.hidden }?.text.orEmpty()
@@ -43,9 +73,52 @@ data class Tale(
         /** Sentences of others to wait for after one's last (158 ter). */
         const val WAIT = 2
 
-        /** « Dévoiler » is offered from this many sentences. */
+        /** « Passer à la fin » (the admin principal) is offered from this many sentences. */
         const val MIN_TO_REVEAL = 2
+
+        /** The ends are written at this many sentences (the server's TALE_MAX_LINES). */
+        const val MAX_LINES = 30
+
+        /** The countdown begins at this sentence (« Plus que 3 phrases »). */
+        const val WARN_LINES = MAX_LINES - 3
     }
+}
+
+/** The four times of a story (concours de fins): `open`, `ending`, `voting`, `revealed`. */
+enum class TaleStatus {
+    Open, Ending, Voting, Revealed;
+
+    companion object {
+        fun of(value: String?): TaleStatus? = when (value) {
+            "open" -> Open
+            "ending" -> Ending
+            "voting" -> Voting
+            "revealed" -> Revealed
+            else -> null
+        }
+    }
+}
+
+/** An end offered to the vote: its [key] (what a vote names), its text, never its author. */
+data class TaleBallotEnd(val key: String, val text: String)
+
+/**
+ * The ends as [memberId] reads them: mixed in an order of their own, the same each time they open
+ * the volet, another one for each member (maquette I).
+ */
+fun taleBallot(tale: Tale, memberId: String): List<TaleBallotEnd> {
+    val seed = "$memberId:${tale.id}".hashCode()
+    return tale.ends.sortedWith(compareBy<TaleBallotEnd> { mixBits(seed * 31 + it.key.hashCode()) }.thenBy { it.key })
+}
+
+/** A strong mix of the bits (the end of MurmurHash3): a close seed gives a far order. */
+private fun mixBits(x: Int): Int {
+    var h = x
+    h = h xor (h ushr 16)
+    h *= 0x45d9f3b
+    h = h xor (h ushr 16)
+    h *= 0x45d9f3b
+    return h xor (h ushr 16)
 }
 
 /** One sentence of a revealed story: who it counts for ([authorId]), who wrote it for a child ([byId]). */
@@ -59,12 +132,41 @@ data class TaleLine(
     val hidden: Boolean = false,
 )
 
-/** What only I read of a story: « Tu l'as lancée », the place of my last sentence, « Pas cette fois ». */
+/**
+ * What only I read of a story: « Tu l'as lancée », the place of my last sentence, « Pas cette fois »
+ * for each time, « Ta fin » and its key, « Ton vote » (the key of an end), and the same for each
+ * child without the app I write for ([kids]).
+ */
 data class TaleMine(
     val started: Boolean = false,
     val lastAt: Int? = null,
     val skipped: Boolean = false,
-)
+    val skippedEnd: Boolean = false,
+    val skippedVote: Boolean = false,
+    val end: String? = null,
+    val endKey: String? = null,
+    val vote: String? = null,
+    val kids: Map<String, TaleVoice> = emptyMap(),
+) {
+    /** My own part, or that of the child [forId]. */
+    fun voice(forId: String?): TaleVoice = if (forId == null) TaleVoice(end, endKey, vote) else kids[forId] ?: TaleVoice()
+}
+
+/** One voice of the contest: the end written and the vote, for me or for a child. */
+data class TaleVoice(val end: String? = null, val endKey: String? = null, val vote: String? = null)
+
+/**
+ * The voices still to give in the present time: me, then each child of [kidIds] I write for, while
+ * the ends are written (no end yet) or voted (no vote yet). Empty otherwise.
+ */
+fun taleVoicesLeft(tale: Tale, mine: TaleMine?, kidIds: List<String>): List<String?> {
+    val voices = listOf<String?>(null) + kidIds
+    return when (tale.status) {
+        TaleStatus.Ending -> voices.filter { (mine ?: TaleMine()).voice(it).end == null }
+        TaleStatus.Voting -> voices.filter { (mine ?: TaleMine()).voice(it).vote == null }
+        else -> emptyList()
+    }
+}
 
 /**
  * How many sentences of others are still missing before I write again (0: I may). The last author

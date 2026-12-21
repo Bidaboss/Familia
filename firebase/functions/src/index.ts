@@ -28,7 +28,7 @@ import {
   refreshAlbum, removeLinesOf, sendBackMovedPhotos,
 } from './albumIndex';
 import { announceDueWhoIsIt, announceWhoIsItIfRevealed, onWhoIsItGuess } from './whoIsItReveal';
-import { bringBackTale, deleteTaleStateOf, hideTaleLine, revealDueTales, revealTaleNow, skipTale, startTale, writeTale, type TaleCaller } from './tales';
+import { advanceTales, bringBackTale, deleteTaleStateOf, hideTaleLine, skipTale, skipToEnd, startTale, voteTaleEnd, writeTale, writeTaleEnd, type TaleCaller } from './tales';
 import { custodyNeedsRead, fetchIcs, readCustody } from './custody';
 import { fetchFeed, readThisDay } from './thisDay';
 import { writeYearTile } from './yearTile';
@@ -1205,10 +1205,11 @@ async function everyHalfHour(): Promise<void> {
   } catch (e) {
     console.error('whoIsItReveal', e);
   }
-  // « L'histoire sans fin » (récit 158): the story whose day came shows at 9 h, one notice; a story
-  // of a single sentence goes away without a word.
+  // « L'histoire sans fin » (récit 158, concours de fins): the story whose time came moves on at 9 h
+  // (the end is near, the ends, the vote, the reveal), one notice each; a story of a single sentence
+  // goes away without a word.
   try {
-    await revealDueTales(getFirestore(), send, new Date());
+    await advanceTales(getFirestore(), send, new Date());
   } catch (e) {
     console.error('tales', e);
   }
@@ -1463,7 +1464,7 @@ export const guestTripPeopleOf = onCall(async (request) => {
 // « L'histoire sans fin » (récits 158, 158 bis, 158 ter, tales.ts): every action on a story goes
 // through here, so that its hidden sentences never reach a phone. The phone names its family; the
 // caller must be one of its members (their verified Google address in its memberEmails), or the
-// admin principal for what only they do (reveal, hide a sentence, bring back to the gazette).
+// admin principal for what only they do (« Passer à la fin », hide a sentence, bring back to the gazette).
 async function taleCaller(familyId: string, email: string): Promise<TaleCaller> {
   const db = adminFirestore();
   const rootEntry = await db.doc(`memberEmails/${email}`).get();
@@ -1492,7 +1493,10 @@ export const tale = onCall(async (request) => {
       switch (input.action) {
         case 'start': return startTale(db, send, caller, input.text, now);
         case 'write': return writeTale(db, send, caller, input.taleId, input.text, input.seen, input.forId, now);
-        case 'reveal': return revealTaleNow(db, send, caller, input.taleId, now);
+        // « reveal »: what a phone older than the contest of ends sends for « Dévoiler ».
+        case 'skipToEnd': case 'reveal': return skipToEnd(db, send, caller, input.taleId, now);
+        case 'writeEnd': return writeTaleEnd(db, send, caller, input.taleId, input.text, input.forId, now);
+        case 'vote': return voteTaleEnd(db, send, caller, input.taleId, input.key, input.forId, now);
         case 'skip': return skipTale(db, caller, input.taleId);
         case 'bringBack': return bringBackTale(db, caller, input.taleId, now);
         case 'hide': return hideTaleLine(db, caller, input.taleId, input.index);

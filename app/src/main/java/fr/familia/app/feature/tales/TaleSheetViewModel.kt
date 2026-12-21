@@ -8,6 +8,9 @@ import fr.familia.app.core.model.Member
 import fr.familia.app.core.model.Tale
 import fr.familia.app.core.model.TaleMine
 import fr.familia.app.core.model.TaleResult
+import fr.familia.app.core.model.TaleBallotEnd
+import fr.familia.app.core.model.TaleStatus
+import fr.familia.app.core.model.taleBallot
 import fr.familia.app.core.model.cleanTaleText
 import fr.familia.app.core.model.taleWait
 import fr.familia.app.core.model.writesTaleFor
@@ -21,6 +24,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
@@ -50,11 +54,28 @@ sealed interface TaleSheetUiState {
         /** « Écris au moins un mot », once the inactive button was touched. */
         val emptyTouched: Boolean,
         val failed: Boolean,
+        /** The vote (I): the ends in my own order, the one touched, and the key of the end of the voice that votes. */
+        val ballot: List<TaleBallotEnd> = emptyList(),
+        val picked: String? = null,
+        /** « Choisis une fin avant de voter », once the inactive button was touched. */
+        val pickTouched: Boolean = false,
+        /** The time passed while the volet was open (the vote opened, the story showed). */
+        val closed: Boolean = false,
     ) : TaleSheetUiState {
-        /** Sentences of others to wait for before I write again (F); never for a child I write for. */
-        val wait: Int get() = if (open == null || forId != null) 0 else taleWait(open.count, mine)
+        /** The time of the story: write the next sentence, an end, or vote. */
+        val status: TaleStatus get() = open?.status ?: TaleStatus.Open
 
-        val canSend: Boolean get() = cleanTaleText(text).isNotEmpty() && text.length <= Tale.MAX_TEXT && wait == 0 && !sending
+        /** The end of the voice that votes now (mine or the child's): never chosen. */
+        val ownKey: String? get() = mine?.voice(forId)?.endKey
+
+        /** Sentences of others to wait for before I write again (F); never for a child I write for. */
+        val wait: Int get() = if (open == null || forId != null || status != TaleStatus.Open) 0 else taleWait(open.count, mine)
+
+        val canSend: Boolean get() = !sending && when (status) {
+            TaleStatus.Voting -> picked != null && picked != ownKey && ballot.any { it.key == picked }
+            TaleStatus.Revealed -> false
+            else -> cleanTaleText(text).isNotEmpty() && text.length <= Tale.MAX_TEXT && wait == 0
+        }
     }
 }
 
@@ -87,10 +108,17 @@ class TaleSheetViewModel(
         val emptyTouched: Boolean = false,
         val failed: Boolean = false,
         val done: Boolean = false,
+        /** The text was changed by hand: an end already written no longer fills the field. */
+        val edited: Boolean = false,
+        /** The end touched in the vote; null: the vote already given (or none). */
+        val picked: String? = null,
+        val pickTouched: Boolean = false,
+        val closed: Boolean = false,
     )
 
     private val openTale = tales?.observeLatest(1)
         ?.map { list -> list.firstOrNull { !it.revealed } }
+        ?.onEach { open -> watchTime(open) }
         ?.catch { e -> if (e is CancellationException) throw e else emit(null) }
         ?: flowOf(null)
 
@@ -108,27 +136,55 @@ class TaleSheetViewModel(
 
     val uiState: StateFlow<TaleSheetUiState> = combine(openTale, mine, children, form) { open, mine, kids, f ->
         if (f.done) return@combine TaleSheetUiState.Done
-        val moved = f.movedShown || (open != null && f.seenCount != null && f.seenCount != open.count && f.text.isNotBlank())
+        val moved = f.movedShown || (open != null && open.writing && f.seenCount != null && f.seenCount != open.count && f.text.isNotBlank())
+        val forId = f.forId?.takeIf { id -> kids.any { it.id == id } }
+        val voice = mine?.voice(forId)
+        // An end already written fills the field until the text is changed (« Modifier ma fin », F).
+        val text = if (open?.status == TaleStatus.Ending && !f.edited) voice?.end.orEmpty() else f.text
         TaleSheetUiState.Ready(
             open = open,
             mine = mine,
-            text = f.text,
+            text = text,
             starters = f.starters,
             chosen = f.chosen,
             children = kids,
-            forId = f.forId?.takeIf { id -> kids.any { it.id == id } },
+            forId = forId,
             sending = f.sending,
             moved = moved,
             childWait = f.childWait,
             emptyTouched = f.emptyTouched,
             failed = f.failed,
+            ballot = if (open?.status == TaleStatus.Voting) taleBallot(open, meId) else emptyList(),
+            picked = f.picked ?: voice?.vote,
+            pickTouched = f.pickTouched,
+            closed = f.closed,
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), TaleSheetUiState.Loading)
 
     fun setText(text: String) {
         if (text.length > Tale.MAX_TEXT) return
         val shown = (uiState.value as? TaleSheetUiState.Ready)?.open?.count
-        form.value = form.value.let { it.copy(text = text, seenCount = it.seenCount ?: shown, emptyTouched = false, failed = false) }
+        form.value = form.value.let { it.copy(text = text, seenCount = it.seenCount ?: shown, emptyTouched = false, failed = false, edited = true) }
+    }
+
+    /** An end touched in the vote (I); my own end, or the child's, is never chosen. */
+    fun pick(key: String) {
+        val state = uiState.value as? TaleSheetUiState.Ready ?: return
+        if (key == state.ownKey) return
+        form.value = form.value.copy(picked = key, pickTouched = false, failed = false)
+    }
+
+    /** The status seen when the volet opened: another one means the time passed under my fingers. */
+    private var seenStatus: TaleStatus? = null
+
+    private fun watchTime(open: Tale?) {
+        val status = open?.status ?: TaleStatus.Revealed
+        val first = seenStatus
+        if (first == null) {
+            seenStatus = status
+        } else if (first != TaleStatus.Open && status != first) {
+            form.value = form.value.copy(closed = true)
+        }
     }
 
     /** A beginning touched (C): copied into the field, where it can be changed. */
@@ -138,7 +194,7 @@ class TaleSheetViewModel(
 
     /** « J'écris pour »: a child without the app, or null for myself. */
     fun writeFor(id: String?) {
-        form.value = form.value.copy(forId = id, childWait = 0)
+        form.value = form.value.copy(forId = id, childWait = 0, edited = false, picked = null, pickTouched = false, failed = false)
     }
 
     fun send() {
@@ -146,15 +202,25 @@ class TaleSheetViewModel(
         val repository = tales ?: return
         if (state.sending) return
         if (!state.canSend) {
-            if (cleanTaleText(state.text).isEmpty()) form.value = form.value.copy(emptyTouched = true)
+            if (state.status == TaleStatus.Voting) {
+                form.value = form.value.copy(pickTouched = true)
+            } else if (cleanTaleText(state.text).isEmpty()) {
+                form.value = form.value.copy(emptyTouched = true)
+            }
             return
         }
         val text = cleanTaleText(state.text)
         val open = state.open
+        val picked = state.picked
         form.value = form.value.copy(sending = true, failed = false, movedShown = false, childWait = 0)
         viewModelScope.launch {
             val result = try {
-                if (open == null) repository.start(text) else repository.write(open.id, text, open.count, state.forId)
+                when {
+                    open == null -> repository.start(text)
+                    open.status == TaleStatus.Ending -> repository.writeEnd(open.id, text, state.forId)
+                    open.status == TaleStatus.Voting && picked != null -> repository.vote(open.id, picked, state.forId)
+                    else -> repository.write(open.id, text, open.count, state.forId)
+                }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -166,14 +232,19 @@ class TaleSheetViewModel(
                 is TaleResult.Moved -> form.value.copy(sending = false, movedShown = true, seenCount = result.count)
                 is TaleResult.Wait -> form.value.copy(sending = false, childWait = result.missing)
                 // A story began meanwhile: the volet turns into « Écrire la suite », the text kept.
-                is TaleResult.Refused -> if (result.reason == "open") form.value.copy(sending = false, movedShown = true) else form.value.copy(sending = false, failed = true)
+                is TaleResult.Refused -> when {
+                    result.reason == "open" -> form.value.copy(sending = false, movedShown = true)
+                    // The time passed (the vote opened, the story showed): said in the volet, nothing sent.
+                    result.reason == "closed" && open != null && !open.writing -> form.value.copy(sending = false, closed = true)
+                    else -> form.value.copy(sending = false, failed = true)
+                }
                 null -> form.value.copy(sending = false, failed = true)
             }
         }
     }
 
     /** Something would be lost on closing. */
-    val hasChanges: Boolean get() = form.value.text.isNotBlank()
+    val hasChanges: Boolean get() = form.value.text.isNotBlank() && (form.value.edited || (uiState.value as? TaleSheetUiState.Ready)?.status == TaleStatus.Open)
 
     companion object {
         const val STARTERS = 3

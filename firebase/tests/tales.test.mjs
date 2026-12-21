@@ -1,5 +1,5 @@
 // « L'histoire sans fin » (récits 158, 158 bis, 158 ter): a phone reads the story (number of
-// sentences, last one without its author) and its own « mine », never the hidden sentences, and
+// sentences, last one without its author) and its own « mine », never the hidden sentences, ends or votes, and
 // writes nothing: every action goes through the function « tale ». Fictional data only.
 import { after, before, beforeEach, describe, test } from 'node:test';
 import { assertFails, assertSucceeds } from '@firebase/rules-unit-testing';
@@ -20,6 +20,7 @@ beforeEach(async () => {
     await setDoc(doc(db, `tales/t1/mine/${OTHER_ADULT.memberId}`), { lastAt: 2 });
     await setDoc(doc(db, 'taleLines/t1'), { starterId: ADULT.memberId, lines: [{ text: 'Un matin.', authorId: ADULT.memberId }, { text: 'Le chat est revenu.', authorId: OTHER_ADULT.memberId }] });
     await setDoc(doc(db, 'tales/t0'), { status: 'revealed', count: 2, last: 'Fin.', lines: [] });
+    await setDoc(doc(db, 'taleEnds/t1'), { ends: { [ADULT.memberId]: { text: 'Et ils rentrèrent.', key: 'k1' } }, votes: { [OTHER_ADULT.memberId]: 'k1' } });
   });
 });
 
@@ -46,6 +47,17 @@ describe('the hidden sentences', () => {
       await assertFails(getDoc(doc(as(env, who), 'taleLines/t1')));
       await assertFails(getDocs(collection(as(env, who), 'taleLines')));
       await assertFails(setDoc(doc(as(env, who), 'taleLines/t1'), { lines: [] }));
+    }
+  });
+});
+
+describe('the ends and the votes (concours de fins)', () => {
+  test('nobody reads nor writes them, not even who wrote an end or the admin principal', async () => {
+    for (const who of [ADULT, OTHER_ADULT, ADMIN]) {
+      await assertFails(getDoc(doc(as(env, who), 'taleEnds/t1')));
+      await assertFails(getDocs(collection(as(env, who), 'taleEnds')));
+      await assertFails(setDoc(doc(as(env, who), 'taleEnds/t1'), { ends: {}, votes: {} }));
+      await assertFails(updateDoc(doc(as(env, who), 'tales/t1'), { status: 'voting', ends: [] }));
     }
   });
 });

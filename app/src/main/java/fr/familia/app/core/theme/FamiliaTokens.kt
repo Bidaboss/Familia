@@ -153,6 +153,9 @@ object Fam {
     val BookmarkEdge = Color(0xFFE2CDA9)
     val BookmarkInk = Color(0xFF6A4E2E)
 
+    /** The two rules around « Fin » on the sand of the chosen end (concours de fins, maquette L). */
+    val BookmarkRule = Color(0xFFC9A878)
+
     /** The sentence before the last one of a story being written: soft, still 5.8:1 on the cream. */
     val TaleSoft = Color(0xFF6E5E4E)
 
@@ -160,6 +163,16 @@ object Fam {
     val WaitPale = Color(0xFFEAF1F6)
     val WaitEdge = Color(0xFFC9DAE6)
     val WaitInk = Color(0xFF244B66)
+
+    /** « Ton vote est enregistré » (concours de fins, maquette J): pale green, [VotedInk] at 7.5:1. */
+    val VotedPale = Color(0xFFE6F2EA)
+    val VotedEdge = Color(0xFFBFDCC9)
+    val VotedInk = Color(0xFF245A38)
+
+    /** An end of the vote (maquette I): its edge, and my own end that I cannot choose, dashed. */
+    val BallotEdge = Color(0xFFE2D3BD)
+    val BallotMine = Color(0xFFF1ECE4)
+    val BallotSelected = Color(0xFFFBEDE6)
 
     /** The memories: capsule, Il y a un an, Notre année. */
     val BandGreen = Color(0xFF2F7A4E)
