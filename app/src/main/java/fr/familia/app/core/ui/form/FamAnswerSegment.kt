@@ -73,7 +73,14 @@ private val AnswerWordStyle: TextStyle
  * two for « 🙋 Je peux · Je ne peux pas » of a coup de main (maquette coup-de-main-FIGE-v1, rule 6).
  */
 internal fun answerPartRoom(width: Dp, parts: Int = 3): Dp =
-    (width - (TrackEdge + TrackInset) * 2) / parts.coerceAtLeast(1) - (PartMargin + PartPadding) * 2
+    (width - (TrackEdge + TrackInset) * 2) / parts.coerceAtLeast(1) - (PartMargin + PartPadding) * 2 -
+        if (parts < 3) TwoPartBreath * 2 else 0.dp
+
+/**
+ * On a track of two parts the long words (« Je ne peux pas ») touched the round ends of the dark pill at
+ * 130 % (passe design du 21/12, P2): each side keeps 6 more, or the parts are stacked.
+ */
+private val TwoPartBreath = 6.dp
 
 /**
  * Two or three equal parts ([words]) in a track of 56 (coins 28, edge 1.5 [Fam.AnswerEdge], [Fam.AnswerTrack], 3 inside),

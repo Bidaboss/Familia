@@ -241,7 +241,8 @@ private fun HelpWhen(poll: Poll) {
  */
 @Composable
 private fun HelpFound(count: Int, wanted: Int, faces: List<Pair<Member?, String>>, names: List<String>) {
-    val label = pluralStringResource(R.plurals.poll_help_found, count, count, wanted)
+    // The plural follows the number wanted: « 0 sur 1 trouvée », « 1 sur 2 trouvées » (passe design du 21/12, P3).
+    val label = pluralStringResource(R.plurals.poll_help_found, wanted, count, wanted)
     val who = names.takeIf { it.isNotEmpty() }?.joinToString(", ")
     val spoken = listOfNotNull(label, who).joinToString(" · ")
     Column(Modifier.clearAndSetSemantics { contentDescription = spoken }, verticalArrangement = Arrangement.spacedBy(8.dp)) {
