@@ -188,7 +188,6 @@ enum class FeedTag(val emoji: String, @StringRes val word: Int, val background: 
     Photos("📷", R.string.feed_tag_photos, Color(0xFFE7DDF3), Color(0xFF6B4FA0)),
     Trip("🧳", R.string.feed_tag_trip, Color(0xFFD5ECF0), Color(0xFF17606F)),
     Recipe("🍳", R.string.feed_tag_recipe, Color(0xFFF6E3C8), Color(0xFF8A4A12)),
-    Help("🤝", R.string.feed_tag_help, FamPastels[0], Color(0xFF2E5E86)),
     Question("💭", R.string.feed_tag_question, Fam.AccentPale, Fam.Ink),
     Wishes("🎁", R.string.feed_tag_wishes, FamPastels[4], Color(0xFF7A5A00)),
     Deal("🏷️", R.string.feed_tag_deal, Fam.SuccessPale, Fam.Success),
