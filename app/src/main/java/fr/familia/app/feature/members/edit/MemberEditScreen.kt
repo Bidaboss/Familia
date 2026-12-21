@@ -10,8 +10,6 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -22,7 +20,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
@@ -480,31 +477,25 @@ internal fun BirthDateField(date: LocalDate?, inFuture: Boolean, today: LocalDat
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun ColorChoices(selected: Int?, onPick: (Int) -> Unit) {
-    FlowRow(
-        horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-        modifier = Modifier.fillMaxWidth().selectableGroup(),
-    ) {
-        MemberColors.forEachIndexed { index, color ->
-            val isSelected = index == selected
-            val label = memberColorName(index)
-            Box(
-                modifier = Modifier
-                    .size(56.dp)
-                    .clip(CircleShape)
-                    .background(color)
-                    .then(
-                        if (isSelected) Modifier.border(3.dp, MaterialTheme.colorScheme.onSurface, CircleShape) else Modifier,
-                    )
-                    .selectable(selected = isSelected, role = Role.RadioButton) { onPick(index) }
-                    .semantics { contentDescription = label },
-                contentAlignment = Alignment.Center,
-            ) {
-                if (isSelected) Icon(Icons.Filled.Check, contentDescription = null, tint = OnMemberColor)
-            }
+    // As many as the width holds, spread so that the 13th never stays alone on its line (audit design 21/12).
+    fr.familia.app.core.ui.BalancedRows(MemberColors.size, 56.dp) { index ->
+        val isSelected = index == selected
+        val label = memberColorName(index)
+        Box(
+            modifier = Modifier
+                .size(56.dp)
+                .clip(CircleShape)
+                .background(MemberColors[index])
+                .then(
+                    if (isSelected) Modifier.border(3.dp, MaterialTheme.colorScheme.onSurface, CircleShape) else Modifier,
+                )
+                .selectable(selected = isSelected, role = Role.RadioButton) { onPick(index) }
+                .semantics { contentDescription = label },
+            contentAlignment = Alignment.Center,
+        ) {
+            if (isSelected) Icon(Icons.Filled.Check, contentDescription = null, tint = OnMemberColor)
         }
     }
 }

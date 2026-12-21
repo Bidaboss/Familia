@@ -152,7 +152,7 @@ class EventFeedCard(
             member = author,
             name = author?.firstName ?: event.authorName,
             subtitle = stringResource(R.string.feed_action_planned_event) + " · " + formatTime(at.atZone(FAMILY_ZONE).toLocalTime()),
-            emoji = "🗓️",
+            emoji = fr.familia.app.core.ui.Picto.Calendar.emoji,
             onOpen = { navigation.onOpenEvent(event.id) },
         ) {
             Text(event.title, style = GazettePostStyle.copy(fontWeight = FontWeight.Bold), maxLines = 2, overflow = TextOverflow.Ellipsis)

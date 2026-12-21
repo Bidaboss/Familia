@@ -72,6 +72,39 @@ class DesignLocksTest {
     }
 
     @Test
+    fun `no calendar emoji in the code, the app draws it`() {
+        // 🗓️ (and the old 📅) shows « July 17 » on many Android phones (audit design 21/12): the code names
+        // Picto.Calendar.emoji and draws it through PictoText, ModuleEmoji or FamiliaPicto.
+        val found = sources().filterNot { it.path() == "fr/familia/app/core/ui/FamiliaPicto.kt" }.flatMap { file ->
+            file.readLines().mapIndexedNotNull { i, line -> if (calendarInCode(line)) "${file.path()}:${i + 1}" else null }
+        }.toList()
+        assertTrue(
+            "${found.size} 🗓️ écrits dans le code (« July 17 » sur Android). Utilise Picto.Calendar.emoji, " +
+                "affiché par PictoText, ModuleEmoji ou FamiliaPicto : ${found.joinToString()}",
+            found.isEmpty(),
+        )
+        val res = listOf(File("src/main/res/values"), File("app/src/main/res/values")).first { it.exists() }
+        val name = Regex("""<string name="([^"]+)">""")
+        val texts = res.listFiles().orEmpty().filter { it.extension == "xml" }.flatMap { file ->
+            file.readLines().filter { line -> CALENDARS.any { it in line } }.mapNotNull { name.find(it)?.groupValues?.get(1) }
+        }
+        val unknown = texts.filterNot { it in CALENDAR_TEXTS }
+        assertTrue(
+            "Textes avec 🗓️ hors de la liste des textes dessinés par PictoText ou GlassButton : ${unknown.joinToString()}",
+            unknown.isEmpty(),
+        )
+    }
+
+    @Test
+    fun `the reader of calendars skips the comments`() {
+        assertTrue(calendarInCode("    Text(\"🗓️\", style = big)"))
+        assertTrue(!calendarInCode("    /** « 🗓️ Événement »: the pill. */"))
+        assertTrue(!calendarInCode("    * « 🗓️ Choisir le sam. 19 »"))
+        assertTrue(!calendarInCode("    val a = 1 // ☀️ and 🗓️"))
+        assertTrue(!calendarInCode("    MyDayLine(\"day\", Picto.Calendar.emoji, label)"))
+    }
+
+    @Test
     fun `the threshold of large text is isLargeText`() {
         val written = Regex("""fontScale\s*(>=|>|<=|<)\s*\d""")
         val found = sources().flatMap { file ->
@@ -105,6 +138,20 @@ class DesignLocksTest {
 
         fun smallSizes(line: String): List<Double> =
             size.findAll(line).flatMap { it.groupValues.drop(1) }.filter { it.isNotEmpty() }.map { it.toDouble() }.filter { it < 14 }.toList()
+
+        /** 🗓️ with or without its variation selector, and 📅. */
+        val CALENDARS = listOf("\uD83D\uDDD3", "\uD83D\uDCC5")
+
+        /** The texts that begin with 🗓️ and are drawn by PictoText or GlassButton, which draw the picto. */
+        val CALENDAR_TEXTS = setOf("post_event_chip", "post_event_chosen", "poll_choose_leader", "bring_see_event", "capsule_shortcut_pick")
+
+        /** A 🗓️ on a line of code, not in a comment. */
+        fun calendarInCode(line: String): Boolean {
+            val trimmed = line.trimStart()
+            if (trimmed.startsWith("*") || trimmed.startsWith("/*") || trimmed.startsWith("//")) return false
+            val code = line.substringBefore("// ")
+            return CALENDARS.any { it in code }
+        }
 
         /** 14 on 11/12, 0 since « Toast et petits textes » (AUDIT-9). */
         const val TOAST_CEILING = 0

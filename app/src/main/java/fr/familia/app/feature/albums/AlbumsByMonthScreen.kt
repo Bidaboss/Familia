@@ -355,7 +355,7 @@ internal fun kindTone(kind: AlbumKind): AlbumTone = when (kind) {
 /** « 🗓️ Événement », « 🧳 Voyage », « ✨ Moments », « 📁 Album »: the pill on a cover. */
 @Composable
 internal fun kindLabel(kind: AlbumKind): String = when (kind) {
-    AlbumKind.Event -> "🗓️ " + stringResource(R.string.albums_kind_event)
+    AlbumKind.Event -> "${fr.familia.app.core.ui.Picto.Calendar.emoji} " + stringResource(R.string.albums_kind_event)
     AlbumKind.Trip -> "🧳 " + stringResource(R.string.albums_kind_trip)
     AlbumKind.Moments -> "✨ " + stringResource(R.string.albums_kind_moments)
     AlbumKind.Custom -> "📁 " + stringResource(R.string.albums_kind_custom)
@@ -484,7 +484,7 @@ private fun Tile(
             ) {
                 if (cover != null) StorageImage(cover, null, Modifier.fillMaxSize()) else placeholder()
                 pill?.let {
-                    Text(
+                    fr.familia.app.core.ui.PictoText(
                         it,
                         style = MaterialTheme.typography.labelLarge,
                         fontWeight = FontWeight.ExtraBold,

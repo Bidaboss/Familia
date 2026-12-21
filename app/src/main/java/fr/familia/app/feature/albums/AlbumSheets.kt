@@ -202,7 +202,7 @@ private fun MoveRow(album: IndexedAlbum, title: String, selected: Boolean, onCli
         }
         Column(Modifier.weight(1f)) {
             Text(title, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
-            Text("${kindLabel(album.kind)} · $count", style = MaterialTheme.typography.bodyMedium, color = GlassColors.Soft)
+            fr.familia.app.core.ui.PictoText("${kindLabel(album.kind)} · $count", style = MaterialTheme.typography.bodyMedium, color = GlassColors.Soft)
         }
     }
 }

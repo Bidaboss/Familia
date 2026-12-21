@@ -318,7 +318,7 @@ private fun DayPill(date: LocalDate, today: LocalDate) {
                 // The round grows with the text, up to 48 dp, so ☀️ and 🗓️ are never cut (AUDIT-25, PLA-20).
                 modifier = Modifier.size(minOf(30.dp * LocalDensity.current.fontScale, 48.dp)).clip(CircleShape).background(Coral).clearAndSetSemantics { },
             ) {
-                Text(if (date == today) "☀️" else "🗓️", style = MaterialTheme.typography.bodyMedium)
+                fr.familia.app.core.ui.ModuleEmoji(if (date == today) "☀️" else fr.familia.app.core.ui.Picto.Calendar.emoji, MaterialTheme.typography.bodyMedium.fontSize)
             }
             // Always one line (retour du 30/11, grande police) : the date alone, then a smaller letter.
             var step by remember(label) { mutableIntStateOf(0) }

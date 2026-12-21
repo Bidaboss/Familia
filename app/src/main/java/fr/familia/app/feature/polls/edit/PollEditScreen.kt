@@ -462,9 +462,9 @@ private fun KindTile(kind: Poll.Kind, selected: Boolean, modifier: Modifier, onC
             .selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
             .padding(horizontal = 8.dp, vertical = 10.dp),
     ) {
-        Text(
+        fr.familia.app.core.ui.PictoText(
             when (kind) {
-                Poll.Kind.Date -> "🗓️ "
+                Poll.Kind.Date -> "${fr.familia.app.core.ui.Picto.Calendar.emoji} "
                 Poll.Kind.Choice -> "📋 "
                 Poll.Kind.Help -> "🤝 "
             } + kindLabel(kind),
@@ -606,8 +606,8 @@ private fun DateCard(
                     }
                     .padding(horizontal = 4.dp),
             ) {
-                Text(
-                    "🗓️ " + (day ?: stringResource(R.string.event_pick_date)),
+                fr.familia.app.core.ui.PictoText(
+                    "${fr.familia.app.core.ui.Picto.Calendar.emoji} " + (day ?: stringResource(R.string.event_pick_date)),
                     color = if (day != null) GlassColors.Brown else GlassColors.Soft,
                     fontWeight = FontWeight.ExtraBold,
                     fontSize = if (day != null) 18.sp else 16.sp,

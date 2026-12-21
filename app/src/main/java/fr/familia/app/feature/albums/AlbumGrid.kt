@@ -779,7 +779,7 @@ private fun AlbumHead(album: IndexedAlbum, onOpenRef: (() -> Unit)?) {
                 verticalArrangement = Arrangement.Center,
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                Text(
+                fr.familia.app.core.ui.PictoText(
                     "${kindLabel(album.kind)} · $count",
                     color = tone.ink,
                     style = MaterialTheme.typography.bodySmall,

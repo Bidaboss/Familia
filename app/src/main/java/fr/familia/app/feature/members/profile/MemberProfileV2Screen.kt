@@ -548,7 +548,7 @@ private fun MomentsPart(data: ProfileV2State, isMe: Boolean, onOpenEvent: (Strin
                     {
                         val time = event.time?.let { " · " + formatTime(it) }.orEmpty()
                         FicheRow(
-                            "🗓️",
+                            fr.familia.app.core.ui.Picto.Calendar.emoji,
                             event.title,
                             dayShortLabel(event.date, data.today) + time,
                             onClick = { onOpenEvent(event.id) },

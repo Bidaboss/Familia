@@ -12,6 +12,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import fr.familia.app.R
+import fr.familia.app.core.ui.GlassColors
 import fr.familia.app.feature.secrets.SecretSongInfo
 import fr.familia.app.feature.secrets.SecretSongRules
 import fr.familia.app.feature.secrets.SecretSongStore
@@ -70,6 +71,8 @@ internal fun SecretSongLine() {
             emoji = "🎵",
             title = stringResource(R.string.secrets_song_line),
             subtitle = subtitle,
+            // A refused file or a failed send is said in the red of errors, not in the grey of a subtitle (audit design 21/12).
+            subtitleColor = if (state == SongState.Refused || state == SongState.Failed) GlassColors.Danger else GlassColors.Soft,
             end = LineEnd.None,
             onClick = { if (state != SongState.Sending) picker.launch("audio/*") },
         )
