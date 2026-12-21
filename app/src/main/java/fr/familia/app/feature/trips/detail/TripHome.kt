@@ -2,6 +2,7 @@ package fr.familia.app.feature.trips.detail
 
 import fr.familia.app.core.theme.inRunningFont
 import fr.familia.app.core.ui.SideBySide
+import fr.familia.app.core.ui.isLargeText
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -13,12 +14,10 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -322,9 +321,9 @@ internal fun TripQuickButtons(tools: List<TripTool>, modifier: Modifier = Modifi
     if (tools.isEmpty()) return
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         tools.chunked(2).forEach { pills ->
-            // One under the other in large text (AUDIT-25, SideBySide).
-            SideBySide(Modifier.fillMaxWidth().height(IntrinsicSize.Min), spacing = 12.dp) { item ->
-                pills.forEach { tool -> QuickButton(tool, item.fillMaxHeight()) }
+            // One under the other in large text (AUDIT-25), the same height only on a line (AUDIT-34).
+            SideBySide(Modifier.fillMaxWidth(), spacing = 12.dp, sameHeight = true) { item ->
+                pills.forEach { tool -> QuickButton(tool, item) }
             }
         }
     }
@@ -334,10 +333,13 @@ private val QuickShape = RoundedCornerShape(28.dp)
 
 @Composable
 private fun QuickButton(tool: TripTool, modifier: Modifier) {
+    // Fills the height of its line only side by side: stacked, each button keeps its own height (AUDIT-34).
+    val stretch = if (isLargeText()) Modifier else Modifier.fillMaxHeight()
     Box(modifier) {
         Row(
             Modifier
-                .fillMaxSize()
+                .fillMaxWidth()
+                .then(stretch)
                 .heightIn(min = 56.dp)
                 .clip(QuickShape)
                 .background(Color.White)
