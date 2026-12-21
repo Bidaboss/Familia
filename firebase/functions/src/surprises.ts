@@ -550,7 +550,7 @@ const VALIDATE = 'Regarde les propositions et valide ta participation.';
 /** The text stays neutral: the lock screen of a shared phone shows no gift (audit 2.2, PRIVATE_CHANNELS). */
 export function surpriseReminderNotice(surpriseId: string, title: string, daysLeft: number, date = ''): Notice {
   if (daysLeft <= 0) {
-    const body = daysLeft === 0 ? `C'est aujourd'hui. ${CONFIRM}` : `C'était le ${shortDay(date)} : confirme « C'est offert ».`;
+    const body = daysLeft === 0 ? `C'est aujourd'hui. ${CONFIRM}` : `C'était le ${shortDay(date)} : confirme « C'est offert ».`;
     return { channel: 'gifts', title: `« ${title} »`, body, surpriseId, tag: `surprise-${surpriseId}` };
   }
   return { channel: 'gifts', title: `« ${title} » ${whenSaid(daysLeft, date)}`, body: VALIDATE, surpriseId, tag: `surprise-${surpriseId}` };

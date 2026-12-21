@@ -26,7 +26,7 @@ describe('logic', () => {
     assert.match(surpriseReminderNotice('s1', 'Noël de Camille', 0).body, /C'est aujourd'hui.*C'est offert/);
     // After the day, no more « jour J »: the date that passed.
     const late = surpriseReminderNotice('s1', 'Noël de Camille', -2, '2026-12-25');
-    assert.equal(late.body, 'C\'était le 25/12 : confirme « C\'est offert ».');
+    assert.equal(late.body, 'C\'était le 25/12 : confirme « C\'est offert ».');
     assert.doesNotMatch(late.title, /jour J/);
     // Several the same day: one notification that names them all.
     const two = surprisesReminderNotice([
@@ -394,7 +394,7 @@ describe('functions', () => {
     assert.match(by.get('token-ines')?.body ?? '', /Noël de Camille.*Noël de Hugo|Noël de Hugo.*Noël de Camille/);
     assert.equal(by.get('token-jade')?.surpriseId, 's1');
     assert.equal(by.get('token-camille')?.surpriseId, 's2');
-    assert.equal(by.get('token-camille')?.body, 'C\'était le 25/12 : confirme « C\'est offert ».');
+    assert.equal(by.get('token-camille')?.body, 'C\'était le 25/12 : confirme « C\'est offert ».');
   });
 
   test('one notification a day: a surprise reminder holds back the birthday one until the next day', async () => {
