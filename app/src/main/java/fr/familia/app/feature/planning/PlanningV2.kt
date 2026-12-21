@@ -192,6 +192,7 @@ fun PlanningV2(
                 } else {
                     WeekDays(weekStart(chosenDate), state.today, chosenDate, byDate, dots, custodyMarks, onChoose = { chosen = it.toEpochDay() })
                 }
+                PlanningLegend()
             }
         }
         if (custody != null) {
@@ -756,6 +757,36 @@ internal enum class PlanningKind(val tint: Tint) {
     // Blue since 20/12: the lilac was too close to the framboise of a birthday.
     Family(Tint(Fam.BandBluePale, Fam.BandBlue, Fam.PlanningDotFamily)),
 }
+
+/**
+ * « ● Anniversaire ● Fête, sortie ● Voyage ● Autre »: what the dots under the days mean (audit design
+ * 21/12), in one line that wraps. Each dot as drawn under a day, its word in ink.
+ */
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+@Composable
+private fun PlanningLegend() {
+    androidx.compose.foundation.layout.FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(14.dp, Alignment.CenterHorizontally),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+        modifier = Modifier.fillMaxWidth().padding(top = 10.dp),
+    ) {
+        PlanningKind.entries.forEach { kind ->
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Box(Modifier.size(10.dp).clip(CircleShape).background(kind.tint.dot).clearAndSetSemantics { })
+                Text(stringResource(kind.legend), color = GlassColors.Brown, fontSize = FamSize.Note, fontWeight = FontWeight.Bold)
+            }
+        }
+    }
+}
+
+/** The word of a kind in the legend of the dots. */
+private val PlanningKind.legend: Int
+    get() = when (this) {
+        PlanningKind.Birthday -> R.string.planning_legend_birthday
+        PlanningKind.Party -> R.string.planning_legend_party
+        PlanningKind.Trip -> R.string.planning_legend_trip
+        PlanningKind.Family -> R.string.planning_legend_other
+    }
 
 /** The pale tile, its ink, and the dot under the day. */
 internal data class Tint(val pale: Color, val ink: Color, val dot: Color)

@@ -19,6 +19,10 @@
     <string name="nav_members">Famille</string>
 
     <string name="planning_empty_title">Rien de prévu pour l’instant</string>
+    <string name="planning_legend_birthday">Anniversaire</string>
+    <string name="planning_legend_party">Fête, sortie</string>
+    <string name="planning_legend_trip">Voyage</string>
+    <string name="planning_legend_other">Autre</string>
     <string name="planning_empty_body">Les événements de la famille apparaîtront ici. Touche « Ajouter » pour créer le premier.</string>
     <string name="planning_add">Ajouter</string>
     <!-- Récit 75 : le « + Ajouter » du bas du Planning, et la carte des sondages. -->

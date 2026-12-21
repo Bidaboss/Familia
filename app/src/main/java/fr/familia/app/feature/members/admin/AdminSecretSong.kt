@@ -19,7 +19,7 @@ import fr.familia.app.feature.secrets.SecretSongStore
 import kotlinx.coroutines.launch
 
 /** Where the line « Musique » stands. */
-private sealed interface SongState {
+internal sealed interface SongState {
     data object Loading : SongState
     data class Shown(val info: SecretSongInfo?) : SongState
     data object Sending : SongState
@@ -54,6 +54,12 @@ internal fun SecretSongLine() {
                 .fold({ SongState.Sent(name.orEmpty()) }, { SongState.Failed })
         }
     }
+    SecretSongRow(state, onClick = { if (state != SongState.Sending) picker.launch("audio/*") })
+}
+
+/** The line « 🎵 Musique » as [state] has it, without Firebase (the captures draw it too). */
+@Composable
+internal fun SecretSongRow(state: SongState, onClick: () -> Unit) {
     val subtitle = when (val s = state) {
         SongState.Loading -> stringResource(R.string.secrets_song_loading)
         is SongState.Shown -> when {
@@ -74,7 +80,7 @@ internal fun SecretSongLine() {
             // A refused file or a failed send is said in the red of errors, not in the grey of a subtitle (audit design 21/12).
             subtitleColor = if (state == SongState.Refused || state == SongState.Failed) GlassColors.Danger else GlassColors.Soft,
             end = LineEnd.None,
-            onClick = { if (state != SongState.Sending) picker.launch("audio/*") },
+            onClick = onClick,
         )
     }
 }
