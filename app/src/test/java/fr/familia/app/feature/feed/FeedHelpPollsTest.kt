@@ -122,4 +122,20 @@ class FeedHelpPollsTest {
         assertEquals(HelpPollAction.SaidYes, helpPollAction(poll("h", closed = true), listOf(yes), "b", now, readOnly = false))
         assertEquals(HelpPollAction.None, helpPollAction(poll("h", closed = true), emptyList(), "b", now, readOnly = false))
     }
+
+    @Test
+    fun `the track of a coup de main: open to answer or change, inactive once complete, hidden otherwise`() {
+        val yes = PollVote("b", listOf(DateAnswer.Yes), votedBy = "b")
+        val no = PollVote("b", listOf(DateAnswer.No), votedBy = "b")
+        assertEquals(HelpTrack(null, enabled = true), helpTrack(poll("h"), emptyList(), "b", now, readOnly = false))
+        assertEquals(HelpTrack(DateAnswer.Yes, enabled = true), helpTrack(poll("h"), listOf(yes), "b", now, readOnly = false))
+        assertEquals(HelpTrack(DateAnswer.No, enabled = true), helpTrack(poll("h"), listOf(no), "b", now, readOnly = false))
+        val complete = poll("h", closed = true).copy(chosen = 0)
+        assertEquals(HelpTrack(DateAnswer.Yes, enabled = false), helpTrack(complete, listOf(yes), "b", now, readOnly = false))
+        assertEquals(HelpTrack(DateAnswer.No, enabled = false), helpTrack(complete, listOf(no), "b", now, readOnly = false))
+        // Complete without my answer: no track; the author never has one.
+        assertNull(helpTrack(complete, emptyList(), "b", now, readOnly = false))
+        assertNull(helpTrack(poll("h"), emptyList(), "a", now, readOnly = false))
+        assertNull(helpTrack(poll("h"), listOf(yes), "b", now, readOnly = true))
+    }
 }

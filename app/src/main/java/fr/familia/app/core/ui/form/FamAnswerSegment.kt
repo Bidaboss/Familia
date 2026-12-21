@@ -68,14 +68,18 @@ private val AnswerWordStyle: TextStyle
     @Composable @ReadOnlyComposable
     get() = TextStyle(fontSize = FamSize.Text, fontWeight = FontWeight.Black, textAlign = TextAlign.Center).inLabelFont()
 
-/** The room a word has in one of the three parts of a track [width] wide (rule 10). */
-internal fun answerPartRoom(width: Dp): Dp = (width - (TrackEdge + TrackInset) * 2) / 3 - (PartMargin + PartPadding) * 2
+/**
+ * The room a word has in one of the [parts] parts of a track [width] wide (rule 10): three for « Je viens »,
+ * two for « 🙋 Je peux · Je ne peux pas » of a coup de main (maquette coup-de-main-FIGE-v1, rule 6).
+ */
+internal fun answerPartRoom(width: Dp, parts: Int = 3): Dp =
+    (width - (TrackEdge + TrackInset) * 2) / parts.coerceAtLeast(1) - (PartMargin + PartPadding) * 2
 
 /**
- * Three equal parts in a track of 56 (coins 28, edge 1.5 [Fam.AnswerEdge], [Fam.AnswerTrack], 3 inside),
+ * Two or three equal parts ([words]) in a track of 56 (coins 28, edge 1.5 [Fam.AnswerEdge], [Fam.AnswerTrack], 3 inside),
  * a decorative line between two parts (hidden beside the chosen one), the chosen part filled
  * [Fam.AnswerChosen] with white text. When one of the [words] does not fit on one line in its part
- * (font of the phone, real width), the three parts are stacked as buttons of 56, 8 apart (rule 13):
+ * (font of the phone, real width), the parts are stacked as buttons of 56, 8 apart (rule 13):
  * the same words and the same width make the same choice for every track of a screen.
  *
  * A touch chooses; a touch on the part already chosen does nothing (rule 14). [enabled] false: the track
@@ -96,7 +100,7 @@ fun FamAnswerSegment(
     val haptic = LocalHapticFeedback.current
     val wordStyle = AnswerWordStyle
     BoxWithConstraints(modifier.fillMaxWidth().alpha(if (enabled) 1f else 0.45f)) {
-        val room = with(density) { answerPartRoom(maxWidth).toPx() }
+        val room = with(density) { answerPartRoom(maxWidth, words.size).toPx() }
         val stacked = remember(words, room, density.fontScale, wordStyle) {
             words.any { measurer.measure(it, wordStyle, softWrap = false, maxLines = 1).size.width > room }
         }

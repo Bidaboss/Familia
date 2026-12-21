@@ -1575,7 +1575,6 @@
     <string name="feed_wishes_less">Voir moins</string>
     <string name="feed_tag_trip">Voyage</string>
     <string name="feed_tag_recipe">Recette</string>
-    <string name="feed_tag_help">Coup de main</string>
     <string name="feed_tag_question">Question</string>
     <string name="feed_tag_wishes">Envies</string>
     <string name="feed_tag_deal">Bon plan</string>
@@ -4482,10 +4481,13 @@
     </plurals>
     <string name="feed_poll_until">jusqu’au %1$s</string>
     <string name="feed_help_poll_from">À partir de %1$s</string>
-    <string name="feed_help_poll_said_yes">✓ Tu as dit oui</string>
     <string name="feed_help_poll_change">Tu peux changer d’avis tant que ce n’est pas complet.</string>
     <string name="feed_help_poll_complete">✓ Complet</string>
     <string name="feed_help_poll_complete_event">✓ Complet · événement créé</string>
+    <string name="feed_help_poll_answer">Ta réponse : %1$s</string>
+    <string name="feed_help_poll_can_spoken">Je peux</string>
+    <string name="feed_help_poll_see_answers">Voir les réponses</string>
+    <string name="feed_help_poll_me">Moi</string>
     <!-- Tuile envies (04/12) : « + 4 autres envies », sous les deux premières. -->
     <plurals name="feed_wishes_more">
         <item quantity="one">+ %1$d autre envie</item>
