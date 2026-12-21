@@ -1,5 +1,7 @@
 package fr.familia.app.core.welcome
 
+import fr.familia.app.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -58,7 +60,7 @@ fun WelcomeHost(
             Modifier
                 .fillMaxSize()
                 .background(MaterialTheme.colorScheme.background)
-                .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { done() },
+                .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClickLabel = stringResource(R.string.welcome_animation_skip)) { done() },
         )
         WelcomeChoice.Skip -> LaunchedEffect(Unit) { done() }
         is WelcomeChoice.Play -> {

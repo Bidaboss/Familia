@@ -559,7 +559,7 @@ private fun ViewAsDialog(members: List<Member>, onPick: (Member) -> Unit, onDism
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clickable(onClick = { onPick(member) })
+                            .clickable(role = Role.Button, onClick = { onPick(member) })
                             .heightIn(min = 56.dp)
                             .padding(vertical = 8.dp),
                         verticalAlignment = Alignment.CenterVertically,

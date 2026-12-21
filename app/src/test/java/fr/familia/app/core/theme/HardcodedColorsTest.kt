@@ -7,7 +7,7 @@ import java.io.File
 /**
  * Colors are written once, in core/theme ([Fam]). This counts the `Color(0x` still written by hand
  * elsewhere: the count may only go down. Each module that moves to the tokens lowers [CEILING]
- * (main du 04/12 : 661 ; 649 avec GlassColors sur Fam ; 591 avec Cadeaux ; 574 avec Famille ; 568 avec Albums ; 549 avec Planning et Sondages ; 484 avec Accueil et gazette ; 330 avec Voyages ; 323 avec Publier v1 ; 315 avec la feuille Tout Familia).
+ * (main du 04/12 : 661 ; 649 avec GlassColors sur Fam ; 591 avec Cadeaux ; 574 avec Famille ; 568 avec Albums ; 549 avec Planning et Sondages ; 484 avec Accueil et gazette ; 330 avec Voyages ; 323 avec Publier v1 ; 315 avec la feuille Tout Familia ; 312 au 22/12).
  *
  * core/theme is counted too, apart (audit design du 11/12) : only [Fam] (FamiliaTokens.kt) may hold
  * colors freely ; the other palettes of core/theme (Clay, gazette « ticket », Publier…) have their
@@ -50,7 +50,7 @@ class HardcodedColorsTest {
 
     private companion object {
         /** Lower it in the same PR as the module that moves to the tokens; never raise it. */
-        const val CEILING = 315
+        const val CEILING = 312
 
         /** core/theme outside FamiliaTokens.kt (11/12 : 155 after FamTiles and the dark gazette left ; 154 with the grey text of Publier on Fam ; 105 with FamGazette and PublishColors melted into Fam). Never raise it. */
         const val THEME_CEILING = 105

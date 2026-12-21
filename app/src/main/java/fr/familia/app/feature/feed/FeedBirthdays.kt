@@ -118,7 +118,7 @@ class BirthdayFeedCard(val birthday: Birthday, private val wishes: Boolean) : Fe
             modifier = Modifier.fillMaxWidth(),
         ) {
             Column {
-            Box(Modifier.clickable(onClick = open)) {
+            Box(Modifier.clickable(onClickLabel = stringResource(R.string.genealogy_open_profile), onClick = open)) {
                 Confetti(Modifier.matchParentSize())
                 Column(
                     Modifier.padding(16.dp),

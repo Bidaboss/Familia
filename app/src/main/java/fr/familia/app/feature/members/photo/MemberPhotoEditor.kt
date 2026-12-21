@@ -1,5 +1,6 @@
 package fr.familia.app.feature.members.photo
 
+import androidx.compose.ui.semantics.Role
 import android.content.ActivityNotFoundException
 import fr.familia.app.core.ui.elidedStringResource
 import android.content.Context
@@ -180,7 +181,7 @@ private fun SheetRow(icon: ImageVector, label: String, onClick: () -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(onClick = onClick)
+            .clickable(role = Role.Button, onClick = onClick)
             .heightIn(min = 56.dp)
             .padding(horizontal = 24.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,

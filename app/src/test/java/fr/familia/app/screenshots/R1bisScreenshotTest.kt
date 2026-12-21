@@ -15,12 +15,13 @@ import fr.familia.app.core.theme.TitleFont
 import fr.familia.app.feature.all.AllFamiliaSheet
 import fr.familia.app.core.navigation.ALL_ROUND_RISE
 import fr.familia.app.core.navigation.AllFamiliaRound
+import fr.familia.app.core.navigation.FamiliaTabBar
+import fr.familia.app.core.navigation.TopLevelDestination
 import fr.familia.app.core.theme.LocalPhotoTheme
 import fr.familia.app.core.theme.PhotoBackdrop
 import fr.familia.app.core.theme.PhotoScroll
 import fr.familia.app.core.theme.themeBackground
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -29,7 +30,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.text.style.TextAlign
 import fr.familia.app.feature.all.AllModule
 import fr.familia.app.feature.all.ModuleSpec
 import fr.familia.app.feature.events.TestFamily
@@ -97,7 +97,7 @@ class R1bisScreenshotTest {
 
     /**
      * Tout Familia as a sheet over the gazette (feuille v2, 19/12): the sheet stops at the bar, the
-     * round shows its ✕ above. The bar here is a stand-in with the 4 tabs of the app.
+     * round shows its ✕ above. The bar is the one of the app (ACC-119).
      */
     private fun all(open: Boolean = true, search: String? = null): @Composable () -> Unit = {
         val photo = LocalPhotoTheme.current
@@ -113,13 +113,7 @@ class R1bisScreenshotTest {
             Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth()) {
                 Column {
                     Spacer(Modifier.height(ALL_ROUND_RISE))
-                    Surface(color = MaterialTheme.colorScheme.surfaceContainer, modifier = Modifier.fillMaxWidth().height(BAR)) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            listOf("Accueil", "Cadeaux", "", "Voyages", "Famille").forEach { tab ->
-                                Text(tab, textAlign = TextAlign.Center, softWrap = false, maxLines = 1, modifier = Modifier.weight(1f))
-                            }
-                        }
-                    }
+                    FamiliaTabBar(TopLevelDestination.TABS, TestFamily.adult, selected = { it == TopLevelDestination.Home }, onTab = {})
                 }
                 AllFamiliaRound(news = if (open) 0 else 5, onClick = {}, open = open, modifier = Modifier.align(Alignment.TopCenter))
             }
