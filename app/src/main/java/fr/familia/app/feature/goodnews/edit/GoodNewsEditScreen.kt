@@ -1,5 +1,6 @@
 package fr.familia.app.feature.goodnews.edit
 
+import fr.familia.app.core.ui.UnsavedWork
 import fr.familia.app.core.ui.FamConfirmDialog
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.activity.compose.BackHandler
@@ -108,6 +109,8 @@ fun GoodNewsEditScreen(
     val editing = state as? GoodNewsEditUiState.Editing
     val hasContent = editing != null && (editing.form.text.isNotBlank() || editing.form.photos.isNotEmpty())
     var confirmLeave by rememberSaveable { mutableStateOf(false) }
+    // REG-101: the silent update waits while something is typed here.
+    UnsavedWork.Track(hasContent)
     BackHandler(enabled = hasContent && editing?.isSaving == false) { confirmLeave = true }
     Scaffold(
         topBar = {

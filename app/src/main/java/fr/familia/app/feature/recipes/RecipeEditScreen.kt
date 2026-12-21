@@ -1,5 +1,6 @@
 package fr.familia.app.feature.recipes
 
+import fr.familia.app.core.ui.UnsavedWork
 import fr.familia.app.core.ui.FamConfirmDialog
 import fr.familia.app.core.ui.FormSubmitButton
 import androidx.activity.compose.BackHandler
@@ -121,6 +122,8 @@ fun RecipeEditScreen(
     var confirmLeave by rememberSaveable { mutableStateOf(false) }
     val editing = state as? RecipeEditUiState.Editing
     val hasChanges = editing?.hasChanges == true
+    // REG-101: the silent update waits while something is typed here.
+    UnsavedWork.Track(hasChanges)
     BackHandler(enabled = hasChanges) { confirmLeave = true }
     if (confirmLeave) {
         FamConfirmDialog(

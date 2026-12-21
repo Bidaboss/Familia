@@ -1,5 +1,6 @@
 package fr.familia.app.feature.trips.edit
 
+import fr.familia.app.core.ui.UnsavedWork
 import fr.familia.app.core.ui.isLargeText
 import fr.familia.app.core.ui.FamConfirmDialog
 import androidx.activity.compose.BackHandler
@@ -133,6 +134,8 @@ fun TripEditScreen(
     var confirmLeave by rememberSaveable { mutableStateOf(false) }
     val editing = state as? TripEditUiState.Editing
     val hasChanges = editing?.hasChanges == true
+    // REG-101: the silent update waits while something is typed here.
+    UnsavedWork.Track(hasChanges)
     BackHandler(enabled = hasChanges) { confirmLeave = true }
     if (confirmLeave) {
         FamConfirmDialog(

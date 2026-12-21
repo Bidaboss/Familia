@@ -1,5 +1,6 @@
 package fr.familia.app.feature.members.profile
 
+import fr.familia.app.core.ui.UnsavedWork
 import androidx.compose.material3.LocalTextStyle
 import fr.familia.app.core.ui.FamConfirmDialog
 import fr.familia.app.core.ui.elidedStringResource
@@ -88,6 +89,8 @@ fun MemberProfileScreen(
         else -> v2.onCancelEdit
     }
     BackHandler(enabled = editing != null, onBack = back)
+    // REG-101: the silent update waits while something is typed here.
+    UnsavedWork.Track(editing?.changed == true)
     Box(Modifier.fillMaxSize().then(if (photo == null) Modifier.themeBackground() else Modifier)) {
         if (photo != null) PhotoBackdrop(photo, scroll)
         Scaffold(
