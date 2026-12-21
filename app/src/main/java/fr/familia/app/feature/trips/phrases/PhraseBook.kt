@@ -18,6 +18,8 @@ enum class PhraseLanguage(val frenchName: String, val locale: Locale) {
     English("anglais", Locale("en", "GB")),
     Dutch("néerlandais", Locale("nl", "NL")),
     Norwegian("norvégien", Locale("nb", "NO")),
+    Greek("grec", Locale("el", "GR")),
+    Croatian("croate", Locale("hr", "HR")),
 }
 
 object PhraseBook {
@@ -30,6 +32,8 @@ object PhraseBook {
         "GB", "IE", "US", "AU", "NZ", "MT" -> PhraseLanguage.English
         "NL" -> PhraseLanguage.Dutch
         "NO", "SJ" -> PhraseLanguage.Norwegian
+        "GR", "CY" -> PhraseLanguage.Greek
+        "HR" -> PhraseLanguage.Croatian
         else -> null
     }
 
@@ -45,6 +49,8 @@ object PhraseBook {
         PhraseLanguage.English -> ENGLISH
         PhraseLanguage.Dutch -> DUTCH
         PhraseLanguage.Norwegian -> NORWEGIAN
+        PhraseLanguage.Greek -> GREEK
+        PhraseLanguage.Croatian -> CROATIAN
     }
 
     const val COUNT = 10
@@ -138,5 +144,32 @@ object PhraseBook {
         Phrase("Je ne comprends pas", "Jeg forstår ikke", "yaï for-stor i-ke"),
         Phrase("À l'aide !", "Hjelp!", "yèlp"),
         Phrase("Une table pour deux", "Et bord til to", "èt bour til tou"),
+    )
+
+    // The Greek script is kept: the voice of the phone reads it; « ; » is the Greek question mark.
+    private val GREEK = listOf(
+        Phrase("Bonjour", "Καλημέρα", "ka-li-mé-ra"),
+        Phrase("Merci", "Ευχαριστώ", "ef-ha-ris-to"),
+        Phrase("S'il vous plaît", "Παρακαλώ", "pa-ra-ka-lo"),
+        Phrase("Excusez-moi", "Συγγνώμη", "si-gno-mi"),
+        Phrase("Combien ça coûte ?", "Πόσο κοστίζει;", "po-so kos-ti-zi"),
+        Phrase("L'addition, s'il vous plaît", "Τον λογαριασμό, παρακαλώ", "ton lo-ga-ria-zmo, pa-ra-ka-lo"),
+        Phrase("Où est… ?", "Πού είναι…;", "pou i-né"),
+        Phrase("Je ne comprends pas", "Δεν καταλαβαίνω", "dhen ka-ta-la-vé-no"),
+        Phrase("À l'aide !", "Βοήθεια!", "vo-i-thi-a"),
+        Phrase("Une table pour deux", "Ένα τραπέζι για δύο", "é-na tra-pé-zi ya dhi-o"),
+    )
+
+    private val CROATIAN = listOf(
+        Phrase("Bonjour", "Dobar dan", "do-bar dann"),
+        Phrase("Merci", "Hvala", "hva-la"),
+        Phrase("S'il vous plaît", "Molim", "mo-lim"),
+        Phrase("Excusez-moi", "Oprostite", "o-pros-ti-té"),
+        Phrase("Combien ça coûte ?", "Koliko košta?", "ko-li-ko koch-ta"),
+        Phrase("L'addition, s'il vous plaît", "Račun, molim", "ra-tchoun, mo-lim"),
+        Phrase("Où est… ?", "Gdje je…?", "gdié yé"),
+        Phrase("Je ne comprends pas", "Ne razumijem", "né ra-zou-mi-yèm"),
+        Phrase("À l'aide !", "Upomoć!", "ou-po-motch"),
+        Phrase("Une table pour deux", "Stol za dvoje", "stol za dvo-yé"),
     )
 }
