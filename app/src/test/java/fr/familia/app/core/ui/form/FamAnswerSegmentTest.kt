@@ -39,6 +39,12 @@ class FamAnswerSegmentTest {
         assertEquals(89f, answerPartRoom(300.dp).value, 0.01f)
     }
 
+    @Test
+    fun `a part of a two-part track keeps half of it, less a breath on each side (coup de main)`() {
+        // (300 - 2 × (1.5 + 3)) / 2 - 2 × (2 + 2) - 2 × 6 = 145.5 - 8 - 12 = 125.5.
+        assertEquals(125.5f, answerPartRoom(300.dp, parts = 2).value, 0.01f)
+    }
+
     private fun show(scale: Float, width: Int, chosen: MutableList<RsvpStatus>, status: RsvpStatus? = null) {
         compose.setContent {
             FamiliaTheme {

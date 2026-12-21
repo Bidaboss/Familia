@@ -104,11 +104,7 @@ class GrimacesScreenshotTest {
         )
     }
 
-    @Test
-    fun searching() = capture("grimaces_recherche") {
-        val s = state(GrimaceOutfit(), scanned = null)
-        GrimaceEditorScreen(s, s.grimaceEditor!!, actions)
-    }
+    // The editor while it searches: GrimacesSearchingScreenshotTest, with a clock that moves only when told to.
 
     @Test
     fun everyone() = capture("grimaces_tout_le_monde") {
