@@ -483,6 +483,19 @@ service firebase.storage {
       allow delete: if isFamMember() && authorIn(resource.name.split('/')) == famMemberId();
     }
 
+    // La chanson cachée de l'Accueil (surprises cachées): secrets/song, the song of the family of
+    // today, played after a finger held 5 s on the Accueil. Only its members fetch it, by its exact
+    // path (no listing): never a stranger, nor (for now) a member of another family, where nothing
+    // plays. Only the admin principal sends it, in place of the old one: a sound (audio/*) of at most
+    // 15 Mo. Never kept in the public repository: the admin picks it on the phone.
+    match /secrets/song {
+      allow get: if isMember();
+      allow create, update: if isMember() && isOwner()
+        && request.resource.contentType.matches('audio/.*')
+        && request.resource.size > 0
+        && request.resource.size <= 15 * 1024 * 1024;
+    }
+
     // Mise à jour sans Drive (CADRAGE-1, 19/12): releases/familia-{versionCode}.apk, sent by the
     // « APK de publication » workflow with the service account (which these rules never limit),
     // named in config/app.apkStoragePath. Anyone signed in with a verified address downloads it by

@@ -57,6 +57,7 @@ import com.airbnb.lottie.compose.LottieCompositionSpec
 import com.airbnb.lottie.compose.rememberLottieComposition
 import fr.familia.app.feature.secrets.rainKind
 import fr.familia.app.feature.secrets.rememberShakeOn
+import fr.familia.app.feature.secrets.secretSongHold
 import fr.familia.app.feature.custody.CustodyChooserHost
 import fr.familia.app.feature.custody.custodySource
 import fr.familia.app.feature.custody.rememberCustody
@@ -258,7 +259,9 @@ fun HomeRoute(
             ShakeOutcome.Nothing -> Unit
         }
     }
-    Box(if (photo != null) Modifier.nestedScroll(photo.scroll.connection) else Modifier) {
+    // La chanson cachée: a finger held 5 s anywhere on the Accueil plays the admin's song.
+    val songHold = Modifier.secretSongHold(enabled = LocalViewAs.current.viewed == null)
+    Box(songHold.then(if (photo != null) Modifier.nestedScroll(photo.scroll.connection) else Modifier)) {
     CompositionLocalProvider(LocalSecretStage provides stage) {
     // My surprises, for « À répondre » on the photo: the one of the day waits for « C'est offert ».
     // « Je ne participe pas » is final: a surprise I left never asks me to confirm it (only the ones of

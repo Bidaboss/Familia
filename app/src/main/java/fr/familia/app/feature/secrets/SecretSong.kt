@@ -1,0 +1,217 @@
+package fr.familia.app.feature.secrets
+
+import android.content.Context
+import android.media.AudioAttributes
+import android.media.MediaPlayer
+import android.net.Uri
+import android.provider.OpenableColumns
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.Stable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.pointer.AwaitPointerEventScope
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.core.content.edit
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
+import com.google.firebase.storage.FirebaseStorage
+import com.google.firebase.storage.StorageException
+import com.google.firebase.storage.StorageMetadata
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.tasks.await
+import kotlinx.coroutines.withContext
+import java.io.File
+
+/** The song chosen by the admin, as the admin page shows it. */
+data class SecretSongInfo(val name: String?, val sizeBytes: Long)
+
+/**
+ * The song of the long press (secrets/song in Cloud Storage, read by the family of today). Each phone keeps
+ * a copy in its own files and fetches it again only when the admin changed it (its MD5).
+ */
+class SecretSongStore(context: Context) {
+    private val appContext = context.applicationContext
+    private val prefs = appContext.getSharedPreferences("familia", Context.MODE_PRIVATE)
+    private val kept = File(appContext.filesDir, "secret_song")
+    private val reference get() = FirebaseStorage.getInstance().reference.child(SecretSongRules.STORAGE_PATH)
+
+    /** The copy on this phone, or null while there is none. */
+    fun keptFile(): File? = kept.takeIf { it.isFile && it.length() > 0 }
+
+    /** Fetches the song again if the admin changed it; true when a copy is on the phone afterwards. */
+    suspend fun refresh(): Boolean = lock.withLock {
+        withContext(Dispatchers.IO) {
+            runCatching {
+                val remote = reference.metadata.await()
+                if (SecretSongRules.needsDownload(prefs.getString(HASH_KEY, null), keptFile() != null, remote.md5Hash)) {
+                    val part = File(appContext.filesDir, "secret_song.part")
+                    reference.getFile(part).await()
+                    if (!part.renameTo(kept)) part.delete()
+                    prefs.edit { putString(HASH_KEY, remote.md5Hash) }
+                }
+            }.onFailure { error ->
+                // The admin has not chosen a song (or removed it): nothing plays.
+                if ((error as? StorageException)?.errorCode == StorageException.ERROR_OBJECT_NOT_FOUND) {
+                    kept.delete()
+                    prefs.edit { remove(HASH_KEY) }
+                }
+            }
+            keptFile() != null
+        }
+    }
+
+    /** The song in place, for the admin page; null when there is none (or it cannot be read now). */
+    suspend fun current(): SecretSongInfo? = runCatching {
+        val meta = reference.metadata.await()
+        SecretSongInfo(meta.getCustomMetadata(NAME_KEY), meta.sizeBytes)
+    }.getOrNull()
+
+    /** Sends the file picked by the admin in place of the song; the next refresh of each phone takes it. */
+    suspend fun send(uri: Uri, mimeType: String, name: String?) {
+        val metadata = StorageMetadata.Builder().setContentType(mimeType)
+            .apply { if (name != null) setCustomMetadata(NAME_KEY, name.take(100)) }
+            .build()
+        reference.putFile(uri, metadata).await()
+    }
+
+    companion object {
+        private const val HASH_KEY = "secretSongMd5"
+        private const val NAME_KEY = "name"
+        private val lock = Mutex()
+
+        /** The phone checks once per launch of the app: a new song arrives at the next launch. */
+        @Volatile
+        private var checked = false
+
+        internal fun firstCheck(): Boolean = !checked.also { checked = true }
+
+        /** The name and size of a file picked in the system picker. */
+        fun describe(context: Context, uri: Uri): Pair<String?, Long?> =
+            runCatching {
+                context.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME, OpenableColumns.SIZE), null, null, null)?.use { c ->
+                    if (!c.moveToFirst()) return@use null to null
+                    val name = c.getColumnIndex(OpenableColumns.DISPLAY_NAME).takeIf { it >= 0 }?.let { c.getString(it) }
+                    val size = c.getColumnIndex(OpenableColumns.SIZE).takeIf { it >= 0 && !c.isNull(it) }?.let { c.getLong(it) }
+                    name to size
+                }
+            }.getOrNull() ?: (null to null)
+    }
+}
+
+/** Plays the kept song once, to its end, and keeps the screen on while it plays. */
+@Stable
+private class SecretSongPlayer {
+    var playing by mutableStateOf(false)
+        private set
+    private var player: MediaPlayer? = null
+
+    fun play(file: File) {
+        stop()
+        player = runCatching {
+            MediaPlayer().apply {
+                setAudioAttributes(
+                    AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build(),
+                )
+                setDataSource(file.absolutePath)
+                setOnCompletionListener { stop() }
+                prepare()
+                start()
+            }
+        }.getOrNull()
+        playing = player != null
+    }
+
+    fun stop() {
+        player?.let { runCatching { it.stop() }; it.release() }
+        player = null
+        playing = false
+    }
+}
+
+/**
+ * The hidden song of the Accueil: a finger held 5 s, still, anywhere on it starts the song the admin
+ * chose; the screen stays on while it plays, and the next touch anywhere stops it (that touch does
+ * nothing else). The events are only watched, never taken: a touch, a scroll or a long press of the
+ * Accueil works as before, and a long press that opened a menu cancels the hold. Off in « Voir
+ * comme » ([enabled] false). Leaving the Accueil or the app stops the song.
+ */
+@Composable
+fun Modifier.secretSongHold(enabled: Boolean): Modifier {
+    val context = LocalContext.current
+    val store = remember(context) { SecretSongStore(context) }
+    val player = remember { SecretSongPlayer() }
+    val scope = rememberCoroutineScope()
+    val windowInfo = LocalWindowInfo.current
+    val view = LocalView.current
+    LaunchedEffect(store, enabled) {
+        if (enabled && SecretSongStore.firstCheck()) store.refresh()
+    }
+    val playing = player.playing
+    DisposableEffect(playing, view) {
+        if (playing) view.keepScreenOn = true
+        onDispose { if (playing) view.keepScreenOn = false }
+    }
+    DisposableEffect(player) { onDispose { player.stop() } }
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) { player.stop() }
+    val start by rememberUpdatedState {
+        val file = store.keptFile()
+        if (file != null) {
+            player.play(file)
+        } else {
+            scope.launch { if (store.refresh()) store.keptFile()?.let(player::play) }
+        }
+    }
+    if (!enabled && !playing) return this
+    return this.pointerInput(player, enabled) {
+        awaitEachGesture {
+            val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+            if (player.playing) {
+                // « Un clic ailleurs et la musique s'arrête »: this touch only stops the song.
+                player.stop()
+                down.consume()
+                consumeUntilUp()
+                return@awaitEachGesture
+            }
+            if (!enabled) return@awaitEachGesture
+            val slop = viewConfiguration.touchSlop
+            val released = withTimeoutOrNull(SecretSongRules.HOLD_MS) {
+                while (true) {
+                    val event = awaitPointerEvent(PointerEventPass.Final)
+                    val finger = event.changes.firstOrNull { it.id == down.id }
+                    val moved = finger?.let { (it.position - down.position).getDistance() } ?: Float.MAX_VALUE
+                    val pressed = event.changes.count { it.pressed }
+                    if (finger == null || !finger.pressed || !SecretSongRules.stillHeld(pressed, moved, slop, windowInfo.isWindowFocused)) break
+                }
+                true
+            }
+            if (released == null && windowInfo.isWindowFocused) {
+                start()
+                // The finger lifts on whatever lies under it: that lift opens nothing.
+                consumeUntilUp()
+            }
+        }
+    }
+}
+
+private suspend fun AwaitPointerEventScope.consumeUntilUp() {
+    do {
+        val event = awaitPointerEvent(PointerEventPass.Initial)
+        event.changes.forEach { it.consume() }
+    } while (event.changes.any { it.pressed })
+}

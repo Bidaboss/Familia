@@ -1,0 +1,32 @@
+package fr.familia.app.feature.secrets
+
+/**
+ * La chanson cachée de l'Accueil: a finger held still for 5 s anywhere on the Accueil starts the song
+ * the admin chose; the next touch stops it. Pure rules, tested in SecretSongRulesTest.
+ */
+object SecretSongRules {
+    /** How long the finger stays down, still, before the song starts. */
+    const val HOLD_MS = 5_000L
+
+    /** The biggest song the admin may send (a song of a few minutes is 3 to 8 Mo). */
+    const val MAX_BYTES = 15L * 1024 * 1024
+
+    /** Where the song lives in Cloud Storage: the family of today only (storage.rules, secrets/song). */
+    const val STORAGE_PATH = "secrets/song"
+
+    /**
+     * Whether a finger down for a while still counts as held: one finger only, never moved further
+     * than [slopPx] (a scroll, a pull on the gazette), and the window still in front (a menu or a
+     * dialog that opened on a long press takes it: the gesture belonged to it).
+     */
+    fun stillHeld(pointers: Int, movedPx: Float, slopPx: Float, windowFocused: Boolean): Boolean =
+        pointers == 1 && movedPx <= slopPx && windowFocused
+
+    /** Whether a file picked by the admin may be sent: a sound, not empty, not over [MAX_BYTES]. */
+    fun acceptable(mimeType: String?, sizeBytes: Long?): Boolean =
+        mimeType != null && mimeType.startsWith("audio/") && sizeBytes != null && sizeBytes in 1..MAX_BYTES
+
+    /** Whether the song kept on this phone must be fetched again: none yet, or the admin changed it. */
+    fun needsDownload(keptHash: String?, keptFileExists: Boolean, remoteHash: String?): Boolean =
+        remoteHash != null && (!keptFileExists || keptHash != remoteHash)
+}
