@@ -14,7 +14,7 @@
     {
       "id": "tracer-ma-journee",
       "title": "Ta journée de voyage sur la carte",
-      "body": "En voyage, trace ta journée avec le GPS : le soir, ton parcours s'affiche sur la carte, et toi seul décides de le partager.",
+      "body": "En voyage, trace ta journée avec le GPS : le soir, ton parcours s'affiche sur la carte, et toi seul décides de le partager.",
       "open": "trips"
     }
   ]

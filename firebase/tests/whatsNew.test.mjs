@@ -26,6 +26,15 @@ test('a file holds 1 to 3 cards, each with an id, a title and a sentence', () =>
   assert.deepEqual(checkFile('a.json', { cards: [card('ok', { childBody: 'Pour toi.', feature: 'recipes', open: 'recipes', adultsOnly: false })] }), []);
 });
 
+test('a non-breaking space before « ? ! ; : » and inside « », never an ordinary or thin one', () => {
+  const NBSP = '\u00A0';
+  assert.deepEqual(checkFile('a.json', { cards: [card('ok', { title: `Quoi de neuf${NBSP}?`, body: `Ouvre «${NBSP}Recettes${NBSP}»${NBSP}: c'est prêt${NBSP}!` })] }), []);
+  for (const bad of ['Quoi de neuf ?', 'Enfin !', 'Un ; deux.', 'Ouvre : ici.', 'Le menu « Recettes».', 'Le menu «Recettes ».', `Fin\u202F!`]) {
+    assert.equal(checkFile('a.json', { cards: [card('bad', { body: bad })] }).length, 1, bad);
+  }
+  assert.equal(checkFile('a.json', { cards: [card('bad', { childTitle: 'À toi !' })] }).length, 1);
+});
+
 test('two cards with the same id are refused, even in two files', () => {
   const dir = mkdtempSync(join(tmpdir(), 'whats-new-'));
   writeFileSync(join(dir, '2026-11-28.json'), JSON.stringify({ cards: [card('recettes')] }));
@@ -75,7 +84,9 @@ test('the corrections are the titles of the merged pull requests, without number
     'Merge remote-tracking branch \'origin/main\' into a-branch',
     '',
   ]);
-  assert.deepEqual(titles, ['Tout Familia : « Le fil » ouvre bien l\'Accueil sur le fil', 'Supprimer « À qui le tour ? »', 'Thèmes revus : 7 thèmes']);
+  const n = (text) => text.replace(/ ([?!;:»])/g, '\u00A0$1').replace(/« /g, '«\u00A0');
+  assert.deepEqual(titles, [n('Tout Familia : « Le fil » ouvre bien l\'Accueil sur le fil'), n('Supprimer « À qui le tour ? »'), n('Thèmes revus : 7 thèmes')]);
+  assert.equal(titles[2], 'Thèmes revus\u00A0: 7 thèmes');
 });
 
 test('a card of corrections per version, six lines at most, none when nothing was merged', () => {
@@ -110,7 +121,7 @@ test('a title about gifts or surprises never reaches the card', () => {
     'Mes envies : réserver une idée (#500)',
     'Coup de main : jamais « Dire merci » à soi-même (#423)',
   ]);
-  assert.deepEqual(titles, ['Coup de main : jamais « Dire merci » à soi-même']);
+  assert.deepEqual(titles, ['Coup de main\u00A0: jamais «\u00A0Dire merci\u00A0» à soi-même']);
 });
 
 test('a new major version starts a clean history: the corrections of the old one leave', () => {

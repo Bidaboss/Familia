@@ -539,7 +539,8 @@ export async function revealTale(db: Firestore, send: Sender, taleId: string, no
     const shown = lines.map((l) => shownAs(l.text, l.authorId, l.byId));
     const chosen = chosenId === null ? null : ends.get(chosenId)!;
     const others = [...ends].filter(([id]) => id !== chosenId).map(([id, e]) => shownAs(e.text, id, e.byId));
-    const authorCount = new Set([...lines.map((l) => l.authorId), ...(chosenId === null ? [] : [chosenId])]).size;
+    // Everyone shown on the tile counts: the sentences, the chosen end and the others (FIN, 21/12).
+    const authorCount = new Set([...lines.map((l) => l.authorId), ...ends.keys()]).size;
     tx.update(ref, {
       status: 'revealed', revealedAt: Timestamp.fromDate(now), updatedAt: Timestamp.fromDate(now),
       lines: shown, starterId, starterName: name(starterId), authorCount,

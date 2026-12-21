@@ -300,7 +300,7 @@ describe('the days of a story (every 30 minutes)', () => {
     assert.ok(['Et le chat dort encore.', 'Et tout le monde rit.'].includes(tale?.end.text));
     assert.equal(tale?.otherEnds.length, 1);
     assert.equal(sent.at(-1)?.[1].title, 'L\'histoire sans fin est prête');
-    assert.equal(sent.at(-1)?.[1].body, '2 phrases, 3 auteurs, et la fin choisie par la famille.');
+    assert.equal(sent.at(-1)?.[1].body, '2 phrases, 4 auteurs, et la fin choisie par la famille.');
     const perPhone = (t: string) => sent.filter(([token]) => token === t).length;
     assert.equal(perPhone('phone-ines'), 5);
     assert.equal(perPhone('phone-camille'), 4);
@@ -460,7 +460,9 @@ describe('the vote', () => {
     assert.ok(!JSON.stringify(tale).match(/vote/i));
     assert.equal((await db.doc(`${TALE_ENDS}/${taleId}`).get()).exists, false);
     assert.equal(sent.length, 4);
-    assert.equal(sent[0][1].body, '2 phrases, 3 auteurs, et la fin choisie par la famille.');
+    // The authors of the ends not chosen count too: camille and jules wrote, noe and lou ended.
+    assert.equal(tale?.authorCount, 4);
+    assert.equal(sent[0][1].body, '2 phrases, 4 auteurs, et la fin choisie par la famille.');
     assert.deepEqual(await vote(taleId, 'noe', lou), { ok: false, reason: 'closed' });
   });
 
