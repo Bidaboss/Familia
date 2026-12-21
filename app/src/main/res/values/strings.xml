@@ -1296,7 +1296,6 @@
     <string name="notebook_propose_idea">L’idée</string>
     <string name="notebook_propose_body">L’idée rejoint la liste de %1$s, sans qu’il ou elle la voie. Elle quitte ton carnet.</string>
     <string name="notebook_propose_where">Sur quelle liste ?</string>
-    <string name="notebook_propose_take_it">Je le prends moi-même</string>
     <string name="notebook_propose_note_kept">Ta note privée n’est pas recopiée.</string>
     <string name="notebook_propose_confirm">Proposer</string>
     <string name="error_notebook_person_missing">Choisis une personne, ou écris son prénom.</string>

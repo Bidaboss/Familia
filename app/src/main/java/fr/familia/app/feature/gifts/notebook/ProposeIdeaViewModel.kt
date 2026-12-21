@@ -5,9 +5,7 @@ import androidx.lifecycle.viewModelScope
 import fr.familia.app.core.data.GiftRepository
 import fr.familia.app.core.data.MemberRepository
 import fr.familia.app.core.data.NotebookRepository
-import fr.familia.app.core.model.ClaimType
 import fr.familia.app.core.model.Family
-import fr.familia.app.core.model.GiftClaim
 import fr.familia.app.core.model.GiftItem
 import fr.familia.app.core.model.GiftList
 import fr.familia.app.core.model.GiftListKind
@@ -33,10 +31,9 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 
-/** What the member is choosing: the list, and whether they take the gift themselves. */
+/** What the member is choosing: the list. */
 private data class ProposeChoice(
     val listId: String? = null,
-    val takeIt: Boolean = false,
     val isSaving: Boolean = false,
     val saveFailed: Boolean = false,
     val doneListId: String? = null,
@@ -52,7 +49,6 @@ sealed interface ProposeIdeaUiState {
         /** The lists of the person where the idea stays hidden from them, « Mes envies » first. */
         val lists: List<GiftList>,
         val selectedListId: String?,
-        val takeIt: Boolean,
         val isSaving: Boolean = false,
         val saveFailed: Boolean = false,
         /** « Idées de la famille » nobody started yet (récit 9 ter): the idea creates it. */
@@ -66,7 +62,8 @@ sealed interface ProposeIdeaUiState {
 /**
  * « Proposer à la famille » (PRD, récit 9 bis): a private idea for a member becomes an item of one of
  * their lists, hidden from them, so that the family can take it or share it. The idea leaves the
- * notebook; if the member takes the gift, it comes back as a reservation.
+ * notebook. No « Je le prends moi-même » here (audit fonctionnel 21/12, F1): the rules refuse any
+ * reservation written by the app (claims create: if false), so the member takes it from the list.
  */
 class ProposeIdeaViewModel(
     private val notebook: NotebookRepository?,
@@ -124,7 +121,6 @@ class ProposeIdeaViewModel(
                     entry = ctx.entry,
                     lists = listOf(target),
                     selectedListId = target.id,
-                    takeIt = pick.takeIt,
                     isSaving = pick.isSaving,
                     saveFailed = pick.saveFailed,
                     newList = target.takeIf { ideas == null },
@@ -135,10 +131,6 @@ class ProposeIdeaViewModel(
 
     fun selectList(listId: String) {
         choice.value = choice.value.copy(listId = listId, saveFailed = false)
-    }
-
-    fun setTakeIt(takeIt: Boolean) {
-        choice.value = choice.value.copy(takeIt = takeIt, saveFailed = false)
     }
 
     fun propose() {
@@ -159,15 +151,14 @@ class ProposeIdeaViewModel(
                 imageUrl = entry.imageUrl, whereToFind = entry.whereToFind,
                 authorId = me.id, authorName = me.firstName, visibleToBeneficiary = false,
             )
-            // The item and the reservation are queued at once, in this order, so that they reach the
-            // server even offline: waiting for one before the next would hold the other back.
+            // The list and the item are queued at once, in this order, so that they reach the server
+            // even offline: waiting for one before the next would hold the other back.
             val writes = buildList {
                 val newList = state.newList?.takeIf { it.id == listId }
                 if (newList != null && listId !in created) add(write { giftRepo.saveList(newList, isNew = true); created += listId })
                 if (listId !in written) {
                     add(write { giftRepo.saveItem(listId, item, isNew = true); written += listId })
                 }
-                if (state.takeIt) add(write { giftRepo.claim(listId, GiftClaim(itemId, ClaimType.Solo, me.id, me.firstName)) })
             }
             val ok = try {
                 // Still pending after the delay: queued offline, Firestore sends it later.

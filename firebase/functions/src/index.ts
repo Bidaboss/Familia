@@ -601,8 +601,8 @@ export const birthdayGiftReminders = onSchedule({ schedule: '0 10 * * *', timeZo
   } catch (e) {
     console.error('surpriseReset', e);
   }
-  // Cadeaux et Surprise: D-14, D-7, D-3, the day before, then every day from the day itself. Who got
-  // one gets no birthday reminder today (one a day at most).
+  // Cadeaux et Surprise: D-14, D-7, D-3, the day before, then the day, D+2 and D+7 (AUDIT-1), grouped
+  // in one notification. Who got one gets their birthday reminder the next day (one a day at most).
   let told = new Set<string>();
   try { told = await sendSurpriseReminders(getFirestore(), send, now); } catch (e) { console.error('surprise reminders', e); }
   // 30 days after « C'est offert », the surprise goes (décision du 25/11).

@@ -5,6 +5,7 @@
 // The beneficiary of a list never gets any notification about their gifts (récit 10).
 
 import type { DocumentSnapshot, Firestore } from 'firebase-admin/firestore';
+import { FieldValue } from 'firebase-admin/firestore';
 import { addDays, formatDay, Notice, parisDay, Profile } from './logic';
 import { notify, Sender } from './store';
 import { wasMarkedReceived, wasRevealed } from './wishesReveal';
@@ -56,14 +57,19 @@ export function birthdayRecipients(members: GiftMember[], birthdayId: string): s
   return members.filter((m) => m.profile === 'adult' && m.id !== birthdayId).map((m) => m.id);
 }
 
+/** « dans 3 semaines » at D-21, « dans 2 semaines » at D-14, « dans 20 jours » for a reminder held a day. */
+function birthdayIn(days: number): string {
+  if (days === 21) return 'dans 3 semaines';
+  if (days === 14) return 'dans 2 semaines';
+  return days === 1 ? 'demain' : `dans ${days} jours`;
+}
+
 export function birthdayNotice(
-  member: GiftMember, birthday: string, second: boolean, wishesListId: string | null,
+  member: GiftMember, birthday: string, second: boolean, wishesListId: string | null, daysLeft: number = second ? 14 : 21,
 ): Notice {
   return {
     channel: 'gifts',
-    title: second
-      ? `Anniversaire de ${member.firstName} dans 2 semaines`
-      : `Anniversaire de ${member.firstName} dans 3 semaines`,
+    title: `Anniversaire de ${member.firstName} ${birthdayIn(daysLeft)}`,
     // With the single list (récit 9 ter), no surprise list any more: the ideas of the family.
     body: second
       ? `Rien n'est encore réservé pour le ${formatDay(birthday)}. Regarde ses envies, ou ajoute une idée pour ${member.firstName}.`
@@ -150,21 +156,74 @@ export async function revealGiftLists(db: Firestore, send: Sender, now: Date): P
   return due.length;
 }
 
-/** PRD, récit 10: at D-21 every adult but the birthday member is reminded; at D-14 again if nothing is reserved. */
+/**
+ * Birthday reminders held back for a day because a surprise reminder went first (one notification a
+ * day, audit fonctionnel 21/12 F4): giftReminderDelays/{memberId}_{birthday}_{21|14}, server only.
+ */
+export const REMINDER_DELAYS = 'giftReminderDelays';
+
+/**
+ * PRD, récit 10: at D-21 every adult but the birthday member is reminded; at D-14 again if nothing is
+ * reserved and no surprise is in preparation for them (F2). Whoever got a surprise reminder today
+ * ([alreadyTold]) gets theirs the next day, or the day after, until the birthday.
+ */
 export async function sendBirthdayGiftReminders(db: Firestore, send: Sender, now: Date, alreadyTold: Set<string> = new Set()): Promise<number> {
   const today = parisDay(now);
   const members = await loadGiftMembers(db);
+  const told = new Set(alreadyTold);
   let sent = 0;
+  const reminders: { member: GiftMember; birthday: string; second: boolean; ids: string[]; delay?: DocumentSnapshot }[] = [];
+  // The ones held back earlier first: they are the oldest.
+  for (const delay of (await db.collection(REMINDER_DELAYS).get()).docs) {
+    const member = members.find((m) => m.id === delay.get('memberId'));
+    const birthday = String(delay.get('birthday') ?? '');
+    if (!member || birthday <= today) {
+      await delay.ref.delete();
+      continue;
+    }
+    const ids = (delay.get('recipientIds') as string[] | undefined) ?? [];
+    reminders.push({ member, birthday, second: delay.get('second') === true, ids, delay });
+  }
   for (const [days, second] of [[21, false], [14, true]] as const) {
     for (const member of birthdaysIn(members, today, days)) {
-      if (second && (await hasReservation(db, member.id))) continue;
+      reminders.push({ member, birthday: addDays(today, days), second, ids: birthdayRecipients(members, member.id) });
+    }
+  }
+  for (const { member, birthday, second, ids, delay } of reminders) {
+    if (second && (await nothingToRemind(db, member.id))) {
+      await delay?.ref.delete();
+      continue;
+    }
+    // A recipient who left, or is no longer an adult, is dropped.
+    const adults = new Set(birthdayRecipients(members, member.id));
+    const recipients = ids.filter((id) => adults.has(id) && !told.has(id));
+    const later = ids.filter((id) => adults.has(id) && told.has(id));
+    if (recipients.length > 0) {
       const wishes = await db.doc(`giftLists/wishes-${member.id}`).get();
-      const notice = birthdayNotice(member, addDays(today, days), second, wishes.exists ? wishes.id : null);
-      const recipients = birthdayRecipients(members, member.id).filter((id) => !alreadyTold.has(id));
-      if (recipients.length > 0) sent += await notify(db, send, recipients, notice);
+      const notice = birthdayNotice(member, birthday, second, wishes.exists ? wishes.id : null, daysBetween(today, birthday));
+      sent += await notify(db, send, recipients, notice);
+      for (const id of recipients) told.add(id);
+    }
+    const ref = db.collection(REMINDER_DELAYS).doc(`${member.id}_${birthday}_${second ? 14 : 21}`);
+    if (later.length === 0) {
+      if (delay) await ref.delete();
+    } else if (delay) {
+      await ref.update({ recipientIds: later });
+    } else {
+      await ref.set({ memberId: member.id, birthday, second, recipientIds: FieldValue.arrayUnion(...later) }, { merge: true });
     }
   }
   return sent;
+}
+
+function daysBetween(from: string, to: string): number {
+  return Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / 86_400_000);
+}
+
+/** The D-14 reminder has nothing to say: a gift is reserved, or a surprise is in preparation (F2). */
+async function nothingToRemind(db: Firestore, memberId: string): Promise<boolean> {
+  const open = await db.collection('openSurprises').where('beneficiaryId', '==', memberId).limit(1).get();
+  return !open.empty || hasReservation(db, memberId);
 }
 
 /** True when any item of the current lists of [memberId] is reserved. */

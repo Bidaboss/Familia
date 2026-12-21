@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -22,7 +21,6 @@ import androidx.compose.material.icons.automirrored.outlined.List
 import androidx.compose.material.icons.outlined.CardGiftcard
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material3.Button
-import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -79,7 +77,6 @@ import java.time.LocalDate
 data class ProposeIdeaActions(
     val onBack: () -> Unit = {},
     val onSelectList: (String) -> Unit = {},
-    val onTakeIt: (Boolean) -> Unit = {},
     val onPropose: () -> Unit = {},
 )
 
@@ -139,16 +136,6 @@ private fun ChoosingContent(state: ProposeIdeaUiState.Choosing, actions: Propose
                     ListChoice(list, name, selected = list.id == state.selectedListId, today) { actions.onSelectList(list.id) }
                 }
             }
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = 56.dp)
-                    .toggleable(value = state.takeIt, role = Role.Checkbox, onValueChange = actions.onTakeIt),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Checkbox(checked = state.takeIt, onCheckedChange = null)
-                Text(stringResource(R.string.notebook_propose_take_it), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(start = 12.dp))
-            }
             FormHint(stringResource(R.string.notebook_propose_note_kept))
         }
         if (state.saveFailed) {
@@ -201,7 +188,7 @@ internal fun previewProposeIdea(withLists: Boolean = true): ProposeIdeaUiState.C
             GiftList("s1", GiftListKind.Surprise, "Noël d'Inès", GiftOccasion.Christmas, LocalDate.of(2026, 12, 25), "b", listOf("a", "c"), "c", "Jules"),
         )
     }
-    return ProposeIdeaUiState.Choosing(entry, lists, selectedListId = lists.lastOrNull()?.id, takeIt = false)
+    return ProposeIdeaUiState.Choosing(entry, lists, selectedListId = lists.lastOrNull()?.id)
 }
 
 @FamiliaPreviews

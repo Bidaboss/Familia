@@ -1,7 +1,6 @@
 package fr.familia.app.feature.gifts.notebook
 
 import fr.familia.app.core.data.GiftRepository
-import fr.familia.app.core.model.ClaimType
 import fr.familia.app.core.model.GiftClaim
 import fr.familia.app.core.model.GiftItem
 import fr.familia.app.core.model.GiftList
@@ -43,7 +42,7 @@ class ProposeIdeaTest {
         GiftList(id, kind, title, GiftOccasion.Christmas, LocalDate.of(2026, 12, 25), beneficiary, listOf("adult1", "adult2"), "adult1", "Adult1", revealed)
 
     /** Several lists, and the writes made, in order. */
-    private class Gifts(lists: List<GiftList>, private val failItem: Boolean = false, var failClaim: Boolean = false) :
+    private class Gifts(lists: List<GiftList>, var failItem: Boolean = false) :
         GiftRepository by FakeGifts(null) {
         val lists = MutableStateFlow(lists)
         val writes = mutableListOf<String>()
@@ -64,7 +63,6 @@ class ProposeIdeaTest {
         private var nextId = 0
         override fun newItemId(listId: String): String = "item-${nextId++}"
         override suspend fun claim(listId: String, claim: GiftClaim) {
-            if (failClaim) error("refused")
             writes += "claim"
             claims += claim
         }
@@ -82,10 +80,11 @@ class ProposeIdeaTest {
         val state = vm.settled() as ProposeIdeaUiState.Choosing
         assertEquals(listOf("ideas-adult2"), state.lists.map { it.id })
         assertEquals("ideas-adult2", state.selectedListId)
-        vm.setTakeIt(true)
         vm.propose()
         assertEquals(ProposeIdeaUiState.Done("ideas-adult2"), vm.uiState.first { it is ProposeIdeaUiState.Done })
-        assertEquals(listOf("list", "item", "claim"), gifts.writes)
+        // F1 (audit 21/12): no reservation any more, the rules refuse it (claims create: if false).
+        assertEquals(listOf("list", "item"), gifts.writes)
+        assertTrue(gifts.claims.isEmpty())
         assertEquals(GiftListKind.Ideas, gifts.created.single().kind)
         assertEquals("adult2", gifts.created.single().beneficiaryId)
         val (listId, item) = gifts.items.single()
@@ -93,8 +92,6 @@ class ProposeIdeaTest {
         assertEquals("Une écharpe", item.title)
         assertFalse(item.visibleToBeneficiary)
         assertNull("the private note stays private", item.note)
-        assertEquals(ClaimType.Solo, gifts.claims.single().type)
-        assertEquals("adult1", gifts.claims.single().holderId)
         assertTrue(notebook.entries.value.isEmpty())
     }
 
@@ -120,19 +117,18 @@ class ProposeIdeaTest {
     }
 
     @Test
-    fun `a new attempt after a refused reservation writes no second item`() = runTest {
-        val gifts = Gifts(listOf(ideasOfAdult2), failClaim = true)
+    fun `a new attempt after a refused item writes it under the same id`() = runTest {
+        val gifts = Gifts(listOf(ideasOfAdult2), failItem = true)
         val notebook = FakeNotebook(listOf(idea()))
         val vm = ProposeIdeaViewModel(notebook, gifts, FakeMembers(), "adult1", "e1")
         vm.settled()
-        vm.setTakeIt(true)
         vm.propose()
         vm.uiState.first { it is ProposeIdeaUiState.Choosing && it.saveFailed }
-        gifts.failClaim = false
+        gifts.failItem = false
         vm.propose()
         vm.uiState.first { it is ProposeIdeaUiState.Done }
-        assertEquals(listOf("item", "claim"), gifts.writes)
-        assertEquals("item-0", gifts.claims.single().itemId)
+        assertEquals(listOf("item"), gifts.writes)
+        assertEquals("item-0", gifts.items.single().second.id)
         assertTrue(notebook.entries.value.isEmpty())
     }
 
