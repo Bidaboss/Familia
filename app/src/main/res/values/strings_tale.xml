@@ -62,8 +62,8 @@
     <string name="tale_ready_help_ends">Elle est prête ! %1$s, %2$s, %3$s. Touche une phrase pour voir qui l’a écrite.</string>
     <string name="tale_end_tag">Fin</string>
     <string name="tale_end_chosen">La fin choisie par la famille</string>
-    <string name="tale_end_a11y">Fin de l’histoire, choisie par la famille, touche pour voir qui l’a écrite</string>
-    <string name="tale_end_open_a11y">Fin de l’histoire, choisie par la famille, écrite par %1$s</string>
+    <string name="tale_chosen_a11y">Fin de l’histoire, choisie par la famille, touche pour voir qui l’a écrite</string>
+    <string name="tale_chosen_open_a11y">Fin de l’histoire, choisie par la famille, écrite par %1$s</string>
     <string name="tale_other_ends">Les autres fins (%1$d)</string>
     <string name="tale_other_end_a11y">Autre fin %1$d, touche pour voir qui l’a écrite</string>
     <string name="tale_other_end_open_a11y">Autre fin %1$d, écrite par %2$s</string>

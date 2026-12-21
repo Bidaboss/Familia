@@ -694,7 +694,7 @@ private fun TaleChosenEnd(end: TaleLine, tale: Tale, members: List<Member>, toda
     val shape = RoundedCornerShape(16.dp)
     val author = members.firstOrNull { it.id == end.authorId }
     val who = taleAuthorLabel(end, tale, author, today, markStarter = false)
-    val spoken = if (open) stringResource(R.string.tale_end_open_a11y, who) else stringResource(R.string.tale_end_a11y)
+    val spoken = if (open) stringResource(R.string.tale_chosen_open_a11y, who) else stringResource(R.string.tale_chosen_a11y)
     Column(
         Modifier
             .padding(top = 10.dp, bottom = 4.dp)
