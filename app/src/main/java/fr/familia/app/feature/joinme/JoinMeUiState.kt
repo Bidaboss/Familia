@@ -52,6 +52,9 @@ sealed interface JoinMeUiState {
     ) : JoinMeUiState {
         val place: Place? get() = (lookup as? PlaceLookup.Found)?.place
 
+        /** Something typed or someone ticked: leaving asks first (PLA-103, AUDIT-35). */
+        val hasChanges: Boolean get() = query.isNotBlank() || name.isNotBlank() || note.isNotBlank() || recipientIds.isNotEmpty()
+
         /** The send button stays off until a place is found and someone is ticked. */
         val canSend: Boolean get() = place != null && recipientIds.isNotEmpty() && errors.isEmpty() && !sending
     }

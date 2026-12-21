@@ -38,12 +38,22 @@ class SaisiesScreenshotTest {
     }
 
     private val question: @Composable () -> Unit = {
+        Question("Abandonner ta saisie\u00a0?", "Ce que tu as écrit sera perdu.", "Abandonner")
+    }
+
+    /** A poll with an answer touched and not sent (PLA-102): the longest words of the question. */
+    private val pollQuestion: @Composable () -> Unit = {
+        Question("Quitter sans envoyer\u00a0?", "Une réponse n’est pas encore envoyée.", "Quitter sans envoyer")
+    }
+
+    @Composable
+    private fun Question(title: String, body: String, discard: String) {
         ConfirmWindow(
-            title = "Abandonner ta saisie\u00a0?",
-            confirm = "Abandonner",
+            title = title,
+            confirm = discard,
             onConfirm = {},
             onDismiss = {},
-            body = "Ce que tu as écrit sera perdu.",
+            body = body,
             dismiss = "Continuer",
             danger = true,
             confirmEnabled = true,
@@ -75,24 +85,35 @@ class SaisiesScreenshotTest {
     fun feedbackSent200() = capture("idee_souci_envoye_police_200", sent)
 
     @Test
-    fun leaveQuestion() = window("abandonner_saisie_clair")
+    fun leaveQuestion() = window("abandonner_saisie_clair", question)
 
     @Test
     @Config(fontScale = 1.3f)
-    fun leaveQuestion130() = window("abandonner_saisie_police_130")
+    fun leaveQuestion130() = window("abandonner_saisie_police_130", question)
 
     @Test
     @Config(fontScale = 2f)
-    fun leaveQuestion200() = window("abandonner_saisie_police_200")
+    fun leaveQuestion200() = window("abandonner_saisie_police_200", question)
+
+    @Test
+    fun unsentQuestion() = window("sondage_non_envoye_clair", pollQuestion)
+
+    @Test
+    @Config(fontScale = 1.3f)
+    fun unsentQuestion130() = window("sondage_non_envoye_police_130", pollQuestion)
+
+    @Test
+    @Config(fontScale = 2f)
+    fun unsentQuestion200() = window("sondage_non_envoye_police_200", pollQuestion)
 
     /**
      * A window is its own screen: captured with the whole screen (see TaleConfirmScreenshotTest). It
      * takes its text size from the phone, not from a LocalDensity given around it.
      */
-    private fun window(name: String) {
+    private fun window(name: String, content: @Composable () -> Unit) {
         val activity = Robolectric.buildActivity(ComponentActivity::class.java).setup().get()
         activity.setContent {
-            FamiliaTheme(darkTheme = false) { question() }
+            FamiliaTheme(darkTheme = false) { content() }
         }
         shadowOf(Looper.getMainLooper()).idle()
         captureScreenRoboImage("build/outputs/roborazzi/$name.png")

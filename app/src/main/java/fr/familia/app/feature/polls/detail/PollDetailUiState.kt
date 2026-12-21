@@ -25,6 +25,8 @@ data class AnswerCard(
      * shown over my answers, which stay open. Null otherwise.
      */
     val outBy: String? = null,
+    /** Touched here and not sent yet: leaving the page asks first (PLA-102, AUDIT-35). */
+    val isUnsent: Boolean = false,
 )
 
 /** One option and who chose it, most yes first in the results. */
