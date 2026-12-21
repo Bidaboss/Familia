@@ -56,7 +56,7 @@ import java.time.LocalDate
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(sdk = [34], qualifiers = "w360dp-h6000dp-xxhdpi")
+@Config(sdk = [34], qualifiers = "w360dp-h3000dp-xxhdpi")
 class TaleContestScreenshotTest {
 
     private val camille = Member("a", "Camille", null, null, "h1", MemberProfile.Adult, false, emptyList(), null)
@@ -98,10 +98,9 @@ class TaleContestScreenshotTest {
         Text(text, color = Fam.InkSoft, fontSize = FamSize.Note, fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = 16.dp, top = 12.dp, bottom = 4.dp))
     }
 
-    /** A, A bis, B (the bell), D and F (the ends; F with the child's end too), H and J (the vote). */
-    private fun tiles(name: String, scale: Float) = capture(name, scale) {
+    /** A, A bis, B (the bell), D (the ends). */
+    private fun tilesWriting(name: String, scale: Float) = capture(name, scale) {
         val asCamille = FeedContext(camille, family, today, false)
-        val asInes = FeedContext(ines, family, today, false)
         Column(Modifier.fillMaxWidth().background(Fam.Cream).padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Caption("A · 27 phrases")
             TaleOpenFeedCard(story(27), null, null).Content(asCamille)
@@ -111,6 +110,14 @@ class TaleContestScreenshotTest {
             TaleOpenFeedCard(story(12, warned = true), null, null).Content(asCamille)
             Caption("D · La fin")
             TaleOpenFeedCard(story(30, TaleStatus.Ending, endsCount = 4), null, null).Content(asCamille)
+        }
+    }
+
+    /** F (my end and the child's), H and J (the vote). */
+    private fun tilesEnding(name: String, scale: Float) = capture(name, scale) {
+        val asCamille = FeedContext(camille, family, today, false)
+        val asInes = FeedContext(ines, family, today, false)
+        Column(Modifier.fillMaxWidth().background(Fam.Cream).padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Caption("F · Ta fin, et celle de Jules")
             TaleOpenFeedCard(
                 story(30, TaleStatus.Ending, endsCount = 5),
@@ -125,42 +132,56 @@ class TaleContestScreenshotTest {
     }
 
     @Test
-    fun tiles100() = tiles("tale_concours_tuiles_100", 1f)
+    fun tiles100() = tilesWriting("tale_concours_tuiles_100", 1f)
 
     @Test
-    fun tiles200() = tiles("tale_concours_tuiles_200", 2f)
+    fun tiles200() = tilesWriting("tale_concours_tuiles_200", 2f)
 
     @Test
-    @Config(qualifiers = "w320dp-h6000dp-xxhdpi")
-    fun tiles320() = tiles("tale_concours_tuiles_320dp", 1f)
+    @Config(qualifiers = "w320dp-h3000dp-xxhdpi")
+    fun tiles320() = tilesWriting("tale_concours_tuiles_320dp", 1f)
+
+    @Test
+    fun ends100() = tilesEnding("tale_concours_fin_vote_100", 1f)
+
+    @Test
+    fun ends200() = tilesEnding("tale_concours_fin_vote_200", 2f)
+
+    /** E (Inès writes her end, « Pour Jules » offered). */
+    private fun sheetEnd(name: String, scale: Float) = capture(name, scale) {
+        PaperTheme {
+            Box(Modifier.fillMaxWidth().heightIn(max = 1600.dp).background(Fam.Cream)) {
+                TaleSheetScreen(ines, ready(story(30, TaleStatus.Ending, endsCount = 4), null, text = myEnd), TaleSheetActions(), onBackToPost = null, onClose = {})
+            }
+        }
+    }
+
+    /** I (her end greyed, one touched). */
+    private fun sheetVote(name: String, scale: Float) = capture(name, scale) {
+        PaperTheme {
+            Box(Modifier.fillMaxWidth().heightIn(max = 2400.dp).background(Fam.Cream)) {
+                TaleSheetScreen(ines, ready(story(30, TaleStatus.Voting, ends = ends), TaleMine(endKey = "k2"), picked = "k3"), TaleSheetActions(), onBackToPost = null, onClose = {})
+            }
+        }
+    }
+
+    @Test
+    fun sheetEnd100() = sheetEnd("tale_concours_volet_fin_100", 1f)
+
+    @Test
+    fun sheetEnd200() = sheetEnd("tale_concours_volet_fin_200", 2f)
+
+    @Test
+    fun sheetVote100() = sheetVote("tale_concours_volet_vote_100", 1f)
+
+    @Test
+    fun sheetVote200() = sheetVote("tale_concours_volet_vote_200", 2f)
 
     private fun ready(open: Tale, mine: TaleMine?, text: String = "", forId: String? = null, picked: String? = null) = TaleSheetUiState.Ready(
         open = open, mine = mine, text = text, starters = emptyList(), chosen = null, children = listOf(jules), forId = forId,
         sending = false, moved = false, childWait = 0, emptyTouched = false, failed = false,
         ballot = if (open.status == TaleStatus.Voting) taleBallot(open, ines.id) else emptyList(), picked = picked,
     )
-
-    /** E (Inès writes her end, « Pour Jules » offered) and I (her end greyed, one touched). */
-    private fun sheets(name: String, scale: Float) = capture(name, scale) {
-        PaperTheme {
-            Column(Modifier.fillMaxWidth().background(Fam.Cream), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Caption("E")
-                Box(Modifier.fillMaxWidth().heightIn(max = 1600.dp).background(Fam.Cream)) {
-                    TaleSheetScreen(ines, ready(story(30, TaleStatus.Ending, endsCount = 4), null, text = myEnd), TaleSheetActions(), onBackToPost = null, onClose = {})
-                }
-                Caption("I")
-                Box(Modifier.fillMaxWidth().heightIn(max = 2400.dp).background(Fam.Cream)) {
-                    TaleSheetScreen(ines, ready(story(30, TaleStatus.Voting, ends = ends), TaleMine(endKey = "k2"), picked = "k3"), TaleSheetActions(), onBackToPost = null, onClose = {})
-                }
-            }
-        }
-    }
-
-    @Test
-    fun sheets100() = sheets("tale_concours_volets_100", 1f)
-
-    @Test
-    fun sheets200() = sheets("tale_concours_volets_200", 2f)
 
     /** C, G, K: the line of the story in « À répondre » at each time. */
     private fun myDay(name: String, scale: Float) = capture(name, scale) {

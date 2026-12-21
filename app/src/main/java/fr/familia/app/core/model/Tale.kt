@@ -99,8 +99,20 @@ data class TaleBallotEnd(val key: String, val text: String)
  * The ends as [memberId] reads them: mixed in an order of their own, the same each time they open
  * the volet, another one for each member (maquette I).
  */
-fun taleBallot(tale: Tale, memberId: String): List<TaleBallotEnd> =
-    tale.ends.sortedWith(compareBy<TaleBallotEnd> { "$memberId:${tale.id}:${it.key}".hashCode() }.thenBy { it.key })
+fun taleBallot(tale: Tale, memberId: String): List<TaleBallotEnd> {
+    val seed = "$memberId:${tale.id}".hashCode()
+    return tale.ends.sortedWith(compareBy<TaleBallotEnd> { mixBits(seed * 31 + it.key.hashCode()) }.thenBy { it.key })
+}
+
+/** A strong mix of the bits (the end of MurmurHash3): a close seed gives a far order. */
+private fun mixBits(x: Int): Int {
+    var h = x
+    h = h xor (h ushr 16)
+    h *= 0x45d9f3b
+    h = h xor (h ushr 16)
+    h *= 0x45d9f3b
+    return h xor (h ushr 16)
+}
 
 /** One sentence of a revealed story: who it counts for ([authorId]), who wrote it for a child ([byId]). */
 data class TaleLine(
