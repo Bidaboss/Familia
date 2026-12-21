@@ -27,14 +27,17 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 
 /**
  * The quick buttons of the page of a trip (Valise, Documents, À savoir, Stories, Carte) at 100, 130
  * and 200 % (AUDIT-34): each one shown, 56 dp at least. Until 21/12, from 130 % Documents and Stories
  * had 0 dp: height(IntrinsicSize.Min) and fillMaxHeight() given to the column of SideBySide.
+ * NATIVE: the texts have their real width, so a long label really wraps.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], qualifiers = "w360dp-h780dp-xxhdpi")
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
 class TripQuickButtonsTest {
 
     @get:Rule
@@ -100,8 +103,8 @@ class TripQuickButtonsTest {
     }
 
     @Test
-    fun `at 100 percent a label on two lines gives its height to its neighbour`() {
-        val long = TripTool("Un très long libellé qui passe sur deux lignes", "long", onClick = {})
+    fun `at 100 percent a label on several lines gives its height to its neighbour`() {
+        val long = TripTool("Un très long libellé qui passe à la ligne plusieurs fois dans un bouton étroit", "long", onClick = {})
         val short = TripTool("Carte", "court", onClick = {})
         show(1f, shown = listOf(long, short))
         val tall = bounds("long").height
