@@ -45,6 +45,32 @@ class PhraseBookTest {
         assertEquals(PhraseLanguage.Portuguese, PhraseBook.languageOf("BR"))
         assertEquals(PhraseLanguage.German, PhraseBook.languageOf("AT"))
         assertEquals(PhraseLanguage.Norwegian, PhraseBook.languageOf("no"))
+        // VOY-1 (21/12): Greece and Cyprus speak Greek, Croatia Croatian, with the voice of their country.
+        assertEquals(PhraseLanguage.Greek, PhraseBook.languageOf("GR"))
+        assertEquals(PhraseLanguage.Greek, PhraseBook.languageOf("cy"))
+        assertEquals(PhraseLanguage.Croatian, PhraseBook.languageOf("HR"))
+        assertEquals("el", PhraseLanguage.Greek.locale.language)
+        assertEquals("hr", PhraseLanguage.Croatian.locale.language)
+        assertEquals(PhraseBook.COUNT, PhraseBook.phrases(PhraseLanguage.Greek).size)
+        assertEquals(PhraseBook.COUNT, PhraseBook.phrases(PhraseLanguage.Croatian).size)
+    }
+
+    @Test
+    fun greekPhrasesKeepTheGreekScriptForTheVoiceAndALatinPronunciation() {
+        PhraseBook.phrases(PhraseLanguage.Greek).forEach { phrase ->
+            assertTrue(phrase.local, phrase.local.any { it in '\u0370'..'\u03FF' })
+            assertTrue(phrase.pronunciation, phrase.pronunciation.none { it in '\u0370'..'\u03FF' })
+        }
+    }
+
+    @Test
+    fun `a country abroad without a table says it has no phrases yet, never France`() {
+        assertEquals("JP", stepWithoutPhrases("jp"))
+        assertNull(stepWithoutPhrases("FR"))
+        assertNull(stepWithoutPhrases(null))
+        assertNull(stepWithoutPhrases("GR"))
+        assertNull(stepWithoutPhrases("HR"))
+        assertNull(stepWithoutPhrases("ES"))
     }
 
     @Test

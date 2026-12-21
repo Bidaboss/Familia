@@ -35,7 +35,6 @@ import androidx.compose.foundation.layout.tappableElement
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.NavigationBarDefaults
 import androidx.compose.ui.platform.LocalDensity
@@ -51,9 +50,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import fr.familia.app.BuildConfig
 import fr.familia.app.R
-import kotlinx.coroutines.withTimeoutOrNull
-import kotlinx.coroutines.delay
-import fr.familia.app.core.ui.AppMessages
 import fr.familia.app.core.viewas.LocalViewAs
 import fr.familia.app.core.whatsnew.WhatsNewDestination
 import fr.familia.app.core.crash.CrashCatcher
@@ -62,24 +58,18 @@ import fr.familia.app.core.crash.crashScreenName
 import fr.familia.app.core.crash.sendPendingCrashes
 import fr.familia.app.feature.announcements.AnnouncementDestination
 import fr.familia.app.feature.crashes.CrashesDestination
-import fr.familia.app.core.whatsnew.WhatsNew
 import fr.familia.app.core.whatsnew.WhatsNewHost
 import fr.familia.app.core.whatsnew.WhatsNewRoute
 import fr.familia.app.core.whatsnew.WhatsNewTarget
 import fr.familia.app.feature.update.LocalUpdateOffer
-import fr.familia.app.feature.update.updateChanges
-import fr.familia.app.feature.update.updateRequired
-import fr.familia.app.feature.update.UpdateRequiredScreen
-import fr.familia.app.feature.update.UpdateReadyBanner
-import fr.familia.app.feature.update.UpdateStep
-import fr.familia.app.feature.update.UpdatePreferences
-import fr.familia.app.feature.update.UpdateSheet
-import fr.familia.app.feature.update.shouldShowUpdateSheet
-import fr.familia.app.feature.update.availableUpdate
 import fr.familia.app.feature.update.InAppUpdateDialogs
 import fr.familia.app.feature.update.LocalInAppUpdater
 import fr.familia.app.feature.update.rememberInAppUpdater
-import fr.familia.app.feature.update.SilentUpdate
+import fr.familia.app.feature.update.offeredUpdate
+import fr.familia.app.feature.update.requiredUpdateShown
+import fr.familia.app.feature.update.SilentUpdateDoneMessage
+import fr.familia.app.feature.update.silentUpdateEffects
+import fr.familia.app.feature.update.UpdateOffers
 import fr.familia.app.core.model.Family
 import fr.familia.app.core.model.memberInitials
 import fr.familia.app.core.model.UsageScreen
@@ -138,9 +128,6 @@ import fr.familia.app.core.grimace.AndroidGrimaceStudio
 import fr.familia.app.feature.help.LocalOpenHelp
 import fr.familia.app.feature.help.ScreenHelp
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -392,44 +379,10 @@ fun FamiliaApp(
             ?: flowOf(null)
     }
     val appConfig by configs.collectAsStateWithLifecycle(initialValue = null)
-    val update = appConfig?.let { availableUpdate(it, BuildConfig.VERSION_CODE, BuildConfig.FAMILY_RELEASE) }
+    val update = offeredUpdate(appConfig)
     val updater = rememberInAppUpdater()
-    // Mise à jour silencieuse (CADRAGE-1, 20/12): Android 12+, permission given, on Wi-Fi (mobile data
-    // after 3 days without Wi-Fi). The APK
-    // downloads without a word and installs a few minutes after the member left the app.
-    val silentRefused by remember(appContext) { SilentUpdate.refusedVersion(appContext) }.collectAsState()
-    val silentUpdate = SilentUpdate.applies(appContext, update, silentRefused)
-    // Decided once per version: downloading silently now (Wi-Fi, or mobile data after 3 days without
-    // Wi-Fi), nothing is announced; otherwise the pop-up, as before.
-    val silentNow = remember(update?.versionCode, silentUpdate) {
-        silentUpdate && update != null && SilentUpdate.mayDownload(appContext, update.versionCode)
-    }
-    LaunchedEffect(appContext) { withContext(Dispatchers.IO) { SilentUpdate.cleanUp(appContext) } }
-    // REG-101: the app restarted by itself after a silent update; the member is told why.
-    LaunchedEffect(appContext) {
-        if (withContext(Dispatchers.IO) { SilentUpdate.justUpdated(appContext) }) {
-            // The message area of the app comes with the tabs, just after this.
-            withTimeoutOrNull(30_000L) { while (!AppMessages.ready) delay(300L) }
-            AppMessages.say(
-                appContext.getString(R.string.silent_update_done),
-                appContext.getString(R.string.silent_update_whats_new),
-            ) { navController.navigate(WhatsNewDestination) { launchSingleTop = true } }
-        }
-    }
-    LaunchedEffect(silentUpdate, update?.versionCode) {
-        if (silentUpdate && update != null) updater.prepareSilently(update) else updater.leaveSilent()
-    }
-    LifecycleStartEffect(silentUpdate, update?.versionCode) {
-        // Back in the app: nothing installs under the member's fingers; on Wi-Fi now, the download starts.
-        SilentUpdate.cancelInstall(appContext)
-        if (silentUpdate && update != null) updater.prepareSilently(update)
-        onStopOrDispose {
-            val ready = updater.step as? UpdateStep.Downloaded
-            if (silentUpdate && updater.silent && ready != null) {
-                SilentUpdate.scheduleInstall(appContext, ready.file, ready.update.versionCode)
-            }
-        }
-    }
+    val silentNow = silentUpdateEffects(update, updater)
+    SilentUpdateDoneMessage(onWhatsNew = { navController.navigate(WhatsNewDestination) { launchSingleTop = true } })
     // The family is read live, for the dialog of an update.
     val liveFamilyFlow = remember(container) {
         container?.memberRepository?.observeFamily()?.catch { emit(Family(emptyList(), emptyList())) } ?: flowOf(null)
@@ -437,17 +390,7 @@ fun FamiliaApp(
     val liveFamily by liveFamilyFlow.collectAsStateWithLifecycle(initialValue = null)
     // While the update downloads, the family turns around the tree (DESIGN, 18/11).
     InAppUpdateDialogs(updater, update, liveFamily, currentMember, container?.memberPhotoRepository)
-    // Maquette mise-a-jour v2 (D): only when the admin ticked « Mise à jour obligatoire » at the
-    // publication, a version below the minimum shows nothing else. Never without that minimum.
-    if (updateRequired(appConfig, BuildConfig.VERSION_CODE)) {
-        val required = appConfig
-        UpdateRequiredScreen(
-            installedVersionName = BuildConfig.VERSION_NAME,
-            minVersionName = required?.minVersionName?.takeIf { it.isNotBlank() } ?: required?.minVersionCode.toString(),
-            onUpdate = { update?.let(updater::start) },
-        )
-        return
-    }
+    if (requiredUpdateShown(appConfig, update, updater)) return
     // The owner of the family (admin principal), for what only they may do.
     val isOwner = liveFamily?.ownerId?.let { it == currentMember.id } == true
     WhatsNewHost(
@@ -650,16 +593,8 @@ fun FamiliaApp(
         }
     }
 
-    // Maquette mise-a-jour v2 (17/12): the pop-up comes once per version, and once more 7 days later;
-    // after « Plus tard » only the yellow dot of my photo and the first line of my account remain.
-    val updateContext = LocalContext.current
-    val updatePrefs = remember(updateContext) { UpdatePreferences(updateContext) }
-    var updateSheetSeen by remember(updatePrefs) { mutableStateOf(updatePrefs.sheetSeen) }
-    var updateFirstShownAt by remember(updatePrefs) { mutableStateOf(updatePrefs.sheetFirstShownAt) }
-    var updateReminded by remember(updatePrefs) { mutableStateOf(updatePrefs.sheetReminded) }
-    // Read once per opening: the reminder never comes in the middle of a visit.
+    // The update pop-up reads this once per opening: its reminder never comes in the middle of a visit.
     val openedAt = rememberSaveable { System.currentTimeMillis() }
-
 
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentDestination = backStackEntry?.destination
@@ -1090,43 +1025,8 @@ fun FamiliaApp(
                     }
                 }
                 }
-                // The pop-up of a new version, only at the opening of a tab, never over a form.
-                val sheetUpdate = update?.takeIf {
-                    // Silent way: no pop-up before; « C'est à jour » and its news come after (Quoi de neuf).
-                    !silentNow && !updater.silent &&
-                        onTab && shouldShowUpdateSheet(it, updateSheetSeen, updateFirstShownAt, updateReminded, openedAt)
-                }
-                if (sheetUpdate != null) {
-                    val seen = {
-                        updatePrefs.noteShown(sheetUpdate.versionName, openedAt)
-                        updateSheetSeen = updatePrefs.sheetSeen
-                        updateFirstShownAt = updatePrefs.sheetFirstShownAt
-                        updateReminded = updatePrefs.sheetReminded
-                    }
-                    val changes = remember(appConfig, currentMember.profile) {
-                        updateChanges(
-                            appConfig?.whatsNew.orEmpty(),
-                            BuildConfig.VERSION_CODE.toLong(),
-                            appConfig?.latestVersionCode,
-                            WhatsNew.isChild(currentMember.profile),
-                        )
-                    }
-                    UpdateSheet(
-                        versionName = sheetUpdate.versionName,
-                        changes = changes,
-                        onUpdate = { seen(); updater.start(sheetUpdate) },
-                        onLater = seen,
-                    )
-                }
-                // Downloaded while the member went on in the app (maquette mise-a-jour v2, C bis): just above the tabs.
-                if (onTab && updater.step is UpdateStep.Downloaded && !updater.silent) {
-                    UpdateReadyBanner(
-                        onInstall = updater::installDownloaded,
-                        modifier = Modifier
-                            .align(Alignment.BottomCenter)
-                            .padding(start = 12.dp, end = 12.dp, bottom = 12.dp),
-                    )
-                }
+                // The pop-up of a new version and the banner of a downloaded one (feature/update).
+                UpdateOffers(appConfig, update, updater, silentNow, onTab, currentMember, openedAt)
                 TapGuardWhileNavigating(navController)
                 }
             }

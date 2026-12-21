@@ -128,21 +128,6 @@ data class ExpenseHistoryEntry(
     val at: Instant? = null,
 )
 
-/**
- * Where a household stands: what it paid, what it should have paid, and the difference. The
- * money it already paid back ([sentCents]) or received ([receivedCents]) counts in the difference.
- */
-data class HouseholdBalance(
-    val householdId: String,
-    val paidCents: Long,
-    val owedCents: Long,
-    val sentCents: Long = 0,
-    val receivedCents: Long = 0,
-) {
-    /** Positive: the others still owe it money. Negative: it still owes money. */
-    val netCents: Long get() = paidCents - owedCents + sentCents - receivedCents
-}
-
 /** One transfer of « Qui rembourse qui ». */
 data class Transfer(val fromHouseholdId: String, val toHouseholdId: String, val amountCents: Long)
 

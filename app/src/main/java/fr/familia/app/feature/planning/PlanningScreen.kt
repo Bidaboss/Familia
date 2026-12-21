@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.outlined.Event
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -14,9 +13,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import fr.familia.app.R
 import fr.familia.app.core.model.Birthday
 import fr.familia.app.core.model.Event
 import fr.familia.app.core.model.EventTarget
@@ -31,11 +28,6 @@ import fr.familia.app.core.ui.FamiliaPreviews
 import fr.familia.app.core.ui.SkeletonList
 import fr.familia.app.core.ui.rememberFabScroll
 import fr.familia.app.feature.events.edit.TargetChoice
-import fr.familia.app.feature.home.DayItem
-import fr.familia.app.feature.home.DayOpen
-import fr.familia.app.feature.home.DayTone
-import fr.familia.app.feature.home.isFestive
-import fr.familia.app.feature.home.shortWord
 import fr.familia.app.feature.polls.PollsSummary
 import java.time.LocalDate
 import java.time.LocalTime
@@ -162,11 +154,3 @@ internal fun previewPlanning(): PlanningUiState.Success {
 private fun PlanningScreenErrorPreview() {
     FamiliaTheme { Surface { PlanningScreen(PlanningUiState.Error, {}, null, {}) } }
 }
-
-/** A day of the planning as the frise shows it: the birthdays, then the events by hour. */
-internal fun planningDayItems(day: PlanningDay): List<DayItem> =
-    day.birthdays.map {
-        DayItem(null, it.member.firstName, null, shortWord(it.member.firstName), DayTone.Party, DayOpen.Birthday(it.member.id))
-    } + day.items.map {
-        DayItem(it.event.time, it.event.title, null, shortWord(it.event.title), if (isFestive(it.event.title)) DayTone.Party else DayTone.Organise, DayOpen.Event(it.event.id))
-    }.sortedWith(compareBy(nullsLast()) { it.time })

@@ -65,7 +65,11 @@ object SilentUpdate {
 
     /** Android asked for a confirmation, or refused, for [versionCode]: offered on screen instead. */
     internal fun noteRefused(context: Context, versionCode: Long) {
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit { putLong(REFUSED_KEY, versionCode) }
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit {
+            putLong(REFUSED_KEY, versionCode)
+            // Not installed: a later update by hand must not be announced as a silent one.
+            remove(INSTALLED_FROM_KEY)
+        }
         refusedLoaded = true
         refused.value = versionCode
     }

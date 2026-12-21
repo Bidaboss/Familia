@@ -56,9 +56,9 @@ describe('the night and the hour of a member of two families, against the emulat
     for (const c of ['families', 'members', 'quietQueue', 'notifyLog', 'burstQueue']) await db.recursiveDelete(db.collection(c));
     await db.doc('families/racine').set({ name: 'Famille 1' });
     await db.doc('families/f2').set({ name: 'Famille 2' });
-    // Lou is in both families (same id), with this phone registered in each (F9).
+    // Lou is in both families (same id, same address), with this phone registered in each (F9).
     for (const where of [db, f2]) {
-      await where.doc('members/lou').set({ firstName: 'Lou', profile: 'adult', parentIds: [] });
+      await where.doc('members/lou').set({ firstName: 'Lou', email: 'lou@example.com', profile: 'adult', parentIds: [] });
       await where.doc('members/lou/devices/token-lou').set({ updatedAt: night });
     }
   });
@@ -82,6 +82,15 @@ describe('the night and the hour of a member of two families, against the emulat
     assert.equal(sent[0].family, 'racine');
     assert.equal(sent[0].notice.body, '2 notifications\u00a0: Bonne nouvelle · Famille 2 · Sam a commenté');
     assert.equal((await db.doc('quietQueue/lou').get()).exists, false);
+  });
+
+  test('the same id for two different people never mixes their nights (C1 du renfort)', async () => {
+    const { sent, send } = fakeSender();
+    await f2.doc('members/lou').set({ email: 'autre@example.com' }, { merge: true });
+    await deliver(db, send, ['lou'], news, night);
+    await asFamily('f2', () => deliver(f2, send, ['lou'], comment, night));
+    assert.equal(await sendHeldNotices(db, send, morning), 2);
+    assert.deepEqual(sent.map((s) => [s.family, s.notice.title]).sort(), [['f2', 'Sam a commenté'], ['racine', 'Bonne nouvelle']]);
   });
 
   test('a night of the other family only goes out as that family, to its phones', async () => {

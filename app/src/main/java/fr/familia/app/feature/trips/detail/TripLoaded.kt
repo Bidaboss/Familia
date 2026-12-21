@@ -33,15 +33,3 @@ fun TripNotLoaded(state: TripDetailUiState, onRetry: () -> Unit, onBack: () -> U
         else -> SkeletonList(modifier.padding(16.dp))
     }
 }
-
-/** [content] once the trip is there; [TripNotLoaded] before. */
-@Composable
-fun TripLoaded(
-    state: TripDetailUiState,
-    onRetry: () -> Unit,
-    onBack: () -> Unit,
-    modifier: Modifier = Modifier,
-    content: @Composable (TripDetailUiState.Success) -> Unit,
-) {
-    if (state is TripDetailUiState.Success) content(state) else TripNotLoaded(state, onRetry, onBack, modifier)
-}

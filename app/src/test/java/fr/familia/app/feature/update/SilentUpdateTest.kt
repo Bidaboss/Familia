@@ -129,6 +129,10 @@ class SilentUpdateTest {
         assertFalse(SilentUpdate.justUpdated(app, installedVersionCode = 41))
         assertTrue(SilentUpdate.justUpdated(app, installedVersionCode = 42))
         assertFalse(SilentUpdate.justUpdated(app, installedVersionCode = 42))
+        // Refused by Android, then updated by hand later: not a silent update.
+        SilentUpdate.noteInstalling(app, 42)
+        SilentUpdate.noteRefused(app, 43)
+        assertFalse(SilentUpdate.justUpdated(app, installedVersionCode = 43))
     }
 
     @Test

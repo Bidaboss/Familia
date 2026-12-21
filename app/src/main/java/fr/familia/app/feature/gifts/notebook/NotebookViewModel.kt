@@ -271,12 +271,3 @@ internal val WISH_OCCASIONS = setOf(GiftOccasion.Birthday, GiftOccasion.Christma
  * says where it went ([NotebookEntry.movedTo]), and the copy. Only the copy shows.
  */
 internal fun shownEntries(entries: List<NotebookEntry>): List<NotebookEntry> = entries.filter { it.movedTo == null }
-
-/**
- * « Ce que je lui offre » on the page of [personId] (retour d'essai, 17/11): every gift of the
- * notebook for them, whatever the occasion, the ones still to give first.
- */
-internal fun giftsFor(entries: List<NotebookEntry>, personId: String): List<NotebookEntry> =
-    shownEntries(entries)
-        .filter { it.personId == personId }
-        .sortedWith(compareBy<NotebookEntry> { it.status == GiftStatus.Given }.thenBy { it.title.lowercase() })

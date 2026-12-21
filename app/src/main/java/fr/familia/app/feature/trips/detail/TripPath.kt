@@ -2,46 +2,12 @@ package fr.familia.app.feature.trips.detail
 
 import fr.familia.app.core.theme.FamSize
 import fr.familia.app.core.theme.inRunningFont
-import fr.familia.app.feature.trips.step.placeName
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxScope
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.material.icons.outlined.Payments
-import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Check
-import androidx.compose.material.icons.outlined.Description
-import androidx.compose.material.icons.outlined.Luggage
-import androidx.compose.material3.Icon
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.selection.selectable
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -52,13 +18,7 @@ import androidx.compose.ui.graphics.PathMeasure
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontWeight
@@ -66,56 +26,8 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import fr.familia.app.R
 import fr.familia.app.core.model.TripLandscape
-import fr.familia.app.core.ui.SideBySide
-import fr.familia.app.core.ui.frenchDate
 import java.time.LocalDate
-import java.time.format.DateTimeFormatter
-import java.util.Locale
-import fr.familia.app.core.theme.FamRadius
-
-private val weekdayShort = DateTimeFormatter.ofPattern("EEE d", Locale.FRANCE)
-
-/**
- * The days of the trip, side by side: « Jour 3 », « mar 17 ». The chosen one is black; today keeps a
- * 2 dp outline when another day is chosen. TalkBack reads « Jour 3, mardi 17 novembre ».
- */
-@Composable
-fun TripDayStrip(days: List<LocalDate>, chosen: LocalDate, today: LocalDate, onChoose: (LocalDate) -> Unit, modifier: Modifier = Modifier) {
-    val listState = rememberLazyListState()
-    val chosenIndex = days.indexOf(chosen).coerceAtLeast(0)
-    LaunchedEffect(chosenIndex) { listState.animateScrollToItem((chosenIndex - 1).coerceAtLeast(0)) }
-    LazyRow(
-        modifier = modifier.fillMaxWidth(),
-        state = listState,
-        contentPadding = PaddingValues(horizontal = 16.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        itemsIndexed(days, key = { _, day -> day.toEpochDay() }) { index, day ->
-            val isChosen = day == chosen
-            val shape = FamRadius.CardShape
-            val spoken = stringResource(R.string.trip_day_spoken, index + 1, frenchDate(day, "EEEE d MMMM"))
-            Column(
-                modifier = Modifier
-                    .widthIn(min = 80.dp)
-                    .heightIn(min = 56.dp)
-                    .clip(shape)
-                    .background(if (isChosen) TripPathColors.Ink else Color.White)
-                    .then(if (day == today && !isChosen) Modifier.border(2.dp, TripPathColors.Ink, shape) else Modifier)
-                    .selectable(selected = isChosen, role = Role.Tab, onClick = { onChoose(day) })
-                    .semantics { contentDescription = spoken }
-                    .padding(horizontal = 12.dp, vertical = 8.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-            ) {
-                val ink = if (isChosen) Color.White else TripPathColors.Ink
-                // The column reads « Jour 3, mardi 17 novembre » as a whole.
-                Text(stringResource(R.string.trip_day_number, index + 1), color = ink, fontSize = FamSize.Note, fontWeight = FontWeight.Bold, modifier = Modifier.clearAndSetSemantics { })
-                Text(day.format(weekdayShort), color = ink, fontSize = FamSize.Body, fontWeight = FontWeight.ExtraBold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.clearAndSetSemantics { })
-            }
-        }
-    }
-}
 
 /** How a stop is drawn: done or today in black, the chosen one in yellow, the days to come dotted. */
 private enum class StopLook { Passed, Chosen, ToCome }
