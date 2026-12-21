@@ -1,5 +1,6 @@
 package fr.familia.app.feature.home
 
+import fr.familia.app.core.family.FamilyTag
 import fr.familia.app.core.model.Birthday
 import fr.familia.app.core.model.Event
 import java.time.LocalDate
@@ -14,7 +15,10 @@ sealed interface DayOpen {
     data class Birthday(val memberId: String) : DayOpen
 }
 
-/** One line of the chosen day: its hour, what, who, and the word shown in the frise. */
+/**
+ * One line of the chosen day: its hour, what, who, and the word shown in the frise. [family]: an
+ * event of another family of mine (AUDIT-3), with its mark; null for the open family.
+ */
 data class DayItem(
     val time: LocalTime?,
     val what: String,
@@ -22,6 +26,7 @@ data class DayItem(
     val word: String,
     val tone: DayTone,
     val open: DayOpen,
+    val family: FamilyTag? = null,
 )
 
 /** One of the 7 days of the frise, from today. */
@@ -43,11 +48,13 @@ internal fun homeDays(
     val party = birthdays.filter { it.date == date }.map {
         DayItem(null, it.member.firstName, null, shortWord(it.member.firstName), DayTone.Party, DayOpen.Birthday(it.member.id))
     }
-    val dated = events.filter { it.date == date }.map {
-        DayItem(it.time, it.title, null, shortWord(it.title), if (isFestive(it.title)) DayTone.Party else DayTone.Organise, DayOpen.Event(it.id))
-    }
+    val dated = events.filter { it.date == date }.map(::eventDayItem)
     HomeDay(date, party + dated.sortedWith(compareBy(nullsLast()) { it.time }))
 }
+
+/** The line of an event in its day. */
+internal fun eventDayItem(event: Event): DayItem =
+    DayItem(event.time, event.title, null, shortWord(event.title), if (isFestive(event.title)) DayTone.Party else DayTone.Organise, DayOpen.Event(event.id))
 
 private val SMALL_WORDS = setOf("le", "la", "les", "l", "un", "une", "des", "du", "de", "d", "au", "aux", "chez", "pour", "à", "a")
 

@@ -26,6 +26,8 @@ internal fun toneColors(tone: DayTone): ToneColors = when (tone) {
 /** What the Accueil opens, beside [HomeActions]. */
 class HomeR1bisActions(
     val onAnswer: (eventId: String, status: RsvpStatus) -> Unit = { _, _ -> },
+    /** An event of another family of mine (AUDIT-3): answered in that family. */
+    val onAnswerIn: (familyId: String, eventId: String, status: RsvpStatus) -> Unit = { _, _, _ -> },
 )
 
 /**
