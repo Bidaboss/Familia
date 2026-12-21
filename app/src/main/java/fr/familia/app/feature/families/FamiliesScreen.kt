@@ -262,6 +262,8 @@ private fun FamilyDialog(
         confirmEnabled = name.isNotBlank() && (householdName == null || household.isNotBlank()),
         onConfirm = { onConfirm(name.trim(), color, household.trim().takeIf { householdName != null }) },
         onDismiss = onDismiss,
+        // FAM-101: a touch beside the window or Retour no longer drops the name and the first household.
+        dirty = name != initial.name || color != initial.colorIndex || household != householdName.orEmpty(),
         content = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 OutlinedTextField(

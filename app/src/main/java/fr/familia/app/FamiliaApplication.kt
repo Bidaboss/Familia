@@ -12,6 +12,7 @@ import fr.familia.app.core.data.FirebaseAppContainer
 import fr.familia.app.core.data.NetworkMonitor
 import fr.familia.app.core.notifications.NotificationChannels
 import fr.familia.app.core.place.WIKIMEDIA_USER_AGENT
+import fr.familia.app.core.ui.UnsavedWork
 import okhttp3.OkHttpClient
 
 class FamiliaApplication : Application(), ImageLoaderFactory {
@@ -24,6 +25,7 @@ class FamiliaApplication : Application(), ImageLoaderFactory {
         super.onCreate()
         // First, so a crash during the start is kept too (« Plantages », récit 6 sexies).
         CrashCatcher.install(this)
+        UnsavedWork.init(this)
         container = FirebaseAppContainer(this)
         networkMonitor = NetworkMonitor(this)
         NotificationChannels.create(this)

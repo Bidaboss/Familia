@@ -1,5 +1,6 @@
 package fr.familia.app.feature.polls.edit
 
+import fr.familia.app.core.ui.UnsavedWork
 import fr.familia.app.core.ui.FamConfirmDialog
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -141,6 +142,8 @@ fun PollEditScreen(
     var confirmLeave by rememberSaveable { mutableStateOf(false) }
     val hasChanges = (state as? PollEditUiState.Editing)?.hasChanges == true
     val modifying = (state as? PollEditUiState.Editing)?.modify != null
+    // REG-101: the silent update waits while something is typed here.
+    UnsavedWork.Track(hasChanges)
     BackHandler(enabled = hasChanges) { confirmLeave = true }
     if (confirmLeave) {
         FamConfirmDialog(

@@ -1,5 +1,6 @@
 package fr.familia.app.feature.capsules
 
+import fr.familia.app.core.ui.UnsavedWork
 import fr.familia.app.core.ui.FamConfirmDialog
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -128,6 +129,8 @@ fun CapsuleEditScreen(state: CapsuleEditUiState, actions: CapsuleEditActions, on
     val form = editing?.form
     val begun = !onDay && form != null && (form.text.isNotBlank() || form.photos.isNotEmpty() || form.recipientIds.isNotEmpty())
     var confirmLeave by rememberSaveable { mutableStateOf(false) }
+    // REG-101: the silent update waits while something is typed here.
+    UnsavedWork.Track(begun)
     BackHandler(enabled = begun && editing?.isSaving == false) { confirmLeave = true }
     if (confirmLeave) {
         FamConfirmDialog(

@@ -122,4 +122,27 @@ class SilentUpdateTest {
         assertEquals("familia-42.apk", SilentUpdate.fileFor(app, 42).name)
         assertEquals("updates", SilentUpdate.fileFor(app, 42).parentFile?.name)
     }
+
+    @Test
+    fun `after a silent install the next start says so once, a refused one says nothing`() {
+        SilentUpdate.noteInstalling(app, 41)
+        assertFalse(SilentUpdate.justUpdated(app, installedVersionCode = 41))
+        assertTrue(SilentUpdate.justUpdated(app, installedVersionCode = 42))
+        assertFalse(SilentUpdate.justUpdated(app, installedVersionCode = 42))
+    }
+
+    @Test
+    fun `a form left with something typed holds the install, even after Android stopped the app`() {
+        fr.familia.app.core.ui.UnsavedWork.init(app)
+        assertFalse(fr.familia.app.core.ui.UnsavedWork.active(app))
+        fr.familia.app.core.ui.UnsavedWork.opened()
+        assertTrue(fr.familia.app.core.ui.UnsavedWork.active(app))
+        fr.familia.app.core.ui.UnsavedWork.closed()
+        assertFalse(fr.familia.app.core.ui.UnsavedWork.active(app))
+        // The mark written on the phone holds alone, until the screens open again.
+        app.getSharedPreferences("familia", android.content.Context.MODE_PRIVATE).edit().putLong("unsavedWorkSince", System.currentTimeMillis() - 60_000L).commit()
+        assertTrue(fr.familia.app.core.ui.UnsavedWork.active(app))
+        fr.familia.app.core.ui.UnsavedWork.screensOpened()
+        assertFalse(fr.familia.app.core.ui.UnsavedWork.active(app))
+    }
 }

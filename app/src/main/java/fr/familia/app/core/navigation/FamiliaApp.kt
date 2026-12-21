@@ -51,6 +51,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import fr.familia.app.BuildConfig
 import fr.familia.app.R
+import kotlinx.coroutines.withTimeoutOrNull
+import kotlinx.coroutines.delay
+import fr.familia.app.core.ui.AppMessages
 import fr.familia.app.core.viewas.LocalViewAs
 import fr.familia.app.core.whatsnew.WhatsNewDestination
 import fr.familia.app.core.crash.CrashCatcher
@@ -402,6 +405,17 @@ fun FamiliaApp(
         silentUpdate && update != null && SilentUpdate.mayDownload(appContext, update.versionCode)
     }
     LaunchedEffect(appContext) { withContext(Dispatchers.IO) { SilentUpdate.cleanUp(appContext) } }
+    // REG-101: the app restarted by itself after a silent update; the member is told why.
+    LaunchedEffect(appContext) {
+        if (withContext(Dispatchers.IO) { SilentUpdate.justUpdated(appContext) }) {
+            // The message area of the app comes with the tabs, just after this.
+            withTimeoutOrNull(30_000L) { while (!AppMessages.ready) delay(300L) }
+            AppMessages.say(
+                appContext.getString(R.string.silent_update_done),
+                appContext.getString(R.string.silent_update_whats_new),
+            ) { navController.navigate(WhatsNewDestination) { launchSingleTop = true } }
+        }
+    }
     LaunchedEffect(silentUpdate, update?.versionCode) {
         if (silentUpdate && update != null) updater.prepareSilently(update) else updater.leaveSilent()
     }

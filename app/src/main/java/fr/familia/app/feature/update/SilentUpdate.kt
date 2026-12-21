@@ -14,6 +14,7 @@ import androidx.work.WorkQuery
 import androidx.work.WorkerParameters
 import androidx.work.workDataOf
 import fr.familia.app.BuildConfig
+import fr.familia.app.core.ui.UnsavedWork
 import fr.familia.app.feature.trips.trace.DayTraceService
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -42,6 +43,7 @@ object SilentUpdate {
     private const val REFUSED_KEY = "silentUpdateRefused"
     private const val SEEN_VERSION_KEY = "silentUpdateSeenVersion"
     private const val SEEN_AT_KEY = "silentUpdateSeenAt"
+    private const val INSTALLED_FROM_KEY = "silentUpdateInstalledFrom"
 
     /** Without Wi-Fi for 3 days, the silent download goes over mobile data too. */
     const val MOBILE_DATA_AFTER_MS = 3L * 24 * 60 * 60 * 1000
@@ -128,6 +130,26 @@ object SilentUpdate {
         runCatching { WorkManager.getInstance(context).enqueueUniqueWork(WORK_NAME, ExistingWorkPolicy.REPLACE, request) }
     }
 
+    /** Noted just before a silent install: the next start says « Familia a été mise à jour » (REG-101). */
+    internal fun noteInstalling(context: Context, fromVersionCode: Long) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit(commit = true) { putLong(INSTALLED_FROM_KEY, fromVersionCode) }
+    }
+
+    /**
+     * True once, at the first start after a silent install: the app restarted by itself, the member
+     * is told why. A refused install (same version still here) says nothing.
+     */
+    fun justUpdated(context: Context, installedVersionCode: Long = BuildConfig.VERSION_CODE.toLong()): Boolean {
+        val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        val from = prefs.getLong(INSTALLED_FROM_KEY, 0L)
+        if (from == 0L) return false
+        if (!updatedSince(from, installedVersionCode)) return false
+        prefs.edit { remove(INSTALLED_FROM_KEY) }
+        return true
+    }
+
+    internal fun updatedSince(from: Long, installed: Long): Boolean = from > 0L && installed > from
+
     /** The member is back in the app: nothing installs under their fingers. */
     fun cancelInstall(context: Context) {
         runCatching { WorkManager.getInstance(context).cancelUniqueWork(WORK_NAME) }
@@ -151,7 +173,8 @@ internal fun apkMatches(file: File, apk: ApkFile): Boolean {
 
 /**
  * Installs the downloaded APK while the app is in the background. Waits (retries later) while
- * something else of Familia is running: a photo or a video being sent, a day trace being recorded.
+ * something else of Familia is running: a photo or a video being sent, a day trace being recorded,
+ * a form being filled.
  */
 class SilentInstallWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
 
@@ -166,6 +189,7 @@ class SilentInstallWorker(context: Context, params: WorkerParameters) : Coroutin
         if (!ApkInstaller.canInstallSilently(applicationContext)) return Result.success()
         if (busy()) return Result.retry()
         return try {
+            SilentUpdate.noteInstalling(applicationContext, BuildConfig.VERSION_CODE.toLong())
             withContext(Dispatchers.IO) { ApkInstaller.install(applicationContext, file, silent = true, versionCode = versionCode) }
             Result.success()
         } catch (e: Exception) {
@@ -175,7 +199,10 @@ class SilentInstallWorker(context: Context, params: WorkerParameters) : Coroutin
         }
     }
 
-    /** Another work of Familia running (gazette, good news, videos) or the day trace on. */
+    /**
+     * Another work of Familia running (gazette, good news, videos), the day trace on, or a form left
+     * with something typed in it (REG-101: the update would restart the app and lose it).
+     */
     private suspend fun busy(): Boolean {
         val others = withContext(Dispatchers.IO) {
             runCatching {
@@ -185,7 +212,7 @@ class SilentInstallWorker(context: Context, params: WorkerParameters) : Coroutin
                 running.any { info -> info.id != id }
             }.getOrDefault(false)
         }
-        return others || traceRecording()
+        return others || traceRecording() || UnsavedWork.active(applicationContext)
     }
 
     private fun traceRecording(): Boolean {

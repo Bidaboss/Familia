@@ -1,5 +1,6 @@
 package fr.familia.app.feature.gifts.notebook
 
+import fr.familia.app.core.ui.UnsavedWork
 import fr.familia.app.core.ui.FamConfirmDialog
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
@@ -89,6 +90,8 @@ fun NotebookIdeaScreen(
     val editing = state as? NotebookIdeaUiState.Editing
     val hasChanges = editing?.hasChanges == true
     val leave: () -> Unit = { if (hasChanges) confirmLeave = true else onBack() }
+    // REG-101: the silent update waits while something is typed here.
+    UnsavedWork.Track(hasChanges)
     BackHandler(enabled = hasChanges) { confirmLeave = true }
     if (confirmLeave) {
         FamConfirmDialog(
