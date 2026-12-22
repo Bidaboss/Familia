@@ -504,7 +504,7 @@ private fun tripDescription(summary: TripSummary, extra: String?): String {
         extra,
         // VOA-109: the mark of the family of a shared trip, drawn on the card, was silent.
         summary.shownFamily?.let { stringResource(R.string.trips_family_spoken, it.name) },
-        summary.participants.takeIf { it.isNotEmpty() }?.let { stringResource(R.string.trip_with, joinNames(it)).lowercase() },
+        summary.participants.takeIf { it.isNotEmpty() }?.let { stringResource(R.string.trip_with, joinNames(it)).replaceFirstChar { c -> c.lowercase() } },
     )
     return parts.joinToString(", ")
 }
@@ -532,10 +532,9 @@ private fun HeroCard(
     val (from, to) = tripRangeEnds(trip, weekday = false)
     val dates = if (trip.startDate == trip.endDate) stringResource(R.string.trips_hero_date_single, to) else stringResource(R.string.trips_hero_dates, from, to)
     val figures = listOfNotNull(
-        HeroFigure(fr.familia.app.core.ui.frenchDate(trip.startDate, "MMMM").replaceFirstChar { it.titlecase() }, trip.startDate.year.toString()),
         HeroFigure("$days", pluralStringResource(R.plurals.trips_figure_days, days)),
         summary.distanceKm?.let { HeroFigure(java.text.NumberFormat.getIntegerInstance(java.util.Locale.FRANCE).format(it), stringResource(R.string.trips_figure_km)) },
-    ).let { if (isLargeText()) it.take(2) else it } // VOA-01: 2 figures from 130 %.
+    )
     // VOA-01 (audit 18/12): the card grows with the text instead of a fixed 240 dp, so at 200 % the name
     // no longer runs over the pills: the cover fills the box, and one Column lays out pills then name.
     Box(

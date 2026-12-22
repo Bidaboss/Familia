@@ -37,9 +37,19 @@ private val LONE_DAY = Regex("(?<![d'])d(?![d'])")
  * it: « dimanche 1er novembre », « le 1er décembre ». Lower case, as java.time gives it.
  */
 fun frenchDate(date: LocalDate, pattern: String): String {
-    val p = if (date.dayOfMonth == 1) pattern.replace(LONE_DAY, "d'er'") else pattern
+    val p = (if (date.dayOfMonth == 1) pattern.replace(LONE_DAY, "d'er'") else pattern).keptTogether()
     return date.format(DateTimeFormatter.ofPattern(p, Locale.FRANCE))
 }
+
+/**
+ * This pattern of a date with « 4 décembre » (and « 4 déc. 2027 ») in one piece: the month never goes alone
+ * to the next line (ACC-102, CAD-103). A whole month keeps an ordinary space before the year: the three in
+ * one piece would be wider than the screen in very large text.
+ */
+internal fun String.keptTogether(): String =
+    replace(" MMM", "\u00A0MMM").replace(SHORT_MONTH_YEAR, "MMM\u00A0yyyy")
+
+private val SHORT_MONTH_YEAR = Regex("(?<!M)MMM yyyy")
 
 /** [at] as a day of Paris, written with [pattern] as [frenchDate] does: the same day on every phone. */
 fun frenchDate(at: Instant, pattern: String): String = frenchDate(at.atZone(FAMILY_ZONE).toLocalDate(), pattern)

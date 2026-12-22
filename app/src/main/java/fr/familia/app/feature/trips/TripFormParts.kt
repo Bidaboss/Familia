@@ -165,7 +165,7 @@ private fun MapTitleBar(title: String, subtitle: String, help: ScreenHelp, onBac
     }
 }
 
-private val boxDate = DateTimeFormatter.ofPattern("EEE d MMM yyyy", Locale.FRANCE)
+private val boxDate = DateTimeFormatter.ofPattern("EEE d\u00A0MMM\u00A0yyyy", Locale.FRANCE)
 
 /** A box « [label] · the day » that opens the calendar; [initial] is where the calendar opens without a day. */
 @OptIn(ExperimentalMaterial3Api::class)

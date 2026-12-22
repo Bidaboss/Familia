@@ -158,12 +158,12 @@ class DatesAtTheEdgesTest {
     @Test
     fun `the dates are written in French, the first of the month as 1er`() {
         val today = LocalDate.of(2026, 11, 17)
-        assertEquals("Samedi 21 novembre", formatDay(LocalDate.of(2026, 11, 21), today))
-        assertEquals("Dimanche 1er novembre", formatDay(LocalDate.of(2026, 11, 1), today))
-        assertEquals("Vendredi 1er janvier 2027", formatDay(LocalDate.of(2027, 1, 1), today))
-        assertEquals("1er décembre 2026", frenchDate(LocalDate.of(2026, 12, 1), "d MMMM yyyy"))
-        assertEquals("12 décembre", frenchDate(LocalDate.of(2026, 12, 12), "d MMMM"))
-        assertEquals("21 août", frenchDate(LocalDate.of(2026, 8, 21), "d MMMM"))
+        assertEquals("Samedi 21\u00A0novembre", formatDay(LocalDate.of(2026, 11, 21), today))
+        assertEquals("Dimanche 1er\u00A0novembre", formatDay(LocalDate.of(2026, 11, 1), today))
+        assertEquals("Vendredi 1er\u00A0janvier 2027", formatDay(LocalDate.of(2027, 1, 1), today))
+        assertEquals("1er\u00A0décembre 2026", frenchDate(LocalDate.of(2026, 12, 1), "d MMMM yyyy"))
+        assertEquals("12\u00A0décembre", frenchDate(LocalDate.of(2026, 12, 12), "d MMMM"))
+        assertEquals("21\u00A0août", frenchDate(LocalDate.of(2026, 8, 21), "d MMMM"))
         // Two-figure days are left as they are.
         assertEquals("01/12", frenchDate(LocalDate.of(2026, 12, 1), "dd/MM"))
     }
@@ -173,7 +173,7 @@ class DatesAtTheEdgesTest {
         val before = java.util.Locale.getDefault()
         java.util.Locale.setDefault(java.util.Locale.US)
         try {
-            assertEquals("Samedi 21 novembre", formatDay(LocalDate.of(2026, 11, 21), LocalDate.of(2026, 11, 17)))
+            assertEquals("Samedi 21\u00A0novembre", formatDay(LocalDate.of(2026, 11, 21), LocalDate.of(2026, 11, 17)))
         } finally {
             java.util.Locale.setDefault(before)
         }
@@ -184,18 +184,18 @@ class DatesAtTheEdgesTest {
         // 0 h 30 in Paris on Sunday 1 November 2026, still Saturday evening in New York.
         val at = Instant.parse("2026-10-31T23:30:00Z")
         onAPhoneIn("America/New_York") {
-            assertEquals("1er novembre à 0\u00A0h\u00A030", frenchDateTime(at))
-            assertEquals("dimanche 1er novembre", frenchDate(at, "EEEE d MMMM"))
+            assertEquals("1er\u00A0novembre à 0\u00A0h\u00A030", frenchDateTime(at))
+            assertEquals("dimanche 1er\u00A0novembre", frenchDate(at, "EEEE d MMMM"))
         }
-        assertEquals("21 novembre à 19\u00A0h\u00A030", frenchDateTime(Instant.parse("2026-11-21T18:30:00Z")))
+        assertEquals("21\u00A0novembre à 19\u00A0h\u00A030", frenchDateTime(Instant.parse("2026-11-21T18:30:00Z")))
     }
 
     @Test
     fun `the other screens write the first of the month as 1er too`() {
-        assertEquals("1er décembre", fr.familia.app.feature.polls.closingDayLabel(LocalDate.of(2026, 12, 1)))
-        assertEquals("1er mai", fr.familia.app.feature.members.profile.birthdayLabel(LocalDate.of(2026, 5, 1)))
-        assertEquals("1er août 2026", fr.familia.app.core.album.book.bookDates(LocalDate.of(2026, 8, 1)))
-        assertEquals("du 1er au 9 août 2026", fr.familia.app.core.album.book.bookDates(LocalDate.of(2026, 8, 1), LocalDate.of(2026, 8, 9)))
-        assertEquals("du 30 juillet au 1er août 2026", fr.familia.app.core.album.book.bookDates(LocalDate.of(2026, 7, 30), LocalDate.of(2026, 8, 1)))
+        assertEquals("1er\u00A0décembre", fr.familia.app.feature.polls.closingDayLabel(LocalDate.of(2026, 12, 1)))
+        assertEquals("1er\u00A0mai", fr.familia.app.feature.members.profile.birthdayLabel(LocalDate.of(2026, 5, 1)))
+        assertEquals("1er\u00A0août 2026", fr.familia.app.core.album.book.bookDates(LocalDate.of(2026, 8, 1)))
+        assertEquals("du 1er au 9\u00A0août 2026", fr.familia.app.core.album.book.bookDates(LocalDate.of(2026, 8, 1), LocalDate.of(2026, 8, 9)))
+        assertEquals("du 30\u00A0juillet au 1er\u00A0août 2026", fr.familia.app.core.album.book.bookDates(LocalDate.of(2026, 7, 30), LocalDate.of(2026, 8, 1)))
     }
 }

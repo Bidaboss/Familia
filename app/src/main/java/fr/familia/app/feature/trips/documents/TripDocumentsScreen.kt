@@ -535,7 +535,7 @@ private fun DocumentMenu(title: String, onOpen: () -> Unit, onShare: (() -> Unit
 internal fun documentDay(createdAt: Instant?, zone: ZoneId = ZoneId.systemDefault()): String? =
     createdAt?.atZone(zone)?.format(DocumentDay)
 
-private val DocumentDay: DateTimeFormatter = DateTimeFormatter.ofPattern("d MMM", Locale.FRENCH)
+private val DocumentDay: DateTimeFormatter = DateTimeFormatter.ofPattern("d\u00A0MMM", Locale.FRENCH)
 private val MenuRound = Fam.Sand
 
 

@@ -60,7 +60,7 @@ sealed interface OfferedSurprisesState {
     data class Ready(val surprises: List<OfferedSurprise>) : OfferedSurprisesState
 }
 
-private val dayFormat = DateTimeFormatter.ofPattern("d MMMM yyyy", Locale.FRANCE)
+private val dayFormat = DateTimeFormatter.ofPattern("d\u00A0MMMM yyyy", Locale.FRANCE)
 
 /**
  * « Surprises offertes récemment » (brief § 9), in the glass of the rest of the app (maquette

@@ -160,7 +160,7 @@ class EventFeedCard(
             name = author?.firstName ?: event.authorName,
             subtitle = when (val days = comingBackInDays(event, at, context.today)) {
                 // BUG-1 (21/12): a card come back up 3 days before says when it is, not « a planifié · 8 h ».
-                null -> stringResource(R.string.feed_action_planned_event) + " · " + formatTime(at.atZone(FAMILY_ZONE).toLocalTime())
+                null -> stringResource(R.string.feed_action_planned_event) + "\u00A0· " + formatTime(at.atZone(FAMILY_ZONE).toLocalTime())
                 0L -> stringResource(R.string.feed_event_coming_today)
                 1L -> stringResource(R.string.feed_event_coming_tomorrow)
                 else -> pluralStringResource(R.plurals.feed_event_coming_in, days.toInt(), days.toInt())
@@ -170,7 +170,7 @@ class EventFeedCard(
         ) {
             Text(event.title, style = GazettePostStyle.copy(fontWeight = FontWeight.Bold), maxLines = tileTitleMaxLines(), overflow = TextOverflow.Ellipsis)
             Text(
-                listOfNotNull(event.time?.let { "$dayLabel · ${formatTime(it)}" } ?: dayLabel, event.place?.trim()?.takeIf { it.isNotEmpty() }).joinToString(" · "),
+                listOfNotNull(event.time?.let { "$dayLabel\u00A0· ${formatTime(it)}" } ?: dayLabel, event.place?.trim()?.takeIf { it.isNotEmpty() }).joinToString("\u00A0· "),
                 color = LocalGazettePalette.current.text,
                 fontSize = FamSize.Text,
                 fontWeight = FontWeight.ExtraBold,

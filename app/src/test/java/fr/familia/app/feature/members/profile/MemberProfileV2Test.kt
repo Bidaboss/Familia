@@ -264,7 +264,7 @@ class MemberProfileV2Test {
         show(TestFamily.otherAdult, isMe = false, souvenirs = souvenirs)
         assertEquals(1, count("Ses réussites"))
         assertEquals(1, count("Première actualité"))
-        assertEquals(1, count("le 2 mai 2026"))
+        assertEquals(1, count("le 2\u00A0mai 2026"))
         assertEquals(0, count("Montrer sur ma fiche"))
     }
 

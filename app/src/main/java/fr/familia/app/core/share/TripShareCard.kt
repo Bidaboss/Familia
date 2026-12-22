@@ -49,8 +49,8 @@ private const val FOOT_BOTTOM = 18f
 /** VOB-12: past this many letters, the title of the card is written smaller, on 3 lines at most. */
 private const val LONG_TITLE = 40
 
-private val dayMonth = DateTimeFormatter.ofPattern("d MMMM", Locale.FRANCE)
-private val dayMonthYear = DateTimeFormatter.ofPattern("d MMMM yyyy", Locale.FRANCE)
+private val dayMonth = DateTimeFormatter.ofPattern("d\u00A0MMMM", Locale.FRANCE)
+private val dayMonthYear = DateTimeFormatter.ofPattern("d\u00A0MMMM yyyy", Locale.FRANCE)
 
 /**
  * The dates of the card on one line: « 30 août → 12 septembre 2027 », the year once when both days
@@ -153,7 +153,7 @@ private fun tripTexts(content: ShareContent, nunito: Typeface, fraunces: Typefac
     val long = content.title.length > LONG_TITLE
     val size = if (long) 26f else 30f
     val title = heavy(fraunces, size, if (onPhoto) WHITE else INK)
-    val layout = wordLayout(content.title, title, width.toInt(), if (long) 3 else 2, size * 1.05f)
+    val layout = wordLayout(content.title.replace('\'', '’'), title, width.toInt(), if (long) 3 else 2, size * 1.05f)
     return TripTexts(layout, titleBottom - layout.height, shown, dates, datesBottom - dates.fontMetrics.descent)
 }
 

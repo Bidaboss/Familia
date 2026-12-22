@@ -125,7 +125,7 @@ internal fun CustodyAdminSection(
         modifier.fillMaxWidth().padding(horizontal = ClaySpacing.screen, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        ClayCardTitle("📍 " + stringResource(R.string.custody_admin_title), style = MaterialTheme.typography.titleMedium)
+        ClayCardTitle(stringResource(R.string.custody_admin_title), style = MaterialTheme.typography.titleMedium)
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
             listOf(R.string.custody_admin_step_1, R.string.custody_admin_step_2, R.string.custody_admin_step_3).forEachIndexed { i, step ->
                 Text(stringResource(R.string.calendar_feed_step, i + 1, stringResource(step)), style = MaterialTheme.typography.bodyMedium)
@@ -272,7 +272,7 @@ private fun ReadState(days: CustodyDays?) {
     )
 }
 
-internal fun readDay(date: LocalDate): String = date.format(DateTimeFormatter.ofPattern("d MMMM", Locale.FRANCE))
+internal fun readDay(date: LocalDate): String = date.format(DateTimeFormatter.ofPattern("d\u00A0MMMM", Locale.FRANCE))
 
 private const val URL_MAX = 500
 private const val URL_HINT = "https://calendar.google.com/calendar/ical/…/basic.ics"

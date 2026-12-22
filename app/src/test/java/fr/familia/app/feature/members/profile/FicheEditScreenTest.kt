@@ -82,7 +82,7 @@ class FicheEditScreenTest {
         assertEquals(1, count("Modifier la fiche"))
         assertEquals(1, count("Seul l’admin principal peut changer le prénom."))
         assertEquals(1, count("Seul l’admin principal peut changer la date de naissance."))
-        assertEquals(1, count("4 mai 1990"))
+        assertEquals(1, count("4\u00A0mai 1990"))
         assertEquals(1, count("Seul l’admin principal peut changer l’adresse du foyer."))
         // Nor « Renommer le foyer » nor « Changer » while « Modifier » is open.
         assertEquals(0, count("Renommer le foyer"))

@@ -466,7 +466,7 @@ internal fun myDayLines(
             when (todo) {
                 is HomeTodo.Answer -> {
                     val event = todo.event
-                    val detail = event.time?.let { "${dayShortLabel(event.date, today)} · ${formatTime(it)}" } ?: dayShortLabel(event.date, today)
+                    val detail = event.time?.let { "${dayShortLabel(event.date, today)}\u00A0· ${formatTime(it)}" } ?: dayShortLabel(event.date, today)
                     val family = todo.family
                     // AUDIT-3 (17/12): the three answers of the page of the event under the line.
                     // AUDIT-3 (21/12): an event of another family of mine, its name first, answered there.
@@ -537,7 +537,7 @@ internal fun myDayLines(
         } else if (next != null) {
             val (date, item) = next
             val day = dayShortLabel(date, today)
-            add(MyDayLine("day", dayItemEmoji(item), dayItemWhat(item), withFamily(item.family, item.time?.let { "$day · ${formatTime(it)}" } ?: day), openLabel) { openDayItem(item, actions) })
+            add(MyDayLine("day", dayItemEmoji(item), dayItemWhat(item), withFamily(item.family, item.time?.let { "$day\u00A0· ${formatTime(it)}" } ?: day), openLabel) { openDayItem(item, actions) })
         }
         // Le défi du mois (récit 35 ter): « Défi du mois : Le mois de Noël · 3 / 9 · encore 21 jours · Partager ›», all the month.
         onOpenChallenge?.let {

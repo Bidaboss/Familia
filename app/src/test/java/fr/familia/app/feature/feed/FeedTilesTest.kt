@@ -114,9 +114,9 @@ class FeedTilesTest {
         )
         compose.setContent { FamiliaTheme { EventFeedCard(event, canAnswer = false, rsvps = null, comments = null).Content(context) } }
         compose.onNodeWithText("Noé").assertIsDisplayed()
-        compose.onNodeWithText("a planifié un événement · 22\u00A0h\u00A059").assertIsDisplayed()
+        compose.onNodeWithText("a planifié un événement\u00A0· 22\u00A0h\u00A059").assertIsDisplayed()
         assertEquals(1, compose.onAllNodesWithText("Goûter du dimanche", substring = true, useUnmergedTree = true).fetchSemanticsNodes().size)
-        compose.onNodeWithText("Dimanche 6 décembre · 15\u00A0h\u00A030").assertIsDisplayed()
+        compose.onNodeWithText("Dimanche 6\u00A0décembre\u00A0· 15\u00A0h\u00A030").assertIsDisplayed()
     }
 
     @Test

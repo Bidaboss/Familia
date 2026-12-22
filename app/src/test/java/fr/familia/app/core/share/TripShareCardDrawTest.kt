@@ -51,7 +51,7 @@ class TripShareCardDrawTest {
     fun `a trip says its title and its dates, its kind in the pill, nothing else`() {
         val content = tripShare(context, trip("Croisière fjords", TripKind.Cruise), LocalDate.of(2027, 6, 1))
         assertEquals("🚢 Croisière", content.tripTag)
-        assertEquals(listOf("30 août → 12 septembre 2027"), content.lines)
+        assertEquals(listOf("30\u00A0août → 12\u00A0septembre 2027"), content.lines)
         assertNull(content.photo)
         assertNull(content.festiveDate)
         assertEquals("https://familia-93286.web.app/o/trip/t1", content.link)

@@ -77,7 +77,7 @@ private val LINK_BACKGROUND = Color(0xFFF3F8FB)
 private val LINK_BORDER = Color(0xFFBFD3E0)
 private val HIDE_BACKGROUND = Fam.SkeletonLight
 private val HIDE_BORDER = Fam.Filet
-private val HIDE_INK = Color(0xFF6B5E54)
+private val HIDE_INK = Fam.Ink
 private val NEWS_BACKGROUND = Color(0xFFF7F2EA)
 
 /**
@@ -207,7 +207,7 @@ private const val FIXES_LINE_EMOJI = "🛠️"
 private fun NewsLine(emoji: String, text: String) {
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.semantics(mergeDescendants = true) { }) {
         Box(Modifier.width(24.dp).clearAndSetSemantics { }, contentAlignment = Alignment.TopCenter) { ModuleEmoji(emoji, 16.sp) }
-        Text(text, fontWeight = FontWeight.Bold, fontSize = FamSize.Note, color = SHEET_INK, modifier = Modifier.weight(1f))
+        Text(text, fontWeight = FontWeight.Bold, fontSize = FamSize.Note, lineHeight = 20.sp, color = SHEET_INK, modifier = Modifier.weight(1f))
     }
 }
 

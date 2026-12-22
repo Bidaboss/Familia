@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- L'histoire sans fin (récits 158, 158 bis, 158 ter) : une phrase chacun, dévoilée à la fin -->
-    <string name="tale_title">L’histoire sans fin</string>
+    <string name="tale_title">L’histoire sans fin</string>
     <string name="tale_failed">L’histoire n’a pas suivi. Vérifie ta connexion, puis réessaie.</string>
 
     <!-- La tuile en cours (H, I, J, R2) -->
@@ -25,9 +25,9 @@
     <!-- TalkBack : « Histoire en cours, 4 phrases, à lire : … » -->
     <string name="tale_open_a11y">Histoire en cours, %1$s, à lire : %2$s</string>
     <plurals name="tale_hidden_sentences">
-        <item quantity="one">%1$d phrase cachée</item>
-        <item quantity="many">%1$d phrases cachées</item>
-        <item quantity="other">%1$d phrases cachées</item>
+        <item quantity="one">%1$d phrase gardée secrète</item>
+        <item quantity="many">%1$d phrases gardées secrètes</item>
+        <item quantity="other">%1$d phrases gardées secrètes</item>
     </plurals>
     <!-- Le marque-page des phrases cachées (maquette tuile-histoire-FIGE-v2) -->
     <plurals name="tale_bookmark">
@@ -99,9 +99,9 @@
     <string name="tale_sheet_for">J’écris pour : %1$s</string>
     <string name="tale_sheet_empty">Écris au moins un mot avant d’envoyer.</string>
     <plurals name="tale_sheet_wait">
-        <item quantity="one">⏳ Un autre membre doit écrire avant que tu puisses réécrire. L’histoire se dévoile %1$s.</item>
-        <item quantity="many">⏳ Deux autres membres doivent écrire avant que tu puisses réécrire. L’histoire se dévoile %1$s.</item>
-        <item quantity="other">⏳ Deux autres membres doivent écrire avant que tu puisses réécrire. L’histoire se dévoile %1$s.</item>
+        <item quantity="one">⏳ Tu pourras écrire après 1 autre phrase. L’histoire se dévoile %1$s.</item>
+        <item quantity="many">⏳ Tu pourras écrire après 2 autres phrases. L’histoire se dévoile %1$s.</item>
+        <item quantity="other">⏳ Tu pourras écrire après 2 autres phrases. L’histoire se dévoile %1$s.</item>
     </plurals>
     <plurals name="tale_sheet_child_wait">
         <item quantity="one">%1$s a écrit l’une des deux dernières phrases : encore %2$d phrase avant son tour.</item>
@@ -116,9 +116,9 @@
     <string name="tale_row_start_detail">Une phrase chacun, dévoilée à la fin</string>
     <string name="tale_row_write">Écrire la suite de l’histoire</string>
     <plurals name="tale_row_wait">
-        <item quantity="one">encore %1$d phrase avant ton tour</item>
-        <item quantity="many">encore %1$d phrases avant ton tour</item>
-        <item quantity="other">encore %1$d phrases avant ton tour</item>
+        <item quantity="one">tu pourras écrire après %1$d autre phrase</item>
+        <item quantity="many">tu pourras écrire après %1$d autres phrases</item>
+        <item quantity="other">tu pourras écrire après %1$d autres phrases</item>
     </plurals>
     <plurals name="tale_row_written">
         <item quantity="one">%1$d phrase déjà écrite</item>
@@ -145,14 +145,14 @@
         <item quantity="other">%1$d phrases gardées secrètes jusqu’au dévoilement</item>
     </plurals>
     <string name="tale_ends_tomorrow">Demain, on écrit la fin</string>
-    <string name="tale_ends_tomorrow_detail">Dès 9 h, chacun écrira sa fin de l’histoire</string>
+    <string name="tale_ends_tomorrow_detail">Dès 9 h, chacun écrira sa fin de l’histoire</string>
     <string name="tale_write_last">Écrire la dernière phrase</string>
-    <string name="tale_when_tomorrow">demain 9 h</string>
-    <string name="tale_when_tomorrow_at">demain à 9 h</string>
-    <string name="tale_when_today">9 h</string>
-    <string name="tale_when_today_at">à 9 h</string>
-    <string name="tale_when_day">%1$s 9 h</string>
-    <string name="tale_when_day_at">%1$s à 9 h</string>
+    <string name="tale_when_tomorrow">demain 9 h</string>
+    <string name="tale_when_tomorrow_at">demain à 9 h</string>
+    <string name="tale_when_today">9 h</string>
+    <string name="tale_when_today_at">à 9 h</string>
+    <string name="tale_when_day">%1$s 9 h</string>
+    <string name="tale_when_day_at">%1$s à 9 h</string>
     <string name="tale_ending_title">À chacun d’écrire sa fin</string>
     <string name="tale_ending_until">Jusqu’à %1$s, ou dès que tout le monde a écrit</string>
     <plurals name="tale_ends">

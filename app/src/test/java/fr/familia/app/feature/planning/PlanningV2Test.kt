@@ -17,15 +17,15 @@ class PlanningV2Test {
 
     @Test
     fun `the title of a week says its two ends in French`() {
-        assertEquals("16" to "22 novembre", weekRange(LocalDate.of(2026, 11, 16)))
-        assertEquals("30 novembre" to "6 décembre", weekRange(LocalDate.of(2026, 11, 30)))
-        assertEquals("28 décembre 2026" to "3 janvier 2027", weekRange(LocalDate.of(2026, 12, 28)))
+        assertEquals("16" to "22\u00A0novembre", weekRange(LocalDate.of(2026, 11, 16)))
+        assertEquals("30\u00A0novembre" to "6\u00A0décembre", weekRange(LocalDate.of(2026, 11, 30)))
+        assertEquals("28\u00A0décembre 2026" to "3\u00A0janvier 2027", weekRange(LocalDate.of(2026, 12, 28)))
     }
 
     @Test
     fun `the first day of a month is said 1er`() {
-        assertEquals("1er" to "7 mars", weekRange(LocalDate.of(2027, 3, 1)))
-        assertEquals("23 février" to "1er mars", weekRange(LocalDate.of(2026, 2, 23)))
+        assertEquals("1er" to "7\u00A0mars", weekRange(LocalDate.of(2027, 3, 1)))
+        assertEquals("23\u00A0février" to "1er\u00A0mars", weekRange(LocalDate.of(2026, 2, 23)))
     }
 
     @Test
@@ -39,7 +39,7 @@ class PlanningV2Test {
         val trip = Trip("t", "Ski", LocalDate.of(2026, 11, 27), LocalDate.of(2026, 11, 29), listOf("a"), listOf("a"), "a", "Camille")
         assertEquals(1 to 3, tripDay(trip, LocalDate.of(2026, 11, 27)))
         assertEquals(2 to 3, tripDay(trip, LocalDate.of(2026, 11, 28)))
-        assertEquals("27" to "29 nov.", tripRange(trip))
+        assertEquals("27" to "29\u00A0nov.", tripRange(trip))
     }
 
     @Test
@@ -88,17 +88,17 @@ class PlanningV2Test {
     @Test
     fun `the pill of a day says it on one line`() {
         val sunday = LocalDate.of(2026, 11, 29)
-        assertEquals("Aujourd'hui · dim. 29 nov.", dayPillLabel(sunday, sunday))
-        assertEquals("Demain · lun. 30 nov.", dayPillLabel(sunday.plusDays(1), sunday))
-        assertEquals("Jeudi 3 décembre", dayPillLabel(LocalDate.of(2026, 12, 3), sunday))
-        assertEquals("Samedi 2 janvier 2027", dayPillLabel(LocalDate.of(2027, 1, 2), sunday))
+        assertEquals("Aujourd’hui\u00A0· dim. 29\u00A0nov.", dayPillLabel(sunday, sunday))
+        assertEquals("Demain\u00A0· lun. 30\u00A0nov.", dayPillLabel(sunday.plusDays(1), sunday))
+        assertEquals("Jeudi 3\u00A0décembre", dayPillLabel(LocalDate.of(2026, 12, 3), sunday))
+        assertEquals("Samedi 2\u00A0janvier 2027", dayPillLabel(LocalDate.of(2027, 1, 2), sunday))
     }
 
     @Test
     fun `under an empty day, when the next event is`() {
         val sunday = LocalDate.of(2026, 11, 29)
         assertEquals("Demain, lundi 30", nextDayLabel(sunday.plusDays(1), sunday))
-        assertEquals("Mercredi 2 décembre", nextDayLabel(LocalDate.of(2026, 12, 2), sunday))
+        assertEquals("Mercredi 2\u00A0décembre", nextDayLabel(LocalDate.of(2026, 12, 2), sunday))
     }
 
     @Test

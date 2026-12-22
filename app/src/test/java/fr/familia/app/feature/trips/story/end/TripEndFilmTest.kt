@@ -111,8 +111,8 @@ class TripEndFilmTest {
         assertTrue(lines.contains("Affiche les légendes en bas des photos."))
         assertTrue(lines.contains("Pour chaque vidéo, seule son image est jointe : utilise-la comme un plan fixe."))
         assertTrue(lines.contains("Ordre des séquences (une par journée) :"))
-        assertTrue(lines.contains("1. Dim. 11 juillet : 3 photos — légende : « La plage, enfin »"))
-        assertTrue(lines.contains("2. Lun. 12 juillet : 1 photo et 1 vidéo"))
+        assertTrue(lines.contains("1. Dim. 11\u00A0juillet : 3 photos — légende : « La plage, enfin »"))
+        assertTrue(lines.contains("2. Lun. 12\u00A0juillet : 1 photo et 1 vidéo"))
         assertFalse(prompt.contains("Lou") || prompt.contains("Sam"))
     }
 

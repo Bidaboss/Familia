@@ -453,7 +453,7 @@ internal fun LinkPreviewCard(title: String, price: String, url: String, imageUrl
                 }
                 Column(Modifier.weight(1f)) {
                     Text(title.ifBlank { "…" }, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                    val details = listOfNotNull(parseEuros(price)?.let { formatEuros(it) }, linkHost(url)).joinToString(" · ")
+                    val details = listOfNotNull(parseEuros(price)?.let { formatEuros(it) }, linkHost(url)).joinToString("\u00A0· ")
                     if (details.isNotEmpty()) Text(details, style = MaterialTheme.typography.bodyMedium, color = WishLook.Muted)
                 }
             }
@@ -491,7 +491,7 @@ private fun LinkPreview(state: GiftItemEditUiState.Editing) {
                 }
                 Column(Modifier.weight(1f)) {
                     Text(form.title.ifBlank { "…" }, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                    val details = listOfNotNull(parseEuros(form.price)?.let { formatEuros(it) }, linkHost(form.url)).joinToString(" · ")
+                    val details = listOfNotNull(parseEuros(form.price)?.let { formatEuros(it) }, linkHost(form.url)).joinToString("\u00A0· ")
                     if (details.isNotEmpty()) Text(details, style = MaterialTheme.typography.bodyMedium, color = WishLook.Muted)
                 }
             }

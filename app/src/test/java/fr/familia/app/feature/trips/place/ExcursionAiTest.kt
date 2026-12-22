@@ -15,8 +15,8 @@ class ExcursionAiTest {
     private val answer = """
         Voici le résumé :
         ```json
-        { "nom": "Geirangerfjord en bateau", "depart": "09:00", "duree": "3 h", "prix": 79,
-          "rencontre": "Quai 3, port de Port-Joie", "presentation": "Croisière de 3 h dans le fjord. Commentaire en français." }
+        { "nom": "Geirangerfjord en bateau", "depart": "09:00", "duree": "3\u00A0h", "prix": 79,
+          "rencontre": "Quai 3, port de Port-Joie", "presentation": "Croisière de 3\u00A0h dans le fjord. Commentaire en français." }
         ```
     """.trimIndent()
 
@@ -52,7 +52,7 @@ class ExcursionAiTest {
                 durationMinutes = 180,
                 cost = 79.0,
                 meetingPoint = "Quai 3, port de Port-Joie",
-                presentation = "Croisière de 3 h dans le fjord. Commentaire en français.",
+                presentation = "Croisière de 3\u00A0h dans le fjord. Commentaire en français.",
             ),
             read.fill,
         )
@@ -61,7 +61,7 @@ class ExcursionAiTest {
 
     @Test
     fun `values are read in their usual French forms`() {
-        val fill = (readExcursionAnswer("""{"nom": "Fjord", "depart": "9h30", "duree": "2 h 30", "prix": "79,50 €"}""") as ExcursionReading.Read).fill
+        val fill = (readExcursionAnswer("""{"nom": "Fjord", "depart": "9h30", "duree": "2\u00A0h\u00A030", "prix": "79,50 €"}""") as ExcursionReading.Read).fill
         assertEquals(LocalTime.of(9, 30), fill.departure)
         assertEquals(150, fill.durationMinutes)
         assertEquals(79.5, fill.cost!!, 0.0)
@@ -74,7 +74,7 @@ class ExcursionAiTest {
     fun `wrong or unknown values are left empty`() {
         val fill = (
             readExcursionAnswer(
-                """{"nom": "Fjord", "depart": "matin", "duree": "48 h", "prix": -5, "rencontre": null, "presentation": 12, "jour": "2026-09-02", "reservation": "AB12"}""",
+                """{"nom": "Fjord", "depart": "matin", "duree": "48\u00A0h", "prix": -5, "rencontre": null, "presentation": 12, "jour": "2026-09-02", "reservation": "AB12"}""",
             ) as ExcursionReading.Read
             ).fill
         assertEquals(ExcursionFill(name = "Fjord"), fill)
@@ -109,7 +109,7 @@ class ExcursionAiTest {
         val filled = typed.fill(ExcursionFill(name = "Fjord", departure = LocalTime.of(9, 0), durationMinutes = 150, presentation = "Belle balade."))
         assertEquals("Fjord", filled.name)
         assertEquals(LocalTime.of(9, 0), filled.arriveTime)
-        assertEquals("2 h 30", filled.duration)
+        assertEquals("2\u00A0h\u00A030", filled.duration)
         assertEquals("Belle balade.", filled.presentation)
         assertEquals("60", filled.cost)
         assertEquals(day, filled.day)
@@ -121,7 +121,7 @@ class ExcursionAiTest {
 
     @Test
     fun `a field changed by hand loses its mark`() {
-        val before = PlaceForm(name = "Fjord", duration = "3 h", presentation = "Belle balade.")
+        val before = PlaceForm(name = "Fjord", duration = "3\u00A0h", presentation = "Belle balade.")
         val marks = setOf(AiField.Name, AiField.Duration, AiField.Presentation)
         assertEquals(marks, keptAiMarks(marks, before, before.copy(bookingNumber = "AB12", byShip = false)))
         assertEquals(setOf(AiField.Duration, AiField.Presentation), keptAiMarks(marks, before, before.copy(name = "Fjord en bateau")))

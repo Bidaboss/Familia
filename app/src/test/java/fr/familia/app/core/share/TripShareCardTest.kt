@@ -13,12 +13,12 @@ class TripShareCardTest {
 
     @Test
     fun `the dates hold on one line, the year once when both days share it`() {
-        assertEquals("30 août → 12 septembre 2027", tripCardDates(LocalDate.of(2027, 8, 30), LocalDate.of(2027, 9, 12)))
-        assertEquals("30 décembre 2026 → 3 janvier 2027", tripCardDates(LocalDate.of(2026, 12, 30), LocalDate.of(2027, 1, 3)))
-        assertEquals("14 juillet 2027", tripCardDates(LocalDate.of(2027, 7, 14), LocalDate.of(2027, 7, 14)))
-        assertEquals("1er mai → 10 mai 2027", tripCardDates(LocalDate.of(2027, 5, 1), LocalDate.of(2027, 5, 10)))
-        assertEquals("20 avril → 1er mai 2027", tripCardDates(LocalDate.of(2027, 4, 20), LocalDate.of(2027, 5, 1)))
-        assertEquals("11 mai → 15 mai 2027", tripCardDates(LocalDate.of(2027, 5, 11), LocalDate.of(2027, 5, 15)))
+        assertEquals("30\u00A0août → 12\u00A0septembre 2027", tripCardDates(LocalDate.of(2027, 8, 30), LocalDate.of(2027, 9, 12)))
+        assertEquals("30\u00A0décembre 2026 → 3\u00A0janvier 2027", tripCardDates(LocalDate.of(2026, 12, 30), LocalDate.of(2027, 1, 3)))
+        assertEquals("14\u00A0juillet 2027", tripCardDates(LocalDate.of(2027, 7, 14), LocalDate.of(2027, 7, 14)))
+        assertEquals("1er\u00A0mai → 10\u00A0mai 2027", tripCardDates(LocalDate.of(2027, 5, 1), LocalDate.of(2027, 5, 10)))
+        assertEquals("20\u00A0avril → 1er\u00A0mai 2027", tripCardDates(LocalDate.of(2027, 4, 20), LocalDate.of(2027, 5, 1)))
+        assertEquals("11\u00A0mai → 15\u00A0mai 2027", tripCardDates(LocalDate.of(2027, 5, 11), LocalDate.of(2027, 5, 15)))
     }
 
     @Test

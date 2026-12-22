@@ -435,7 +435,7 @@ private fun StopCard(
 }
 
 /** « 6 sept. » under a place of the trip. */
-private val dayMonth = java.time.format.DateTimeFormatter.ofPattern("d MMM", java.util.Locale.FRANCE)
+private val dayMonth = java.time.format.DateTimeFormatter.ofPattern("d\u00A0MMM", java.util.Locale.FRANCE)
 
 /** − or + of the days: a 56 dp target around a 48 dp round. */
 @Composable

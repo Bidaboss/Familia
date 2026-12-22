@@ -1,5 +1,6 @@
 package fr.familia.app.feature.gifts.surprise
 
+import fr.familia.app.core.ui.frenchDate
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -317,7 +318,7 @@ private fun DateField(date: LocalDate?, error: String?, onPick: (LocalDate) -> U
     var picker by rememberSaveable { mutableStateOf(false) }
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         FamButton(
-            date?.format(dateFormatter) ?: stringResource(R.string.surprise_pick_date),
+            date?.let { d -> frenchDate(d, "EEEE d MMMM yyyy").replaceFirstChar { it.uppercase() } } ?: stringResource(R.string.surprise_pick_date),
             onClick = { picker = true },
             modifier = Modifier.fillMaxWidth(),
             kind = FamButtonKind.Secondary,
@@ -358,7 +359,6 @@ private fun DeleteButton(title: String, enabled: Boolean, onDelete: () -> Unit) 
     }
 }
 
-private val dateFormatter = DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL).withLocale(Locale.FRANCE)
 
 /** Fictional form for previews and screenshots: a surprise for Inès, with one already started by Jules. */
 internal fun previewSurpriseForm(): SurpriseEditUiState.Editing {

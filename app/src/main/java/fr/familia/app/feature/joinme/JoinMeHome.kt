@@ -97,7 +97,7 @@ fun JoinMeHomeContent(
         received.forEach { share ->
             ShareCard(verticalSpacing = 8.dp) {
                 Text(
-                    stringResource(R.string.joinme_from, share.authorName, postedLabel(share.createdAt, state.now)),
+                    stringResource(R.string.joinme_from, share.authorName, postedLabel(share.createdAt, state.now).replaceFirstChar { it.lowercase() }),
                     style = MaterialTheme.typography.labelLarge,
                     color = FamiliaClay.colors.onTintVariant(tint),
                 )

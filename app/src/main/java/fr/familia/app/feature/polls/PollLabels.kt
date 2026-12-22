@@ -37,3 +37,9 @@ fun kindLabel(kind: Poll.Kind): String = stringResource(
 /** « 19 décembre », for « Réponses jusqu'au … ». */
 fun closingDayLabel(day: LocalDate): String = frenchDate(day, "d MMMM")
 
+/** « 7 oui · 1 peut-être », the same on every screen; no « 0 peut-être » (PLA-28). */
+@Composable
+internal fun pollCountsLabel(yes: Int, maybe: Int): String = listOfNotNull(
+    stringResource(R.string.poll_count_yes, yes),
+    if (maybe > 0) stringResource(R.string.poll_count_maybe, maybe) else null,
+).joinToString("\u00A0· ")

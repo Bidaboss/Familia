@@ -46,7 +46,7 @@ import java.time.LocalTime
 class WholeWordsTest {
 
     @Test
-    fun `the name of someone with new wishes`() = assertWhole("Inès", "Pas encore d’envie", "nouvelles") {
+    fun `the name of someone with new wishes`() = assertWhole("Inès", "Aucune envie", "nouvelles") {
         Surface { GiftsScreen(previewGifts().copy(newWishes = mapOf("w-b" to 2)), {}, {}) }
     }
 

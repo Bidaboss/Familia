@@ -117,7 +117,7 @@ fun validate(form: PlaceForm): Set<PlaceFormError> = buildSet {
  * longer than a day or not understood.
  */
 fun parseDuration(text: String): Int? {
-    val clean = text.trim().lowercase().replace(Regex("\\s+"), "")
+    val clean = text.trim().lowercase().replace(Regex("[\\s\\u00A0]+"), "") // The field starts from durationText, with its U+00A0.
     if (clean.isEmpty()) return null
     val minutes = Regex("^(\\d{1,4})(min|mn|m)$").find(clean)?.let { it.groupValues[1].toInt() }
         ?: Regex("^(\\d{1,2})h(\\d{1,2})?(min|mn)?$").find(clean)?.let { m ->
@@ -134,8 +134,8 @@ fun parseDuration(text: String): Int? {
 /** « 3 h », « 2 h 30 », « 45 min »: the length of an excursion, as said in French. */
 fun durationText(minutes: Int): String = when {
     minutes < 60 -> "$minutes min"
-    minutes % 60 == 0 -> "${minutes / 60} h"
-    else -> "${minutes / 60} h ${"%02d".format(java.util.Locale.ROOT, minutes % 60)}"
+    minutes % 60 == 0 -> "${minutes / 60}\u00A0h"
+    else -> "${minutes / 60}\u00A0h\u00A0${"%02d".format(java.util.Locale.ROOT, minutes % 60)}"
 }
 
 /** « 12,50 », « 12.5 » or « 1 200 » as a number of at most two decimals; null when blank, negative, too big or not a number. */

@@ -1,5 +1,6 @@
 package fr.familia.app.feature.gifts.detail
 
+import fr.familia.app.core.ui.form.FormHint
 import androidx.annotation.StringRes
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
@@ -784,6 +785,7 @@ private fun Shares(itemId: String, claim: ClaimView, actions: GiftListActions) {
             style = MaterialTheme.typography.titleSmall,
             modifier = Modifier.semantics { heading() },
         )
+        if (claim.isMine) FormHint(stringResource(R.string.gift_shares_hint))
         claim.shares.forEach { share -> ShareRow(itemId, share, claim.isMine, actions) }
     }
 }
@@ -803,7 +805,7 @@ private fun ShareRow(itemId: String, share: GiftShare, canMark: Boolean, actions
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Checkbox(checked = share.received, onCheckedChange = null)
-            Text(stringResource(R.string.gift_share_received_label, label), style = MaterialTheme.typography.bodyLarge)
+            Text(label, style = MaterialTheme.typography.bodyLarge)
         }
     } else {
         Text(

@@ -1,5 +1,7 @@
 package fr.familia.app.feature.gifts.edit
 
+import androidx.compose.ui.semantics.contentDescription
+import fr.familia.app.core.ui.frenchDate
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -176,10 +178,11 @@ private fun FormContent(
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         FormTile(Icons.Outlined.Edit, stringResource(R.string.gift_list_field_title), part(ListPart.Title), accent = accent) {
+            // The tile already shows « Titre » (CAD-30): said to TalkBack only.
+            val titleLabel = stringResource(R.string.gift_list_field_title)
             OutlinedTextField(
                 value = form.title,
                 onValueChange = { value -> onChange { it.copy(title = value.onOneLine()) } },
-                label = { Text(stringResource(R.string.gift_list_field_title)) },
                 placeholder = { Text(stringResource(R.string.gift_list_field_title_hint)) },
                 isError = GiftListFormError.TitleMissing in state.errors || GiftListFormError.TitleTooLong in state.errors,
                 supportingText = titleError(state.errors),
@@ -187,7 +190,7 @@ private fun FormContent(
                 maxLines = oneLineFieldMaxLines(),
                 shape = FamRadius.CardShape,
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = oneLineFieldAction()),
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().semantics { contentDescription = titleLabel },
             )
         }
 
@@ -310,7 +313,7 @@ private fun DateField(date: LocalDate?, missing: Boolean, onPick: (LocalDate) ->
     var picker by rememberSaveable { mutableStateOf(false) }
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         FamButton(
-            date?.format(dateFormatter) ?: stringResource(R.string.event_pick_date),
+            date?.let { d -> frenchDate(d, "EEEE d MMMM yyyy").replaceFirstChar { it.uppercase() } } ?: stringResource(R.string.event_pick_date),
             onClick = { picker = true },
             modifier = Modifier.fillMaxWidth(),
             kind = FamButtonKind.Secondary,
@@ -351,7 +354,6 @@ private fun DeleteButton(title: String, enabled: Boolean, onDelete: () -> Unit) 
     }
 }
 
-private val dateFormatter = DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL).withLocale(Locale.FRANCE)
 
 /** Fictional form for previews and screenshots: a surprise list for Inès. */
 internal fun previewGiftListForm(): GiftListEditUiState.Editing {

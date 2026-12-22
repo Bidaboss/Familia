@@ -321,7 +321,7 @@ private fun DestinationBar(destinations: List<TimelineRow.Destination>, stayId: 
         ) {
             BarArrow(Icons.AutoMirrored.Outlined.KeyboardArrowLeft, place.previous, R.string.destination_bar_previous, onSelect)
             Text(
-                stringResource(R.string.destination_bar_label, current.number, placeName(current.step), place.position, place.count),
+                stringResource(R.string.destination_bar_label, placeName(current.step), place.position, place.count),
                 fontSize = FamSize.Text,
                 fontWeight = FontWeight.ExtraBold,
                 color = Ink,

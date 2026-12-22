@@ -31,8 +31,8 @@ class RoadRoutesTest {
     @Test
     fun timeReadsAsInFrench() {
         assertEquals("45 min", roadTime(45))
-        assertEquals("4 h", roadTime(240))
-        assertEquals("4 h 05", roadTime(245))
+        assertEquals("4\u00A0h", roadTime(240))
+        assertEquals("4\u00A0h\u00A005", roadTime(245))
     }
 
     @Test

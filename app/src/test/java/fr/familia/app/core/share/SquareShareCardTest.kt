@@ -73,13 +73,13 @@ class SquareShareCardTest {
             "avec les cousins, et on prévoit déjà la première sortie en voiture tous ensemble vers la mer."
         val content = goodNewsShare(context, news(long), "Noé")
         val card = content.square!!
-        assertEquals("🎉 Bonne nouvelle", card.tag)
+        assertEquals("🎉 Actualité", card.tag)
         assertEquals("Lis la suite", card.button)
-        assertEquals("Une bonne nouvelle de Noé", card.title)
+        assertEquals("Une actualité de Noé", card.title)
         assertTrue(card.body!!.length <= 161)
         assertTrue(card.body!!.endsWith("…"))
         assertEquals("Actualité de Noé", content.title)
-        assertEquals("Une bonne nouvelle d’Inès", goodNewsShare(context, news("Bravo"), "Inès").square!!.title)
+        assertEquals("Une actualité d’Inès", goodNewsShare(context, news("Bravo"), "Inès").square!!.title)
         save("bonne_nouvelle", content)
         save("bonne_nouvelle_photo", goodNewsShare(context, news("Premier bain de l'année pour les enfants, l'eau était à 19 degrés…"), "Camille", photo()))
     }
