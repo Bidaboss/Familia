@@ -8,8 +8,6 @@ import fr.familia.app.core.model.HouseholdGroup
 import fr.familia.app.core.model.householdGroups
 import fr.familia.app.core.model.Household
 import fr.familia.app.core.model.Member
-import fr.familia.app.core.model.canAddMembers
-import fr.familia.app.core.model.canEditMember
 import fr.familia.app.core.model.isOwner
 import fr.familia.app.core.model.managesHousehold
 import kotlinx.coroutines.CancellationException
@@ -47,12 +45,6 @@ class MembersViewModel(
                         currentMemberId = currentMemberId,
                         ownerId = family.ownerId,
                         isOwner = me != null && family.isOwner(me),
-                        canAddMembers = me != null && family.canAddMembers(me),
-                        editableMemberIds = if (me == null) {
-                            emptySet()
-                        } else {
-                            family.members.filter { family.canEditMember(me, it) }.map { it.id }.toSet()
-                        },
                         renamableHouseholdIds = if (me == null) {
                             emptySet()
                         } else {

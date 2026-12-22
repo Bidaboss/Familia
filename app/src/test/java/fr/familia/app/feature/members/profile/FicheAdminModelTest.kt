@@ -31,6 +31,7 @@ class FicheAdminModelTest {
 
     private class Members(family: Family = TestFamily.family) : MemberRepository by FakeMembers(family) {
         val saved = mutableListOf<Member>()
+        val previousEmails = mutableListOf<String?>()
         val removed = mutableListOf<Pair<Member, List<Member>>>()
         val households = mutableListOf<Household>()
         val nicknames = mutableListOf<String?>()
@@ -39,6 +40,7 @@ class FicheAdminModelTest {
         }
         override suspend fun saveMember(member: Member, previousEmail: String?) {
             saved += member
+            previousEmails += previousEmail
         }
         override suspend fun removeMember(member: Member, updatedChildren: List<Member>) {
             removed += member to updatedChildren
@@ -133,6 +135,23 @@ class FicheAdminModelTest {
     }
 
     @Test
+    fun `the admin changes the email, the account stays linked and the chef flag too`() = runTest {
+        val family = withPhone.copy(members = withPhone.members.map { if (it.id == "adult2") it.copy(email = "old@example.com", uid = "uid-2", isAdmin = true) else it })
+        val members = Members(family)
+        val vm = model("admin1", "adult2", members)
+        vm.startEdit()
+        val start = vm.edit.value!!.draft
+        vm.updateDraft(start.copy(form = start.form!!.copy(email = "new@example.com", isAdmin = false)))
+        vm.saveEdit()
+        runCurrent()
+        val saved = members.saved.single()
+        assertEquals("new@example.com", saved.email)
+        assertEquals("uid-2", saved.uid)
+        assertTrue(saved.isAdmin)
+        assertEquals("old@example.com", members.previousEmails.single())
+    }
+
+    @Test
     fun `the admin changes the address of the household`() = runTest {
         val members = Members(withPhone)
         val vm = model("admin1", "adult2", members)
@@ -177,6 +196,19 @@ class FicheAdminModelTest {
         assertEquals("kid1", members.removed.single().first.id)
         assertEquals("Kid1", vm.removed.value)
         assertNull(vm.edit.value)
+    }
+
+    @Test
+    fun `removing a parent keeps the child with the other responsible adult`() = runTest {
+        val family = withPhone.copy(members = withPhone.members.map { if (it.id == "kid2") it.copy(parentIds = listOf("adult2", "admin1")) else it })
+        val members = Members(family)
+        val vm = model("admin1", "adult2", members)
+        vm.startEdit()
+        vm.removeMember()
+        runCurrent()
+        val (removed, children) = members.removed.single()
+        assertEquals("adult2", removed.id)
+        assertEquals(listOf("admin1"), children.single { it.id == "kid2" }.parentIds)
     }
 
     @Test

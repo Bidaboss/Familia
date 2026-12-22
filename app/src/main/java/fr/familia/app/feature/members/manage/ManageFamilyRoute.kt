@@ -22,8 +22,9 @@ fun ManageFamilyRoute(
     container: AppContainer?,
     currentMember: Member,
     onBack: () -> Unit,
-    /** The member form: a new member with null. */
-    onEditMember: (memberId: String?) -> Unit,
+    onAdd: () -> Unit,
+    /** Opens « Modifier » on the page of the member. */
+    onEdit: (memberId: String) -> Unit,
 ) {
     val viewModel: MembersViewModel = viewModel(
         factory = viewModelFactory { initializer { MembersViewModel(container?.memberRepository, currentMember.id) } },
@@ -33,8 +34,8 @@ fun ManageFamilyRoute(
     ManageFamilyScreen(
         state = state,
         onBack = onBack,
-        onAdd = { onEditMember(null) },
-        onEdit = { id -> onEditMember(id) },
+        onAdd = onAdd,
+        onEdit = onEdit,
         onRetry = viewModel::retry,
         onRemind = { member -> member.email?.let { runCatching { shareInvitation(context, member.firstName, it) } } },
     )

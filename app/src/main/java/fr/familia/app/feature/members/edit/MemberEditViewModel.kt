@@ -10,9 +10,6 @@ import fr.familia.app.core.model.Household
 import fr.familia.app.core.model.Member
 import fr.familia.app.core.model.MemberProfile
 import fr.familia.app.core.model.canAddMembers
-import fr.familia.app.core.model.canEditMember
-import fr.familia.app.core.model.isOwner
-import fr.familia.app.core.ui.Confirmation
 import fr.familia.app.core.ui.WriteSent
 import fr.familia.app.core.ui.sendWrite
 import kotlinx.coroutines.CancellationException
@@ -24,13 +21,13 @@ import kotlinx.coroutines.launch
 import java.time.LocalDate
 
 /**
- * Form of the admin principal or of a chef de famille (for their own household only) to add a member ([memberId] null) or edit one (PRD, "Utilisateurs"). Offline, the
- * write lands in the cache at once and Firestore sends it when the network is back.
+ * « Ajouter un membre », for the admin principal only (PRD, "Utilisateurs"). Changing or removing a
+ * member is « Modifier » on their page (MemberProfileV2ViewModel). Offline, the write lands in the
+ * cache at once and Firestore sends it when the network is back.
  */
 class MemberEditViewModel(
     private val members: MemberRepository?,
     private val currentMember: Member,
-    private val memberId: String?,
     private val today: () -> LocalDate = LocalDate::now,
     private val writeTimeoutMillis: Long = 4_000,
     /** Keeps the draft if Android closes the app in the background (audit DESIGN du 15/11). */
@@ -41,12 +38,9 @@ class MemberEditViewModel(
     val uiState: StateFlow<MemberEditUiState> = _uiState.asStateFlow()
 
     private var family = Family(emptyList(), emptyList())
-    private var original: Member? = null
-    private var editedId = ""
+    private var newId = ""
     private var showErrors = false
     private var initialForm = MemberForm()
-    private var isOwner = false
-    private var myHouseholdId = ""
 
     init {
         viewModelScope.launch { load() }
@@ -67,57 +61,26 @@ class MemberEditViewModel(
             _uiState.value = MemberEditUiState.NotFound
             return
         }
-        val existing = memberId?.let { id -> family.members.firstOrNull { it.id == id } }
-        // Read live: a chef whose role was just removed cannot open the form any more.
+        // Read live: someone who is no longer the admin principal cannot open the form any more.
         val me = family.members.firstOrNull { it.id == currentMember.id }
-        val allowed = me != null && when {
-            memberId == null -> family.canAddMembers(me)
-            existing == null -> false
-            else -> family.canEditMember(me, existing)
-        }
-        if (me == null || !allowed) {
+        if (me == null || !family.canAddMembers(me)) {
             _uiState.value = MemberEditUiState.NotFound
             return
         }
-        isOwner = family.isOwner(me)
-        myHouseholdId = me.householdId
-        original = existing
-        editedId = existing?.id ?: savedState?.get<String>(KEY_ID) ?: repo.newMemberId()
-        savedState?.set(KEY_ID, editedId)
-        val households = if (isOwner) family.households else family.households.filter { it.id == me.householdId }
-        initialForm = existing?.let { MemberForm.from(it) }
-            ?: MemberForm(householdId = households.singleOrNull()?.id, colorIndex = freeColor(family))
-        // A chef chooses responsible adults in their own household. If the admin principal chose
-        // one from another household, only the admin principal changes them (the rules check it).
-        val outsideParents = existing?.parentIds.orEmpty().filter { id ->
-            family.members.any { it.id == id && it.householdId != me.householdId }
-        }
-        val children = family.members.filter { editedId in it.parentIds }
+        newId = savedState?.get<String>(KEY_ID) ?: repo.newMemberId()
+        savedState?.set(KEY_ID, newId)
+        initialForm = MemberForm(householdId = family.households.singleOrNull()?.id, colorIndex = freeColor(family))
         val draft = savedState?.let { restoreDraft(it) }?.let { d ->
-            d.copy(householdId = d.householdId?.takeIf { id -> households.any { it.id == id } } ?: initialForm.householdId)
+            d.copy(householdId = d.householdId?.takeIf { id -> family.households.any { it.id == id } } ?: initialForm.householdId)
         }
         val form = draft ?: initialForm
         _uiState.value = MemberEditUiState.Editing(
             form = form,
             hasChanges = form != initialForm,
-            isNew = existing == null,
-            households = households.sortedBy { it.name.lowercase() },
+            households = family.households.sortedBy { it.name.lowercase() },
             adults = family.members
-                .filter { it.profile == MemberProfile.Adult && it.id != editedId }
-                .filter { isOwner || it.householdId == me.householdId }
+                .filter { it.profile == MemberProfile.Adult }
                 .sortedBy { it.firstName.lowercase() },
-            canAddHousehold = isOwner,
-            canEditEmail = isOwner || existing == null || !existing.isAdmin || existing.id == me.id,
-            canEditParents = isOwner || outsideParents.isEmpty(),
-            canRemove = existing != null && existing.id != currentMember.id &&
-                (isOwner || (!existing.isAdmin && children.all { it.householdId == me.householdId })),
-            removeOwnerOnly = existing != null && existing.id != currentMember.id && !isOwner &&
-                (existing.isAdmin || children.any { it.householdId != me.householdId }),
-            soleParentOf = children
-                .filter { child -> child.otherParents().isEmpty() }
-                .map { it.firstName }
-                .sorted(),
-            canInvite = existing?.email != null && existing.uid == null,
             errors = emptySet(),
         )
     }
@@ -138,7 +101,6 @@ class MemberEditViewModel(
     fun addHousehold(name: String) {
         val state = _uiState.value as? MemberEditUiState.Editing ?: return
         val repo = members ?: return
-        if (!state.canAddHousehold) return
         val trimmed = name.trim().take(MAX_FIRST_NAME)
         if (trimmed.isEmpty()) return
         val household = Household(repo.newHouseholdId(), trimmed)
@@ -165,80 +127,31 @@ class MemberEditViewModel(
             _uiState.value = state.copy(errors = errors)
             return
         }
-        // Chefs are named in the Administration menu only: the form never changes the flag.
-        val chosen = state.form.copy(isAdmin = original?.isAdmin == true)
         // Only current adults are kept: the rules refuse any other responsible adult (lot 7 audit).
-        val adults = family.members.filter { it.profile == MemberProfile.Adult && it.id != editedId }.map { it.id }.toSet()
-        val form = if (state.canEditParents) {
-            chosen.copy(parentIds = chosen.parentIds.filter { it in adults }.toSet())
-        } else {
-            chosen.copy(parentIds = original?.parentIds.orEmpty().toSet())
-        }
-        // The rules refuse a chef changing another chef's address.
-        val withEmail = if (state.canEditEmail) form else form.copy(email = original?.email.orEmpty())
-        // A chef keeps the member in their own household, even if the form was tampered with.
-        if (!isOwner && withEmail.householdId != myHouseholdId) {
-            markFailed()
-            return
-        }
-        // The phone is the member's own (récit 66): the form never changes it, an adult keeps it.
-        // The surnom (récit 114) is kept too, until the form offers it (lot E).
-        val member = withEmail.toMember(editedId, original?.uid).let { m ->
-            m.copy(phone = original?.phone?.takeIf { m.profile == MemberProfile.Adult }, nickname = original?.nickname)
-        }
+        val adults = family.members.filter { it.profile == MemberProfile.Adult }.map { it.id }.toSet()
+        // Chefs are named in the Administration menu only: the form never sets the flag.
+        val form = state.form.copy(isAdmin = false, parentIds = state.form.parentIds.filter { it in adults }.toSet())
+        val member = form.toMember(newId, uid = null)
         _uiState.value = state.copy(isSaving = true, saveFailed = false)
         viewModelScope.launch {
-            savedState?.let { markSent(it, if (original == null) SENT_ADDED else SENT_SAVED, member) }
-            val sent = write { repo.saveMember(member, original?.email) }
-            if (sent == null) return@launch markFailed()
-            _uiState.value = if (original == null) {
-                MemberEditUiState.Added(member.firstName, member.email, hasApp = member.profile != MemberProfile.ChildWithoutApp)
-            } else {
-                MemberEditUiState.Saved(sent.or(Confirmation.Saved))
-            }
+            savedState?.let { markSent(it, member) }
+            write { repo.saveMember(member, previousEmail = null) } ?: return@launch markFailed()
+            _uiState.value = MemberEditUiState.Added(member.firstName, member.email, hasApp = member.profile != MemberProfile.ChildWithoutApp)
         }
     }
-
-    /**
-     * Removes the member (a separation, for example). Children who listed them keep their other
-     * responsible adults; removal is not offered while they are a child's only one.
-     */
-    fun remove() {
-        val state = _uiState.value as? MemberEditUiState.Editing ?: return
-        val member = original ?: return
-        val repo = members ?: return
-        if (!state.canRemove || state.soleParentOf.isNotEmpty() || state.isSaving) return
-        val children = family.members
-            .filter { member.id in it.parentIds }
-            .map { it.copy(parentIds = it.parentIds - member.id) }
-        _uiState.value = state.copy(isSaving = true, saveFailed = false)
-        viewModelScope.launch {
-            savedState?.let { markSent(it, SENT_REMOVED, member) }
-            val sent = write { repo.removeMember(member, children) }
-            if (sent != null) _uiState.value = MemberEditUiState.Saved(sent.or(Confirmation.MemberRemoved)) else markFailed()
-        }
-    }
-
-    /** The child's responsible adults other than the edited member who still exist. */
-    private fun Member.otherParents(): List<String> =
-        parentIds.filter { id -> id != editedId && family.members.any { it.id == id } }
 
     private fun errorsFor(form: MemberForm): Set<FormError> =
-        if (showErrors) validate(form, family, editedId, today(), emailRequired = original?.uid != null) else emptySet()
+        if (showErrors) validate(form, family, newId, today()) else emptySet()
 
     /** What the screen showed once the write left, when Android stopped the app right then. */
     private fun sentBefore(): MemberEditUiState? {
         val handle = savedState ?: return null
-        return when (handle.get<String>(KEY_SENT)) {
-            SENT_ADDED -> MemberEditUiState.Added(
-                handle.get<String>(KEY_SENT + ".firstName").orEmpty(),
-                handle.get<String>(KEY_SENT + ".email"),
-                hasApp = handle.get<Boolean>(KEY_SENT + ".hasApp") ?: true,
-            )
-            SENT_SAVED -> MemberEditUiState.Saved(Confirmation.Saved)
-            SENT_REMOVED -> MemberEditUiState.Saved(Confirmation.MemberRemoved)
-            else -> null
-        }
+        if (handle.get<String>(KEY_SENT) == null) return null
+        return MemberEditUiState.Added(
+            handle.get<String>(KEY_SENT + ".firstName").orEmpty(),
+            handle.get<String>(KEY_SENT + ".email"),
+            hasApp = handle.get<Boolean>(KEY_SENT + ".hasApp") ?: true,
+        )
     }
 
     private fun markFailed() {
@@ -254,16 +167,15 @@ class MemberEditViewModel(
 private const val KEY_ID = "memberDraft.id"
 private const val KEY_SENT = "memberDraft.sent"
 private const val SENT_ADDED = "added"
-private const val SENT_SAVED = "saved"
-private const val SENT_REMOVED = "removed"
 
 /** The write leaves: noted, so a restart after Android stopped the app does not offer it again. */
-private fun markSent(handle: SavedStateHandle, kind: String, member: Member) {
+private fun markSent(handle: SavedStateHandle, member: Member) {
     handle[KEY_SENT + ".firstName"] = member.firstName
     handle[KEY_SENT + ".email"] = member.email
     handle[KEY_SENT + ".hasApp"] = member.profile != MemberProfile.ChildWithoutApp
-    handle[KEY_SENT] = kind
+    handle[KEY_SENT] = SENT_ADDED
 }
+
 private const val KEY_DRAFT = "memberDraft."
 
 /** The form as plain values, the only kind a SavedStateHandle keeps across the end of the process. */

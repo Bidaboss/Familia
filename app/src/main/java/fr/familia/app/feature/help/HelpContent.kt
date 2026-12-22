@@ -82,7 +82,7 @@ enum class HelpTopic(
     Tree(R.string.help_topic_tree_title, R.string.help_topic_tree_body),
     /** « Voir comme » (PRD, rôles): the family knows the admin principal may look, without changing anything. */
     ViewAs(R.string.help_topic_view_as_title, R.string.help_topic_view_as_body),
-    /** Adding and inviting a member is the admin principal's alone (Roles.canAddMembers, canEditMember). */
+    /** Adding and inviting a member is the admin principal's alone (Roles.canAddMembers). */
     Invite(R.string.help_topic_invite_title, R.string.help_topic_invite_body, HelpAudience.Owner),
     Export(R.string.help_topic_export_title, R.string.help_topic_export_body, HelpAudience.Owner),
 }

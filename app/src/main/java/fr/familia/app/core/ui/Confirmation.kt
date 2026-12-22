@@ -18,7 +18,6 @@ import kotlinx.coroutines.withTimeoutOrNull
 enum class Confirmation(@StringRes val textRes: Int) {
     Saved(R.string.confirm_saved),
     Deleted(R.string.confirm_deleted),
-    MemberRemoved(R.string.confirm_member_removed),
 
     /** Offline: Firestore keeps the write and sends it when the network is back. */
     Queued(R.string.confirm_queued),

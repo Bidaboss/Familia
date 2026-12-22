@@ -14,7 +14,6 @@ import fr.familia.app.core.model.Member
 fun MembersRoute(
     container: AppContainer?,
     currentMember: Member,
-    onEditMember: (memberId: String?) -> Unit,
     /** While the Souvenirs module is on, a row opens the member's page (récit 34). */
     onOpenProfile: ((memberId: String) -> Unit)? = null,
     /** The « Arbre » tab, while the module Arbre is on (brief Famille-recettes, règle 1). */
@@ -32,7 +31,6 @@ fun MembersRoute(
     MembersScreen(
         state = state,
         onRetry = viewModel::retry,
-        onEditMember = onEditMember,
         onOpenProfile = onOpenProfile,
         onRenameHousehold = viewModel::renameHousehold,
         renameFailed = renameFailed,

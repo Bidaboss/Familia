@@ -74,20 +74,17 @@ class MembersViewModelTest {
         val vm = MembersViewModel(FakeMembers(source), currentMemberId = "1")
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.uiState.collect {} }
         val chef = vm.uiState.value as MembersUiState.Success
-        assertFalse(chef.canAddMembers)
         assertFalse(chef.isOwner)
         // Récit 114 (C2): a chef only renames their household, they edit nobody.
-        assertEquals(emptySet<String>(), chef.editableMemberIds)
         assertEquals(setOf("h1"), chef.renamableHouseholdIds)
 
         source.value = source.value.copy(members = listOf(me, neighbour))
         val plain = vm.uiState.value as MembersUiState.Success
-        assertFalse(plain.canAddMembers)
-        assertEquals(emptySet<String>(), plain.editableMemberIds)
+        assertEquals(emptySet<String>(), plain.renamableHouseholdIds)
     }
 
     @Test
-    fun `the admin principal manages every member and household`() = runTest {
+    fun `the admin principal manages every household`() = runTest {
         val me = m("1", "Alice", "h1")
         val neighbour = m("2", "Bruno", "h2")
         val households = listOf(Household("h1", "Foyer"), Household("h2", "Autre"))
@@ -97,7 +94,6 @@ class MembersViewModelTest {
         val state = vm.uiState.value as MembersUiState.Success
         assertTrue(state.isOwner)
         assertEquals("1", state.ownerId)
-        assertEquals(setOf("1", "2"), state.editableMemberIds)
         assertEquals(setOf("h1", "h2"), state.renamableHouseholdIds)
     }
 

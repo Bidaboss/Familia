@@ -97,9 +97,7 @@ fun MembersScreen(
     state: MembersUiState,
     onRetry: () -> Unit,
     modifier: Modifier = Modifier,
-    /** Opens the form of a member, for a row when [onOpenProfile] is null (rights in [MembersUiState.Success]). */
-    onEditMember: ((memberId: String?) -> Unit)? = null,
-    /** Set: every row opens the member's page, whose Modifier keeps the rights of [onEditMember]. */
+    /** Set: every row opens the member's page, whose « Modifier » checks the rights. */
     onOpenProfile: ((memberId: String) -> Unit)? = null,
     /** The pencil shows on the households of [MembersUiState.Success.renamableHouseholdIds]. */
     onRenameHousehold: ((Household, String) -> Unit)? = null,
@@ -130,10 +128,7 @@ fun MembersScreen(
                 HouseholdList(
                     state = state,
                     today = today,
-                    onOpen = { member ->
-                        onOpenProfile?.let { open -> { open(member.id) } }
-                            ?: onEditMember?.takeIf { member.id in state.editableMemberIds }?.let { edit -> { edit(member.id) } }
-                    },
+                    onOpen = { member -> onOpenProfile?.let { open -> { open(member.id) } } },
                     // The admin principal renames any household, a chef de foyer only theirs (l'admin, 25/11).
                     onRename = { household ->
                         if (onRenameHousehold != null && household.id in state.renamableHouseholdIds) {
@@ -462,12 +457,9 @@ private fun MembersScreenPreview() {
                     "a",
                     ownerId = "a",
                     isOwner = true,
-                    canAddMembers = true,
-                    editableMemberIds = setOf("a", "b", "c", "d", "e", "f"),
                     renamableHouseholdIds = setOf("h1", "h2"),
                 ),
                 onRetry = {},
-                onEditMember = {},
                 tree = {},
                 today = LocalDate.of(2026, 11, 25),
             )

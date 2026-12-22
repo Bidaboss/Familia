@@ -97,9 +97,9 @@ data class EventEditDestination(
     val date: Long? = null,
 )
 
-/** Admin form opened from the Famille tab: a new member when [memberId] is null. */
+/** « Ajouter un membre », from « Gérer la famille ». Changing one is « Modifier » on their page ([MemberProfileDestination]). */
 @Serializable
-data class MemberEditDestination(val memberId: String? = null)
+data object MemberEditDestination
 
 /** Ma photo › Apparence: the theme of this phone (DESIGN-7). */
 @Serializable

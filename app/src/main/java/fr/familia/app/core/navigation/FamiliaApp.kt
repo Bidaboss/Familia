@@ -931,7 +931,6 @@ fun FamiliaApp(
                     goodNewsGraph(navController, container, currentMember)
                     membersGraph(
                         navController, container, currentMember,
-                        confirm = confirm,
                         onMemberRemoved = { name -> scope.launch { snackbar.showConfirmation(context.getString(R.string.profile_removed, name)) } },
                     )
                     administrationGraph(navController, container, currentMember)

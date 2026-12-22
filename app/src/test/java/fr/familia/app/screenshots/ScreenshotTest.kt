@@ -78,7 +78,6 @@ import fr.familia.app.feature.members.admin.ConsumptionSection
 import fr.familia.app.feature.members.admin.previewConsumption
 import fr.familia.app.core.model.CapsuleLeftover
 import fr.familia.app.core.model.Consumption
-import fr.familia.app.feature.members.edit.previewExistingState
 import fr.familia.app.feature.members.edit.MemberEditUiState
 import java.time.LocalDate
 import org.junit.Test
@@ -313,12 +312,6 @@ class ScreenshotTest {
     }
 
     @Test
-    @Config(fontScale = 2f)
-    fun memberFormExistingFontScale200() = capture("fiche_membre_existant_police_200") {
-        MemberEditScreen(previewExistingState(), {}, {}, {}, {}, today = LocalDate.of(2026, 11, 14))
-    }
-
-    @Test
     fun memberAddedLight() = capture("membre_ajoute_clair") {
         MemberEditScreen(MemberEditUiState.Added("Lou", "lou@example.com"), {}, {}, {}, {})
     }
@@ -423,12 +416,9 @@ class ScreenshotTest {
                     "a",
                     ownerId = "a",
                     isOwner = true,
-                    canAddMembers = true,
-                    editableMemberIds = setOf("a", "b", "c", "d", "e", "f"),
                     renamableHouseholdIds = setOf("h1", "h2"),
                 ),
                 onRetry = {},
-                onEditMember = {},
                 today = PREVIEW_TODAY,
             )
         }
@@ -442,12 +432,9 @@ class ScreenshotTest {
                     previewGroups(),
                     "b",
                     ownerId = "a",
-                    canAddMembers = true,
-                    editableMemberIds = setOf("b", "c"),
                     renamableHouseholdIds = setOf("h1"),
                 ),
                 onRetry = {},
-                onEditMember = {},
                 today = PREVIEW_TODAY,
             )
         }
