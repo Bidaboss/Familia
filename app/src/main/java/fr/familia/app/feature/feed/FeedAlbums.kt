@@ -29,7 +29,6 @@ import fr.familia.app.core.theme.FamSize
 import fr.familia.app.core.ui.FamButton
 import fr.familia.app.core.ui.FamButtonKind
 import fr.familia.app.core.ui.formatTime
-import fr.familia.app.core.ui.usefulTextMaxLines
 import fr.familia.app.feature.events.album.eventAlbumFolder
 import fr.familia.app.feature.trips.photos.tripAlbumFolder
 import fr.familia.app.feature.yearago.MemoryAlbum
@@ -184,7 +183,7 @@ class AlbumFeedCard(
                     Text(
                         title,
                         style = GazettePostStyle.copy(fontWeight = FontWeight.Bold),
-                        maxLines = usefulTextMaxLines(),
+                        maxLines = tileTitleMaxLines(),
                         overflow = TextOverflow.Ellipsis,
                     )
                 }
@@ -233,7 +232,7 @@ private fun AlbumCaption(title: String) {
             append(albumCaptionSeparator(title))
         },
         style = MaterialTheme.typography.bodyLarge,
-        maxLines = usefulTextMaxLines(),
+        maxLines = tileTitleMaxLines(),
         overflow = TextOverflow.Ellipsis,
     )
 }

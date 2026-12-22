@@ -29,7 +29,6 @@ import fr.familia.app.core.ui.AppMessages
 import fr.familia.app.core.ui.dayShortLabel
 import fr.familia.app.core.ui.form.RsvpChoices
 import fr.familia.app.core.ui.formatTime
-import fr.familia.app.core.ui.usefulTextMaxLines
 import java.time.Instant
 import java.time.LocalDate
 import kotlinx.coroutines.CancellationException
@@ -169,7 +168,7 @@ class EventFeedCard(
             emoji = fr.familia.app.core.ui.Picto.Calendar.emoji,
             onOpen = { navigation.onOpenEvent(event.id) },
         ) {
-            Text(event.title, style = GazettePostStyle.copy(fontWeight = FontWeight.Bold), maxLines = usefulTextMaxLines(), overflow = TextOverflow.Ellipsis)
+            Text(event.title, style = GazettePostStyle.copy(fontWeight = FontWeight.Bold), maxLines = tileTitleMaxLines(), overflow = TextOverflow.Ellipsis)
             Text(
                 listOfNotNull(event.time?.let { "$dayLabel · ${formatTime(it)}" } ?: dayLabel, event.place?.trim()?.takeIf { it.isNotEmpty() }).joinToString(" · "),
                 color = LocalGazettePalette.current.text,

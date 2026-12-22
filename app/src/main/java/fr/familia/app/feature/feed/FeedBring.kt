@@ -46,7 +46,6 @@ import fr.familia.app.core.ui.AppMessages
 import fr.familia.app.core.ui.MemberAvatar
 import fr.familia.app.core.ui.PictoText
 import fr.familia.app.core.ui.formatTime
-import fr.familia.app.core.ui.usefulTextMaxLines
 import fr.familia.app.feature.events.bring.BRING_CARD_LINES
 import fr.familia.app.feature.events.bring.BringAccess
 import fr.familia.app.feature.events.bring.BringActions
@@ -197,7 +196,7 @@ class BringFeedCard(
             foot = { BringFoot(open) },
         ) {
             GazetteBody {
-                Text(event.title, style = GazettePostStyle, maxLines = usefulTextMaxLines(), overflow = TextOverflow.Ellipsis, modifier = Modifier.semantics { heading() })
+                Text(event.title, style = GazettePostStyle, maxLines = tileTitleMaxLines(), overflow = TextOverflow.Ellipsis, modifier = Modifier.semantics { heading() })
                 if (meta.isNotEmpty()) {
                     Text(meta, color = Fam.InkSoft, fontSize = FamSize.Note, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 2.dp))
                 }
