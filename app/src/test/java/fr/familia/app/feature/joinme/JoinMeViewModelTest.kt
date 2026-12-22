@@ -150,4 +150,17 @@ class JoinMeViewModelTest {
         ready = home.uiState.value as JoinMeHomeUiState.Ready
         assertTrue(ready.received.isEmpty())
     }
+
+    @Test
+    fun `finding my position is nothing to lose, a word or someone ticked is`() = runTest {
+        val vm = JoinMeViewModel(FakeMembers(), FakeJoinMe(), FakeLocator(), "adult1")
+        vm.locate()
+        assertFalse(editing(vm).hasChanges)
+        vm.changeNote("On est sur la plage")
+        assertTrue(editing(vm).hasChanges)
+        vm.changeNote("")
+        assertFalse(editing(vm).hasChanges)
+        vm.toggle("adult2")
+        assertTrue(editing(vm).hasChanges)
+    }
 }

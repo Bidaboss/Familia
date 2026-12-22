@@ -1,5 +1,7 @@
 package fr.familia.app.feature.defis.admin
 
+import fr.familia.app.core.ui.rememberGuardedSheet
+import fr.familia.app.core.ui.rememberLeaveGuard
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -30,7 +32,6 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -127,7 +128,10 @@ internal fun DefiEditSheet(initial: DefiDraft?, onSave: (DefiDraft) -> Unit, onD
     var color by rememberSaveable { mutableStateOf(initial?.color ?: DefiColor.Forest) }
     var participation by rememberSaveable { mutableStateOf(initial?.participation ?: DefiParticipation.PhotoOrWord) }
     val draft = DefiDraft(emoji, title, sentence, button, color, participation)
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
+    // CAD-26 (AUDIT-35): a swipe, a touch beside or Retour no longer drops a challenge being written.
+    val guard = rememberLeaveGuard(dirty = draft != (initial ?: DefiDraft()), onLeave = onDismiss, handleBack = false)
+    val sheet = rememberGuardedSheet(guard)
+    ModalBottomSheet(onDismissRequest = sheet.onDismissRequest, sheetState = sheet.state) {
         Column(
             Modifier
                 .navigationBarsPadding()

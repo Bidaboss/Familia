@@ -51,6 +51,8 @@ fun TripDetailRoute(
     onBack: () -> Unit,
     /** The part to show first, from the list (récit 80); null: the top. */
     openAt: TripPart? = null,
+    /** The transport to read at once, from its « rappel du départ » (AUDIT-31); nothing when it is gone. */
+    readStepAtOpen: String? = null,
     /** « La carte du voyage » (récit 87). */
     onOpenMap: (() -> Unit)? = null,
     /** « Le mot de l'étape » (récit 88). */
@@ -274,7 +276,8 @@ fun TripDetailRoute(
     // Fiche F5: a destination touched in « Le trajet » opens its page over the map; a transport its form.
     var pageStay by rememberSaveable { mutableStateOf<String?>(null) }
     // AUDIT-30: who does not go reads a transport in a small sheet; who goes opens its form.
-    var readStep by rememberSaveable { mutableStateOf<String?>(null) }
+    // AUDIT-31: its « rappel du départ » opens that sheet, for who goes too.
+    var readStep by rememberSaveable { mutableStateOf(readStepAtOpen) }
     val timeline = TimelineActions(
         onOpen = { id ->
             val isStay = shown?.let { success -> tripTimeline(success.trip, success.steps).destinations.any { it.step.id == id } } == true

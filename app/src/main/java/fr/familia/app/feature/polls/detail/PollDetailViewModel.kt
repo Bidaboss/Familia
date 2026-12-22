@@ -143,6 +143,7 @@ class PollDetailViewModel(
                     isOut = vote?.out == true && member.id !in edited && !(member.id == me.id && vote?.isOutByOther() == true),
                     outBy = vote?.takeIf { member.id == me.id && it.isOutByOther() && member.id !in edited }
                         ?.let { name(it.votedBy) ?: "" },
+                    isUnsent = member.id in edited && draft != (saved ?: emptyDraft(poll)),
                 )
             }
         }

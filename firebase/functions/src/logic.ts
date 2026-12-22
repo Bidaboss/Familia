@@ -53,6 +53,8 @@ export interface Notice {
   eventId?: string;
   listId?: string;
   tripId?: string;
+  /** With tripId, the step of the trip to show over it: the transport of a « rappel du départ » (AUDIT-31). */
+  stepId?: string;
   /** Voyage partagé (DEV-9): the family of the trip, for a follower from another family. */
   tripFamilyId?: string;
   weeklyQuestionId?: string;
@@ -96,7 +98,7 @@ export interface Notice {
   reaction?: boolean;
   /** Keeps the night and the settings, but is never held back by the cap of 3 an hour (récit 149). */
   uncapped?: boolean;
-  /** Already timed for a waking hour where it is read (a departure abroad, F12): the night of Paris does not hold it. */
+  /** Timed for where it is read (a « rappel du départ », F12 and AUDIT-31): the night of Paris does not hold it. */
   awake?: boolean;
   /**
    * AUDIT-2 (19/12): buttons on the notification, answered without opening the app. `rsvp`: « Je

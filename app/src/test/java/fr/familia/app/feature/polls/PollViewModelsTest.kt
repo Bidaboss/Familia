@@ -218,6 +218,29 @@ class PollViewModelsTest {
     }
 
     @Test
+    fun `an answer touched and not sent is known, so leaving asks first`() = runTest {
+        val repo = FakePolls(listOf(poll("p", authorId = "adult2")))
+        val viewModel = detail(repo, "adult2")
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect {} }
+        fun unsent() = (viewModel.uiState.value as PollDetailUiState.Success).answers.filter { it.isUnsent }.map { it.memberId }
+        assertEquals(emptyList<String>(), unsent())
+        viewModel.setAnswer("kid2", 0, DateAnswer.Yes)
+        viewModel.setAnswer("kid2", 1, DateAnswer.No)
+        assertEquals(listOf("kid2"), unsent())
+        viewModel.send("kid2")
+        assertEquals(emptyList<String>(), unsent())
+        // Changed, then put back as it was sent: nothing would be lost.
+        viewModel.setAnswer("kid2", 1, DateAnswer.Yes)
+        assertEquals(listOf("kid2"), unsent())
+        viewModel.setAnswer("kid2", 1, DateAnswer.No)
+        assertEquals(emptyList<String>(), unsent())
+        // « Changer » after « pas concerné » only opens the dates again.
+        viewModel.setOut("kid2")
+        viewModel.reopen("kid2")
+        assertEquals(emptyList<String>(), unsent())
+    }
+
+    @Test
     fun `a parent says their child is « pas concerné », then changes it`() = runTest {
         val repo = FakePolls(listOf(poll("p", authorId = "adult2")))
         val viewModel = detail(repo, "adult2")
