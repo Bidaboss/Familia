@@ -32,7 +32,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -54,8 +57,14 @@ internal fun FamiliaTabBar(
     selected: (TopLevelDestination) -> Boolean,
     onTab: (TopLevelDestination) -> Unit,
 ) {
+    // The names that do not fit. Once none does, the pictos take the middle of the bar: the room kept
+    // for the names pushed them over its top, where they were cut (DEV-1, 22/12).
+    val names = MaterialTheme.typography.labelMedium
+    var unfit by remember(tabs, names, LocalDensity.current) { mutableStateOf(emptySet<TopLevelDestination>()) }
+    val pictosAlone = unfit.containsAll(tabs)
     CompactNavigationBar {
         tabs.forEachIndexed { index, destination ->
+            val name = stringResource(destination.labelFor(member))
             // « Tout Familia » takes the center: 2 tabs on each side (DESIGN-55, variante A).
             if (index == tabs.size / 2) Box(Modifier.weight(1f))
             NavigationBarItem(
@@ -63,9 +72,10 @@ internal fun FamiliaTabBar(
                 onClick = { onTab(destination) },
                 // R1 bis: the tab on shows in a yellow pill, its icon dark on it.
                 colors = NavigationBarItemDefaults.colors(indicatorColor = LocalClayStyle.current.tabPill, selectedIconColor = Color(0xFF1B1B1B)),
-                // The label below already names the tab: the picto is decorative.
+                // The label below already names the tab: the picto is decorative. Without it, TalkBack reads the tab.
+                modifier = if (pictosAlone) Modifier.semantics { contentDescription = name } else Modifier,
                 icon = { TabPicto(destination) },
-                label = { TabLabel(stringResource(destination.labelFor(member))) },
+                label = if (pictosAlone) null else ({ TabLabel(name, onHidden = { unfit = unfit + destination }) }),
             )
         }
     }
@@ -75,10 +85,11 @@ internal fun FamiliaTabBar(
  * A tab name always on one line and always whole: with a large font setting, a wide theme font or a
  * narrow phone, « Planning » used to break into « Plannin / g » and « Cadeaux » ended in « Cadea… ».
  * The text shrinks a little until it fits, never under 14 sp (AUDIT-25, TRA-02); past that, the tab
- * keeps its picto alone and TalkBack still says the whole name (audit design 19/12, AUDIT-1).
+ * keeps its picto alone and TalkBack still says the whole name (audit design 19/12, AUDIT-1); [onHidden]
+ * tells the bar.
  */
 @Composable
-internal fun TabLabel(text: String) {
+internal fun TabLabel(text: String, onHidden: () -> Unit = {}) {
     val base = MaterialTheme.typography.labelMedium
     var size by remember(text, base) { mutableStateOf(base.fontSize) }
     var hidden by remember(text, base) { mutableStateOf(false) }
@@ -91,7 +102,12 @@ internal fun TabLabel(text: String) {
         modifier = if (hidden) Modifier.alpha(0f) else Modifier,
         onTextLayout = { layout ->
             if (layout.hasVisualOverflow) {
-                if (size.value > MIN_TAB_LABEL_SP) size = maxOf(size.value * 0.9f, MIN_TAB_LABEL_SP).sp else hidden = true
+                if (size.value > MIN_TAB_LABEL_SP) {
+                    size = maxOf(size.value * 0.9f, MIN_TAB_LABEL_SP).sp
+                } else if (!hidden) {
+                    hidden = true
+                    onHidden()
+                }
             }
         },
     )
@@ -118,13 +134,16 @@ private fun TabPicto(destination: TopLevelDestination) {
         FamiliaPicto(
             picto,
             TAB_PICTO_HEIGHT,
-            Modifier.requiredSize(picto.widthFor(TAB_PICTO_HEIGHT, destination.double), TAB_PICTO_HEIGHT),
+            Modifier.requiredSize(picto.widthFor(TAB_PICTO_HEIGHT, destination.double), TAB_PICTO_HEIGHT).testTag(TAB_PICTO_TAG),
             double = destination.double,
         )
     }
 }
 
 private val TAB_PICTO_HEIGHT = 32.dp
+
+/** For the test that no picto is cut. */
+internal const val TAB_PICTO_TAG = "tab_picto"
 
 /**
  * The bottom bar of Material, shorter (retouche de l'admin 29/11, « moins d'espace blanc sous les
