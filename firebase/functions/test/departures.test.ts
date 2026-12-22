@@ -58,6 +58,16 @@ describe('departures, without the emulator', () => {
       ['flight', 'Boeing B737, porte F22', null],
       ['flight', 'RDV LE 10 juillet, CB 1234', null],
       ['flight', 'Réservation XK7P2Q', null],
+      ['flight', 'Réservation AB1234, vol AF 1234', 'AF 1234'],
+      ['flight', 'résa du groupe : AB 1234', null],
+      ['flight', 'Dossier QX 4821', null],
+      ['flight', 'Terminal 2E 1230 AF 1234', null],
+      ['flight', 'Terminal 2E 1230, AF 1234', 'AF 1234'],
+      ['flight', 'Vol n° AF1234 terminal 2E', 'AF 1234'],
+      ['train', 'TGV à 1030', null],
+      ['train', 'dossier train ABCDEF 4821', null],
+      ['train', 'Dossier train 4821', null],
+      ['train', 'dossier ABCDEF, train 6201', '6201'],
       ['flight', null, null],
       ['train', 'TGV INOUI n° 6201, voiture 8', '6201'],
       ['train', 'Train 250 € par personne', null],
@@ -83,6 +93,9 @@ describe('departures, without the emulator', () => {
     const leg = at('flight', 'Porto → Madrid', '2027-07-10', '08:00');
     assert.equal(isReturn(trip, [out, leg, back], leg), true);
     assert.equal(isReturn(trip, [back], back), true);
+    // On the last day, to a destination that follows: not home yet.
+    const next = at('lodging', 'Madrid', '2027-07-10', null);
+    assert.equal(isReturn(trip, [out, leg, next], leg), false);
     // Through the first town, then on; a trip of one day, whose first transport goes.
     const again = at('train', 'Nantes → Nice', '2027-07-07');
     const through = at('flight', 'Lisbonne → Nantes', '2027-07-06');

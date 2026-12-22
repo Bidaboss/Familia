@@ -79,38 +79,49 @@ const sameTown = (a: string, b: string) => a.trim().localeCompare(b.trim(), 'fr'
 const leaves = (type: string) => (DEPARTURE_TYPES as readonly string[]).includes(type);
 
 /**
- * Whether [step] goes home: it leaves on the last day of the trip, or it arrives in the town the
- * first transport left, with no other transport nor destination after it. Never in doubt: « retour » is then not said.
+ * Whether [step] goes home: no destination comes after it, and it leaves on the last day of the trip,
+ * or arrives in the town the first transport left with no other transport after it.
  */
 export function isReturn<T extends DepartureStep>(trip: { startDate?: string; endDate?: string }, steps: T[], step: T): boolean {
   const key = (s: DepartureStep) => `${s.departDate} ${s.departTime ?? '99:99'}`;
+  const after = steps.filter((s) => s !== step && key(s) > key(step));
+  if (after.some((s) => s.type === 'lodging')) return false;
   if (trip.startDate && trip.endDate && trip.endDate > trip.startDate && step.departDate >= trip.endDate) return true;
   const moves = steps.filter((s) => leaves(s.type) || s.type === 'car').sort((a, b) => key(a).localeCompare(key(b)));
   const home = moves.length > 0 && moves[0] !== step ? townsOf(moves[0].place).from : null;
   if (!home || !sameTown(home, townsOf(step.place).to)) return false;
-  return !steps.some((s) => s !== step && key(s) > key(step) && (moves.includes(s) || s.type === 'lodging'));
+  return !after.some((s) => moves.includes(s));
 }
 
 /** Two capitals before a number that are no airline: « LE 10 juillet », « CB 1234 ». */
 const NOT_AIRLINES = new Set(['LE', 'DU', 'AU', 'ET', 'EN', 'DE', 'LA', 'CB']);
 
+/** An airline and its number; one with a digit (U2, 3O) asks for 3 digits: « A320 » is a plane. */
+const FLIGHT = '(?:([A-Z]{2}) ?(\\d{2,4})|([A-Z]\\d|\\d[A-Z]) ?(\\d{3,4}))\\b';
+
+/** What a number may be instead: a booking, never to be shown on a lock screen, or a place in the airport or on board. */
+const OTHER_NUMBER = /r[ée]serv|r[ée]sa\b|dossier|r[ée]f\b|r[ée]f[ée]rence|booking|pnr|code|billet|terminal|porte|gate|si[èe]ge|place|voiture|quai/i;
+
+/** Whether the words of [note] just before [index], since the last comma or line, are about something else. */
+const aboutOther = (note: string, index: number) => OTHER_NUMBER.test(note.slice(0, index).split(/[,;\n]/).at(-1) ?? '');
+
 /**
  * The number of a flight, a train or a bus in the note of [step] (« numéro de train, de vol… », no
- * field of its own): « AF 1234 », « 6201 ». Null when none is sure: a seat, a price or a plane is never said as a number.
+ * field of its own): « AF 1234 », « 6201 ». The one after « vol » first. Null when none is sure: a
+ * booking, a seat, a price, an hour or a plane is never said as a number.
  */
 export function departureNumber(step: Pick<DepartureStep, 'type' | 'note'>): string | null {
   const note = step.note ?? '';
   if (step.type === 'flight') {
-    // An airline with a digit (U2, 3O) asks for 3 digits: « A320 » is a plane.
-    for (const m of note.matchAll(/\b(?:([A-Z]{2}) ?(\d{2,4})|([A-Z]\d|\d[A-Z]) ?(\d{3,4}))\b/g)) {
-      const airline = m[1] ?? m[3];
-      if (!NOT_AIRLINES.has(airline)) return `${airline} ${m[2] ?? m[4]}`;
-    }
-    return null;
+    const named = [...note.matchAll(new RegExp(`\\b(?:[Vv]ol|VOL|[Ff]light)[ :]*(?:n° ?)?${FLIGHT}`, 'g'))];
+    const alone = [...note.matchAll(new RegExp(`\\b${FLIGHT}`, 'g'))].filter((m) => !aboutOther(note, m.index));
+    const found = [...named, ...alone].find((m) => !NOT_AIRLINES.has(m[1] ?? m[3]));
+    return found ? `${found[1] ?? found[3]} ${found[2] ?? found[4]}` : null;
   }
   const words = { train: 'train|tgv|inoui|ouigo|ter|intercités|eurostar|ice', bus: 'bus|flixbus|blablacar' }[step.type];
   if (!words) return null;
-  return note.match(new RegExp(`\\b(?:${words})\\b[^\\d\\n]{0,12}?(\\d{3,5})\\b(?!\\s*(?:€|eur|km|min))`, 'i'))?.[1] ?? null;
+  const found = note.match(new RegExp(`\\b(?:(?:${words})[ :]+)+(?:n° ?|numéro )?(\\d{3,5})\\b(?!\\s*(?:€|eur|km|min))`, 'i'));
+  return found && !aboutOther(note, found.index ?? 0) ? found[1] : null;
 }
 
 const WORDS: Record<string, string> = { flight: 'vol', train: 'train', bus: 'bus', boat: 'bateau' };
