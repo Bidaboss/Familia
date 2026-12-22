@@ -114,6 +114,15 @@ class AdministrationViewModelTest {
     }
 
     @Test
+    fun `the foyer de test only shows on its own line, with its members counted`() {
+        val hidden = family.copy(testHouseholds = listOf(Household("ht", "Essais", isTest = true)), testMembers = listOf(m("c", "Contrôle", "ht")))
+        val state = AdministrationViewModel.state(hidden, "o") as AdministrationUiState.Ready
+        assertEquals(listOf("Bernard", "Martin", "Vide"), state.households.map { it.household.name })
+        assertEquals(listOf("Camille", "Sacha"), state.adults.map { it.member.firstName })
+        assertEquals(listOf("Essais" to 1), state.testHouseholds.map { it.household.name to it.memberCount })
+    }
+
+    @Test
     fun `naming a chef saves the member with the flag`() = runTest {
         val repo = FakeMembers(family)
         val vm = adminVm(repo)

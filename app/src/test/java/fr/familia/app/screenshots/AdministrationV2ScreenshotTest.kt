@@ -3,10 +3,13 @@ package fr.familia.app.screenshots
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import com.github.takahirom.roborazzi.captureRoboImage
+import fr.familia.app.core.model.Household
 import fr.familia.app.core.model.Member
 import fr.familia.app.core.model.MemberProfile
 import fr.familia.app.core.theme.FamiliaTheme
 import fr.familia.app.feature.members.admin.AdministrationScreen
+import fr.familia.app.feature.members.admin.AdministrationUiState
+import fr.familia.app.feature.members.admin.HouseholdRow
 import fr.familia.app.feature.members.admin.previewAdministrationState
 import fr.familia.app.feature.members.admin.previewConsumption
 import org.junit.Test
@@ -23,10 +26,12 @@ class AdministrationV2ScreenshotTest {
 
     private val other = Member("d", "Inès", null, null, "h2", MemberProfile.Adult, true, emptyList(), null)
 
-    private fun screen(page: String): @Composable () -> Unit = {
+    private val withTest = previewAdministrationState().copy(testHouseholds = listOf(HouseholdRow(Household("ht", "Essais", isTest = true), 1)))
+
+    private fun screen(page: String, state: AdministrationUiState.Ready = previewAdministrationState()): @Composable () -> Unit = {
         Surface {
             AdministrationScreen(
-                previewAdministrationState(),
+                state,
                 onBack = {},
                 onRetry = {},
                 onSetChef = { _, _ -> },
@@ -63,6 +68,10 @@ class AdministrationV2ScreenshotTest {
 
     @Test
     fun family() = capture("administration_v2_famille", screen("Family"))
+
+    /** The foyer de test (AUDIT-2, 22/12): a line of its own under the foyers. */
+    @Test
+    fun familyWithTestHousehold() = capture("administration_v2_famille_foyer_de_test", screen("Family", withTest))
 
     @Test
     fun follow() = capture("administration_v2_suivi", screen("Follow"))

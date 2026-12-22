@@ -76,6 +76,9 @@ La famille d'aujourd'hui reste **exactement où elle est**, à la racine (`membe
 | Champ | Type | Description |
 |---|---|---|
 | `name` | texte | Nom du foyer |
+| `isTest` | booléen, facultatif | `true` pour le foyer de test (contrôle de la prod, `docs/deploiement.md`). Posé dans la console Firebase seulement : les règles refusent ce champ à l'appli |
+
+**Le foyer de test est caché à la famille.** L'appli le retire de `observeFamily()` avec ses membres (`familySeenBy`, `core/model/Member.kt`) : ils ne sont dans aucune liste, ni dans l'arbre, ni dans les choix de personnes. Seule une ligne d'Administration, Famille, le nomme. Un membre du foyer de test, lui, voit toute la famille. Côté serveur (`functions/src/testHousehold.ts`), `deliver` ne lui envoie rien et `realMembers` le retire de tout ce qui compte, attend ou fête « tout le monde ». La sauvegarde (récit 6 ter) le garde.
 
 ### `memberPhotos/{memberId}` (récit 3 bis, photo de profil)
 

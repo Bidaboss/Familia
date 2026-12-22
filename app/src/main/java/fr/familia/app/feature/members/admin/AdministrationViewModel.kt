@@ -173,6 +173,8 @@ class AdministrationViewModel(
                 households = family.households
                     .sortedBy { it.name.lowercase() }
                     .map { household -> HouseholdRow(household, family.members.count { it.householdId == household.id }) },
+                testHouseholds = family.testHouseholds
+                    .map { household -> HouseholdRow(household, family.testMembers.count { it.householdId == household.id }) },
             )
         }
     }

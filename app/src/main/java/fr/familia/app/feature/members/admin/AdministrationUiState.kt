@@ -23,6 +23,8 @@ sealed interface AdministrationUiState {
         val adults: List<AdultRow>,
         /** Households by name. */
         val households: List<HouseholdRow>,
+        /** The foyer de test, hidden everywhere else (AUDIT-2, 22/12): shown, never edited here. */
+        val testHouseholds: List<HouseholdRow> = emptyList(),
     ) : AdministrationUiState
 }
 

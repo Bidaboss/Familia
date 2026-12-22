@@ -462,6 +462,14 @@ Avec le module « La bienvenue » allumé, un membre ajouté qui ne s'est jamais
 3. Déconnecte-toi, puis reconnecte-toi avec ce compte. **Attendu :** aucune nouvelle notification.
 4. Fais de même avec un membre du foyer de test. **Attendu :** aucune notification.
 
+## Le foyer de test caché (AUDIT-2, 22/12)
+
+À faire une fois le foyer de test créé et marqué `isTest` (`docs/deploiement.md`, « Contrôle de la prod »).
+
+1. Avec n'importe quel compte de la famille, ouvre Famille (liste et arbre), puis crée un événement « Pour certains ». **Attendu :** ni le foyer de test ni son membre n'apparaissent.
+2. Avec le compte de l'admin principal, ouvre Administration, Famille. **Attendu :** sous les foyers, une ligne grise « Foyer de test », sans crayon ni corbeille.
+3. Modifie un voyage que suit le membre de test, puis relance « Publier Firebase ». **Attendu :** les deux lectures de voyage sont toujours faites.
+
 ## Planning et fiche d'un événement (DESIGN-11)
 1. Planning : les marges sur les côtés passent à 20 dp, la liste reste la même.
 2. Fiche d'un événement : « Ajouter à mon agenda » et « Modifier » deviennent des liens « › ». Le seul bouton plein reste la réponse.

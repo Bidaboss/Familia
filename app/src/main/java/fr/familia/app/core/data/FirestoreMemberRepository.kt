@@ -10,6 +10,7 @@ import com.google.firebase.firestore.SetOptions
 import com.google.firebase.firestore.Source
 import fr.familia.app.core.model.Member
 import fr.familia.app.core.model.MemberProfile
+import fr.familia.app.core.model.familySeenBy
 import fr.familia.app.core.model.normalizeEmail
 import fr.familia.app.core.model.Family
 import fr.familia.app.core.model.Household
@@ -30,7 +31,11 @@ import java.time.LocalDate
  * its member, so security rules can recognise an invited member before they have a Firebase UID.
  * See docs/data-model.md.
  */
-class FirestoreMemberRepository(private val db: FamilyRoot) : MemberRepository {
+class FirestoreMemberRepository(
+    private val db: FamilyRoot,
+    /** The address of the account signed in: the foyer de test shows to its own members only. */
+    private val currentEmail: () -> String?,
+) : MemberRepository {
 
     override suspend fun findByEmail(email: String): Member? {
         findInOpenFamily(email)?.let { return it }
@@ -94,15 +99,15 @@ class FirestoreMemberRepository(private val db: FamilyRoot) : MemberRepository {
     /**
      * The family, shared by every screen (AUDIT-13): it was read by one listener per screen, about
      * 90 places in the app, and made two thirds of the documents read. One shared source per family
-     * open; a change of family gets its own.
+     * open; a change of family gets its own. The foyer de test is taken out here, once for them all.
      */
     override fun observeFamily(): Flow<Family> = sharedFamilies.getOrPut(db.familyId) {
         val root = FamilyRoot(db.db, fixed = db.familyId)
         combine(
-            snapshots(root, HOUSEHOLDS) { Household(id = it.id, name = it.getString("name").orEmpty(), address = it.getString("address")) },
+            snapshots(root, HOUSEHOLDS) { Household(id = it.id, name = it.getString("name").orEmpty(), address = it.getString("address"), isTest = it.getBoolean("isTest") == true) },
             snapshots(root, MEMBERS) { it.toMember() },
             ownerId(root),
-        ) { households, members, ownerId -> Family(households, members, ownerId) }
+        ) { households, members, ownerId -> familySeenBy(currentEmail(), households, members, ownerId) }
             .sharedWhileUsed(scope)
     }
 

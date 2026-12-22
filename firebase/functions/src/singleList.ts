@@ -26,6 +26,7 @@ import type { DocumentReference, DocumentSnapshot, Firestore } from 'firebase-ad
 import { FieldValue } from 'firebase-admin/firestore';
 import { notebookEntryId } from './notebook';
 import { copiedItemPhoto, PhotoCopier } from './itemPhoto';
+import { realMembers } from './testHousehold';
 
 export type SingleListTarget = 'wishes' | 'ideas';
 
@@ -62,7 +63,7 @@ export function widenedAudience(beneficiaryId: string, viewerIds: unknown, membe
 /** Copies every item still to copy, with its photo when [copyPhoto] is given. Returns the number of items copied. */
 export async function migrateToSingleList(db: Firestore, copyPhoto?: PhotoCopier): Promise<number> {
   const lists = await db.collection('giftLists').where('kind', 'in', ['own', 'surprise']).get();
-  const members = (await db.collection('members').get()).docs.map((m) => ({ id: m.id, profile: m.get('profile') }));
+  const members = (await realMembers(db)).map((m) => ({ id: m.id, profile: m.get('profile') }));
   let copied = 0;
   for (const list of lists.docs) {
     // A revealed list is past: its gifts were given, they belong to its own history.

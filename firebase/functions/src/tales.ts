@@ -65,6 +65,7 @@ import { FieldPath, FieldValue, Timestamp, type Firestore, type Transaction } fr
 import { announceTile } from './gazetteTiles';
 import { addDays, parisDay } from './logic';
 import type { Sender } from './store';
+import { realMembers } from './testHousehold';
 
 export const TALES = 'tales';
 export const TALE_LINES = 'taleLines';
@@ -178,9 +179,9 @@ async function memberCard(db: Firestore, id: string | null | undefined, tx?: Tra
   return snap.exists ? cardOf(id, snap) : null;
 }
 
+/** Who the ends and the vote wait for: the foyer de test is not among them. */
 async function allMembers(db: Firestore): Promise<MemberCard[]> {
-  const docs = await db.collection('members').get();
-  return docs.docs.map((d) => cardOf(d.id, d));
+  return (await realMembers(db)).map((d) => cardOf(d.id, d));
 }
 
 /** A parent of [child] (parentIds), or a chef de famille of its household, writes for it (« J'écris pour »). */

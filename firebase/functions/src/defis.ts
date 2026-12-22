@@ -18,6 +18,7 @@ import { getFirestore, inFamilyOf, ROOT_FAMILY, servedFamily } from './familySco
 import { queueDigest } from './digest';
 import { type Sender } from './store';
 import { celebrateChallenge } from './tree';
+import { realMembers } from './testHousehold';
 
 /** The 8 dark tints of the ticket (spec, « Le ticket joyeux »): white text stays readable on each. */
 export const DEFI_COLORS = ['forest', 'plum', 'ocean', 'berry', 'night', 'rust', 'teal', 'cocoa'] as const;
@@ -84,8 +85,8 @@ export function previousMonth(month: string): string {
 
 /** The members who count: those with the app (every profile but a child without it). */
 export async function membersWithApp(db: Firestore): Promise<string[]> {
-  const members = await db.collection('members').get();
-  return members.docs.filter((m) => m.get('profile') !== 'childWithoutApp').map((m) => m.id);
+  const members = await realMembers(db);
+  return members.filter((m) => m.get('profile') !== 'childWithoutApp').map((m) => m.id);
 }
 
 /** How many must take part for the tree to bloom: two thirds of [withApp], rounded up, at least 1. */
