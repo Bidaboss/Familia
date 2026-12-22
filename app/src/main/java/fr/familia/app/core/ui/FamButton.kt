@@ -154,14 +154,15 @@ fun FamTextButton(
         colors = ButtonDefaults.textButtonColors(contentColor = ink, disabledContentColor = if (busy) ink else Fam.InkSoft),
         modifier = modifier.heightIn(min = 56.dp).busyState(busy),
     ) {
-        FamButtonLabel(text, busy, leading, icon)
+        // On 2 lines, the words stay beside their picto.
+        FamButtonLabel(text, busy, leading, icon, textAlign = if (icon != null) TextAlign.Start else TextAlign.Center)
         if (opens) Text(" ›", fontWeight = FontWeight.SemiBold, fontSize = FamSize.Body, modifier = Modifier.clearAndSetSemantics { })
     }
 }
 
 /** The words of a button after their picto or, while it works, the wheel: SemiBold at most, the last real weight of Fredoka is 700. */
 @Composable
-private fun RowScope.FamButtonLabel(text: String, busy: Boolean, leading: String?, icon: ImageVector?) {
+private fun RowScope.FamButtonLabel(text: String, busy: Boolean, leading: String?, icon: ImageVector?, textAlign: TextAlign = TextAlign.Center) {
     val side = with(LocalDensity.current) { 20.sp.toDp() }
     if (busy) {
         CircularProgressIndicator(Modifier.size(side).clearAndSetSemantics { }, color = LocalContentColor.current, strokeWidth = 2.dp)
@@ -174,7 +175,7 @@ private fun RowScope.FamButtonLabel(text: String, busy: Boolean, leading: String
         if (leading != null) "$leading  $text" else text,
         fontWeight = FontWeight.SemiBold,
         fontSize = FamSize.Body,
-        textAlign = TextAlign.Center,
+        textAlign = textAlign,
         modifier = Modifier.weight(1f, fill = false),
     )
 }

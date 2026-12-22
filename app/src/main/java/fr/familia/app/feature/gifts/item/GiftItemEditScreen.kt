@@ -1,11 +1,5 @@
 package fr.familia.app.feature.gifts.item
 
-import fr.familia.app.core.ui.form.oneLineFieldMaxLines
-import fr.familia.app.core.ui.form.oneLineField
-import fr.familia.app.core.ui.form.onOneLine
-import fr.familia.app.core.ui.UnsavedWork
-import fr.familia.app.core.ui.SideBySide
-import fr.familia.app.core.ui.FamConfirmDialog
 import android.content.ActivityNotFoundException
 import android.content.pm.PackageManager
 import androidx.activity.compose.BackHandler
@@ -24,7 +18,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -34,14 +27,12 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.ContentPaste
 import androidx.compose.material.icons.outlined.CardGiftcard
+import androidx.compose.material.icons.outlined.ContentPaste
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
@@ -88,16 +79,24 @@ import fr.familia.app.core.theme.Fam
 import fr.familia.app.core.theme.FamRadius
 import fr.familia.app.core.theme.FamiliaTheme
 import fr.familia.app.core.ui.ClaySpacing
+import fr.familia.app.core.ui.FamButton
+import fr.familia.app.core.ui.FamButtonKind
+import fr.familia.app.core.ui.FamConfirmDialog
 import fr.familia.app.core.ui.FamiliaPreviews
-import fr.familia.app.core.ui.FormSubmitButton
 import fr.familia.app.core.ui.GlassCard
 import fr.familia.app.core.ui.GlassEmptyState
 import fr.familia.app.core.ui.GlassPage
+import fr.familia.app.core.ui.SideBySide
 import fr.familia.app.core.ui.SkeletonList
+import fr.familia.app.core.ui.UnsavedWork
 import fr.familia.app.core.ui.form.ChipGroup
 import fr.familia.app.core.ui.form.FormChip
 import fr.familia.app.core.ui.form.FormDeleteButton
 import fr.familia.app.core.ui.form.FormHint
+import fr.familia.app.core.ui.form.StickyActionBar
+import fr.familia.app.core.ui.form.onOneLine
+import fr.familia.app.core.ui.form.oneLineField
+import fr.familia.app.core.ui.form.oneLineFieldMaxLines
 import fr.familia.app.core.ui.form.scrollToFirstError
 import fr.familia.app.feature.gifts.PictureOver
 import fr.familia.app.feature.gifts.WishLook
@@ -158,7 +157,20 @@ fun GiftItemEditScreen(
         },
     )
     // The photo of the theme behind, the cream rounds and glass tiles, like every form (l'admin 01/12).
-    GlassPage(title = title, onBack = leave, actions = { HelpButton(ScreenHelp.GiftItemEdit) }) { padding ->
+    GlassPage(title = title, onBack = leave, actions = { HelpButton(ScreenHelp.GiftItemEdit) }, bottomBar = {
+        // At the bottom, as on the form of a list (CAD-17); « ← » leaves, and asks when something was typed.
+        if (editing != null) StickyActionBar(
+            text = stringResource(
+                when {
+                    !editing.isNew -> R.string.member_save
+                    wish && editing.forMe && editing.targetId == null -> R.string.wish_form_add_mine
+                    else -> R.string.gift_item_add
+                },
+            ),
+            onClick = onSave,
+            busy = editing.isSaving,
+        )
+    }) { padding ->
         Box(Modifier.padding(padding).fillMaxSize()) {
             when (state) {
                 GiftItemEditUiState.Loading, GiftItemEditUiState.Done -> SkeletonList(Modifier.fillMaxSize().padding(horizontal = ClaySpacing.screen, vertical = 16.dp), count = 3)
@@ -167,7 +179,7 @@ fun GiftItemEditScreen(
                     title = stringResource(R.string.gift_item_unavailable_title),
                     body = stringResource(R.string.gift_item_unavailable_body),
                 )
-                is GiftItemEditUiState.Editing -> FormContent(state, onChange, onDelete, onChooseTarget, onPasteLink, onSave, leave, familyChoice?.takeIf { state.isNew })
+                is GiftItemEditUiState.Editing -> FormContent(state, onChange, onDelete, onChooseTarget, onPasteLink, familyChoice?.takeIf { state.isNew })
             }
         }
     }
@@ -190,7 +202,7 @@ private fun GiftItemFormError.part(): ItemPart = when (this) {
 /**
  * The form of the prototype (E6 à E8): bold labels over white rounded fields, the link and its
  * preview first, the photo, the name, the price, « déjà acheté », the occasion, a word for the family,
- * then the big brown button and « Annuler ». Same fields and rules as before.
+ * the button at the bottom of the screen. Same fields and rules as before.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -200,8 +212,6 @@ private fun FormContent(
     onDelete: () -> Unit,
     onChooseTarget: (String?) -> Unit,
     onPasteLink: (String) -> Unit,
-    onSave: () -> Unit,
-    onCancel: () -> Unit,
     familyChoice: FamilyChoice? = null,
 ) {
     val form = state.form
@@ -210,7 +220,7 @@ private fun FormContent(
     val scroll = rememberScrollState()
     val part = scrollToFirstError(scroll, errors, errors.map { it.part() }.minOrNull())
     Column(
-        modifier = Modifier.fillMaxSize().verticalScroll(scroll).imePadding().padding(horizontal = 16.dp).padding(bottom = 24.dp),
+        modifier = Modifier.fillMaxSize().verticalScroll(scroll).padding(horizontal = 16.dp).padding(bottom = 24.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         when {
@@ -327,25 +337,6 @@ private fun FormContent(
                 modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
             )
         }
-        FormSubmitButton(
-            stringResource(
-                when {
-                    !state.isNew -> R.string.member_save
-                    wish && state.forMe && state.targetId == null -> R.string.wish_form_add_mine
-                    else -> R.string.gift_item_add
-                },
-            ),
-            onClick = onSave,
-            busy = state.isSaving,
-            modifier = Modifier.padding(top = 8.dp),
-        )
-        OutlinedButton(
-            onClick = onCancel,
-            enabled = !state.isSaving,
-            border = BorderStroke(2.dp, WishLook.Edge),
-            colors = ButtonDefaults.outlinedButtonColors(containerColor = Color.White, contentColor = WishLook.Ink),
-            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
-        ) { Text(stringResource(R.string.action_cancel), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold) }
         // Whoever shares the wish edits it, but only its keeper removes it (récit 73).
         if (!state.isNew && state.sharedByOther == null) DeleteButton(form.title, !state.isSaving, onDelete)
     }
@@ -440,12 +431,7 @@ internal fun LinkField(url: String, errors: Set<GiftItemFormError>, enabled: Boo
             },
         )
         if (canPaste && large) {
-            Button(
-                onClick = paste,
-                enabled = enabled,
-                colors = ButtonDefaults.buttonColors(containerColor = WishLook.Dark, contentColor = Color.White),
-                modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
-            ) { Text(pasteLabel, fontWeight = FontWeight.Bold) }
+            FamButton(pasteLabel, onClick = paste, modifier = Modifier.fillMaxWidth(), kind = FamButtonKind.Secondary, enabled = enabled)
         }
     }
 }
@@ -566,12 +552,12 @@ internal fun PhotoField(edit: PhotoEdit, stored: String?, title: String, hasLink
                         Text(stringResource(R.string.wish_form_your_photo_replaces), style = MaterialTheme.typography.bodyMedium, color = WishLook.Muted)
                     }
                 }
-                Button(
+                FamButton(
+                    stringResource(R.string.wish_form_photo_remove),
                     onClick = { onEdit(if (stored == null) PhotoEdit.Unchanged else PhotoEdit.Removed) },
+                    kind = FamButtonKind.Secondary,
                     enabled = enabled,
-                    colors = ButtonDefaults.buttonColors(containerColor = Fam.Sand, contentColor = WishLook.Ink),
-                    modifier = Modifier.heightIn(min = 56.dp),
-                ) { Text(stringResource(R.string.wish_form_photo_remove), fontWeight = FontWeight.Bold) }
+                )
             }
         }
         return

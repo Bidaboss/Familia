@@ -1,6 +1,5 @@
 package fr.familia.app.feature.gifts.detail
 
-import fr.familia.app.core.ui.FamConfirmDialog
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -22,9 +21,7 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -55,6 +52,9 @@ import fr.familia.app.core.theme.FamRadius
 import fr.familia.app.core.theme.FamSize
 import fr.familia.app.core.theme.themeBackground
 import fr.familia.app.core.ui.BackButton
+import fr.familia.app.core.ui.FamButton
+import fr.familia.app.core.ui.FamButtonKind
+import fr.familia.app.core.ui.FamConfirmDialog
 import fr.familia.app.feature.gifts.PictureOver
 import fr.familia.app.feature.gifts.WishLook
 import fr.familia.app.feature.gifts.WishPill
@@ -145,18 +145,17 @@ internal fun MyWishDetail(
             Surface(shape = FamRadius.CardShape, color = WishLook.InfoYellow, contentColor = WishLook.Ink, modifier = Modifier.fillMaxWidth()) {
                 Text("👪 " + stringResource(R.string.wish_detail_family_sees), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(16.dp))
             }
-            Button(
+            FamButton(
+                "✏️ " + stringResource(R.string.wish_detail_edit),
                 onClick = onEdit,
-                colors = ButtonDefaults.buttonColors(containerColor = WishLook.Dark, contentColor = Color.White),
-                // Full-width actions of Cadeaux: 48 dp (règle 57 of regles-cadeaux-themes-photo.md, l'admin 25/11).
-                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
-            ) { Text("✏️ " + stringResource(R.string.wish_detail_edit), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold) }
-            OutlinedButton(
+                modifier = Modifier.fillMaxWidth(),
+            )
+            FamButton(
+                stringResource(R.string.wish_detail_remove),
                 onClick = { confirmRemove = true },
-                border = BorderStroke(2.dp, WishLook.Edge),
-                colors = ButtonDefaults.outlinedButtonColors(contentColor = WishLook.Remove),
-                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
-            ) { Text(stringResource(R.string.wish_detail_remove), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold) }
+                modifier = Modifier.fillMaxWidth(),
+                kind = FamButtonKind.Danger,
+            )
         }
     }
     if (confirmRemove) {

@@ -1,13 +1,10 @@
 package fr.familia.app.feature.members.admin
 
-import fr.familia.app.core.ui.FamConfirmDialog
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -17,12 +14,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import fr.familia.app.R
 import fr.familia.app.core.model.CapsuleLeftover
 import fr.familia.app.core.ui.ClayCardTitle
 import fr.familia.app.core.ui.ClaySpacing
+import fr.familia.app.core.ui.FamButton
+import fr.familia.app.core.ui.FamButtonKind
+import fr.familia.app.core.ui.FamConfirmDialog
 
 /**
  * « Capsules d'anciens membres » (PRD rév. 184): how many sealed capsules each member who left
@@ -55,10 +54,12 @@ internal fun CapsuleLeftoversSection(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             } else {
-                OutlinedButton(
+                FamButton(
+                    pluralStringResource(R.plurals.capsule_leftovers_delete, left.count, left.count),
                     onClick = { confirming = left.memberId },
-                    modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
-                ) { Text(pluralStringResource(R.plurals.capsule_leftovers_delete, left.count, left.count)) }
+                    modifier = Modifier.fillMaxWidth(),
+                    kind = FamButtonKind.Danger,
+                )
             }
         }
     }

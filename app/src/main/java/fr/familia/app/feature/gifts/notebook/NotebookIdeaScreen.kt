@@ -1,28 +1,19 @@
 package fr.familia.app.feature.gifts.notebook
 
-import fr.familia.app.core.ui.UnsavedWork
-import fr.familia.app.core.ui.FamConfirmDialog
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CardGiftcard
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -31,7 +22,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
@@ -47,14 +37,16 @@ import fr.familia.app.core.model.MemberProfile
 import fr.familia.app.core.theme.FamRadius
 import fr.familia.app.core.theme.FamiliaTheme
 import fr.familia.app.core.ui.ClaySpacing
+import fr.familia.app.core.ui.FamConfirmDialog
 import fr.familia.app.core.ui.FamiliaPreviews
-import fr.familia.app.core.ui.FormSubmitButton
 import fr.familia.app.core.ui.GlassCard
 import fr.familia.app.core.ui.GlassEmptyState
 import fr.familia.app.core.ui.GlassPage
 import fr.familia.app.core.ui.SkeletonList
+import fr.familia.app.core.ui.UnsavedWork
 import fr.familia.app.core.ui.form.FormDeleteButton
 import fr.familia.app.core.ui.form.FormHint
+import fr.familia.app.core.ui.form.StickyActionBar
 import fr.familia.app.core.ui.form.scrollToFirstError
 import fr.familia.app.feature.gifts.WishLook
 import fr.familia.app.feature.gifts.WishPill
@@ -107,7 +99,10 @@ fun NotebookIdeaScreen(
     // CAD-33 (audit 18/12): a short title that never cuts; who the idea is for is said in the form.
     val title = if (editing?.isNew == false) stringResource(R.string.notebook_idea_edit_title) else stringResource(R.string.notebook_idea_new_title)
     // The photo of the theme behind, the cream rounds and glass tiles, like every form (l'admin 01/12).
-    GlassPage(title = title, onBack = leave, actions = { HelpButton(ScreenHelp.Notebook) }) { padding ->
+    GlassPage(title = title, onBack = leave, actions = { HelpButton(ScreenHelp.Notebook) }, bottomBar = {
+        // At the bottom, as on the form of a list (CAD-17); « ← » leaves, and asks when something was typed.
+        if (editing != null) StickyActionBar(text = stringResource(R.string.notebook_idea_save), onClick = onSave, busy = editing.isSaving)
+    }) { padding ->
         Box(Modifier.padding(padding).fillMaxSize()) {
             when (state) {
                 NotebookIdeaUiState.Loading, NotebookIdeaUiState.Done -> SkeletonList(Modifier.fillMaxSize().padding(horizontal = ClaySpacing.screen, vertical = 16.dp), count = 3)
@@ -116,7 +111,7 @@ fun NotebookIdeaScreen(
                     title = stringResource(R.string.notebook_idea_unavailable_title),
                     body = stringResource(R.string.notebook_idea_unavailable_body),
                 )
-                is NotebookIdeaUiState.Editing -> FormContent(state, onChange, onDelete, onPasteLink, onSave, leave)
+                is NotebookIdeaUiState.Editing -> FormContent(state, onChange, onDelete, onPasteLink)
             }
         }
     }
@@ -138,8 +133,6 @@ private fun FormContent(
     onChange: ((NotebookIdeaForm) -> NotebookIdeaForm) -> Unit,
     onDelete: () -> Unit,
     onPasteLink: (String) -> Unit,
-    onSave: () -> Unit,
-    onCancel: () -> Unit,
 ) {
     val form = state.form
     val enabled = !state.isSaving
@@ -155,7 +148,7 @@ private fun FormContent(
     // From the notebook itself, nobody is chosen yet: the person, the occasion and where it stands.
     val full = state.fixedPerson == null
     Column(
-        modifier = Modifier.fillMaxSize().verticalScroll(scroll).imePadding().padding(horizontal = 16.dp).padding(bottom = 24.dp),
+        modifier = Modifier.fillMaxSize().verticalScroll(scroll).padding(horizontal = 16.dp).padding(bottom = 24.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         LockBox(state)
@@ -265,16 +258,6 @@ private fun FormContent(
                 modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
             )
         }
-        Spacer(Modifier.height(4.dp))
-        // The button of the form, style D (verre crème, 56 dp), like the other forms (l'admin 01/12).
-        FormSubmitButton(stringResource(R.string.notebook_idea_save), onClick = onSave, busy = state.isSaving)
-        OutlinedButton(
-            onClick = onCancel,
-            enabled = enabled,
-            border = BorderStroke(2.dp, WishLook.Edge),
-            colors = ButtonDefaults.outlinedButtonColors(containerColor = Color.White, contentColor = WishLook.Ink),
-            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
-        ) { Text(stringResource(R.string.action_cancel), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold) }
         if (!state.isNew) DeleteButton(form.title, enabled, onDelete)
     }
 }
