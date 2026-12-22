@@ -6,6 +6,7 @@ import { albumAccess } from '../src/albumIndex';
 import { familyMembers } from '../src/audience';
 import { startBirthdays } from '../src/birthdayWishes';
 import { membersWithApp } from '../src/defis';
+import { sendBirthdayGiftReminders } from '../src/gifts';
 import { Notice } from '../src/logic';
 import { deliver } from '../src/prefs';
 import { loadWeek, sendWeeklyRecap } from '../src/recap';
@@ -94,6 +95,16 @@ describe('le foyer de test, against the emulator', () => {
     assert.deepEqual((await startBirthdays(db, send, now)).sort(), ['camille', 'ines']);
     assert.equal(sent.includes('token-controle'), false);
     assert.equal((await loadWeek(db, now)).family.birthdays, 2);
+  });
+
+  test('nobody is reminded to find them a birthday gift', async () => {
+    for (const id of ['camille', 'ines']) await db.doc(`members/${id}`).update({ birthDate: null });
+    const { sent, send } = fakeSender();
+    const threeWeeksBefore = new Date('2026-11-29T09:00:00Z');
+    assert.equal(await sendBirthdayGiftReminders(db, send, threeWeeksBefore), 0);
+    await db.doc('members/ines').update({ birthDate: '1990-12-20' });
+    await sendBirthdayGiftReminders(db, send, threeWeeksBefore);
+    assert.deepEqual(sent, ['token-camille']);
   });
 
   test('the recap of Sunday counts only the family', async () => {
