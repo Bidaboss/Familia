@@ -2,6 +2,7 @@ package fr.familia.app.feature.help
 
 import androidx.annotation.StringRes
 import fr.familia.app.R
+import fr.familia.app.feature.all.plainText
 
 /**
  * The « ? » of a screen (spec « tuto et aide », récit 26): a few sentences on what it does, and a
@@ -33,6 +34,8 @@ enum class ScreenHelp(
     Capsules(R.string.help_screen_capsules_title, R.string.help_screen_capsules_body),
     Genealogy(R.string.help_screen_genealogy_title, R.string.help_screen_genealogy_body),
     JoinMe(R.string.help_topic_joinme_title, R.string.help_topic_joinme_body),
+    Defis(R.string.defis_page_title, R.string.help_screen_defis_body),
+    Usage(R.string.usage_title, R.string.help_screen_usage_body),
     Administration(R.string.help_screen_administration_title, R.string.help_screen_administration_body),
     Appearance(R.string.help_topic_appearance_title, R.string.help_topic_appearance_body),
     Updates(R.string.help_topic_updates_title, R.string.help_topic_updates_body),
@@ -82,6 +85,32 @@ enum class HelpTopic(
     /** Adding and inviting a member is the admin principal's alone (Roles.canAddMembers, canEditMember). */
     Invite(R.string.help_topic_invite_title, R.string.help_topic_invite_body, HelpAudience.Owner),
     Export(R.string.help_topic_export_title, R.string.help_topic_export_body, HelpAudience.Owner),
+}
+
+/** The headings of the help page (REG-17): 26 questions in one list were long to read. */
+enum class HelpGroup(@StringRes val titleRes: Int) {
+    Start(R.string.help_group_start),
+    Publish(R.string.help_group_publish),
+    Planning(R.string.help_group_planning),
+    Gifts(R.string.help_group_gifts),
+    Family(R.string.help_group_family),
+    Phone(R.string.help_group_phone),
+}
+
+fun HelpTopic.group(): HelpGroup = when (this) {
+    HelpTopic.Home, HelpTopic.Notifications, HelpTopic.ViewAs -> HelpGroup.Start
+    HelpTopic.Polls, HelpTopic.LendAHand, HelpTopic.JoinMe, HelpTopic.Tale, HelpTopic.Grimaces, HelpTopic.Albums -> HelpGroup.Publish
+    HelpTopic.Planning, HelpTopic.AddEvent, HelpTopic.EditEvent, HelpTopic.Answers, HelpTopic.Calendar, HelpTopic.Bring, HelpTopic.Trips -> HelpGroup.Planning
+    HelpTopic.Wishes, HelpTopic.GiftLists, HelpTopic.Reserve -> HelpGroup.Gifts
+    HelpTopic.Family, HelpTopic.Tree, HelpTopic.Souvenirs, HelpTopic.Invite -> HelpGroup.Family
+    HelpTopic.Appearance, HelpTopic.Updates, HelpTopic.Usage, HelpTopic.Export -> HelpGroup.Phone
+}
+
+/** The topics whose title or answer holds every word of [query], accents and capitals aside; all of them when it is blank. */
+fun searchHelp(topics: List<HelpTopic>, query: String, text: (Int) -> String): List<HelpTopic> {
+    val words = plainText(query).split(' ').filter { it.isNotBlank() }
+    if (words.isEmpty()) return topics
+    return topics.filter { topic -> plainText(text(topic.titleRes) + " " + text(topic.bodyRes)).let { said -> words.all { it in said } } }
 }
 
 /** The topics a member sees: only the functions they can use. The admin principal sees them all. */

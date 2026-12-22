@@ -1,11 +1,5 @@
 package fr.familia.app.feature.usage
 
-import androidx.compose.ui.draw.clip
-import fr.familia.app.core.ui.FamButtonKind
-import fr.familia.app.core.ui.FamButton
-import fr.familia.app.core.theme.FamRadius
-import fr.familia.app.core.theme.Fam
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -16,23 +10,17 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.QueryStats
-import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import fr.familia.app.core.ui.ErrorState
-import fr.familia.app.core.ui.FamiliaTopBar
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -48,18 +36,22 @@ import fr.familia.app.R
 import fr.familia.app.core.model.Member
 import fr.familia.app.core.model.MemberProfile
 import fr.familia.app.core.model.UsageScreen
+import fr.familia.app.core.theme.Fam
+import fr.familia.app.core.theme.FamRadius
 import fr.familia.app.core.theme.FamiliaTheme
-import fr.familia.app.core.ui.BackButton
-import fr.familia.app.core.ui.GlassCard
-import fr.familia.app.core.ui.GlassEmptyState
-import fr.familia.app.core.ui.GlassPage
-import fr.familia.app.core.ui.EmptyState
+import fr.familia.app.core.ui.ErrorState
+import fr.familia.app.core.ui.FamButton
+import fr.familia.app.core.ui.FamButtonKind
 import fr.familia.app.core.ui.FamiliaPreviews
+import fr.familia.app.core.ui.GlassCard
+import fr.familia.app.core.ui.GlassPage
+import fr.familia.app.core.ui.LoadingState
 import fr.familia.app.core.ui.MemberAvatar
+import fr.familia.app.feature.help.HelpButton
+import fr.familia.app.feature.help.ScreenHelp
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
-import fr.familia.app.core.ui.LoadingState
 
 /**
  * « Utilisation » (PRD, récit 1 nonies): for the admin principal, the family then each person; for
@@ -72,6 +64,7 @@ fun UsageReportScreen(state: UsageUiState, onRetry: () -> Unit, onBack: () -> Un
     GlassPage(
         title = stringResource(if (full || state !is UsageUiState.Ready) R.string.usage_title else R.string.usage_children_title),
         onBack = onBack,
+        actions = { HelpButton(ScreenHelp.Usage) },
     ) { padding ->
         Box(Modifier.padding(padding).fillMaxSize()) {
             when (state) {

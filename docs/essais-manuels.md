@@ -2989,7 +2989,7 @@ Sur un téléphone en Android 10 ou plus :
 4. Une note sans numéro sûr (« Siège 12A », « Airbus A320 »). **Attendu :** « Demain : vol à 14 h 10 ».
 5. Touche la notification, appli ouverte puis fermée. **Attendu :** le voyage s'ouvre avec la feuille du trajet par-dessus (les villes, le départ, l'arrivée, la note) ; la fermer laisse sur la page du voyage. Un trajet supprimé entre-temps : la page du voyage seule.
 6. Mes notifications, « Voyages » éteint. **Attendu :** aucun rappel du départ.
-7. Un retour depuis un autre fuseau : 19 h et le matin sont ceux du lieu de départ.
+7. Un retour depuis un autre fuseau : 19 h la veille et 3 h avant sont à l'heure du lieu de départ.
 
 ## Voyages : la photo principale seulement ajoutée à la main (demande du 29/11 soir)
 

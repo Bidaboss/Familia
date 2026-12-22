@@ -75,6 +75,8 @@ import fr.familia.app.feature.defis.tree.DefiTreeDrawing
 import fr.familia.app.feature.defis.tree.DefiTreeSpecies
 import fr.familia.app.feature.defis.tree.iconRes
 import fr.familia.app.feature.defis.tree.nameRes
+import fr.familia.app.feature.help.HelpButton
+import fr.familia.app.feature.help.ScreenHelp
 import java.time.LocalDate
 import java.time.YearMonth
 import java.time.ZoneId
@@ -149,7 +151,7 @@ fun DefisScreen(
     var animal by rememberSaveable { mutableStateOf<DefiAnimal?>(null) }
     var forestOpen by rememberSaveable { mutableStateOf(false) }
     var forestTree by rememberSaveable { mutableStateOf<Int?>(null) }
-    GlassPage(title = stringResource(R.string.defis_page_title), onBack = onBack) { padding ->
+    GlassPage(title = stringResource(R.string.defis_page_title), onBack = onBack, actions = { HelpButton(ScreenHelp.Defis) }) { padding ->
         Column(
             Modifier
                 .padding(padding)

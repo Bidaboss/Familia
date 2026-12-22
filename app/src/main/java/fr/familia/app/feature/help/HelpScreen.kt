@@ -22,11 +22,15 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
@@ -40,7 +44,9 @@ import fr.familia.app.core.ui.GlassCard
 import fr.familia.app.core.ui.GlassColors
 import fr.familia.app.core.ui.GlassIconButton
 import fr.familia.app.core.ui.GlassPage
+import fr.familia.app.core.ui.GlassSearchField
 import fr.familia.app.core.ui.GlassSection
+import fr.familia.app.core.ui.PhotoHeading
 
 /** Help page, opened from the Famille tab or a « ? » (spec « tuto et aide », récit 27). Stateless. */
 @Composable
@@ -57,6 +63,9 @@ fun HelpScreen(
     onOpenWhatsNew: (() -> Unit)? = null,
 ) {
     var openTopic by rememberSaveable { mutableStateOf(initiallyOpen) }
+    var query by rememberSaveable { mutableStateOf("") }
+    val resources = LocalContext.current.resources
+    val found = remember(state.topics, query) { searchHelp(state.topics, query) { resources.getString(it) } }
     // Habillage « photo + verre » (brief du 01/12, lot 4): the photo of the theme, « ← » in a cream
     // round, each question on its own glass card. No text changes.
     GlassPage(title = stringResource(R.string.help_title), onBack = onBack, modifier = modifier) { padding ->
@@ -73,8 +82,20 @@ fun HelpScreen(
                     modifier = Modifier.fillMaxWidth(),
                 )
             }
-            items(state.topics, key = { it.name }) { topic ->
-                TopicRow(topic, open = openTopic == topic, onToggle = { openTopic = if (openTopic == topic) null else topic })
+            item(key = "search") { GlassSearchField(query, { query = it }, hint = stringResource(R.string.help_search)) }
+            if (found.isEmpty()) {
+                item(key = "none") {
+                    GlassCard {
+                        Text(stringResource(R.string.help_search_none), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+                    }
+                }
+            }
+            HelpGroup.entries.forEach { group ->
+                val topics = found.filter { it.group() == group }
+                if (topics.isNotEmpty()) item(key = "group-${group.name}") { PhotoHeading(stringResource(group.titleRes)) }
+                items(topics, key = { it.name }) { topic ->
+                    TopicRow(topic, open = openTopic == topic, onToggle = { openTopic = if (openTopic == topic) null else topic })
+                }
             }
             item(key = "contact") {
                 GlassSection(title = stringResource(R.string.help_contact_title), modifier = Modifier.padding(top = 4.dp)) {

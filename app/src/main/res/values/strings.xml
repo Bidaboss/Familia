@@ -300,7 +300,7 @@
     <string name="families_not_empty">Cette famille a encore des membres. Retire-les d’abord depuis Membres, en l’ouvrant.</string>
     <string name="administration_tile_view_as_help">Essayer l’appli d’un autre</string>
     <string name="administration_invite_title">Inviter à installer l’appli</string>
-    <string name="administration_usage_line">Temps passé dans l’appli</string>
+    <string name="administration_usage_line">Utilisation de l’appli</string>
     <string name="administration_usage_line_help">Par membre, par semaine</string>
     <string name="administration_consumption_title">Consommation Firebase</string>
     <string name="administration_budget_note">Alerte à 1 € : ce n’est pas un plafond, seulement un message.</string>
@@ -505,7 +505,7 @@
         <item quantity="many">%d photos</item>
         <item quantity="other">%d photos</item>
     </plurals>
-    <string name="usage_title">Utilisation</string>
+    <string name="usage_title">Utilisation de l’appli</string>
     <string name="usage_children_title">Temps de mes enfants</string>
     <string name="usage_children_empty">Aucun enfant avec l’appli dont tu es responsable.</string>
     <string name="usage_error_title">L’utilisation ne s’affiche pas</string>
@@ -966,17 +966,18 @@
     <string name="onboarding_allow_notifications">Autoriser les notifications</string>
     <string name="onboarding_not_now">Plus tard</string>
     <string name="onboarding_welcome_title">Bienvenue dans Familia</string>
-    <string name="onboarding_welcome_body">Tout le monde voit le même planning : les événements et les anniversaires de la famille. Touche un événement pour voir le détail.</string>
-    <string name="onboarding_welcome_body_usage">Tout le monde voit le même planning : les événements et les anniversaires de la famille. Touche un événement pour voir le détail. L’administrateur voit combien de temps chacun passe dans l’appli, et les parents voient le temps de leurs enfants.</string>
+    <string name="onboarding_welcome_body">Tu arrives sur l’Accueil. En haut, « À la une » te dit ce qui t’attend. Dessous, la gazette : les nouvelles de la famille. Le rond du milieu, en bas, ouvre tout le reste.</string>
+    <string name="onboarding_welcome_body_usage">Tu arrives sur l’Accueil. En haut, « À la une » te dit ce qui t’attend. Dessous, la gazette : les nouvelles de la famille. Le rond du milieu, en bas, ouvre tout le reste. L’administrateur voit combien de temps chacun passe dans l’appli, et les parents voient le temps de leurs enfants.</string>
     <string name="onboarding_add_title">Ajouter un événement</string>
-    <string name="onboarding_add_body">Touche le bouton « Ajouter », donne un titre et une date. Toute la famille le voit aussitôt.</string>
+    <string name="onboarding_add_body">Dans le Planning, touche « Ajouter », donne un titre et une date. Toute la famille le voit aussitôt.</string>
     <string name="onboarding_answer_title">Dire si tu viens</string>
     <string name="onboarding_answer_body">Sur un événement, réponds « Je viens », « Peut-être » ou « Non ». Tu peux aussi répondre pour tes enfants.</string>
     <string name="onboarding_answer_body_child">Sur un événement, réponds « Je viens », « Peut-être » ou « Non ».</string>
     <string name="onboarding_gifts_title">Les cadeaux</string>
     <string name="onboarding_gifts_body">Note tes idées dans « Mes envies » pour que la famille trouve quoi t’offrir. Réserve un cadeau pour quelqu’un : la personne ne le voit pas.</string>
-    <string name="onboarding_help_title">Un coup de main ?</string>
-    <string name="onboarding_help_body">Besoin d’un coup de main pour garder les enfants ou faire un trajet ? Demande-le avec « ＋ Publier », puis « 📊 Sondage » : la famille répond « Je peux » sur l’Accueil.</string>
+    <string name="onboarding_publish_title">Publier</string>
+    <string name="onboarding_publish_body">Touche « ＋ Publier », en bas à droite de l’Accueil : un mot, des photos, un sondage. Besoin de quelqu’un pour garder les enfants ou faire un trajet ? Demande un coup de main avec « 📊 Sondage ».</string>
+    <string name="onboarding_previous">Écran précédent</string>
     <string name="onboarding_notifications_title">Rester prévenu</string>
     <string name="onboarding_notifications_body">Familia te prévient des nouveautés et te rappelle la veille d’un événement. Autorise les notifications pour ne rien manquer. Tes réglages sont derrière ta photo, en haut à droite.</string>
     <!-- Mon compte et réglages, derrière la photo (DESIGN-12) -->
@@ -998,7 +999,7 @@
     <string name="help_all">Toute l’aide</string>
     <string name="help_more">En savoir plus</string>
     <string name="help_title">Aide</string>
-    <string name="help_replay_onboarding">Revoir le tuto</string>
+    <string name="help_replay_onboarding">Revoir le tutoriel</string>
     <string name="help_topic_open">Déplié</string>
     <string name="help_topic_closed">Replié</string>
     <string name="help_contact_title">Un souci ?</string>
@@ -1045,11 +1046,11 @@
     <string name="help_topic_reserve_title">Réserver un cadeau</string>
     <string name="help_topic_reserve_body">• Sur la liste d’un autre, touche « Je le prends »\n• Les autres voient qu’elle est prise : personne n’achète deux fois\n• La personne fêtée ne voit jamais les réservations\n• Si elle change ou retire l’idée, tu es prévenu</string>
     <string name="help_topic_updates_title">Mettre à jour l’appli</string>
-    <string name="help_topic_updates_body">• Familia cherche une nouvelle version à chaque retour dans l’appli\n• Elle la télécharge et l’installe elle-même, sans quitter l’appli\n• À la main : ta photo en haut à droite, puis « Vérifier les mises à jour »</string>
+    <string name="help_topic_updates_body">• Familia cherche une nouvelle version à chaque retour dans l’appli\n• Elle la télécharge et l’installe elle-même, sans quitter l’appli\n• À la main : ta photo en haut à droite, « Quoi de neuf ? », puis « Vérifier les mises à jour »</string>
     <string name="help_topic_invite_title">Réservé à l’admin principal : inviter un membre</string>
     <string name="help_topic_invite_body">• Onglet Famille, « Gérer », puis « Ajouter un membre »\n• L’adresse Google peut attendre : ajoute-la quand tu veux l’inviter\n• Envoie-lui l’invitation par WhatsApp ou SMS</string>
     <string name="help_topic_export_title">Réservé à l’admin principal : sauvegarder les données</string>
-    <string name="help_topic_export_body">• Ta photo en haut à droite, « Administration », « Sauvegarde des données »\n• Toutes les données dans un fichier JSON, sur ton téléphone ou ton Drive</string>
+    <string name="help_topic_export_body">• Ta photo en haut à droite, « Administration », « Données », puis « Sauvegarde des données »\n• Toutes les données dans un fichier JSON, sur ton téléphone ou ton Drive</string>
     <!-- Listes et cadeaux (PRD, V2, récits 7 à 10 bis) -->
     <string name="nav_gifts">Cadeaux</string>
     <string name="nav_gifts_child">Mes envies</string>
@@ -2763,13 +2764,13 @@
     <string name="planning_trip">Voyage : %1$s</string>
     <string name="planning_trip_ongoing">En cours jusqu’au %1$s</string>
     <string name="help_screen_trips_title">Les voyages</string>
-    <string name="help_screen_trips_body">• Les voyages que tu suis : en cours, à venir, passés\n• Touche un voyage : ses étapes\n• Un adulte touche « Nouveau voyage » pour en préparer un</string>
+    <string name="help_screen_trips_body">• Les voyages que tu suis : en cours, à venir, passés\n• Glisse la feuille bleue : un peu, à moitié ou tout l’écran\n• Touche un voyage : ses étapes\n• Un adulte touche « Nouveau voyage » pour en préparer un</string>
     <string name="help_screen_trip_detail_title">Le voyage</string>
-    <string name="help_screen_trip_detail_body">• Les étapes, dans l’ordre\n• Tu pars ? Touche « Bien arrivé » à l’arrivée : la famille est prévenue, aucune position n’est envoyée\n• « À prévoir » : ce qu’il ne faut pas oublier, et qui s’en occupe\n• Photos : jusqu’à 30 chacun, vues par ceux qui suivent le voyage\n• « Faire le film » : une vidéo sur ton téléphone\n• Seul celui qui l’a préparé le modifie</string>
+    <string name="help_screen_trip_detail_body">• Les étapes, dans l’ordre\n• Tu pars ? Touche « Bien arrivé » à l’arrivée : la famille est prévenue, aucune position n’est envoyée\n• « Valise » et « Documents » : ce qu’il ne faut pas oublier\n• Photos : jusqu’à 30 chacun, vues par ceux qui suivent le voyage\n• « Faire le film » : une vidéo sur ton téléphone\n• Ceux qui partent ajoutent et changent les étapes\n• L’adulte qui a créé le voyage change ses dates et peut le supprimer</string>
     <string name="help_screen_trip_edit_title">Préparer un voyage</string>
     <string name="help_screen_trip_edit_body">• Un nom et des dates\n• Coche qui part, tous foyers confondus\n• Toute la famille suit le voyage par défaut : décoche ceux qui ne doivent pas le voir\n• Ceux qui partent le suivent toujours</string>
     <string name="help_screen_trip_step_title">Une étape</string>
-    <string name="help_screen_trip_step_body">• Choisis le type, le lieu, le départ et l’arrivée prévue\n• Avec une heure d’arrivée : rappel 3\u00A0h après si tu n’as pas dit « Bien arrivé »</string>
+    <string name="help_screen_trip_step_body">• Choisis le type, le lieu, le départ et l’arrivée prévue\n• Avec une heure d’arrivée : rappel 3\u00A0h après si tu n’as pas dit « Bien arrivé »\n• Vol, train, bus, bateau : ceux qui partent sont prévenus la veille à 19\u00A0h, puis 3\u00A0h avant le départ (sauf départ avant 9\u00A0h)</string>
     <string name="help_screen_event_album_title">Les photos de l’événement</string>
     <string name="help_screen_event_album_body">• Les plus récentes en premier\n• Tu viens ? Ajoute jusqu’à 30 photos dès le jour de l’événement\n• Touche une photo pour la voir en grand\n• « Faire le film » : une vidéo sur ton téléphone, à regarder ou à partager</string>
     <string name="help_screen_month_title">Le diaporama du mois</string>
@@ -3203,7 +3204,7 @@
     <string name="polls_action_see">Voir</string>
     <string name="polls_section_closed">Terminés</string>
     <string name="polls_empty_title">Aucun sondage</string>
-    <string name="polls_empty_body">Pour trouver une date qui arrange tout le monde, ou faire choisir la famille, lance un sondage.</string>
+    <string name="polls_empty_body">Pour trouver une date, faire choisir la famille ou demander un coup de main, lance un sondage.</string>
     <string name="polls_empty_body_child">Quand un adulte te posera une question, elle arrivera ici.</string>
     <string name="poll_kind_date">Trouver une date</string>
     <string name="poll_kind_choice">Choix libre</string>
@@ -3678,6 +3679,16 @@
     <string name="help_screen_export_body">• Toutes les données de la famille dans un fichier JSON\n• Tu choisis où le garder : ton téléphone ou ton Drive</string>
     <string name="update_ready_close">Fermer, installer plus tard</string>
     <string name="first_steps_later">Plus tard</string>
+    <string name="help_search">Chercher dans l’aide</string>
+    <string name="help_search_none">Rien trouvé. Essaie un autre mot.</string>
+    <string name="help_group_start">Pour commencer</string>
+    <string name="help_group_publish">Publier et partager</string>
+    <string name="help_group_planning">Planning et voyages</string>
+    <string name="help_group_gifts">Cadeaux</string>
+    <string name="help_group_family">La famille</string>
+    <string name="help_group_phone">Mon téléphone et mes réglages</string>
+    <string name="help_screen_defis_body">• Chaque mois, un défi pour toute la famille\n• Publie avec « ＋ Publier » et coche « Je participe au défi du mois »\n• La jauge avance avec tout le monde, l’arbre fleurit quand le défi est réussi</string>
+    <string name="help_screen_usage_body">• Le temps passé dans l’appli, jamais ce que chacun lit ou écrit\n• L’admin voit chaque membre, les parents voient leurs enfants</string>
     <string name="help_topic_joinme_title">Rejoignez-moi</string>
     <string name="help_topic_joinme_body">• Dans « ＋ Publier », touche « 📍 Dire où je suis »\n• Ta position du moment, une adresse ou un lien Google Maps\n• Coche qui doit te rejoindre, puis « Envoyer »\n• Ils reçoivent une notification avec « Itinéraire » (Google Maps ou Waze)\n• Jamais de suivi : ta position n’est prise qu’au moment où tu touches le bouton\n• Le partage s’efface après 2\u00A0h, ou avec « Ne plus partager »</string>
     <string name="capsule_sealed_note">Encore scellée : les destinataires ne savent pas qu’elle existe. Elle ne se modifie plus.</string>
