@@ -4,6 +4,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
@@ -47,7 +48,9 @@ class SpecialThemeGalleryTest {
         assertEquals(ThemeChoice.Photo(FamiliaThemeId.AnimalFox), current)
         compose.onNodeWithText("Loutre").performClick()
         assertEquals(ThemeChoice.Photo(FamiliaThemeId.AnimalOtter), current)
-        compose.onNodeWithText("Animaux").assertIsSelected()
+        // One tick on the page (REG-116): the animal chosen, not the tile that opens the animals.
+        compose.onNodeWithText("Loutre").assertIsSelected()
+        compose.onNodeWithText("Animaux").assertIsNotSelected()
         compose.onNodeWithText("Piraterie").performClick()
         assertEquals(ThemeChoice.Photo(FamiliaThemeId.Pirate), current)
         compose.onAllNodesWithText("Loutre").assertCountEqualsZero()

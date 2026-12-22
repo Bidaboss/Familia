@@ -11,6 +11,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.core.os.bundleOf
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
@@ -19,28 +20,27 @@ import fr.familia.app.R
 import fr.familia.app.core.album.AlbumKind
 import fr.familia.app.core.album.IndexedAlbum
 import fr.familia.app.core.album.IndexedPhoto
-import androidx.core.os.bundleOf
 import fr.familia.app.core.data.AppContainer
+import fr.familia.app.core.data.familyToday
 import fr.familia.app.core.family.openInFamily
 import fr.familia.app.core.family.otherFamiliesOf
-import fr.familia.app.core.notifications.FamiliaMessagingService
-import fr.familia.app.core.data.familyToday
 import fr.familia.app.core.model.Member
 import fr.familia.app.core.model.isOwner
+import fr.familia.app.core.notifications.FamiliaMessagingService
 import fr.familia.app.core.ui.CONFIRMATION_MILLIS
 import fr.familia.app.core.ui.Confirmation
 import fr.familia.app.core.ui.LocalSnackbarHost
 import fr.familia.app.core.ui.showConfirmation
 import fr.familia.app.core.viewas.LocalViewAs
 import fr.familia.app.feature.feed.FeedSocialEnv
+import java.time.LocalDate
+import java.time.YearMonth
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.Serializable
-import java.time.LocalDate
-import java.time.YearMonth
 
 /** « Albums », from Tout Familia (R1 bis). */
 @Serializable
@@ -160,7 +160,7 @@ fun AlbumGridRoute(
     var recent by remember { mutableStateOf(recentStore.keys()) }
     val albums by viewModel.albums.collectAsStateWithLifecycle()
     val month = momentsMonth(state.photos.firstOrNull(), today)
-    val targets = remember(albums, album, month) { moveTargets(albums, album, month) }
+    val targets = remember(albums, album, month) { moveTargets(albums.orEmpty(), album, month) }
     val snackbar = LocalSnackbarHost.current
     val undo = stringResource(R.string.album_undo)
     val failed = stringResource(R.string.album_write_failed)
@@ -212,6 +212,7 @@ fun AlbumGridRoute(
             rights = rights,
             targets = targets,
             recent = recent,
+            onRetryTargets = if (albums == null) viewModel::retryAlbums else null,
             today = today,
             onMove = { photos, choice, title -> viewModel.move(photos, choice, title, today) },
             onDelete = viewModel::delete,

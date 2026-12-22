@@ -89,7 +89,7 @@ class ManageFamilyTest {
                 ManageFamilyScreen(owner().copy(currentMemberId = "ines", isOwner = false), onBack = {}, onAdd = {}, onEdit = {}, onRemind = {})
             }
         }
-        compose.onNodeWithText("Réservé à l’administrateur principal.").assertIsDisplayed()
+        compose.onNodeWithText("Réservé à l’admin principal.").assertIsDisplayed()
         assertEquals(0, compose.onAllNodes(hasText("Ajouter un membre")).fetchSemanticsNodes().size)
     }
 

@@ -68,21 +68,23 @@ fun GlassPage(
                 containerColor = Color.Transparent,
                 modifier = Modifier.nestedScroll(scroll.connection),
                 topBar = {
-                    FamiliaTopBar(
-                        title = {
-                            Text(
-                                title,
-                                maxLines = topBarTitleMaxLines(),
-                                overflow = TextOverflow.Ellipsis,
-                                style = if (photo != null) LocalTextStyle.current.copy(shadow = PhotoTitleShadow) else LocalTextStyle.current,
-                            )
-                        },
-                        navigationIcon = navigationIcon ?: { BackButton(onClick = onBack) },
-                        actions = actions,
-                        contentColor = if (photo != null) Color.White else Color.Unspecified,
-                    )
+                    ReadingColumn(enabled = !fullWidth) {
+                        FamiliaTopBar(
+                            title = {
+                                Text(
+                                    title,
+                                    maxLines = topBarTitleMaxLines(),
+                                    overflow = TextOverflow.Ellipsis,
+                                    style = if (photo != null) LocalTextStyle.current.copy(shadow = PhotoTitleShadow) else LocalTextStyle.current,
+                                )
+                            },
+                            navigationIcon = navigationIcon ?: { BackButton(onClick = onBack) },
+                            actions = actions,
+                            contentColor = if (photo != null) Color.White else Color.Unspecified,
+                        )
+                    }
                 },
-                // On a tablet, the content and the button below hold in the reading column (DESIGN-4).
+                // On a tablet, the bar (REG-43), the content and the button below hold in the reading column (DESIGN-4).
                 bottomBar = { ReadingColumn(enabled = !fullWidth) { bottomBar() } },
                 content = { padding -> ReadingColumn(Modifier.fillMaxSize(), enabled = !fullWidth) { content(padding) } },
             )

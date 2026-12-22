@@ -1,31 +1,6 @@
 package fr.familia.app.feature.settings
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.size
-import androidx.compose.material.icons.automirrored.outlined.Article
-import androidx.compose.material.icons.outlined.Checklist
-import androidx.compose.material.icons.outlined.NotificationsActive
-import androidx.compose.material.icons.outlined.Settings
-import androidx.compose.material.icons.outlined.Tune
-import androidx.compose.material3.Icon
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
-import fr.familia.app.core.theme.Fam
-import fr.familia.app.core.ui.ErrorState
-import fr.familia.app.core.ui.FamButton
-import fr.familia.app.core.ui.form.ChoiceTile
-import fr.familia.app.core.ui.form.ChoiceTiles
-import fr.familia.app.core.ui.form.FormTile
-import fr.familia.app.feature.help.HelpButton
-import fr.familia.app.core.ui.ClaySpacing
-import fr.familia.app.core.ui.GlassButton
-import fr.familia.app.core.ui.GlassCard
-import fr.familia.app.core.ui.GlassColors
-import fr.familia.app.core.ui.GlassPage
-import fr.familia.app.core.ui.GlassInk
-import fr.familia.app.core.ui.creamGlass
-import fr.familia.app.core.ui.LoadingState
-import fr.familia.app.feature.help.ScreenHelp
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -35,28 +10,51 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.Article
+import androidx.compose.material.icons.outlined.Checklist
 import androidx.compose.material.icons.outlined.NotificationsOff
+import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material.icons.outlined.Tune
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import fr.familia.app.R
 import fr.familia.app.core.model.NotificationFamily
 import fr.familia.app.core.model.NotificationLevel
-import fr.familia.app.core.model.NotificationPrefs
+import fr.familia.app.core.theme.Fam
 import fr.familia.app.core.theme.FamiliaTheme
+import fr.familia.app.core.ui.AppMessages
+import fr.familia.app.core.ui.ClaySpacing
+import fr.familia.app.core.ui.ErrorState
+import fr.familia.app.core.ui.FamButton
 import fr.familia.app.core.ui.FamiliaPreviews
+import fr.familia.app.core.ui.GlassButton
+import fr.familia.app.core.ui.GlassInk
+import fr.familia.app.core.ui.GlassPage
+import fr.familia.app.core.ui.LoadingState
+import fr.familia.app.core.ui.creamGlass
+import fr.familia.app.core.ui.form.ChoiceTile
+import fr.familia.app.core.ui.form.ChoiceTiles
+import fr.familia.app.core.ui.form.FormTile
+import fr.familia.app.feature.help.HelpButton
+import fr.familia.app.feature.help.ScreenHelp
 
 /**
  * Notifications, opened from the Famille tab. [notificationsAllowed] is false when Android blocks
@@ -86,6 +84,10 @@ fun NotificationSettingsScreen(
     /** « Rappels quand je viens » (récit 56), shown only with its switch on. */
     defaultReminders: (@Composable () -> Unit)? = null,
 ) {
+    // Said over the page, wherever the switch is: a card at the very bottom went unseen (REG-09).
+    val saveFailed = (state as? NotificationSettingsUiState.Ready)?.saveFailed == true
+    val saveFailedText = stringResource(R.string.notifications_save_failed)
+    LaunchedEffect(saveFailed) { if (saveFailed) AppMessages.say(saveFailedText) }
     // Habillage « photo + verre » (brief du 01/12, lot 4): the photo of the theme, « ← » and « ? » in
     // cream rounds, the glass FormTiles. No rule and no text changes.
     GlassPage(
@@ -207,15 +209,6 @@ fun NotificationSettingsScreen(
                             onClick = onOpenSystemSettings,
                             modifier = Modifier.fillMaxWidth(),
                         )
-                    }
-                    if (state.saveFailed) {
-                        GlassCard {
-                            Text(
-                                stringResource(R.string.notifications_save_failed),
-                                color = GlassColors.Danger,
-                                style = MaterialTheme.typography.bodyMedium,
-                            )
-                        }
                     }
                 }
             }

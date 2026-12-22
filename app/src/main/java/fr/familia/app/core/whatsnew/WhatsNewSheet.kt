@@ -1,8 +1,5 @@
 package fr.familia.app.core.whatsnew
 
-import fr.familia.app.core.ui.FamButtonKind
-import fr.familia.app.core.ui.FamTextButton
-import fr.familia.app.core.ui.FamButton
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -12,7 +9,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -26,12 +22,13 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -47,7 +44,6 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
@@ -58,8 +54,10 @@ import fr.familia.app.core.model.Member
 import fr.familia.app.core.theme.Fam
 import fr.familia.app.core.theme.FamSize
 import fr.familia.app.core.theme.FamiliaTheme
+import fr.familia.app.core.ui.FamButton
+import fr.familia.app.core.ui.FamButtonKind
+import fr.familia.app.core.ui.FamTextButton
 import fr.familia.app.core.ui.FamiliaPreviews
-import fr.familia.app.core.ui.GlassButton
 import fr.familia.app.core.ui.GlassColors
 import fr.familia.app.core.ui.GlassInk
 import fr.familia.app.core.ui.ModuleEmoji
@@ -81,6 +79,9 @@ fun WhatsNewHost(
     // The admin principal alone reads the corrections (AUDIT-10); null while the family loads.
     owner: Boolean?,
     onOpen: (WhatsNewTarget) -> Unit,
+    /** Another sheet is already up (a new version): the news come after it, never over it (ACC-23). */
+    waiting: Boolean = false,
+    onShown: (Boolean) -> Unit = {},
 ) {
     if (LocalViewAs.current.viewed != null) return
     val context = LocalContext.current
@@ -97,7 +98,8 @@ fun WhatsNewHost(
         decided = true
         cards = decider.cardsToShow(currentMember.id, appConfig.whatsNew, installedVersion, child, owner)
     }
-    if (cards.isEmpty()) return
+    if (cards.isEmpty() || waiting) return
+    TellShown(onShown)
     val close = { later: Boolean ->
         if (later) decider.postpone(currentMember.id, cards) else decider.markSeen(currentMember.id, cards)
         val modules = DiscoverModule.entries.filter { m -> cards.any { it.card.feature == m.key } }.map { it.key }
@@ -110,6 +112,39 @@ fun WhatsNewHost(
         close(false)
         onOpen(target)
     })
+}
+
+/** The sheets that may open by themselves when Familia opens. */
+enum class OpeningSheet { News, NewVersion }
+
+/**
+ * One sheet at a time at the opening (ACC-23): the first one up keeps the place until it leaves. Both ready in
+ * the same frame, the second to come finds the place taken and waits; neither gives way to the other forever.
+ */
+class OpeningSheetTurn {
+    private var up: OpeningSheet? by mutableStateOf(null)
+
+    /** Another sheet than [sheet] is up. */
+    fun mustWait(sheet: OpeningSheet): Boolean = up != null && up != sheet
+
+    /** [sheet] comes up when [shown], or leaves. */
+    fun tell(sheet: OpeningSheet, shown: Boolean) {
+        if (shown) {
+            if (up == null) up = sheet
+        } else if (up == sheet) {
+            up = null
+        }
+    }
+}
+
+/** Tells [onShown] that a sheet is up, then that it is gone. */
+@Composable
+fun TellShown(onShown: (Boolean) -> Unit) {
+    val latest by rememberUpdatedState(onShown)
+    DisposableEffect(Unit) {
+        latest(true)
+        onDispose { latest(false) }
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)

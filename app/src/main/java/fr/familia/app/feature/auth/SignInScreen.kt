@@ -1,18 +1,15 @@
 package fr.familia.app.feature.auth
 
-import fr.familia.app.feature.update.UpdateOlive
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -36,7 +33,7 @@ import fr.familia.app.core.ui.GlassBackdrop
 import fr.familia.app.core.ui.GlassButton
 import fr.familia.app.core.ui.GlassCard
 import fr.familia.app.core.ui.GlassColors
-import androidx.compose.foundation.layout.safeDrawingPadding
+import fr.familia.app.feature.update.UpdateOlive
 
 /** Sign-in screen (PRD, récit 1). Stateless: it shows [state] and reports clicks. */
 @Composable
@@ -48,13 +45,15 @@ fun SignInScreen(
 ) {
     // The photo of the theme behind and one glass card, with the button style D (brief habillage verre, 01/12).
     GlassBackdrop(modifier) {
-        // The version, discreet at the bottom, also while the session loads (just after the tree of the start screen).
-        Text(
-            text = stringResource(R.string.app_version, BuildConfig.VERSION_NAME),
-            style = MaterialTheme.typography.labelMedium,
-            color = GlassColors.Soft,
-            modifier = Modifier.align(Alignment.BottomCenter).safeDrawingPadding().padding(bottom = 12.dp),
-        )
+        // The version, for the test build only: it tells the family nothing (REG-38).
+        if (BuildConfig.DEBUG) {
+            Text(
+                text = stringResource(R.string.app_version, BuildConfig.VERSION_NAME),
+                style = MaterialTheme.typography.labelMedium,
+                color = GlassColors.Soft,
+                modifier = Modifier.align(Alignment.BottomCenter).safeDrawingPadding().padding(bottom = 12.dp),
+            )
+        }
         if (state is SessionUiState.Loading) {
             CircularProgressIndicator(Modifier.align(Alignment.Center))
             return@GlassBackdrop

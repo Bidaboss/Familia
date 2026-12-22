@@ -46,14 +46,14 @@ class UpdateSheetTest {
     }
 
     @Test
-    fun `« Mettre à jour maintenant » and « Plus tard » answer`() {
+    fun `« Mettre à jour » and « Plus tard » answer`() {
         val done = mutableListOf<String>()
         compose.setContent {
             FamiliaTheme { UpdateSheetContent("1.0.12", SAMPLE_UPDATE_CHANGES, onUpdate = { done += "update" }, onLater = { done += "later" }) }
         }
         compose.onNodeWithText("NOUVELLE VERSION · 1.0.12").assertExists()
         compose.onNodeWithText("Une nouvelle version est prête").assertExists()
-        compose.onNodeWithText("Mettre à jour maintenant").performScrollTo().performClick()
+        compose.onNodeWithText("Mettre à jour").performScrollTo().performClick()
         compose.onNodeWithText("Plus tard").performScrollTo().performClick()
         assertEquals(listOf("update", "later"), done)
     }
@@ -62,10 +62,10 @@ class UpdateSheetTest {
     fun `« Voir ce qui change » unfolds the sentences, then « Masquer » folds them`() {
         compose.setContent { FamiliaTheme { UpdateSheetContent("1.0.12", SAMPLE_UPDATE_CHANGES, {}, {}) } }
         compose.onNodeWithText("Un cœur sur les cartes de vœux.").assertDoesNotExist()
-        compose.onNodeWithText("✨ Voir ce qui change ›").performScrollTo().performClick()
+        compose.onNodeWithText("Voir ce qui change").performScrollTo().performClick()
         compose.onNodeWithText("Un cœur sur les cartes de vœux.").assertExists()
         compose.onNodeWithText("Des corrections pour que tout marche mieux.").assertExists()
-        compose.onNodeWithText("Masquer ˄").performScrollTo().performClick()
+        compose.onNodeWithText("Masquer").performScrollTo().performClick()
         compose.onNodeWithText("Un cœur sur les cartes de vœux.").assertDoesNotExist()
     }
 

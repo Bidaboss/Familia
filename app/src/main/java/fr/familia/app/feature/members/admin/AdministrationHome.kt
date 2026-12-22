@@ -1,6 +1,5 @@
 package fr.familia.app.feature.members.admin
 
-import fr.familia.app.core.ui.isLargeText
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -25,6 +24,8 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.automirrored.outlined.OpenInNew
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.HorizontalDivider
@@ -56,12 +57,12 @@ import fr.familia.app.R
 import fr.familia.app.core.theme.Fam
 import fr.familia.app.core.theme.FamPastels
 import fr.familia.app.core.theme.FamRadius
-import fr.familia.app.core.theme.FamSize
 import fr.familia.app.core.ui.ClaySpacing
 import fr.familia.app.core.ui.GlassColors
 import fr.familia.app.core.ui.GlassInk
 import fr.familia.app.core.ui.ModuleEmoji
 import fr.familia.app.core.ui.creamGlass
+import fr.familia.app.core.ui.isLargeText
 import fr.familia.app.core.ui.isVeryLargeText
 import fr.familia.app.core.ui.usefulTextMaxLines
 import java.text.Normalizer
@@ -352,8 +353,8 @@ internal fun AdminLine(
             }
         }
         when (end) {
-            LineEnd.Screen -> Text("›", fontSize = FamSize.Large, color = GlassColors.Soft, modifier = Modifier.padding(start = 8.dp))
-            LineEnd.Site -> Text("↗", fontSize = FamSize.Figure, color = GlassColors.Soft, modifier = Modifier.padding(start = 8.dp))
+            LineEnd.Screen -> Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = GlassColors.Soft, modifier = Modifier.padding(start = 8.dp).size(24.dp))
+            LineEnd.Site -> Icon(Icons.AutoMirrored.Outlined.OpenInNew, contentDescription = null, tint = GlassColors.Soft, modifier = Modifier.padding(start = 8.dp).size(20.dp))
             LineEnd.None -> Unit
         }
     }

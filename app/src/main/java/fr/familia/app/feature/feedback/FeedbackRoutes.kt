@@ -11,7 +11,6 @@ import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
-import fr.familia.app.core.ui.LocalSay
 import fr.familia.app.BuildConfig
 import fr.familia.app.R
 import fr.familia.app.core.crash.PendingCrashStore
@@ -25,6 +24,7 @@ import fr.familia.app.core.model.FeedbackOrigin
 import fr.familia.app.core.model.Member
 import fr.familia.app.core.photo.LocalPhotoStorage
 import fr.familia.app.core.photo.PhotoEncoder
+import fr.familia.app.core.ui.LocalSay
 import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
 
@@ -132,6 +132,7 @@ fun FeedbackListRoute(container: AppContainer?, onBack: () -> Unit) {
     FeedbackListScreen(
         state = state,
         onBack = onBack,
+        onRetry = viewModel::retry,
         onAnswer = viewModel::answer,
         onRemove = viewModel::remove,
         onShareForClaude = { item -> scope.launch { shareFeedbackForClaude(context, storage, item) } },
@@ -158,5 +159,5 @@ fun MyFeedbackRoute(container: AppContainer?, currentMember: Member, onBack: () 
         factory = viewModelFactory { initializer { MyFeedbackViewModel(container?.feedbackRepository, currentMember.id) } },
     )
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    FeedbackListScreen(state = state, onBack = onBack)
+    FeedbackListScreen(state = state, onBack = onBack, onRetry = viewModel::retry)
 }

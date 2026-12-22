@@ -3,12 +3,13 @@ package fr.familia.app.feature.feedback
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.google.firebase.firestore.FirebaseFirestoreException
 import fr.familia.app.core.data.FeedbackRepository
+import fr.familia.app.core.data.Reloads
 import fr.familia.app.core.model.Feedback
 import fr.familia.app.core.model.FeedbackContext
 import fr.familia.app.core.model.Member
 import fr.familia.app.core.photo.PhotoRefusedException
-import com.google.firebase.firestore.FirebaseFirestoreException
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -187,8 +188,12 @@ class FeedbackListViewModel(private val feedback: FeedbackRepository?, private v
     private val _actionFailed = MutableStateFlow(false)
     val actionFailed: StateFlow<Boolean> = _actionFailed.asStateFlow()
 
-    val uiState: StateFlow<FeedbackListState> = listState(feedback?.observeAll())
+    private val reloads = Reloads()
+
+    val uiState: StateFlow<FeedbackListState> = reloads.states<FeedbackListState>(FeedbackListState.Loading) { listState(feedback?.observeAll()) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), FeedbackListState.Loading)
+
+    fun retry() = reloads.again()
 
     fun answer(id: String, status: Feedback.Status, note: String) {
         val repo = feedback ?: return
@@ -220,6 +225,10 @@ class FeedbackListViewModel(private val feedback: FeedbackRepository?, private v
 
 /** « Mes demandes »: what the member sent, and the answer of the admin principal. */
 class MyFeedbackViewModel(feedback: FeedbackRepository?, memberId: String) : ViewModel() {
-    val uiState: StateFlow<FeedbackListState> = listState(feedback?.observeMine(memberId))
+    private val reloads = Reloads()
+
+    val uiState: StateFlow<FeedbackListState> = reloads.states<FeedbackListState>(FeedbackListState.Loading) { listState(feedback?.observeMine(memberId)) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), FeedbackListState.Loading)
+
+    fun retry() = reloads.again()
 }

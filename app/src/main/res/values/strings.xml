@@ -198,6 +198,9 @@
     <string name="administration_failed_title">Ça n’a pas marché</string>
     <string name="administration_failed_body">Le changement n’a pas été accepté. Réessaie, et si ça recommence, vérifie que tu es toujours admin principal.</string>
     <string name="administration_chefs_title">Chefs de foyer</string>
+    <string name="administration_chefs_help">Un chef de foyer renomme son foyer, gère ses événements et complète les fiches des enfants.</string>
+    <string name="administration_chef_yes">%1$s · chef de foyer : oui</string>
+    <string name="administration_chef_no">%1$s · chef de foyer : non</string>
     <string name="administration_owner_row">Admin principal : tous les droits</string>
     <string name="administration_households_title">Foyers</string>
     <plurals name="administration_household_members">
@@ -520,10 +523,14 @@
     <string name="usage_health_all_title">Santé des familles</string>
     <string name="usage_reads_total_all">%1$d documents lus par les téléphones de toutes les familles</string>
     <string name="usage_person_families">Familles : %1$s</string>
-    <string name="usage_active">Membres actifs : %1$d sur 7 jours, %2$d sur 30 jours (sur %3$d avec l’appli).</string>
+    <plurals name="usage_active">
+        <item quantity="one">%1$d personne sur %2$d est venue ces 7 derniers jours (%3$d sur 30 jours).</item>
+        <item quantity="many">%1$d personnes sur %2$d sont venues ces 7 derniers jours (%3$d sur 30 jours).</item>
+        <item quantity="other">%1$d personnes sur %2$d sont venues ces 7 derniers jours (%3$d sur 30 jours).</item>
+    </plurals>
     <string name="usage_opens_title">Ouvertures de l’appli, 30 derniers jours</string>
     <string name="usage_opens_none">Aucune ouverture sur 30 jours.</string>
-    <string name="usage_opens_description">%1$d ouvertures en 30 jours, au plus %2$d le %3$s.</string>
+    <string name="usage_opens_description">Jour le plus actif : %3$s (%2$d). En tout : %1$d.</string>
     <string name="usage_screens_title">Temps par écran</string>
     <string name="usage_nothing_yet">Rien de compté pour l’instant.</string>
     <string name="usage_7_days">7 jours</string>
@@ -686,7 +693,6 @@
     <string name="feedback_list_empty_title">Aucun retour pour l’instant</string>
     <string name="feedback_list_empty_body">Les idées et les problèmes de la famille arriveront ici, avec une notification.</string>
     <string name="feedback_list_error_title">Les retours ne s’affichent pas</string>
-    <string name="feedback_list_error_body">Vérifie la connexion, puis rouvre cet écran.</string>
     <string name="feedback_version">version %1$s</string>
     <string name="feedback_remove">Supprimer</string>
     <string name="feedback_remove_title">Supprimer ce retour ?</string>
@@ -728,7 +734,6 @@
     <string name="crashes_empty_title">Aucun plantage</string>
     <string name="crashes_empty_body">Si l’appli se ferme toute seule chez quelqu’un, le rapport arrive ici au lancement suivant. Il ne contient ni texte saisi, ni photo, ni liste.</string>
     <string name="crashes_error_title">Plantages indisponibles</string>
-    <string name="crashes_error_body">Vérifie ta connexion, puis rouvre cet écran. Les règles doivent aussi être publiées (« Publier Firebase »).</string>
     <string name="crashes_place">Dans le code : %1$s</string>
     <string name="crashes_counts">%1$s, chez %2$s</string>
     <plurals name="crashes_times">
@@ -793,6 +798,8 @@
     <string name="confirm_member_removed">Fiche retirée de la famille.</string>
     <string name="confirm_queued">Enregistré, envoi au retour du réseau.</string>
     <string name="offline_banner">Hors ligne. Tu vois la dernière version enregistrée sur ce téléphone.</string>
+    <string name="offline_banner_short">Hors ligne · dernière version gardée</string>
+    <string name="offline_banner_nothing_short">Hors ligne · retour automatique</string>
     <string name="offline_banner_nothing">Hors ligne. Ça repartira tout seul au retour du réseau.</string>
     <string name="loading_slow">Le réseau est lent, ça arrive…</string>
     <string name="loading_offline">Pas de réseau pour l’instant. L’écran se remplira tout seul dès son retour.</string>
@@ -840,7 +847,7 @@
     <string name="members_tab_households">Foyers</string>
     <string name="members_tab_tree">Arbre</string>
     <string name="members_my_household">Mon foyer</string>
-    <string name="members_f1_owner">Administrateur principal</string>
+    <string name="members_f1_owner">Admin principal</string>
     <string name="members_f1_child">Enfant</string>
     <string name="members_f1_child_without_app">Enfant sans l’appli</string>
     <string name="members_f1_chef">chef de foyer</string>
@@ -857,8 +864,8 @@
     <string name="members_manage">Gérer</string>
     <string name="members_manage_label">Gérer la famille</string>
     <string name="manage_title">Gérer la famille</string>
-    <string name="manage_owner_only">Réservé à l’administrateur principal.</string>
-    <string name="manage_owner_only_body">Seul l’administrateur principal ajoute, déplace ou retire un membre.</string>
+    <string name="manage_owner_only">Réservé à l’admin principal.</string>
+    <string name="manage_owner_only_body">Seul l’admin principal ajoute, déplace ou retire un membre.</string>
     <string name="manage_invitations">Invitations</string>
     <string name="manage_invitation_waiting">Invitation envoyée, pas encore dans l’appli</string>
     <string name="manage_invitation_no_email">Adresse Google à ajouter</string>
@@ -915,8 +922,8 @@
     <string name="export_body">Un fichier avec toutes les données de la famille, à garder pour toi ; les capsules temporelles des autres y restent scellées.</string>
     <string name="export_action">Créer la sauvegarde</string>
     <string name="export_in_progress">Sauvegarde en cours…</string>
-    <string name="export_done">Sauvegarde enregistrée.</string>
-    <string name="export_failed">La sauvegarde n’a pas pu être créée. Aucun fichier n’a été laissé. Réessaie dans un instant.</string>
+    <string name="export_done">Sauvegarde enregistrée : %1$s, dans le dossier que tu as choisi.</string>
+    <string name="export_failed">La sauvegarde n’a pas pu être créée. Le fichier incomplet a été supprimé. Réessaie dans un instant.</string>
     <string name="export_offline">Connecte-toi à Internet pour faire une sauvegarde complète.</string>
     <string name="update_available">Version %1$s disponible</string>
     <string name="update_help">Touche « Mettre à jour » : l’appli se télécharge et s’installe par-dessus l’actuelle. Tes données ne bougent pas.</string>
@@ -935,8 +942,8 @@
     <string name="update_later">Plus tard</string>
     <!-- Maquette mise-a-jour v2 (17/12) : le pop-up (une fois par version, rappel à 7 jours), puis le point jaune et la ligne du compte. -->
     <string name="update_sheet_kicker">NOUVELLE VERSION · %1$s</string>
-    <string name="update_sheet_see_changes">✨ Voir ce qui change ›</string>
-    <string name="update_sheet_hide_changes">Masquer ˄</string>
+    <string name="update_sheet_see_changes">Voir ce qui change</string>
+    <string name="update_sheet_hide_changes">Masquer</string>
     <string name="update_sheet_fixes_line">Des corrections pour que tout marche mieux.</string>
     <string name="update_account_title">Nouvelle version</string>
     <string name="update_required_kicker">MISE À JOUR NÉCESSAIRE</string>
@@ -950,10 +957,10 @@
     <string name="update_continue_in_app">Continuer dans l’appli</string>
     <string name="update_ready_line">La nouvelle version est téléchargée.</string>
     <string name="update_ready_install">Installer</string>
-    <string name="account_open_downloading">Mon compte et réglages, la nouvelle version se télécharge</string>
-    <string name="update_account_sub">%1$s · 2 minutes</string>
+    <string name="account_open_downloading">Mon compte et réglages, la nouvelle version se télécharge : %1$d %%</string>
+    <string name="update_account_sub">%1$s · environ 2 min</string>
     <string name="update_sheet_line">Ça prend 2 minutes. Tes photos, tes listes et ton planning ne bougent pas.</string>
-    <string name="update_sheet_action">Mettre à jour maintenant</string>
+    <string name="update_sheet_action">Mettre à jour</string>
     <string name="update_check_title">Vérifier les mises à jour</string>
     <string name="update_check_installed">Version installée : %1$s</string>
     <string name="update_check_in_progress">Vérification en cours…</string>
@@ -1968,6 +1975,7 @@
     </plurals>
     <string name="album_cancel">Annuler</string>
     <string name="album_write_failed">Ça n’a pas marché. Vérifie ta connexion, puis réessaie.</string>
+    <string name="album_move_failed">Les albums n’ont pas pu se charger. Vérifie ta connexion, puis réessaie.</string>
     <string name="album_new">Nouvel album</string>
     <string name="album_new_title">Nouvel album</string>
     <string name="album_new_go">Créer</string>
@@ -2340,9 +2348,9 @@
     <string name="profile_edit_nickname_hint">Papi, Mamie…</string>
     <string name="profile_edit_birth">Date de naissance</string>
     <string name="profile_edit_now_hint">Je lis… Je prépare…</string>
-    <string name="profile_edit_lock_name">Seul l’administrateur peut changer le prénom.</string>
-    <string name="profile_edit_lock_birth">Seul l’administrateur peut changer la date de naissance.</string>
-    <string name="profile_edit_lock_address">Seul l’administrateur peut changer l’adresse du foyer. Le chef de foyer peut seulement renommer le foyer.</string>
+    <string name="profile_edit_lock_name">Seul l’admin principal peut changer le prénom.</string>
+    <string name="profile_edit_lock_birth">Seul l’admin principal peut changer la date de naissance.</string>
+    <string name="profile_edit_lock_address">Seul l’admin principal peut changer l’adresse du foyer. Le chef de foyer peut seulement renommer le foyer.</string>
     <string name="profile_edit_phone_hint">06 12 34 56 78</string>
     <string name="profile_edit_phone_invalid">Des chiffres seulement, avec des espaces si tu veux.</string>
     <string name="profile_edit_leave_title">Quitter sans enregistrer ?</string>
@@ -2354,7 +2362,7 @@
     <string name="profile_edit_color">Couleur</string>
     <string name="profile_edit_color_mine">Ta couleur, sur ton rond, dans l’arbre et les voyages</string>
     <string name="profile_edit_remove_section">Retirer de Familia</string>
-    <string name="profile_edit_remove_self">Tu es l’administrateur principal : tu ne peux pas être retiré.</string>
+    <string name="profile_edit_remove_self">Tu es l’admin principal : tu ne peux pas être retiré.</string>
     <string name="profile_edit_remove_button">Retirer %1$s de Familia</string>
     <string name="profile_edit_remove_title">Retirer %1$s ?</string>
     <string name="profile_edit_remove_body">Sa fiche et tout ce qu’il a partagé (recettes, photos, commentaires) disparaissent de Familia. Cela ne peut pas se défaire.</string>
@@ -3067,10 +3075,12 @@
     <string name="help_topic_appearance_body">• Ta photo en haut à droite, puis « Apparence »\n• Choisis un thème, la police des titres, celle du texte, l’icône de l’appli\n• Ça ne change que ce téléphone\n• Les plus lisibles : « Contraste fort » et la police « Très lisible »</string>
 
     <!-- Consommation (PRD, récit 1 sexies) -->
-    <string name="consumption_title">Consommation</string>
     <string name="consumption_waiting">Le premier relevé arrive demain matin, vers 8 h.</string>
     <string name="consumption_day">Relevé du %1$s</string>
-    <string name="consumption_failed">Familia n’a pas pu lire la consommation. Il manque sans doute le rôle « Lecteur Monitoring » : voir le guide de déploiement.</string>
+    <string name="consumption_failed">Impossible de lire la consommation pour le moment. Familia réessaie toute seule, environ toutes les 3 heures.</string>
+    <string name="consumption_failed_detail">Détail technique</string>
+    <string name="consumption_failed_role">Il manque peut-être le rôle « Lecteur Monitoring » : voir le guide de déploiement.</string>
+    <string name="consumption_near">Proche de la limite : %1$d %%</string>
     <string name="consumption_reads">Lectures</string>
     <string name="consumption_writes">Écritures</string>
     <string name="consumption_deletes">Suppressions</string>
@@ -3082,8 +3092,7 @@
     <string name="consumption_downloads">Photos téléchargées ce mois-ci</string>
     <string name="consumption_downloads_figures">%1$s sur 100 Go gratuits</string>
     <string name="consumption_gauge_description">%1$s : %2$s, %3$d pour cent</string>
-    <string name="consumption_line_cost">%1$s depuis le 1er du mois</string>
-    <string name="consumption_cost">Coût estimé du mois : %1$s</string>
+    <string name="consumption_cost">Coût estimé depuis le 1ᵉʳ du mois : %1$s</string>
     <string name="consumption_cost_help">Ce coût est une estimation, pas la facture : les prix sont comptés un peu au-dessus de ceux de Google, pour ne jamais te rassurer à tort. Familia te prévient à 80 % d’une limite ou au-delà de 0,50 €. Le vrai garde-fou reste l’alerte de Google, par e-mail à 1 €.</string>
     <!-- Ajouter à mon agenda (PRD, récit 30) -->
     <string name="calendar_add">Ajouter à mon agenda</string>
@@ -3599,6 +3608,7 @@
     <string name="year_ago_hide_all_confirm">Retirer pour tous</string>
     <string name="year_ago_hide_failed">Le souvenir n’a pas pu être retiré. Vérifie ta connexion, puis réessaie.</string>
     <string name="recap_photos">Les photos de la semaine</string>
+    <string name="recap_photo_description">Photo %1$d sur %2$d</string>
     <string name="recap_birthdays">Les anniversaires à venir</string>
     <string name="recap_trips">Les voyages en cours</string>
     <string name="recap_trip_open">voir le voyage</string>

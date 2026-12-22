@@ -23,6 +23,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -36,11 +37,11 @@ import fr.familia.app.core.model.Trip
 import fr.familia.app.core.photo.StorageImage
 import fr.familia.app.core.ui.ErrorState
 import fr.familia.app.core.ui.GlassCard
-import fr.familia.app.core.ui.SkeletonList
 import fr.familia.app.core.ui.GlassColors
 import fr.familia.app.core.ui.GlassPage
 import fr.familia.app.core.ui.GlassSection
 import fr.familia.app.core.ui.MemberAvatar
+import fr.familia.app.core.ui.SkeletonList
 import fr.familia.app.core.ui.dayShortLabel
 import fr.familia.app.feature.tree.ChallengeGauge
 import fr.familia.app.feature.trips.tripDatesLabel
@@ -120,15 +121,15 @@ private fun PhotosCard(photos: List<WeekPhoto>, onOpen: (String) -> Unit) {
     GlassSection(stringResource(R.string.recap_photos)) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             val openLabel = stringResource(R.string.goodnews_open)
-            photos.forEach { photo ->
+            photos.forEachIndexed { i, photo ->
                 StorageImage(
                     photo.thumbnailPath,
-                    contentDescription = openLabel,
+                    contentDescription = stringResource(R.string.recap_photo_description, i + 1, photos.size),
                     modifier = Modifier
                         .weight(1f)
                         .aspectRatio(1f)
                         .clip(RoundedCornerShape(16.dp))
-                        .clickable(onClickLabel = openLabel) { onOpen(photo.newsId) },
+                        .clickable(onClickLabel = openLabel, role = Role.Button) { onOpen(photo.newsId) },
                 )
             }
             // Fewer than three: the photos keep their size.

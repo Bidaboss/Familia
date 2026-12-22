@@ -147,7 +147,7 @@ data class FicheAdmin(
     val adults: List<Member>,
     /** Shown once « Enregistrer » was tried, so nothing is red from the start. */
     val errors: Set<FormError>,
-    /** My own page: « Tu es l'administrateur principal : tu ne peux pas être retiré. » */
+    /** My own page: « Tu es l'admin principal : tu ne peux pas être retiré. » */
     val isSelf: Boolean,
     /** Children for whom this member is the only responsible adult: removal waits until another is added. */
     val soleParentOf: List<String>,
