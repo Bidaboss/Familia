@@ -211,7 +211,7 @@ private fun ThemeThumb(choice: ThemeChoice, selected: Boolean, today: LocalDate,
 @Composable
 internal fun PhotoCredits() {
     var open by rememberSaveable { mutableStateOf(false) }
-    val state = stringResource(if (open) R.string.appearance_credits_open else R.string.appearance_credits_closed)
+    val state = stringResource(if (open) R.string.fold_open else R.string.fold_closed)
     Column(Modifier.fillMaxWidth()) {
         Row(
             verticalAlignment = Alignment.CenterVertically,

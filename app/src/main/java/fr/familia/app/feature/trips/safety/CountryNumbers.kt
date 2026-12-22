@@ -8,7 +8,6 @@ import android.net.Uri
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
@@ -21,7 +20,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -30,33 +28,15 @@ import java.util.Locale
 import fr.familia.app.core.theme.Fam
 import fr.familia.app.core.theme.FamRadius
 
-// The emergency numbers of a country, shown in the « Sécurité » tile of the page of a step abroad
-// (récit 112). The « Sécurité » screen of a trip was removed on 01/12/2026, at the admin's choice.
+// The emergency numbers of a country, shown in « Pratique sur place » on the page of a step abroad
+// (récit 112) and in « À savoir ». The « Sécurité » screen of a trip was removed on 01/12/2026, at the admin's choice.
 
 /** The name of a country in French, « Espagne » for ES. */
 internal fun frenchCountryName(code: String): String =
     Locale("", code).getDisplayCountry(Locale.FRANCE).replaceFirstChar { it.titlecase(Locale.FRANCE) }
 
-/** The numbers of a country, each one opening the dialer; [titled] false inside a tile that names it. */
-@Composable
-internal fun CountryBlock(code: String, titled: Boolean = true) {
-    val context = LocalContext.current
-    if (titled) Text(frenchCountryName(code), style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(top = 8.dp).semantics { heading() })
-    EmergencyNumbers.of(code).forEach { line ->
-        val description = stringResource(R.string.safety_call, stringResource(line.kind.labelRes), line.number)
-        Row(
-            Modifier
-                .fillMaxWidth()
-                .heightIn(min = 56.dp)
-                .clickable(role = Role.Button) { dial(context, line.number) }
-                .semantics(mergeDescendants = true) { contentDescription = description },
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(stringResource(line.kind.labelRes), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
-            Text(line.number, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
-        }
-    }
-}
+/** The country of the page of a step that has emergency numbers, or null: France, no country, or not in the table. */
+fun stepSafetyCountry(countryCode: String?): String? = EmergencyNumbers.abroad(listOfNotNull(countryCode)).firstOrNull()
 
 /** The dialer opens with [number] typed: one more tap calls, nothing rings by mistake. */
 internal fun dial(context: android.content.Context, number: String) {
@@ -69,7 +49,7 @@ internal fun dial(context: android.content.Context, number: String) {
 
 /**
  * Pastille « À savoir » (03/12): the numbers of [code] as buttons of 56 dp, three by line (two in large text), the number
- * in red over its kind. Same table as the « Sécurité » tile, kept in the app: readable without network.
+ * in red over its kind. The table is kept in the app: readable without network.
  */
 @Composable
 internal fun EmergencyButtons(code: String) {

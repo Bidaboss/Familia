@@ -1868,9 +1868,9 @@ Pas encore : la pastille sur la liste et la carte de l'Accueil (parties suivante
 
 Rien à publier : aucune règle ni function, rien n'est enregistré. Pas d'interrupteur : actif pour tous (décision de l'admin, 22/11).
 1. Ouvrir une étape d'un voyage dont le lieu est connu de Wikivoyage (« La Samoure », « Toulouse »), page « Le mot de l'étape ».
-2. Sous le mot : la tuile « À savoir sur La Samoure » (3 lignes environ), « Lire la suite » (ouvre le navigateur) et « Source : Wikivoyage · CC BY-SA ».
-3. Pendant la recherche : des blocs gris et « On cherche des infos sur ce lieu… », jamais d'indicateur qui tourne.
-4. Lieu inconnu, sans réseau ou page qui nomme plusieurs lieux : la tuile ne s'affiche pas.
+2. Dans la tuile « Découvrir La Samoure », ouvrir la ligne « À savoir sur La Samoure » : 3 lignes environ, « Lire la suite » (ouvre le navigateur) et « Source : Wikivoyage · CC BY-SA ».
+3. Rien n'est cherché avant d'ouvrir la ligne ; pendant la recherche, « On cherche… », jamais d'indicateur qui tourne.
+4. Lieu inconnu, sans réseau ou page qui nomme plusieurs lieux : « Rien trouvé sur … », avec quoi faire si le réseau est coupé.
 ## Voyage : plus d'interrupteurs, tout est actif (décision de l'admin, 22/11)
 
 Rien à publier : aucune règle ni function. Les modules « Carte du voyage avec les rues », « Idées autour d'une étape », « Globe animé du voyage » et « Créer un voyage par sa destination » ont disparu de Administration > Modules : tout est actif pour tous.
@@ -1892,11 +1892,11 @@ Rien à publier : aucune règle ni function. Pas d'interrupteur.
 
 Rien à publier : aucune règle ni function, rien n'est enregistré, aucune autorisation de position. Pas d'interrupteur.
 1. Ouvrir une étape qui a un point sur la carte (lieu trouvé), page « Le mot de l'étape ».
-2. Tuile « Autour de l'étape » : « À manger » par défaut, « À voir » à côté. Jusqu'à 5 lieux à moins de 5 km, du plus proche au plus loin, avec genre et distance (« Restaurant · 350 m »).
+2. Dans « Découvrir … », ouvrir « Autour de l'étape » : « À manger » par défaut, « À voir » à côté. Jusqu'à 5 lieux à moins de 5 km, du plus proche au plus loin, avec genre et distance (« Restaurant · 350 m »).
 3. Toucher un lieu : il s'ouvre dans l'appli de cartes du téléphone. TalkBack lit « Le Cabanon, Restaurant, à 350 m, ouvre la carte ».
 4. Sous la liste : « Données : © les contributeurs d'OpenStreetMap ».
 5. Sans réseau : « Pas de réseau : les lieux proches reviendront… ». Rien de proche : « Aucun site trouvé à moins de 5 km de cette étape ».
-6. Étape sans point sur la carte (« chez Mamie ») : la tuile n'apparaît pas.
+6. Étape sans point sur la carte (« chez Mamie ») : la ligne n'apparaît pas.
 
 ## Voyage : trois menus puis deux ronds (récit 98, 2/2)
 
@@ -1910,7 +1910,7 @@ Rien à publier : aucune règle ni function. Pas d'interrupteur.
 
 Rien à publier : aucune règle ni function.
 1. Carte du voyage, fiche d'une étape : les liens « Restaurants près de… », « Hôtels à… » et « Voir… sur Tripadvisor » n'y sont plus ; il reste « Ouvrir l'étape ».
-2. Page d'une étape (« Le mot de l'étape »), sous « À savoir sur… » et « Autour de l'étape » : la tuile « Chercher plus loin », trois lignes de 56 dp et la phrase « Ces liens ouvrent une autre appli… ». Toujours là, même sans réseau ou si l'étape n'a pas de position.
+2. Page d'une étape (« Le mot de l'étape »), dans « Découvrir … », sous « À savoir sur… » et « Autour de l'étape » : la ligne « Chercher plus loin » s'ouvre sur trois liens et la phrase « Ces liens ouvrent une autre appli… ». Toujours là, même sans réseau ou si l'étape n'a pas de position.
 3. Une ligne ouvre Google Maps ou Tripadvisor avec le nom du lieu.
 
 ## Voyage : « Autour de l'étape » plus robuste et liens plus lisibles (retour d'essai du 22/11)
@@ -2479,7 +2479,7 @@ Sur un téléphone en Android 10 ou plus :
 5. « Ma valise » : la carte blanche des objets, cases sombres, « + Ajouter un objet », « Garder comme ma liste de départ ».
 6. Bouton « Documents » : même page bleu clair ; chaque document est une ligne blanche, une icône dans un carré bleu pâle, le titre en gras, « par Sam · PDF » dessous, et un ✕ rouge pour qui peut le retirer (une confirmation est demandée). « Ajouter un document » est le grand bouton sombre fixé en bas.
 7. Une étape à l'étranger, « Phrases utiles » : « Espagne · espagnol » en titre, puis une carte blanche avec un trait entre les phrases ; chaque phrase en gras, « Bonjour · *o-la* » dessous, et un rond crème de 56 dp avec le haut-parleur qui la dit.
-8. La page d'une étape à l'étranger : la tuile « Phrases utiles en … » montre les phrases de la même façon.
+8. La page d'une étape à l'étranger : dans « Pratique sur place », la ligne « Phrases utiles en … » s'ouvre et montre les phrases de la même façon.
 
 ## Voyage : nouveau voyage sur le globe, calendrier des dates, carnet en Fredoka (fiche F4)
 
@@ -3105,15 +3105,15 @@ Sur un téléphone en Android 10 ou plus :
 ## Voyages : retrait de « Prévenir ma famille » (01/12)
 
 **Publier Firebase : oui.** Les règles n'acceptent plus d'alerte, et la fonction serveur `onTripAlertWritten` est supprimée au déploiement. Aucune donnée n'est effacée.
-1. Ouvrir une étape à l'étranger (un pays avec des numéros d'urgence) : la tuile « Sécurité » montre toujours les numéros. Toucher un numéro ouvre le composeur. Il n'y a plus de bouton « Prévenir ma famille ».
+1. Ouvrir une étape à l'étranger (un pays avec des numéros d'urgence) : la tuile « Pratique sur place » montre toujours les numéros, sans rien ouvrir. Toucher un numéro ouvre le composeur. Il n'y a plus de bouton « Prévenir ma famille ».
 2. Nulle part dans les voyages on ne trouve « Prévenir ma famille ».
-3. Une étape en France : pas de tuile Sécurité, comme avant.
+3. Une étape en France : pas de tuile « Pratique sur place ».
 
 ## Retrait de l'écran « Sécurité » d'un voyage (01/12)
 
 **Publier Firebase : non.** Au choix de l'admin, l'écran n'avait plus d'entrée depuis le retrait de « Prévenir ma famille ».
-1. Une étape à l'étranger (pays connu) : sa page montre toujours la tuile « Sécurité · {pays} » avec les numéros d'urgence ; toucher un numéro ouvre le téléphone avec le numéro tapé.
-2. Une étape en France : pas de tuile Sécurité, comme avant.
+1. Une étape à l'étranger (pays connu) : sa page montre toujours « Urgences · {pays} » dans « Pratique sur place », avec les numéros d'urgence ; toucher un numéro ouvre le téléphone avec le numéro tapé.
+2. Une étape en France : pas de tuile « Pratique sur place ».
 3. Nulle part dans un voyage on ne trouve d'écran « Sécurité » séparé.
 
 ## Page d'un voyage, refonte 5 : la fiche d'un lieu (01/12)
@@ -3563,3 +3563,10 @@ Avec le compte d'un membre de deux familles, puis avec celui d'un membre d'une s
 4. Toucher « Revenir ». **Attendu :** la famille d'avant revient.
 5. Toucher sa photo, en haut à droite. **Attendu :** « Mes familles » sous « Ma fiche », « ✓ Ouverte » sur celle qui est ouverte ; toucher l'autre l'ouvre.
 6. Texte du téléphone au plus grand. **Attendu :** « Bonjour » commence sous la photo du compte, rien n'est coupé.
+
+## Voyages : la page d'une étape, rangée (AUDIT-39)
+
+1. Ouvrir une étape à l'étranger qui a un mot publié. **Attendu, dans l'ordre :** la carte de l'étape avec la météo et l'heure sur place en bas, le mot, les commentaires, le film, « Pratique sur place », « Découvrir … ».
+2. « Pratique sur place » : les numéros d'urgence sont visibles tout de suite ; « Phrases utiles » et « Monnaie » s'ouvrent d'un geste. Un pays sans table de phrases : la ligne n'apparaît pas.
+3. « Découvrir … » : quatre lignes fermées, « Le saviez-vous ? » en dernier. Tourner le téléphone : une ligne ouverte reste ouverte. TalkBack dit « Ouvert » ou « Fermé ».
+4. Une étape en France : pas de « Pratique sur place ». Une étape sans mot publié : pas de commentaires.

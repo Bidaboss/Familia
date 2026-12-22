@@ -1,5 +1,30 @@
 package fr.familia.app.feature.a11y
 
+import androidx.compose.material.icons.outlined.Place
+import androidx.compose.material.icons.Icons
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import fr.familia.app.feature.trips.word.StepDiscoverTile
+import fr.familia.app.feature.trips.word.StepPracticalContent
+import fr.familia.app.feature.trips.word.PlaceLinksContent
+import fr.familia.app.feature.trips.word.NearbyContent
+import fr.familia.app.feature.trips.word.ArticleContent
+import fr.familia.app.feature.trips.word.StepWeather
+import fr.familia.app.feature.trips.map.placeLinks
+import fr.familia.app.feature.trips.money.stepCurrency
+import fr.familia.app.feature.trips.money.StepMoneyContent
+import fr.familia.app.feature.trips.phrases.stepPhrases
+import fr.familia.app.feature.trips.phrases.StepPhrasesContent
+import fr.familia.app.feature.trips.TripTile
+import java.time.ZoneId
+import fr.familia.app.core.place.NearbyKind
+import fr.familia.app.core.place.NearbyPlace
+import fr.familia.app.core.place.NearbyPlaces
+import fr.familia.app.core.place.PlaceArticle
+import fr.familia.app.core.place.PlaceArticles
+import fr.familia.app.core.place.WeatherNow
+import fr.familia.app.core.place.PlaceWeather
+import fr.familia.app.core.money.RatesTable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -158,23 +183,7 @@ internal object VoyageScreens {
         screen("the word of a step, to change") { StepWordScreen(previewStepWord(canWrite = true, withWord = true), StepWordActions()) },
         screen("the word of a step, to read") { StepWordScreen(previewStepWord(canWrite = false, withWord = true, isParticipant = false), StepWordActions()) },
         screen("the word of a step, to read, with comments") {
-            StepWordScreen(previewStepWord(canWrite = false, withWord = true, isParticipant = false), StepWordActions()) {
-                EventCommentsContent(
-                    state = EventCommentsUiState(
-                        rows = listOf(
-                            EventCommentRow(EventComment("c1", "Quelle belle arrivée, @Camille !", "m1", "Inès", null), canEdit = false, canRemove = false),
-                        ),
-                        isLoading = false,
-                    ),
-                    onType = { _, _ -> },
-                    onSend = {},
-                    onShowMore = {},
-                    onEdit = { _, _, _ -> true },
-                    onRemove = {},
-                    onMute = {},
-                    empty = R.string.word_comments_empty,
-                )
-            }
+            StepWordScreen(previewStepWord(canWrite = false, withWord = true, isParticipant = false), StepWordActions()) { StepComments() }
         },
         screen("the word of a step, with no word yet, to read") { StepWordScreen(previewStepWord(canWrite = false, withWord = false, isParticipant = false), StepWordActions()) },
         screen("the map of a trip, with no step placed") { TripMapScreen(previewTripDetail(), {}, {}, {}) },
@@ -437,7 +446,76 @@ internal object VoyageScreens {
         screen("Qui est-ce ?, the list") { WhoIsItListScreen(WhoIsItListUiState.Ready(listOf(WhoIsItPost("w1", "a", "Camille", "Un mariage, au printemps", null))), {}, onAdd = {}, onBack = {}) },
         screen("Qui est-ce ?, a photo to guess") { WhoIsItPostScreen(previewWhoIsIt(revealed = false), WhoIsItActions(), {}, {}) },
         screen("Qui est-ce ?, the answer") { WhoIsItPostScreen(previewWhoIsIt(revealed = true), WhoIsItActions(), {}, {}) },
+        // AUDIT-39: the page of a step abroad, with the weather, « Pratique sur place » and « Découvrir… ».
+        screen("the page of a step abroad, to read") {
+            StepWordScreen(
+                previewStepWord(canWrite = false, withWord = true, isParticipant = false), StepWordActions(),
+                weather = { StepWeather(50.8, -0.1, STEP_WEATHER) }, onSite = { StepOnSite() },
+            ) { StepComments() }
+        },
+        screen("the page of a step abroad, to write") {
+            StepWordScreen(
+                previewStepWord(canWrite = true, withWord = false), StepWordActions(),
+                weather = { StepWeather(50.8, -0.1, STEP_WEATHER) }, onSite = { StepOnSite() },
+            )
+        },
+        screen("the lines of a step abroad, unfolded") {
+            Column(Modifier.verticalScroll(rememberScrollState())) {
+                TripTile(Icons.Outlined.Place, "Pratique sur place") {
+                    StepPhrasesContent(stepPhrases("GB")!!) {}
+                    StepMoneyContent(stepCurrency("GB")!!, STEP_RATES) {}
+                }
+                TripTile(Icons.Outlined.Place, "Découvrir Brighton") {
+                    ArticleContent("Brighton", STEP_ARTICLES, "Source : Wikivoyage · CC BY-SA")
+                    NearbyContent(50.8, -0.1, STEP_NEARBY)
+                    PlaceLinksContent("Brighton", placeLinks("Brighton")!!)
+                    ArticleContent("Brighton", STEP_NO_ARTICLE, "")
+                }
+            }
+        },
     )
 
     fun screen(name: String): @Composable () -> Unit = all.first { it.first == name }.second
 }
+
+private val STEP_RATES = RatesTable(mapOf("GBP" to 0.87), LocalDate.of(2027, 4, 30))
+
+private val STEP_WEATHER = object : PlaceWeather {
+    override suspend fun now(lat: Double, lng: Double) = WeatherNow(12.0, 3, ZoneId.of("Europe/London"))
+}
+
+private val STEP_ARTICLES = object : PlaceArticles {
+    override suspend fun about(place: String) = PlaceArticle(place, "Une station balnéaire de la côte sud, connue pour sa longue plage de galets et sa jetée.", "https://example.org")
+}
+
+private val STEP_NO_ARTICLE = object : PlaceArticles {
+    override suspend fun about(place: String): PlaceArticle? = null
+}
+
+private val STEP_NEARBY = object : NearbyPlaces {
+    override suspend fun around(lat: Double, lng: Double, kind: NearbyKind) =
+        listOf(NearbyPlace("Café de la jetée", "Café", lat, lng, 250), NearbyPlace("Le Petit Marché", "Restaurant", lat, lng, 400))
+}
+
+@Composable
+private fun StepOnSite() {
+    StepPracticalContent("GB", STEP_RATES, {}, {})
+    StepDiscoverTile("Brighton", 50.8, -0.1, STEP_ARTICLES, STEP_NEARBY, STEP_ARTICLES)
+}
+
+@Composable
+private fun StepComments() = EventCommentsContent(
+    state = EventCommentsUiState(
+        rows = listOf(
+            EventCommentRow(EventComment("c1", "Quelle belle arrivée, @Camille !", "m1", "Inès", null), canEdit = false, canRemove = false),
+        ),
+        isLoading = false,
+    ),
+    onType = { _, _ -> },
+    onSend = {},
+    onShowMore = {},
+    onEdit = { _, _, _ -> true },
+    onRemove = {},
+    onMute = {},
+    empty = R.string.word_comments_empty,
+)

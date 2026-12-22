@@ -121,7 +121,7 @@ internal fun TripFormScaffold(
         topBar = {
             if (!floating) {
                 Box(Modifier.background(TripPathColors.Sky).then(if (inSheet) Modifier else Modifier.statusBarsPadding())) {
-                    TripsTopBar(onBack = onBack, title = title, help = help, menu = menu)
+                    TripsTopBar(onBack = onBack, title = title, help = help, menu = menu, titleLines = 2)
                 }
             }
         },
