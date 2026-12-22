@@ -42,7 +42,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
@@ -118,7 +117,7 @@ class FeedState(
 private val PublishBrown = Fam.Ink
 
 /** The cream glass of « Voir plus ancien » and of the refresh circle, readable on the photo. */
-private val GlassCream = Color(0xF2FFFAF2)
+private val GlassCream = Fam.PhotoCream
 
 /**
  * The end of the gazette: the last « Voir plus ancien » brought no card more than the window before.
@@ -436,7 +435,7 @@ fun FeedList(
     val open = detail?.social != null && state.social != null
     AnimatedVisibility(open, enter = fadeIn(tween(CARD_OPEN_MILLIS)), exit = fadeOut(tween(CARD_CLOSE_MILLIS))) {
         // The gazette behind darkens by 8 % while the card grows.
-        Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.08f)))
+        Box(Modifier.fillMaxSize().background(Fam.PhotoShade.copy(alpha = 0.08f)))
     }
     AnimatedVisibility(
         open,

@@ -1,5 +1,6 @@
 package fr.familia.app.feature.tales
 
+import fr.familia.app.core.theme.FamRadius
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -135,7 +136,7 @@ fun TaleBand(label: String?, band: GazetteBand = GazetteBand.Auto, menu: (@Compo
             if (label != null) {
                 TitleAndLabel(title, label, Modifier.weight(1f))
             } else {
-                Text(title, style = TextStyle(fontSize = FamSize.Band, lineHeight = 23.sp, fontWeight = FontWeight.Black, shadow = BandShadow, color = Color.White).inTitleFont(), modifier = Modifier.weight(1f))
+                Text(title, style = TextStyle(fontSize = FamSize.Band, lineHeight = 23.sp, fontWeight = FontWeight.Black, shadow = BandShadow, color = Fam.OnDark).inTitleFont(), modifier = Modifier.weight(1f))
             }
             Image(
                 painterResource(R.drawable.ic_histoire_sans_fin),
@@ -150,7 +151,7 @@ fun TaleBand(label: String?, band: GazetteBand = GazetteBand.Auto, menu: (@Compo
 /** The title and its label side by side when both fit, else the label under the title. */
 @Composable
 private fun TitleAndLabel(title: String, label: String, modifier: Modifier) {
-    val titleStyle = TextStyle(fontSize = FamSize.Band, lineHeight = 23.sp, fontWeight = FontWeight.Black, shadow = BandShadow, color = Color.White).inTitleFont()
+    val titleStyle = TextStyle(fontSize = FamSize.Band, lineHeight = 23.sp, fontWeight = FontWeight.Black, shadow = BandShadow, color = Fam.OnDark).inTitleFont()
     Layout(
         content = {
             Text(title, style = titleStyle)
@@ -302,7 +303,7 @@ private fun AdminMenu(onSkipToEnd: () -> Unit, readOnly: Boolean) {
                 .semantics { contentDescription = label }
                 .clickable(role = Role.Button, onClickLabel = label) { open = true },
         ) {
-            Text("⋯", color = Color.White, fontSize = FamSize.Heading, fontWeight = FontWeight.Black, modifier = Modifier.clearAndSetSemantics { })
+            Text("⋯", color = Fam.OnDark, fontSize = FamSize.Heading, fontWeight = FontWeight.Black, modifier = Modifier.clearAndSetSemantics { })
         }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             DropdownMenuItem(
@@ -494,7 +495,7 @@ fun TaleOwnEnd(title: String, end: String) {
         Modifier
             .fillMaxWidth()
             .clip(shape)
-            .background(Color.White)
+            .background(Fam.Surface)
             .border(1.5.dp, Fam.BookmarkEdge, shape)
             .padding(horizontal = 12.dp, vertical = 10.dp)
             .semantics(mergeDescendants = true) { },
@@ -677,7 +678,7 @@ const val TALE_OTHER_ENDS_OPEN = 10_000
  */
 @Composable
 private fun TaleChosenEnd(end: TaleLine, tale: Tale, members: List<Member>, today: LocalDate, open: Boolean, onToggle: () -> Unit) {
-    val shape = RoundedCornerShape(16.dp)
+    val shape = FamRadius.CardShape
     val author = members.firstOrNull { it.id == end.authorId }
     val who = taleAuthorLabel(end, tale, author, today, markStarter = false)
     val spoken = if (open) stringResource(R.string.tale_chosen_open_a11y, who) else stringResource(R.string.tale_chosen_a11y)
@@ -834,7 +835,7 @@ private fun TaleSentence(
     }
     val author = members.firstOrNull { it.id == line.authorId }
     val who = taleAuthorLabel(line, tale, author, today, markStarter = !isEnd)
-    val shape = RoundedCornerShape(12.dp)
+    val shape = FamRadius.SmallShape
     val spoken = when {
         isEnd && open -> stringResource(R.string.tale_other_end_open_a11y, index + 1, who)
         isEnd -> stringResource(R.string.tale_other_end_a11y, index + 1)

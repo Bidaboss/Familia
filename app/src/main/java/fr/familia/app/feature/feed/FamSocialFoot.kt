@@ -64,6 +64,7 @@ import androidx.compose.ui.unit.dp
 import fr.familia.app.R
 import fr.familia.app.core.data.GazetteReactions
 import fr.familia.app.core.theme.Fam
+import fr.familia.app.core.theme.FamRadius
 import fr.familia.app.core.theme.FamSize
 import fr.familia.app.core.theme.LocalSpecialLook
 import fr.familia.app.core.theme.inLabelFont
@@ -110,7 +111,7 @@ data class FootState(
 
 /** 56 dp high, radius 28 (rule 2). */
 private val FootButtonHeight = 56.dp
-private val FootShape = androidx.compose.foundation.shape.RoundedCornerShape(28.dp)
+private val FootShape = FamRadius.ButtonShape
 private val FootSide = 6.dp
 private val FootGap = 8.dp
 private val FootEdge = 1.5.dp

@@ -232,7 +232,7 @@ private fun DayField(label: String, day: String, onClick: (() -> Unit)?, modifie
                 .heightIn(min = 56.dp)
                 .then(
                     if (onClick != null) {
-                        Modifier.background(Color.White, shape).border(1.5.dp, Deep, shape).clickable(role = Role.Button, onClick = onClick).semantics { if (described != null) contentDescription = described }
+                        Modifier.background(Fam.Surface, shape).border(1.5.dp, Deep, shape).clickable(role = Role.Button, onClick = onClick).semantics { if (described != null) contentDescription = described }
                     } else {
                         Modifier.background(EditRound, shape)
                     },
@@ -288,7 +288,7 @@ private fun Souvenirs(row: TimelineRow.Destination, name: String, actions: Timel
 
 @Composable
 private fun WhiteCard(content: @Composable ColumnScope.() -> Unit) {
-    Surface(shape = FamRadius.LargeShape, color = Color.White, contentColor = Ink, modifier = Modifier.fillMaxWidth()) {
+    Surface(shape = FamRadius.LargeShape, color = Fam.Surface, contentColor = Ink, modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.padding(horizontal = 14.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(4.dp), content = content)
     }
 }
@@ -315,7 +315,7 @@ private fun DestinationBar(destinations: List<TimelineRow.Destination>, stayId: 
             Modifier
                 .fillMaxWidth()
                 .shadow(6.dp, FamRadius.LargeShape)
-                .background(Color.White.copy(alpha = 0.96f), FamRadius.LargeShape)
+                .background(Fam.Surface.copy(alpha = 0.96f), FamRadius.LargeShape)
                 .padding(4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {

@@ -1,5 +1,7 @@
 package fr.familia.app.feature.defis.page
 
+import fr.familia.app.core.theme.FamRadius
+import fr.familia.app.core.theme.Fam
 import fr.familia.app.core.theme.FamEmoji
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Image
@@ -249,14 +251,14 @@ private fun TreeCard(state: DefisPageState, onAnimal: (DefiAnimal) -> Unit) {
     Column(
         Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(28.dp))
-            .background(Brush.verticalGradient(listOf(Color(0xFFE6F2FA), Color(0xFFF3F8E8), Color(0xFFFFF6E3))))
+            .clip(FamRadius.ButtonShape)
+            .background(Brush.verticalGradient(listOf(Color(0xFFE6F2FA), Color(0xFFF3F8E8), Fam.SunPale)))
             .padding(vertical = 16.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Text(
             stringResource(R.string.defis_page_tree_title, stringResource(state.species.nameRes)),
-            color = Color(0xFF3A2A1A),
+            color = Fam.Ink,
             fontSize = FamSize.Heading,
             fontWeight = FontWeight.ExtraBold,
             modifier = Modifier.padding(horizontal = 16.dp).semantics { heading() },
@@ -283,7 +285,7 @@ private fun DefiCard(defi: MonthDefi, members: List<Member>, today: LocalDate, o
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(defi.draft.emoji, fontSize = FamEmoji.Row, modifier = Modifier.clearAndSetSemantics { })
             Column(Modifier.weight(1f)) {
-                Text(defi.draft.title, color = Color(0xFF3A2A1A), fontSize = FamSize.Band, fontWeight = FontWeight.ExtraBold)
+                Text(defi.draft.title, color = Fam.Ink, fontSize = FamSize.Band, fontWeight = FontWeight.ExtraBold)
                 Text(
                     defi.took(members).let { took -> pluralStringResource(R.plurals.defi_card_took, took, took, members.size) } + " · " +
                         fr.familia.app.feature.defis.daysLeftLabel(defi, today),
@@ -295,7 +297,7 @@ private fun DefiCard(defi: MonthDefi, members: List<Member>, today: LocalDate, o
         }
         if (defi.draft.sentence.isNotBlank()) {
             // The page is where the rule is read in full: no line limit, the size of a text (AUDIT-25, CAD-08).
-            Text(defi.draft.sentence, color = Color(0xFF3A2A1A), fontSize = FamSize.Text, lineHeight = 22.sp)
+            Text(defi.draft.sentence, color = Fam.Ink, fontSize = FamSize.Text, lineHeight = 22.sp)
         }
         if (onShare != null) {
             FamButton(defi.draft.button, onClick = onShare, modifier = Modifier.fillMaxWidth())
@@ -326,12 +328,12 @@ private fun NextMonthTile(item: DefiItem, month: YearMonth) {
             Column(Modifier.weight(1f)) {
                 Text(
                     stringResource(R.string.defis_page_next_month, monthName).uppercase(),
-                    color = Color.White.copy(alpha = 0.9f),
+                    color = Fam.OnDark.copy(alpha = 0.9f),
                     fontSize = FamSize.Note,
                     fontWeight = FontWeight.Bold,
                     letterSpacing = 0.6.sp,
                 )
-                Text(item.draft.title, color = Color.White, fontSize = FamSize.Band, fontWeight = FontWeight.ExtraBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Text(item.draft.title, color = Fam.OnDark, fontSize = FamSize.Band, fontWeight = FontWeight.ExtraBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
         }
     }

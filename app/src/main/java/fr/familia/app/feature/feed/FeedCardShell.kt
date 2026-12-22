@@ -75,10 +75,10 @@ enum class FeedTone(val bar: Color, val labelBackground: Color, val label: Color
     Green(Color(0xFFA8E0C2), Fam.SuccessPale, Fam.Success),
 
     /** Anniversaires, recettes, question de la semaine. */
-    Peach(Color(0xFFF9B99A), Fam.AccentPale, Fam.Ink),
+    Peach(Fam.Peach, Fam.AccentPale, Fam.Ink),
 
     /** Planning, coups de main. */
-    Lilac(Color(0xFFC9B8F5), FamPastels[3], Fam.Mention),
+    Lilac(Fam.Lilac, FamPastels[3], Fam.Mention),
 }
 
 /**
@@ -151,7 +151,7 @@ private fun PlainOrGlassCard(
     val shape = RoundedCornerShape(TILE_CORNER)
     val card = LocalClayColors.current.card
     // Brown-black shadow: 10 % on a light card, 35 % on a dark one, so it still lifts the tile.
-    val shadow = Color.Black.copy(alpha = if (card.luminance() < 0.5f) 0.35f else 0.10f)
+    val shadow = Fam.PhotoShade.copy(alpha = if (card.luminance() < 0.5f) 0.35f else 0.10f)
     Surface(
         shape = shape,
         color = card,
@@ -182,14 +182,14 @@ private fun PlainOrGlassCard(
 enum class FeedTag(val emoji: String, @StringRes val word: Int, val background: Color, val ink: Color) {
     Event(fr.familia.app.core.ui.Picto.Calendar.emoji, R.string.feed_tag_event, FamPastels[3], Fam.Mention),
     /** A publication shared for the défi of the month (récit 35 ter). */
-    Defi("🏆", R.string.feed_tag_defi, FamPastels[4], Color(0xFF7A5A00)),
+    Defi("🏆", R.string.feed_tag_defi, FamPastels[4], Fam.GoldInk),
     Poll("📊", R.string.feed_tag_poll, FamPastels[0], Color(0xFF1F5E96)),
     WhoIsIt("🕵️", R.string.feed_tag_whoisit, Fam.AccentPale, Fam.Ink),
     Photos("📷", R.string.feed_tag_photos, Color(0xFFE7DDF3), Color(0xFF6B4FA0)),
     Trip("🧳", R.string.feed_tag_trip, Color(0xFFD5ECF0), Color(0xFF17606F)),
     Recipe("🍳", R.string.feed_tag_recipe, Color(0xFFF6E3C8), Color(0xFF8A4A12)),
     Question("💭", R.string.feed_tag_question, Fam.AccentPale, Fam.Ink),
-    Wishes("🎁", R.string.feed_tag_wishes, FamPastels[4], Color(0xFF7A5A00)),
+    Wishes("🎁", R.string.feed_tag_wishes, FamPastels[4], Fam.GoldInk),
     Deal("🏷️", R.string.feed_tag_deal, Fam.SuccessPale, Fam.Success),
     Post("✍️", R.string.feed_tag_post, Fam.Sand, Fam.Ink),
     Place("📍", R.string.feed_tag_place, Fam.SuccessPale, Fam.Success),
@@ -254,7 +254,7 @@ private fun GlassCard(
         onSurface = GlassInk,
         onSurfaceVariant = GlassSoftInk,
         onBackground = GlassInk,
-        outlineVariant = Color(0x33000000),
+        outlineVariant = Fam.ThinShade,
     )
     MaterialTheme(colorScheme = scheme, typography = MaterialTheme.typography, shapes = MaterialTheme.shapes) {
         CompositionLocalProvider(androidx.compose.material3.LocalContentColor provides GlassInk) {
@@ -301,7 +301,7 @@ private fun CreamCard(
         onSurface = GlassInk,
         onSurfaceVariant = GlassSoftInk,
         onBackground = GlassInk,
-        outlineVariant = Color(0x33000000),
+        outlineVariant = Fam.ThinShade,
     )
     val shape = RoundedCornerShape(GLASS_CORNER)
     MaterialTheme(colorScheme = scheme, typography = MaterialTheme.typography, shapes = MaterialTheme.shapes) {
@@ -313,7 +313,7 @@ private fun CreamCard(
                     .fillMaxWidth()
                     .clip(shape)
                     .background(cream.background)
-                    .border(1.dp, Color.White.copy(alpha = 0.5f), shape)
+                    .border(1.dp, Fam.OnDark.copy(alpha = 0.5f), shape)
                     .drawBehind { drawRect(cream.strip, size = Size(CREAM_STRIP.toPx(), size.height)) }
                     .then(if (onOpen != null) Modifier.clickable(onClickLabel = stringResource(R.string.feed_card_open), onClick = onOpen) else Modifier)
                     .padding(start = CREAM_STRIP + CARD_SIDE, end = CARD_SIDE, top = 12.dp, bottom = 4.dp),
@@ -338,9 +338,9 @@ val DetailCream = Color(0xFFE9DFD0)
 
 @Composable
 private fun DarkDetailCard(modifier: Modifier, header: (@Composable () -> Unit)?, content: @Composable () -> Unit) {
-    val scheme = MaterialTheme.colorScheme.copy(onSurface = Color.White, onSurfaceVariant = DetailCream, onBackground = Color.White)
+    val scheme = MaterialTheme.colorScheme.copy(onSurface = Fam.OnDark, onSurfaceVariant = DetailCream, onBackground = Fam.OnDark)
     MaterialTheme(colorScheme = scheme, typography = MaterialTheme.typography, shapes = MaterialTheme.shapes) {
-        CompositionLocalProvider(androidx.compose.material3.LocalContentColor provides Color.White) {
+        CompositionLocalProvider(androidx.compose.material3.LocalContentColor provides Fam.OnDark) {
             Column(
                 modifier.fillMaxWidth().padding(horizontal = CARD_SIDE),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
@@ -444,7 +444,7 @@ fun FeedDayHeader(
 ) {
     val glass = LocalFeedGlass.current
     // Manga: the lines of the day in ink on its paper (LocalPhotoInk).
-    val line = if (glass) LocalPhotoInk.current ?: Color.White else MaterialTheme.colorScheme.outlineVariant
+    val line = if (glass) LocalPhotoInk.current ?: Fam.OnDark else MaterialTheme.colorScheme.outlineVariant
     val ring = specialAccent(DayOrange)
     val special = LocalSpecialLook.current
     Row(
@@ -486,7 +486,7 @@ fun FeedDayHeader(
             val fit = dayLabelFit(step, label, fallback)
             Text(
                 fit.text,
-                color = Color.White,
+                color = Fam.OnDark,
                 fontSize = fit.size.sp,
                 // DBZ and Manga write the day in their title font; Krokmou and Piraterie keep Nunito (too small).
                 fontFamily = special?.takeIf { it.dayFont }?.titleFont,
@@ -499,7 +499,7 @@ fun FeedDayHeader(
             )
             if (onOpen != null) {
                 Spacer(Modifier.width(10.dp))
-                Text("›", color = Color.White, fontSize = FamSize.Title, fontWeight = FontWeight.ExtraBold)
+                Text("›", color = Fam.OnDark, fontSize = FamSize.Title, fontWeight = FontWeight.ExtraBold)
             }
         }
         Spacer(Modifier.width(12.dp))

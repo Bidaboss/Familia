@@ -18,7 +18,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.Edit
@@ -105,7 +104,7 @@ internal fun TripHeader(
         ) {
             countdownBubbleText(countdown)?.let { text ->
                 Box(
-                    Modifier.heightIn(min = 36.dp).shadow(2.dp, FamRadius.CardShape).clip(FamRadius.CardShape).background(Color.White).padding(horizontal = 14.dp),
+                    Modifier.heightIn(min = 36.dp).shadow(2.dp, FamRadius.CardShape).clip(FamRadius.CardShape).background(Fam.Surface).padding(horizontal = 14.dp),
                     contentAlignment = Alignment.Center,
                 ) {
                     Text(text, fontSize = FamSize.Text, fontWeight = FontWeight.ExtraBold, color = Ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -121,7 +120,7 @@ internal fun TripHeader(
                     maxLines = 2,
                     textAlign = androidx.compose.ui.text.style.TextAlign.End,
                     modifier = Modifier.weight(2f),
-                    style = androidx.compose.ui.text.TextStyle(shadow = androidx.compose.ui.graphics.Shadow(Color.Black, androidx.compose.ui.geometry.Offset(0f, 1f), blurRadius = 4f)).inRunningFont(),
+                    style = androidx.compose.ui.text.TextStyle(shadow = androidx.compose.ui.graphics.Shadow(Fam.PhotoShade, androidx.compose.ui.geometry.Offset(0f, 1f), blurRadius = 4f)).inRunningFont(),
                 )
             }
         }
@@ -172,7 +171,7 @@ private fun countdownBubbleText(countdown: TripCountdown): String? = when (count
 
 @Composable
 private fun WhiteRound(content: @Composable () -> Unit) {
-    Surface(shape = CircleShape, color = Color.White, contentColor = Ink, shadowElevation = 2.dp) { content() }
+    Surface(shape = CircleShape, color = Fam.Surface, contentColor = Ink, shadowElevation = 2.dp) { content() }
 }
 
 /** « Lisbonne » over « 3 personnes » (E-4), in a white pill; it opens « Modifier le voyage ». The pencil is on the dates only (VOA-114). */
@@ -185,7 +184,7 @@ private fun TitlePill(title: String, participants: List<String>, onEditTrip: (()
     val editLabel = stringResource(R.string.trip_edit_a11y)
     Surface(
         shape = FamRadius.Circle,
-        color = Color.White.copy(alpha = 0.95f),
+        color = Fam.Surface.copy(alpha = 0.95f),
         contentColor = Ink,
         shadowElevation = 2.dp,
         modifier = modifier.heightIn(min = 56.dp),
@@ -251,7 +250,7 @@ internal fun TripDatesRow(trip: Trip, onEditTrip: (() -> Unit)?, modifier: Modif
                 Icons.Outlined.Edit,
                 contentDescription = null,
                 tint = Ink,
-                modifier = Modifier.size(48.dp).shadow(2.dp, CircleShape).clip(CircleShape).background(Color.White).padding(13.dp),
+                modifier = Modifier.size(48.dp).shadow(2.dp, CircleShape).clip(CircleShape).background(Fam.Surface).padding(13.dp),
             )
         }
     }
@@ -270,7 +269,7 @@ internal fun TripPeopleRow(people: List<Member>, names: List<String>, modifier: 
         if (people.isNotEmpty()) {
             Row {
                 people.take(5).forEach { member ->
-                    MemberAvatar(member, size = 36.dp, modifier = Modifier.border(2.dp, Color.White, CircleShape))
+                    MemberAvatar(member, size = 36.dp, modifier = Modifier.border(2.dp, Fam.OnDark, CircleShape))
                 }
             }
         }
@@ -329,7 +328,7 @@ internal fun TripQuickButtons(tools: List<TripTool>, modifier: Modifier = Modifi
     }
 }
 
-private val QuickShape = RoundedCornerShape(28.dp)
+private val QuickShape = FamRadius.ButtonShape
 
 @Composable
 private fun QuickButton(tool: TripTool, modifier: Modifier) {
@@ -342,7 +341,7 @@ private fun QuickButton(tool: TripTool, modifier: Modifier) {
                 .then(stretch)
                 .heightIn(min = 56.dp)
                 .clip(QuickShape)
-                .background(Color.White)
+                .background(Fam.Surface)
                 .border(2.dp, Fam.TripBlue, QuickShape)
                 .clickable(role = Role.Button, onClick = tool.onClick)
                 .semantics(mergeDescendants = true) { contentDescription = tool.description }
@@ -363,12 +362,12 @@ private fun QuickButton(tool: TripTool, modifier: Modifier) {
                     Modifier.padding(start = 8.dp).heightIn(min = 28.dp).widthIn(min = 28.dp).clip(CircleShape).background(Fam.TripNavy).padding(horizontal = 8.dp),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Text(count.coerceAtMost(99).toString(), fontSize = FamSize.Note, fontWeight = FontWeight.ExtraBold, color = Color.White)
+                    Text(count.coerceAtMost(99).toString(), fontSize = FamSize.Note, fontWeight = FontWeight.ExtraBold, color = Fam.OnDark)
                 }
             }
         }
         // The orange dot: a day to see or to complete (spec, DESIGN-4); the edge never changes.
-        if (tool.dot) Box(Modifier.align(Alignment.TopEnd).padding(top = 2.dp, end = 6.dp).size(12.dp).clip(CircleShape).background(Fam.Accent).border(2.dp, Color.White, CircleShape))
+        if (tool.dot) Box(Modifier.align(Alignment.TopEnd).padding(top = 2.dp, end = 6.dp).size(12.dp).clip(CircleShape).background(Fam.Accent).border(2.dp, Fam.OnDark, CircleShape))
     }
 }
 
@@ -408,7 +407,7 @@ class TodayStory(
 @Composable
 internal fun TodayStoryCard(story: TodayStory, modifier: Modifier = Modifier) {
     Column(
-        modifier.fillMaxWidth().clip(FamRadius.LargeShape).background(Color.White).padding(12.dp),
+        modifier.fillMaxWidth().clip(FamRadius.LargeShape).background(Fam.Surface).padding(12.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         Text(stringResource(R.string.story_today_title), fontSize = FamSize.Text, fontWeight = FontWeight.ExtraBold, color = Ink, modifier = Modifier.semantics { heading() })
@@ -418,8 +417,8 @@ internal fun TodayStoryCard(story: TodayStory, modifier: Modifier = Modifier) {
                     Box(Modifier.weight(1f).aspectRatio(1f).clip(FamRadius.SmallShape)) {
                         fr.familia.app.core.photo.StorageImage(path = path, contentDescription = null, modifier = Modifier.fillMaxSize())
                         if (i == 3 && story.photoPaths.size > 4) {
-                            Box(Modifier.fillMaxSize().background(Color(0x99000000)), contentAlignment = Alignment.Center) {
-                                Text("+${story.photoPaths.size - 3}", fontSize = FamSize.Lead, fontWeight = FontWeight.ExtraBold, color = Color.White)
+                            Box(Modifier.fillMaxSize().background(Fam.PhotoVeil), contentAlignment = Alignment.Center) {
+                                Text("+${story.photoPaths.size - 3}", fontSize = FamSize.Lead, fontWeight = FontWeight.ExtraBold, color = Fam.OnDark)
                             }
                         }
                     }
@@ -440,7 +439,7 @@ internal fun TodayStoryCard(story: TodayStory, modifier: Modifier = Modifier) {
                 stringResource(if (story.startedBy == null) R.string.story_share_mine else R.string.story_add_mine),
                 fontSize = FamSize.Body,
                 fontWeight = FontWeight.ExtraBold,
-                color = Color.White,
+                color = Fam.OnDark,
             )
         }
         val mine = pluralStringResource(R.plurals.story_today_mine, story.mine, story.mine)

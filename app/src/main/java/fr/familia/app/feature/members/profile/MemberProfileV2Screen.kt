@@ -20,7 +20,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -45,7 +44,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.nestedScroll
@@ -227,7 +225,7 @@ private fun Header(
     ) {
         Box {
             val photoLabel = elidedStringResource(R.string.profile_v2_photo_open, member.firstName)
-            Box(Modifier.border(4.dp, Color.White, CircleShape)) {
+            Box(Modifier.border(4.dp, Fam.OnDark, CircleShape)) {
                 MemberAvatar(
                     member,
                     size = AVATAR_SIZE,
@@ -476,7 +474,7 @@ private fun GiftsPart(
     val days = member.birthDate?.takeIf { !isMe && birthdaySoon(it, today) }?.let { daysUntilBirthday(it, today) }
     FicheSection(stringResource(R.string.profile_v2_gifts)) {
         days?.let { d ->
-            Surface(shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.inverseSurface, modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp)) {
+            Surface(shape = FamRadius.CardShape, color = MaterialTheme.colorScheme.inverseSurface, modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp)) {
                 Text(
                     "🎂 " + if (d == 0) {
                         stringResource(R.string.profile_v2_birthday_band_today)
@@ -588,7 +586,7 @@ private fun NewsPart(data: ProfileV2State) {
                 StorageImage(
                     news.thumbnailPath(news.photoIds.first()),
                     stringResource(R.string.profile_v2_photo_news),
-                    Modifier.width(96.dp).aspectRatio(1f).clip(RoundedCornerShape(16.dp)).opensFullScreen(fullScreen, paths, index),
+                    Modifier.width(96.dp).aspectRatio(1f).clip(FamRadius.CardShape).opensFullScreen(fullScreen, paths, index),
                 )
             }
         }

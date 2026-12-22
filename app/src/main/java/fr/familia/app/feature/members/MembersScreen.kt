@@ -23,7 +23,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.Call
@@ -223,7 +222,7 @@ private fun FamilyTabs(tab: FamilyTab, onChange: (FamilyTab) -> Unit) {
                 Modifier
                     .weight(1f)
                     .heightIn(min = 56.dp)
-                    .clip(RoundedCornerShape(24.dp))
+                    .clip(FamRadius.LargeShape)
                     .background(if (selected) TabActive else Color.Transparent)
                     .selectable(selected = selected, role = Role.Tab, onClick = { onChange(value) }),
                 contentAlignment = Alignment.Center,
@@ -231,7 +230,7 @@ private fun FamilyTabs(tab: FamilyTab, onChange: (FamilyTab) -> Unit) {
                 Text(
                     stringResource(label),
                     style = MaterialTheme.typography.titleMedium,
-                    color = if (selected) Color.White else if (onPhoto) GlassInk else MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = if (selected) Fam.OnDark else if (onPhoto) GlassInk else MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
                 )
             }

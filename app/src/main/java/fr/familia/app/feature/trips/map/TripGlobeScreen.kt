@@ -1,5 +1,6 @@
 package fr.familia.app.feature.trips.map
 
+import fr.familia.app.core.theme.Fam
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -23,7 +24,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -135,7 +135,7 @@ private fun GlobeContent(points: List<GeoPoint>, labels: List<Pair<String, Strin
             modifier = Modifier.fillMaxSize(),
         )
         Column(
-            Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(12.dp).background(Color.White, FamRadius.LargeShape).padding(16.dp),
+            Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(12.dp).background(Fam.Surface, FamRadius.LargeShape).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             val index = engine.currentIndex

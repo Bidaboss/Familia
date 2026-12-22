@@ -1,5 +1,7 @@
 package fr.familia.app.core.album
 
+import fr.familia.app.core.theme.FamRadius
+import fr.familia.app.core.theme.Fam
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -18,7 +20,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AddPhotoAlternate
 import androidx.compose.material.icons.outlined.Close
@@ -43,7 +44,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -123,7 +123,7 @@ fun AlbumVideoPlayer(state: AlbumPhotosUiState, id: String, onRemove: (AlbumPhot
         if (state.canRemove(video)) {
             IconButton(
                 onClick = { confirmRemove = true },
-                colors = IconButtonDefaults.iconButtonColors(containerColor = Color.Black.copy(alpha = 0.55f), contentColor = Color.White),
+                colors = IconButtonDefaults.iconButtonColors(containerColor = Fam.PhotoShade.copy(alpha = 0.55f), contentColor = Fam.OnDark),
                 modifier = Modifier.align(Alignment.TopEnd).safeDrawingPadding().padding(8.dp).size(56.dp).clip(CircleShape),
             ) {
                 Icon(Icons.Outlined.Delete, contentDescription = stringResource(R.string.album_video_remove))
@@ -150,7 +150,7 @@ fun AlbumVideoPlayer(state: AlbumPhotosUiState, id: String, onRemove: (AlbumPhot
 /** Thumbnails three by three, the newest first. Touching one opens it full size, or plays a video. */
 @Composable
 fun PhotoGrid(photos: List<AlbumPhoto>, onOpen: (AlbumPhoto) -> Unit) {
-    val shape = RoundedCornerShape(16.dp)
+    val shape = FamRadius.CardShape
     val open = stringResource(R.string.album_photo_open)
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         photos.chunked(3).forEach { row ->

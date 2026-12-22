@@ -1,5 +1,7 @@
 package fr.familia.app.feature.defis.admin
 
+import fr.familia.app.core.theme.FamRadius
+import fr.familia.app.core.theme.Fam
 import fr.familia.app.core.theme.FamEmoji
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -21,7 +23,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -159,7 +160,7 @@ internal fun DefiEditSheet(initial: DefiDraft?, onSave: (DefiDraft) -> Unit, onD
                             .size(56.dp)
                             .border(
                                 BorderStroke(if (chosen) 3.dp else 1.5.dp, if (chosen) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant),
-                                RoundedCornerShape(16.dp),
+                                FamRadius.CardShape,
                             )
                             .selectable(selected = chosen, role = Role.RadioButton) { emoji = e },
                         contentAlignment = Alignment.Center,
@@ -214,7 +215,7 @@ internal fun DefiEditSheet(initial: DefiDraft?, onSave: (DefiDraft) -> Unit, onD
                             .selectable(selected = chosen, role = Role.RadioButton) { color = c }
                             .semantics { contentDescription = name },
                         contentAlignment = Alignment.Center,
-                    ) { if (chosen) Text("✓", color = Color.White, fontWeight = FontWeight.Bold, fontSize = FamSize.Figure) }
+                    ) { if (chosen) Text("✓", color = Fam.OnDark, fontWeight = FontWeight.Bold, fontSize = FamSize.Figure) }
                 }
             }
             Label(stringResource(R.string.defis_edit_how))

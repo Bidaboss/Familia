@@ -82,10 +82,10 @@ private val Ink = TripSheetColors.Ink
 private val InkSoft = TripSheetColors.InkSoft
 
 /** The cream tile of an accommodation (maquette A). */
-private val LodgingCream = Color(0xFFFFF6E3)
+private val LodgingCream = Fam.SunPale
 
 /** « À caser »: pale yellow, dashed in a darker yellow, the chip in yellow with brown ink. */
-private val ToPlaceYellow = Color(0xFFFFF1C2)
+private val ToPlaceYellow = Fam.YellowPale
 private val ToPlaceDash = Color(0xFFE0A526)
 private val ChipYellow = Color(0xFFFFD970)
 private val ChipInk = Color(0xFF4A3500)
@@ -204,7 +204,7 @@ internal val DATE_RAIL = 64.dp
 @Composable
 internal fun dateRail(): Dp = DATE_RAIL * LocalDensity.current.fontScale.coerceIn(1f, 1.7f)
 private val RAIL_X = 24.dp
-private val RailThread = Color(0xFFB8C7D0)
+private val RailThread = Fam.TripThread
 private val RailDate = Fam.InkSoft
 private val RailNumber = Fam.InkSoft
 private val Knot = Fam.Ink
@@ -390,7 +390,7 @@ private fun MomentDivider() {
 /** The white card of a day. */
 @Composable
 private fun MomentCard(content: @Composable () -> Unit) {
-    Box(Modifier.fillMaxWidth().clip(FamRadius.LargeShape).background(Color.White).padding(horizontal = 8.dp, vertical = 2.dp)) { content() }
+    Box(Modifier.fillMaxWidth().clip(FamRadius.LargeShape).background(Fam.Surface).padding(horizontal = 8.dp, vertical = 2.dp)) { content() }
 }
 
 /**
@@ -567,7 +567,7 @@ private fun AddButton(described: String, text: String, onClick: () -> Unit) {
         Modifier
             .heightIn(min = 56.dp)
             .clip(FamRadius.Circle)
-            .background(Color.White)
+            .background(Fam.Surface)
             .clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onClick)
             .semantics(mergeDescendants = true) { contentDescription = described }
             .padding(horizontal = 18.dp),
@@ -710,10 +710,10 @@ private fun WordLine(access: WordAccess, place: String, onOpen: () -> Unit) {
         ) {
             if (access is WordAccess.Read) {
                 Box(
-                    Modifier.size(28.dp).clip(CircleShape).background(WordFace).border(2.dp, Color.White, CircleShape),
+                    Modifier.size(28.dp).clip(CircleShape).background(WordFace).border(2.dp, Fam.OnDark, CircleShape),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Text(access.author.take(1).uppercase(), color = Color.White, fontSize = FamSize.Note, fontWeight = FontWeight.Bold)
+                    Text(access.author.take(1).uppercase(), color = Fam.OnDark, fontSize = FamSize.Note, fontWeight = FontWeight.Bold)
                 }
             }
             Text(

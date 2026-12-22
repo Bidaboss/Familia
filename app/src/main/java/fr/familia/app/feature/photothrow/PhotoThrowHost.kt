@@ -1,5 +1,6 @@
 package fr.familia.app.feature.photothrow
 
+import fr.familia.app.core.theme.Fam
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
@@ -15,7 +16,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.window.Dialog
@@ -131,7 +131,7 @@ private fun ThrowWelcome(toss: PhotoThrow) {
         onDismissRequest = ::later,
         properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
     ) {
-        Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.45f))) {
+        Box(Modifier.fillMaxSize().background(Fam.PhotoShade.copy(alpha = 0.45f))) {
             AskSheet(
                 title = stringResource(R.string.photo_throw_welcome_title),
                 body = stringResource(R.string.photo_throw_welcome_body),

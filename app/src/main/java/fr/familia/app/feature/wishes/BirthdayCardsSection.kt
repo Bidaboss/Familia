@@ -1,5 +1,6 @@
 package fr.familia.app.feature.wishes
 
+import fr.familia.app.core.theme.FamRadius
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -8,7 +9,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.outlined.Cake
@@ -168,7 +168,7 @@ private fun Composer(state: BirthdayCardsState, firstName: String, onSend: (Stri
                     onDraft(it)
                 }
             },
-            shape = RoundedCornerShape(16.dp),
+            shape = FamRadius.CardShape,
             modifier = Modifier.fillMaxWidth(),
             label = { Text(stringResource(R.string.wishes_field)) },
             minLines = 2,

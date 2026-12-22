@@ -1,5 +1,6 @@
 package fr.familia.app.feature.goodnews
 
+import fr.familia.app.core.theme.FamRadius
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -11,7 +12,6 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Cake
 import androidx.compose.material.icons.rounded.EmojiEvents
@@ -147,7 +147,7 @@ private fun PostActions(item: GoodNewsItem, onEdit: () -> Unit, onRemove: () -> 
 private fun Photos(item: GoodNewsItem, full: Boolean) {
     val news = item.news
     val description = stringResource(R.string.goodnews_photo_of, whoLabel(item))
-    val shape = RoundedCornerShape(16.dp)
+    val shape = FamRadius.CardShape
     when {
         news.photoIds.isEmpty() -> Unit // « Défi réussi » (récit 35), « Joyeux anniversaire » (récit 36).
         full -> {

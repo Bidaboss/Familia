@@ -43,7 +43,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
@@ -466,7 +465,7 @@ internal fun FeedPhotos(paths: List<String>) {
     Column(Modifier.feedEdgeToEdge().fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
         // Edge to edge in the card (prototype: 366 × 200 dp in a card of 368); square on the black.
         // The same photo in the gazette and in the detail slides to its place; a mosaic morphs.
-        Box(Modifier.feedSharedPhoto(morph = mosaicLayout(count) != null).fillMaxWidth().aspectRatio(if (dark) 1f else 366f / 200f).then(if (dark) Modifier.background(Color.Black) else Modifier)) {
+        Box(Modifier.feedSharedPhoto(morph = mosaicLayout(count) != null).fillMaxWidth().aspectRatio(if (dark) 1f else 366f / 200f).then(if (dark) Modifier.background(Fam.PhotoShade) else Modifier)) {
             HorizontalPager(pager, Modifier.fillMaxSize()) { page ->
                 StorageImage(
                     paths[page],
@@ -493,12 +492,12 @@ internal fun FeedPhotos(paths: List<String>) {
                     "${pager.currentPage + 1} / $count",
                     style = MaterialTheme.typography.labelLarge,
                     fontWeight = FontWeight.ExtraBold,
-                    color = Color.White,
+                    color = Fam.OnDark,
                     modifier = Modifier
                         .align(Alignment.BottomEnd)
                         .padding(10.dp)
                         .clip(FamRadius.SmallShape)
-                        .background(Color.Black.copy(alpha = 0.55f))
+                        .background(Fam.PhotoShade.copy(alpha = 0.55f))
                         .padding(horizontal = 10.dp, vertical = 4.dp),
                 )
             }
@@ -518,7 +517,7 @@ internal fun FeedPhotos(paths: List<String>) {
                         Modifier
                             .size(64.dp)
                             .clip(FamRadius.SmallShape)
-                            .then(if (on) Modifier.border(2.dp, Color.White, FamRadius.SmallShape) else Modifier)
+                            .then(if (on) Modifier.border(2.dp, Fam.OnDark, FamRadius.SmallShape) else Modifier)
                             .clickable(role = Role.Button) { scope.launch { pager.animateScrollToPage(index) } },
                         contentScale = ContentScale.Crop,
                     )
@@ -538,7 +537,7 @@ private fun PhotoArrow(arrow: String, label: String, modifier: Modifier, onClick
             .padding(8.dp)
             .size(56.dp)
             .clip(CircleShape)
-            .background(Color.White.copy(alpha = 0.92f))
+            .background(Fam.Surface.copy(alpha = 0.92f))
             .clickable(onClickLabel = label, onClick = onClick)
             .semantics { contentDescription = label; role = Role.Button },
     ) {
@@ -558,7 +557,7 @@ private fun PostMenu(
 ) {
     // White and dark ink whatever the screen behind: on the black detail of a photo the colors of the
     // theme are light, and « Modifier le texte » was pale on white (l'admin, 06/12).
-    ModalBottomSheet(onDismissRequest = onDismiss, containerColor = Color.White, contentColor = Fam.Ink) {
+    ModalBottomSheet(onDismissRequest = onDismiss, containerColor = Fam.Surface, contentColor = Fam.Ink) {
         Column(
             Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(bottom = 24.dp).navigationBarsPadding(),
             verticalArrangement = Arrangement.spacedBy(12.dp),

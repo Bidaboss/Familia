@@ -91,7 +91,7 @@ data class MyDayLine(
 )
 
 /** The cream glass of the banner (prototype piste B). */
-private val BannerCream = Color(0xF2FFFAF2)
+private val BannerCream = Fam.PhotoCream
 private val BannerBrown = Fam.Ink
 private val BannerSoft = Fam.InkSoft
 private val BannerRed = Fam.Danger
@@ -235,7 +235,7 @@ private fun Modifier.atLeastSquare(min: Dp): Modifier = layout { measurable, con
 private fun CountBadge(count: Int, modifier: Modifier = Modifier) {
     Text(
         count.toString(),
-        color = Color.White,
+        color = Fam.OnDark,
         fontSize = FamSize.Note,
         fontWeight = FontWeight.ExtraBold,
         textAlign = TextAlign.Center,
@@ -248,7 +248,7 @@ private fun CountBadge(count: Int, modifier: Modifier = Modifier) {
 /** ⌄ or ⌃ in a white round of 40 dp. */
 @Composable
 private fun Chevron(open: Boolean, modifier: Modifier = Modifier) {
-    Box(contentAlignment = Alignment.Center, modifier = modifier.size(40.dp).clip(CircleShape).background(Color.White)) {
+    Box(contentAlignment = Alignment.Center, modifier = modifier.size(40.dp).clip(CircleShape).background(Fam.Surface)) {
         Icon(
             if (open) Icons.Outlined.KeyboardArrowUp else Icons.Outlined.KeyboardArrowDown,
             contentDescription = null,
@@ -300,7 +300,7 @@ private fun BannerRow(line: MyDayLine) {
         ) {
             Text(
                 line.action,
-                color = Color.White,
+                color = Fam.OnDark,
                 fontSize = FamSize.Note,
                 fontWeight = FontWeight.ExtraBold,
                 maxLines = usefulTextMaxLines(),

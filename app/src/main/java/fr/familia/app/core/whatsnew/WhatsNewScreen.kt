@@ -1,5 +1,7 @@
 package fr.familia.app.core.whatsnew
 
+import fr.familia.app.core.theme.FamRadius
+import fr.familia.app.core.theme.Fam
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
@@ -146,7 +148,7 @@ fun WhatsNewScreen(
 /** « ✨ Version 0.2.801 »: brown, edged in orange, centered; the older versions a little lighter. */
 @Composable
 private fun VersionPill(versionName: String, latest: Boolean, modifier: Modifier = Modifier) {
-    val shape = RoundedCornerShape(24.dp)
+    val shape = FamRadius.LargeShape
     Box(modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
@@ -168,7 +170,7 @@ private fun VersionPill(versionName: String, latest: Boolean, modifier: Modifier
             }
             Text(
                 stringResource(R.string.whats_new_version, versionName),
-                color = Color.White,
+                color = Fam.OnDark,
                 fontWeight = FontWeight.ExtraBold,
                 fontSize = FamSize.Body,
             )
@@ -177,7 +179,7 @@ private fun VersionPill(versionName: String, latest: Boolean, modifier: Modifier
 }
 
 /** The orange of the version pill, as the coral edge of the days of the gazette. */
-private val VersionEdge = Color(0xFFF2A25C)
+private val VersionEdge = Fam.BadgeOrange
 
 /**
  * A novelty: its tile, title and sentence side by side, then « Essayer »; « NOUVEAU » on the latest version, a

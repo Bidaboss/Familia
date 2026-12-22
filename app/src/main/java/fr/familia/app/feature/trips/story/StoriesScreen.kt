@@ -97,7 +97,7 @@ import kotlinx.coroutines.launch
 private val Soft = Fam.InkSoft
 private val Orange = Fam.Accent
 private val TodayCream = Color(0xFFFFF4E8)
-private val PastCard = Color(0xFFF3F8FB)
+private val PastCard = Fam.IcePale
 private val ComingCard = Color(0xFFE9F1F5)
 
 /**
@@ -418,7 +418,7 @@ private fun MineTile(path: String?, label: String, onRemove: () -> Unit) {
     Box(Modifier.size(56.dp).clip(FamRadius.SmallShape).clickable(role = Role.Button, onClickLabel = label, onClick = onRemove)) {
         if (path != null) StorageImage(path = path, contentDescription = label, modifier = Modifier.fillMaxSize())
         Box(Modifier.align(Alignment.TopEnd).padding(3.dp).size(18.dp).clip(CircleShape).background(Fam.Danger), contentAlignment = Alignment.Center) {
-            Icon(Icons.Filled.Close, contentDescription = null, tint = Color.White, modifier = Modifier.size(12.dp))
+            Icon(Icons.Filled.Close, contentDescription = null, tint = Fam.OnDark, modifier = Modifier.size(12.dp))
         }
     }
 }
@@ -455,7 +455,7 @@ private fun ComingCard(trip: Trip, day: LocalDate) {
         Modifier.fillMaxWidth().clip(FamRadius.LargeShape).background(ComingCard).padding(10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(Modifier.size(width = 76.dp, height = 92.dp).clip(FamRadius.CardShape).background(Color.White.copy(alpha = 0.6f)), contentAlignment = Alignment.Center) {
+        Box(Modifier.size(width = 76.dp, height = 92.dp).clip(FamRadius.CardShape).background(Fam.Surface.copy(alpha = 0.6f)), contentAlignment = Alignment.Center) {
             Text("🌅", fontSize = FamSize.Large, modifier = Modifier.alpha(0.6f))
         }
         Column(Modifier.weight(1f).padding(start = 10.dp)) {
@@ -471,7 +471,7 @@ private fun ComingCard(trip: Trip, day: LocalDate) {
 /** The cover of a story, 76 × 92 dp. */
 @Composable
 private fun Cover(path: String?) {
-    Box(Modifier.size(width = 76.dp, height = 92.dp).clip(FamRadius.CardShape).background(Color.White)) {
+    Box(Modifier.size(width = 76.dp, height = 92.dp).clip(FamRadius.CardShape).background(Fam.Surface)) {
         if (path != null) StorageImage(path = path, contentDescription = null, modifier = Modifier.fillMaxSize())
         else Text("📷", fontSize = FamSize.Large, modifier = Modifier.align(Alignment.Center))
     }
@@ -484,12 +484,12 @@ internal fun DarkButton(text: String, modifier: Modifier = Modifier, light: Bool
         modifier
             .heightIn(min = 56.dp)
             .clip(FamRadius.Circle)
-            .background(if (light) Color.White else Fam.Ink)
+            .background(if (light) Fam.Surface else Fam.Ink)
             .then(if (light) Modifier.border(1.5.dp, Fam.Ink, FamRadius.Circle) else Modifier)
             .clickable(role = Role.Button, onClick = onClick)
             .padding(horizontal = 14.dp),
         contentAlignment = Alignment.Center,
     ) {
-        Text(text, fontSize = FamSize.Text, fontWeight = FontWeight.ExtraBold, color = if (light) Fam.Ink else Color.White, maxLines = 2, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+        Text(text, fontSize = FamSize.Text, fontWeight = FontWeight.ExtraBold, color = if (light) Fam.Ink else Fam.OnDark, maxLines = 2, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
     }
 }

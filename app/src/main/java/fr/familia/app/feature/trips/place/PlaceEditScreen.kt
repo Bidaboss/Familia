@@ -239,13 +239,13 @@ private fun ExcursionLengthAndWho(state: PlaceEditUiState.Editing, onChange: ((P
                     item
                         .heightIn(min = 56.dp)
                         .clip(FamRadius.Circle)
-                        .background(if (chosen) TripPathColors.Ink else Color.White)
+                        .background(if (chosen) TripPathColors.Ink else Fam.Surface)
                         .border(1.5.dp, if (chosen) TripPathColors.Ink else Fam.Edge, FamRadius.Circle)
                         .selectable(selected = chosen, role = Role.RadioButton) { onChange { it.copy(byShip = ship) } }
                         .padding(horizontal = 8.dp),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Text(stringResource(text), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = if (chosen) Color.White else TripPathColors.Ink, textAlign = TextAlign.Center)
+                    Text(stringResource(text), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = if (chosen) Fam.OnDark else TripPathColors.Ink, textAlign = TextAlign.Center)
                 }
             }
         }
@@ -647,7 +647,7 @@ private fun PlaceFiche(state: PlaceEditUiState.Editing) {
             Modifier.fillMaxWidth().height(120.dp).clip(FamRadius.LargeShape).background(placeKindColor(state.kind)),
             contentAlignment = Alignment.Center,
         ) {
-            Box(Modifier.size(64.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.7f)), contentAlignment = Alignment.Center) {
+            Box(Modifier.size(64.dp).clip(CircleShape).background(Fam.Surface.copy(alpha = 0.7f)), contentAlignment = Alignment.Center) {
                 Icon(placeKindIcon(state.kind), contentDescription = null, tint = TripPathColors.Ink, modifier = Modifier.size(32.dp))
             }
         }

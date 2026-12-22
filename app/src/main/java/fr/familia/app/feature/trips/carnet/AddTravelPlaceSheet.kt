@@ -1,5 +1,6 @@
 package fr.familia.app.feature.trips.carnet
 
+import fr.familia.app.core.theme.Fam
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -306,7 +307,7 @@ private fun StopCard(
 ) {
     val shape = FamRadius.LargeShape
     Column(
-        modifier.fillMaxWidth().background(androidx.compose.ui.graphics.Color.White, shape).border(2.dp, CarnetColors.Dash, shape).padding(12.dp),
+        modifier.fillMaxWidth().background(Fam.Surface, shape).border(2.dp, CarnetColors.Dash, shape).padding(12.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         val picked = stop.place
@@ -333,7 +334,7 @@ private fun StopCard(
                 }
             }
             Box(Modifier.size(32.dp).clip(CircleShape).background(CarnetColors.Ink), contentAlignment = Alignment.Center) {
-                Text("$number", color = androidx.compose.ui.graphics.Color.White, fontWeight = FontWeight.Bold)
+                Text("$number", color = Fam.OnDark, fontWeight = FontWeight.Bold)
             }
         }
         val remove = @Composable {

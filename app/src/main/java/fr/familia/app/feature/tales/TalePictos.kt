@@ -1,6 +1,6 @@
 package fr.familia.app.feature.tales
 
-import androidx.compose.ui.graphics.Color
+import fr.familia.app.core.theme.Fam
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
@@ -20,7 +20,7 @@ private fun stroked(name: String, vararg paths: String): ImageVector =
             addPath(
                 pathData = addPathNodes(d),
                 fill = null,
-                stroke = SolidColor(Color.Black),
+                stroke = SolidColor(Fam.PhotoShade),
                 strokeLineWidth = 2f,
                 strokeLineCap = StrokeCap.Round,
                 strokeLineJoin = StrokeJoin.Round,

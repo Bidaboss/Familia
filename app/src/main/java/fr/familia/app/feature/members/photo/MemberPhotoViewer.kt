@@ -1,5 +1,6 @@
 package fr.familia.app.feature.members.photo
 
+import fr.familia.app.core.theme.Fam
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -28,7 +29,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
@@ -75,7 +75,7 @@ fun MemberPhotoViewer(firstName: String, photo: ImageBitmap, onDismiss: () -> Un
             offset = bounded(offset + panChange, zoom)
             scale = zoom
         }
-        Box(Modifier.fillMaxSize().background(Color.Black)) {
+        Box(Modifier.fillMaxSize().background(Fam.PhotoShade)) {
             Image(
                 bitmap = photo,
                 contentDescription = elidedStringResource(R.string.photo_of, firstName),
@@ -107,14 +107,14 @@ fun MemberPhotoViewer(firstName: String, photo: ImageBitmap, onDismiss: () -> Un
                 onClick = onDismiss,
                 modifier = Modifier.align(Alignment.TopStart).safeDrawingPadding().padding(4.dp).size(56.dp),
             ) {
-                Icon(Icons.Outlined.Close, contentDescription = stringResource(R.string.photo_viewer_close), tint = Color.White)
+                Icon(Icons.Outlined.Close, contentDescription = stringResource(R.string.photo_viewer_close), tint = Fam.OnDark)
             }
             Column(
                 modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth().safeDrawingPadding().padding(16.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
-                Text(firstName, style = MaterialTheme.typography.titleLarge, color = Color.White)
+                Text(firstName, style = MaterialTheme.typography.titleLarge, color = Fam.OnDark)
                 if (onChange != null) {
                     FamButton(stringResource(R.string.photo_viewer_change), onClick = onChange, modifier = Modifier.fillMaxWidth())
                 }

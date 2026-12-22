@@ -232,12 +232,12 @@ class StoryFeedCard(val trip: Trip, val shown: StoryShown, override val at: Inst
 }
 
 private val CardCream = Color(0xE6FFFAF2)
-private val Ink = Color(0xFF1B3340)
+private val Ink = Fam.TripNavy
 private val Soft = Color(0xFF46606E)
 private val BandFrom = Color(0xFF1F6E92)
 private val BandTo = Color(0xFF4C9FC2)
 private val Sticker = Color(0xFFF1BF00)
-private val StickerInk = Color(0xFF3B2412)
+private val StickerInk = Fam.AnswerChosen
 private val RingFrom = Color(0xFFE8743B)
 private val RingMid = Color(0xFFD9487A)
 private val RingSeen = Color(0xFFC9D3DA)
@@ -315,7 +315,7 @@ private fun StoryBand(shown: StoryShown) {
             Spacer(Modifier.height(6.dp))
             Text(
                 shown.tripTitle,
-                color = Color.White,
+                color = Fam.OnDark,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
                 style = TextStyle(
@@ -323,7 +323,7 @@ private fun StoryBand(shown: StoryShown) {
                     fontSize = FamSize.Large,
                     lineHeight = 28.sp,
                     fontWeight = FontWeight.SemiBold,
-                    shadow = Shadow(Color.Black.copy(alpha = 0.35f), Offset(0f, 1f), 3f),
+                    shadow = Shadow(Fam.PhotoShade.copy(alpha = 0.35f), Offset(0f, 1f), 3f),
                 ),
                 modifier = Modifier
                     .padding(start = 14.dp, bottom = 10.dp)
@@ -358,7 +358,7 @@ private fun WhoLine(shown: StoryShown, author: Member?, companions: List<Member>
                         Modifier
                             .padding(start = (18 * i).dp)
                             .clip(CircleShape)
-                            .background(Color.White)
+                            .background(Fam.Surface)
                             .padding(2.dp),
                     ) {
                         MemberAvatar(m, size = 22.dp)
@@ -410,7 +410,7 @@ private fun StoryCover(shown: StoryShown, member: (String) -> Member?, onOpen: (
     val element = shown.elements.getOrNull(at.coerceIn(0, maxOf(0, count - 1)))
     val open = stringResource(R.string.story_card_open)
     val large = isLargeText()
-    Box(modifier.background(Color(0xFF1B1B1B)).clickable(role = Role.Button, onClickLabel = open, onClick = onOpen)) {
+    Box(modifier.background(Fam.TabInk).clickable(role = Role.Button, onClickLabel = open, onClick = onOpen)) {
         Crossfade(targetState = element, label = "cover") { shownElement ->
             if (shownElement != null) {
                 StorageImage(shownElement.imagePath, contentDescription = null, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
@@ -421,7 +421,7 @@ private fun StoryCover(shown: StoryShown, member: (String) -> Member?, onOpen: (
             // In large text the words take the middle: ▶ goes to the top (VOB-109).
             Text(
                 "▶",
-                color = Color.White,
+                color = Fam.OnDark,
                 fontSize = FamEmoji.Badge,
                 modifier = if (large) Modifier.align(Alignment.TopEnd).padding(top = 20.dp, end = 12.dp).clearAndSetSemantics { } else Modifier.align(Alignment.Center).clearAndSetSemantics { },
             )
@@ -438,7 +438,7 @@ private fun StoryCover(shown: StoryShown, member: (String) -> Member?, onOpen: (
                 .padding(start = 12.dp, end = 12.dp, top = 36.dp, bottom = 12.dp),
         ) {
             if (shown.caption.isNotBlank()) {
-                Text(shown.caption, color = Color.White, fontSize = FamSize.Note, lineHeight = 18.sp, fontWeight = FontWeight.ExtraBold, maxLines = if (large) 2 else 3, overflow = TextOverflow.Ellipsis)
+                Text(shown.caption, color = Fam.OnDark, fontSize = FamSize.Note, lineHeight = 18.sp, fontWeight = FontWeight.ExtraBold, maxLines = if (large) 2 else 3, overflow = TextOverflow.Ellipsis)
                 Spacer(Modifier.height(4.dp))
             }
             if (element != null) {
@@ -446,7 +446,7 @@ private fun StoryCover(shown: StoryShown, member: (String) -> Member?, onOpen: (
                 val time = element.takenAt?.let { formatTime(it.atZone(FAMILY_ZONE).toLocalTime()) }
                 Text(
                     listOfNotNull(name, time, open.takeUnless { large }).joinToString(" · "),
-                    color = Color.White.copy(alpha = 0.9f),
+                    color = Fam.OnDark.copy(alpha = 0.9f),
                     fontSize = FamSize.Note,
                     fontWeight = FontWeight.Bold,
                 )
@@ -461,6 +461,6 @@ private fun StoryDarkDetail(shown: StoryShown, author: Member?, companions: List
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         StoryBand(shown)
         StoryCover(shown, { context.member(it) }, onOpen, animate = true, Modifier.fillMaxWidth().aspectRatio(4f / 5f))
-        Box(Modifier.padding(horizontal = 16.dp)) { WhoLine(shown, author, companions, unseen = false, ink = Color.White, soft = DetailCream) }
+        Box(Modifier.padding(horizontal = 16.dp)) { WhoLine(shown, author, companions, unseen = false, ink = Fam.OnDark, soft = DetailCream) }
     }
 }

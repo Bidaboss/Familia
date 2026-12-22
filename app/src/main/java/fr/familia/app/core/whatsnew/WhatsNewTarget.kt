@@ -1,5 +1,6 @@
 package fr.familia.app.core.whatsnew
 
+import fr.familia.app.core.theme.Fam
 import androidx.compose.ui.graphics.Color
 
 /**
@@ -40,10 +41,10 @@ enum class WhatsNewTarget(val key: String, val emoji: String, val tint: Color) {
 
 /** The pale colors of the tiles (maquette du 01/12), always on the light cream glass. */
 object WhatsNewTints {
-    val Lilac = Color(0xFFECE6FA)
+    val Lilac = Fam.LilacPale
     val Peach = Color(0xFFFDE3C8)
-    val Green = Color(0xFFDDF0E3)
+    val Green = Fam.GreenPale
     val Blue = Color(0xFFDDEBF7)
     val Pink = Color(0xFFFBE0E6)
-    val Yellow = Color(0xFFFFF1C2)
+    val Yellow = Fam.YellowPale
 }

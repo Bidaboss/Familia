@@ -1,5 +1,6 @@
 package fr.familia.app.feature.trips.detail
 
+import fr.familia.app.core.theme.Fam
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
@@ -32,11 +33,11 @@ val TripLandscape.palette: LandscapePalette
             TripPathColors.Sky, TripPathColors.Sun, TripPathColors.DuneFar, TripPathColors.DuneMid, TripPathColors.DuneNear,
             TripPathColors.Road, TripPathColors.RoadDash,
         )
-        TripLandscape.Sea -> LandscapePalette(rgb(0xD3EEF6), TripPathColors.Sun, rgb(0x7CC6DA), rgb(0x4FA9C4), rgb(0xF3DDB0), Color.White, rgb(0xB08A5B))
+        TripLandscape.Sea -> LandscapePalette(rgb(0xD3EEF6), TripPathColors.Sun, rgb(0x7CC6DA), rgb(0x4FA9C4), rgb(0xF3DDB0), Fam.OnDark, rgb(0xB08A5B))
         TripLandscape.Mountain -> LandscapePalette(rgb(0xE2EDF8), TripPathColors.Sun, rgb(0xAFC2D8), rgb(0x8DBA84), rgb(0x6A9B5A), TripPathColors.Road, rgb(0x6B4A2E))
         TripLandscape.Country -> LandscapePalette(rgb(0xE3F2F9), TripPathColors.Sun, rgb(0xD9E7A2), rgb(0xB5CF6E), rgb(0x88B058), TripPathColors.Road, rgb(0x7A5A35))
-        TripLandscape.City -> LandscapePalette(rgb(0xFBE3D4), rgb(0xF9B99A), rgb(0xCDBFF0), rgb(0xA898DC), rgb(0xE8DED2), Color.White, rgb(0x8A8178))
-        TripLandscape.Snow -> LandscapePalette(rgb(0xDCE7F3), rgb(0xFFF2C2), rgb(0xF4F8FC), rgb(0xE6EEF6), Color.White, rgb(0xD2DEEB), rgb(0x7A8CA3))
+        TripLandscape.City -> LandscapePalette(rgb(0xFBE3D4), rgb(0xF9B99A), rgb(0xCDBFF0), rgb(0xA898DC), rgb(0xE8DED2), Fam.OnDark, rgb(0x8A8178))
+        TripLandscape.Snow -> LandscapePalette(rgb(0xDCE7F3), rgb(0xFFF2C2), rgb(0xF4F8FC), rgb(0xE6EEF6), Fam.OnDark, rgb(0xD2DEEB), rgb(0x7A8CA3))
     }
 
 private fun rgb(value: Long) = Color(0xFF000000 or value)
@@ -118,7 +119,7 @@ private fun DrawScope.peaks(p: LandscapePalette) {
         polygon(152f to 72f, 170f to 50f, 188f to 72f, 178f to 68f, 170f to 76f, 162f to 68f),
         polygon(284f to 80f, 300f to 60f, 316f to 80f, 306f to 76f, 300f to 84f, 292f to 76f),
         polygon(52f to 80f, 60f to 70f, 69f to 81f),
-    ).forEach { drawPath(it, Color.White) }
+    ).forEach { drawPath(it, Fam.OnDark) }
     drawPath(layer(Offset(0f, 190f), Offset(120f, 140f), listOf(Offset(240f, 175f), Offset(390f, 165f))), p.mid)
     drawPath(layer(Offset(0f, 255f), Offset(140f, 220f), listOf(Offset(260f, 245f), Offset(390f, 235f))), p.near)
 }
@@ -169,19 +170,19 @@ private fun DrawScope.fir(x: Float, y: Float, s: Float, color: Color) {
 private fun DrawScope.decor(landscape: TripLandscape) {
     when (landscape) {
         TripLandscape.Dunes -> {
-            drawRect(Color.White, Offset(250f, 62f), Size(18f, 44f))
+            drawRect(Fam.OnDark, Offset(250f, 62f), Size(18f, 44f))
             drawPath(polygon(247f to 62f, 259f to 48f, 271f to 62f), TripPathColors.Roof)
-            drawRect(Color.White, Offset(276f, 78f), Size(30f, 28f))
+            drawRect(Fam.OnDark, Offset(276f, 78f), Size(30f, 28f))
         }
         TripLandscape.Sea -> {
-            drawPath(polygon(70f to 70f, 70f to 36f, 92f to 66f), Color.White)
+            drawPath(polygon(70f to 70f, 70f to 36f, 92f to 66f), Fam.OnDark)
             drawPath(polygon(60f to 72f, 100f to 72f, 94f to 80f, 66f to 80f), TripPathColors.Roof)
             val gull = Path().apply {
                 moveTo(196f, 56f)
                 quadraticTo(210f, 62f, 224f, 56f)
                 quadraticTo(238f, 50f, 252f, 56f)
             }
-            drawPath(gull, Color.White, style = Stroke(3f, cap = StrokeCap.Round))
+            drawPath(gull, Fam.OnDark, style = Stroke(3f, cap = StrokeCap.Round))
             drawLine(rgb(0x5E554C), Offset(330f, 205f), Offset(330f, 241f), strokeWidth = 3f)
             val parasol = Path().apply {
                 moveTo(304f, 209f)
@@ -216,7 +217,7 @@ private fun DrawScope.decor(landscape: TripLandscape) {
             fir(330f, 190f, 1.2f, green)
             fir(360f, 205f, 0.8f, green)
             listOf(40f to 40f, 120f to 25f, 170f to 60f, 230f to 30f, 90f to 80f, 260f to 70f, 360f to 90f, 20f to 100f).forEach { (x, y) ->
-                drawCircle(Color.White, 2.5f, Offset(x, y))
+                drawCircle(Fam.OnDark, 2.5f, Offset(x, y))
             }
         }
     }

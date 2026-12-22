@@ -1,5 +1,6 @@
 package fr.familia.app.core.navigation
 
+import fr.familia.app.core.theme.Fam
 import androidx.compose.animation.AnimatedContentTransitionScope
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.EnterTransition
@@ -863,7 +864,7 @@ fun FamiliaApp(
                                 allOpen = false
                                 navController.navigateToTab(destination)
                             },
-                            colors = NavigationRailItemDefaults.colors(indicatorColor = LocalClayStyle.current.tabPill, selectedIconColor = Color(0xFF1B1B1B)),
+                            colors = NavigationRailItemDefaults.colors(indicatorColor = LocalClayStyle.current.tabPill, selectedIconColor = Fam.TabInk),
                             // The label below already names the tab: the emoji is decorative.
                             icon = { TabEmoji(destination) },
                             label = { TabLabel(stringResource(destination.labelFor(currentMember))) },
@@ -1061,7 +1062,7 @@ internal fun TabTopBar(
         scrollBehavior = scrollBehavior,
         modifier = if (onPhoto) {
             Modifier.drawBehind {
-                drawRect(Brush.verticalGradient(listOf(Color.Black.copy(alpha = 0.35f), Color.Transparent)))
+                drawRect(Brush.verticalGradient(listOf(Fam.PhotoShade.copy(alpha = 0.35f), Color.Transparent)))
             }
         } else {
             Modifier
@@ -1078,7 +1079,7 @@ internal fun TabTopBar(
         colors = TopAppBarDefaults.topAppBarColors(
             containerColor = Color.Transparent,
             scrolledContainerColor = if (onPhoto) Color.Transparent else MaterialTheme.colorScheme.surface,
-            titleContentColor = if (overPhoto) Color.White else FamiliaClay.style.titleColor ?: MaterialTheme.colorScheme.onSurface,
+            titleContentColor = if (overPhoto) Fam.OnDark else FamiliaClay.style.titleColor ?: MaterialTheme.colorScheme.onSurface,
         ),
         title = {
             // 26 sp for the titles of the 5 tabs (DESIGN-11), scaled like titleLarge for a wide font.

@@ -93,9 +93,9 @@ fun FamButton(
             shape = FamRadius.ButtonShape,
             colors = ButtonDefaults.buttonColors(
                 containerColor = if (pale) Fam.Sand else tone.strong,
-                contentColor = if (pale) Fam.InkSoft else Color.White,
+                contentColor = if (pale) Fam.InkSoft else Fam.OnDark,
                 disabledContainerColor = if (busy) tone.strong else Fam.Sand,
-                disabledContentColor = if (busy) Color.White else Fam.InkSoft,
+                disabledContentColor = if (busy) Fam.OnDark else Fam.InkSoft,
             ),
             modifier = sized,
         ) { FamButtonLabel(text, busy, leading, icon) }
@@ -210,7 +210,7 @@ fun FamRoundButton(
         shape = FamRadius.Circle,
         colors = IconButtonDefaults.filledIconButtonColors(
             containerColor = if (strong) tone.strong else Fam.Surface,
-            contentColor = if (strong) Color.White else Fam.Ink,
+            contentColor = if (strong) Fam.OnDark else Fam.Ink,
             // White like the others, its drawing faded: darker, it looked pressed (FAM-111).
             disabledContainerColor = Fam.Surface,
             disabledContentColor = Fam.InkSoft.copy(alpha = 0.45f),

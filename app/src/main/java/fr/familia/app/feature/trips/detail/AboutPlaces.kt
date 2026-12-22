@@ -35,7 +35,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -154,12 +153,12 @@ private fun AboutPlacesContent(
                                 placeName(place.step),
                                 fontSize = FamSize.Note,
                                 fontWeight = FontWeight.ExtraBold,
-                                color = if (on) Color.White else Deep,
+                                color = if (on) Fam.OnDark else Deep,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
                                 modifier = Modifier
                                     .clip(FamRadius.LargeShape)
-                                    .background(if (on) Deep else Color.White)
+                                    .background(if (on) Deep else Fam.Surface)
                                     .heightIn(min = 44.dp)
                                     .padding(horizontal = 14.dp, vertical = 12.dp),
                             )
@@ -251,7 +250,7 @@ internal fun AboutPlaceCards(
 @Composable
 private fun AboutCard(icon: ImageVector, title: String, content: @Composable ColumnScope.() -> Unit) {
     Column(
-        Modifier.padding(start = 14.dp, end = 14.dp, top = 8.dp).fillMaxWidth().clip(FamRadius.LargeShape).background(Color.White).padding(12.dp),
+        Modifier.padding(start = 14.dp, end = 14.dp, top = 8.dp).fillMaxWidth().clip(FamRadius.LargeShape).background(Fam.Surface).padding(12.dp),
     ) {
         Row(Modifier.padding(bottom = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Icon(icon, contentDescription = null, tint = Label, modifier = Modifier.size(20.dp))

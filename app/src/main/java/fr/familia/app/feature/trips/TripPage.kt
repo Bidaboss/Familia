@@ -31,7 +31,6 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -92,7 +91,7 @@ internal fun TripPage(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                Surface(shape = CircleShape, color = Color.White, contentColor = TripPathColors.Ink, shadowElevation = 2.dp) { BackButton(onClick = onBack) }
+                Surface(shape = CircleShape, color = Fam.Surface, contentColor = TripPathColors.Ink, shadowElevation = 2.dp) { BackButton(onClick = onBack) }
                 val pick = if (onSubtitle != null && subtitle != null) {
                     Modifier.heightIn(min = 56.dp).clickable(role = Role.Button, onClickLabel = subtitleLabel, onClick = onSubtitle)
                 } else {
@@ -111,7 +110,7 @@ internal fun TripPage(
                         Text(if (onSubtitle != null) "$subtitle ▾" else subtitle, fontSize = FamSize.Note, fontWeight = FontWeight.Bold, color = TripPathColors.Ink.copy(alpha = 0.75f), maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                 }
-                if (help != null) Surface(shape = CircleShape, color = Color.White, contentColor = TripPathColors.Ink, shadowElevation = 2.dp) { HelpButton(help) }
+                if (help != null) Surface(shape = CircleShape, color = Fam.Surface, contentColor = TripPathColors.Ink, shadowElevation = 2.dp) { HelpButton(help) }
             }
         },
         bottomBar = {
@@ -127,7 +126,7 @@ internal fun TripPage(
 /** The white card of a [TripPage] (fiche F3: radius 26), in the ink of the trips. */
 @Composable
 internal fun TripPageCard(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
-    Surface(shape = FamRadius.LargeShape, color = Color.White, contentColor = TripPathColors.Ink, modifier = modifier.fillMaxWidth()) {
+    Surface(shape = FamRadius.LargeShape, color = Fam.Surface, contentColor = TripPathColors.Ink, modifier = modifier.fillMaxWidth()) {
         Column(Modifier.padding(horizontal = 16.dp, vertical = 10.dp), content = content)
     }
 }
@@ -142,11 +141,11 @@ internal fun TripPageCheck(checked: Boolean) {
     Box(
         Modifier
             .size(24.dp)
-            .background(if (checked) TripPathColors.Ink else Color.White, shape)
+            .background(if (checked) TripPathColors.Ink else Fam.Surface, shape)
             .border(2.dp, TripPathColors.Ink, shape),
         contentAlignment = Alignment.Center,
     ) {
-        if (checked) Icon(Icons.Filled.Check, contentDescription = null, tint = Color.White, modifier = Modifier.size(18.dp))
+        if (checked) Icon(Icons.Filled.Check, contentDescription = null, tint = Fam.OnDark, modifier = Modifier.size(18.dp))
     }
 }
 
@@ -193,7 +192,7 @@ internal fun TripPageField(
                     Modifier
                         .fillMaxWidth()
                         .heightIn(min = 56.dp)
-                        .background(Color.White, shape)
+                        .background(Fam.Surface, shape)
                         .border(1.5.dp, TripPathColors.Ink.copy(alpha = 0.35f), shape)
                         .padding(horizontal = 16.dp, vertical = 14.dp),
                     contentAlignment = Alignment.CenterStart,
@@ -224,7 +223,7 @@ internal fun TripSearchField(label: String, value: String, onValueChange: (Strin
                     .fillMaxWidth()
                     .heightIn(min = 56.dp)
                     .shadow(2.dp, shape)
-                    .background(Color.White, shape)
+                    .background(Fam.Surface, shape)
                     .padding(horizontal = 16.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(12.dp),

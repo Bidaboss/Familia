@@ -1,5 +1,6 @@
 package fr.familia.app.feature.trips.list
 
+import fr.familia.app.core.theme.Fam
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -51,7 +52,7 @@ fun TripsLandscape(goal: LandscapeGoal, todayLabel: String, modifier: Modifier =
     val palette = landscape.palette
     val measurer = rememberTextMeasurer()
     val bubbleStyle = TextStyle(color = TripPathColors.Ink, fontSize = FamSize.Text, fontWeight = FontWeight.Bold).inRunningFont()
-    val todayStyle = TextStyle(color = Color.White, fontSize = FamSize.Note, fontWeight = FontWeight.Bold).inRunningFont()
+    val todayStyle = TextStyle(color = Fam.OnDark, fontSize = FamSize.Note, fontWeight = FontWeight.Bold).inRunningFont()
     val numberStyle = TextStyle(color = TripPathColors.Ink, fontSize = FamSize.Note, fontWeight = FontWeight.ExtraBold).inRunningFont()
     Canvas(modifier.fillMaxWidth().height(330.dp).clearAndSetSemantics { }) {
         val sx = size.width / 390f
@@ -94,14 +95,14 @@ fun TripsLandscape(goal: LandscapeGoal, todayLabel: String, modifier: Modifier =
                             drawText(n, topLeft = Offset(at.x - n.size.width / 2f, at.y - n.size.height / 2f))
                         }
                         else -> {
-                            drawCircle(Color.White, 9.dp.toPx(), at)
+                            drawCircle(Fam.OnDark, 9.dp.toPx(), at)
                             drawCircle(TripPathColors.Ink, 9.dp.toPx(), at, style = Stroke(2.dp.toPx()))
                         }
                     }
                 }
             }
             is LandscapeGoal.Nothing -> {
-                drawCircle(Color.White, 24.dp.toPx(), end)
+                drawCircle(Fam.OnDark, 24.dp.toPx(), end)
                 drawCircle(TripPathColors.Ink, 24.dp.toPx(), end, style = Stroke(3.dp.toPx()))
                 val q = measurer.measure("?", bubbleStyle.copy(fontSize = FamSize.Large, fontWeight = FontWeight.ExtraBold))
                 drawText(q, topLeft = Offset(end.x - q.size.width / 2f, end.y - q.size.height / 2f))
@@ -112,7 +113,7 @@ fun TripsLandscape(goal: LandscapeGoal, todayLabel: String, modifier: Modifier =
             is LandscapeGoal.Ongoing -> goal.bubble
             is LandscapeGoal.Nothing -> goal.bubble
         }
-        if (bubble != null) pill(measure.getPosition(measure.length * 0.8f), bubble, measurer, bubbleStyle, Color.White, centered = true)
+        if (bubble != null) pill(measure.getPosition(measure.length * 0.8f), bubble, measurer, bubbleStyle, Fam.OnDark, centered = true)
 
         // « Aujourd'hui »: a black dot where the path starts, and its black label.
         drawCircle(TripPathColors.Ink, 12.dp.toPx(), start)

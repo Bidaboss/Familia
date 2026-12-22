@@ -247,7 +247,7 @@ private fun EventPill(offers: List<PostEventOffer>, chosenId: String?, onChoose:
             modifier = Modifier.fillMaxWidth(),
             kind = FamButtonKind.Secondary,
         )
-        DropdownMenu(expanded = open, onDismissRequest = { open = false }, containerColor = Color.White) {
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }, containerColor = Fam.Surface) {
             Text(
                 stringResource(R.string.post_event_help),
                 color = SheetBrown,
@@ -595,7 +595,7 @@ private fun Thumb(
                 Box(
                     Modifier.size(22.dp).clip(CircleShape).background(Fam.Ink),
                     contentAlignment = Alignment.Center,
-                ) { Icon(Icons.Outlined.Close, contentDescription = null, tint = Color.White, modifier = Modifier.size(14.dp)) }
+                ) { Icon(Icons.Outlined.Close, contentDescription = null, tint = Fam.OnDark, modifier = Modifier.size(14.dp)) }
             }
         }
     }

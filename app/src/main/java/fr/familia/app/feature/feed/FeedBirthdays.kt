@@ -132,7 +132,7 @@ class BirthdayFeedCard(val birthday: Birthday, private val wishes: Boolean) : Fe
                             fontWeight = FontWeight.ExtraBold,
                             color = FeedTone.Peach.label,
                             modifier = Modifier
-                                .background(Color.White, FamRadius.Circle)
+                                .background(Fam.Surface, FamRadius.Circle)
                                 .padding(horizontal = 10.dp, vertical = 4.dp),
                         )
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {

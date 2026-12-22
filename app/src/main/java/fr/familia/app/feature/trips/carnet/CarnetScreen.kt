@@ -156,7 +156,7 @@ private fun CarnetTopBar(onBack: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Surface(shape = CircleShape, color = Color.White, contentColor = CarnetColors.Ink) { BackButton(onClick = onBack) }
+        Surface(shape = CircleShape, color = Fam.Surface, contentColor = CarnetColors.Ink) { BackButton(onClick = onBack) }
         Column(Modifier.weight(1f)) {
             Text(
                 stringResource(R.string.carnet_title),
@@ -262,7 +262,7 @@ private fun Compass(modifier: Modifier) {
 @Composable
 private fun CarnetPart(title: String, content: @Composable () -> Unit) {
     Column(
-        Modifier.fillMaxWidth().clip(FamRadius.LargeShape).background(Color.White)
+        Modifier.fillMaxWidth().clip(FamRadius.LargeShape).background(Fam.Surface)
             .border(BorderStroke(2.dp, CarnetColors.Dash), FamRadius.LargeShape).padding(14.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
@@ -364,7 +364,7 @@ private fun Continents(carnet: Carnet) {
 private fun Chip(text: String, filled: Boolean) {
     Text(
         text,
-        color = if (filled) Color.White else CarnetColors.Soft,
+        color = if (filled) Fam.OnDark else CarnetColors.Soft,
         fontWeight = FontWeight.ExtraBold,
         style = MaterialTheme.typography.labelLarge,
         modifier = Modifier.clip(FamRadius.SmallShape)
@@ -408,7 +408,7 @@ private fun Planisphere(carnet: Carnet, modifier: Modifier) {
         while (y < size.height) {
             var x = step / 2
             while (x < size.width) {
-                drawCircle(Color.White.copy(alpha = 0.45f), 1.2.dp.toPx(), Offset(x, y)); x += step
+                drawCircle(Fam.OnDark.copy(alpha = 0.45f), 1.2.dp.toPx(), Offset(x, y)); x += step
             }
             y += step
         }
@@ -423,14 +423,14 @@ private fun Planisphere(carnet: Carnet, modifier: Modifier) {
         }
         carnet.tripPoints.forEach { (lat, lng) ->
             val p = at(lng, lat)
-            drawCircle(Color.White, 5.dp.toPx(), p)
+            drawCircle(Fam.OnDark, 5.dp.toPx(), p)
             drawCircle(CarnetColors.Ink, 3.5.dp.toPx(), p)
         }
         carnet.manualPoints.forEach { (lat, lng) ->
             val p = at(lng, lat)
             val r = 5.dp.toPx()
             val mark = Path().apply { moveTo(p.x, p.y - r); lineTo(p.x + r, p.y); lineTo(p.x, p.y + r); lineTo(p.x - r, p.y); close() }
-            drawPath(mark, Color.White)
+            drawPath(mark, Fam.OnDark)
             drawPath(mark, CarnetColors.Coral, style = Stroke(2.dp.toPx()))
         }
     }

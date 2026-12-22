@@ -69,7 +69,7 @@ fun MapSettingsSheet(
             Box(
                 Modifier
                     .matchParentSize()
-                    .background(Color.Black.copy(alpha = 0.45f))
+                    .background(Fam.PhotoShade.copy(alpha = 0.45f))
                     .pointerInput(onCancel) { detectTapGestures { onCancel() } },
             )
             Column(
@@ -98,7 +98,7 @@ fun MapSettingsSheet(
                             .semantics { contentDescription = close },
                         contentAlignment = Alignment.Center,
                     ) {
-                        Box(Modifier.size(48.dp).clip(CircleShape).background(Color.White), contentAlignment = Alignment.Center) {
+                        Box(Modifier.size(48.dp).clip(CircleShape).background(Fam.Surface), contentAlignment = Alignment.Center) {
                             Icon(Icons.Filled.Close, contentDescription = null, tint = SettingsInk)
                         }
                     }
@@ -111,7 +111,7 @@ fun MapSettingsSheet(
                 SectionTitle(stringResource(R.string.trip_map_style))
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     SettingTile(stringResource(R.string.trip_map_look_satellite), look == MapLook.Satellite, Modifier.weight(1f), onClick = { onLook(MapLook.Satellite) }) {
-                        StylePreview(Icons.Outlined.Layers, Brush.linearGradient(listOf(Color(0xFF2F6B3A), Color(0xFF1E4E7A))), Color.White)
+                        StylePreview(Icons.Outlined.Layers, Brush.linearGradient(listOf(Color(0xFF2F6B3A), Color(0xFF1E4E7A))), Fam.OnDark)
                     }
                     SettingTile(stringResource(R.string.trip_map_look_streets), look == MapLook.Streets, Modifier.weight(1f), onClick = { onLook(MapLook.Streets) }) {
                         StylePreview(Icons.Outlined.Map, Brush.linearGradient(listOf(Color(0xFFF1ECE2), Color(0xFFDCE6EC))), SettingsInk)
@@ -127,7 +127,7 @@ fun MapSettingsSheet(
                         .clickable(role = Role.Button, onClick = onSave),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Text(stringResource(R.string.trip_map_settings_save), color = Color.White, fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.titleMedium)
+                    Text(stringResource(R.string.trip_map_settings_save), color = Fam.OnDark, fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.titleMedium)
                 }
             }
         }
@@ -147,7 +147,7 @@ private fun SettingTile(name: String, chosen: Boolean, modifier: Modifier, onCli
         modifier
             .heightIn(min = 88.dp)
             .clip(shape)
-            .background(Color.White)
+            .background(Fam.Surface)
             .then(if (chosen) Modifier.border(3.dp, SettingsInk, shape) else Modifier)
             .selectable(selected = chosen, role = Role.RadioButton, onClick = onClick)
             .padding(8.dp),
@@ -162,7 +162,7 @@ private fun SettingTile(name: String, chosen: Boolean, modifier: Modifier, onCli
 @Composable
 private fun Preview(flat: Boolean) {
     Box(
-        Modifier.size(44.dp).clip(FamRadius.SmallShape).background(Brush.linearGradient(listOf(Color(0xFFDCE6EC), Color(0xFFB8C7D0)))),
+        Modifier.size(44.dp).clip(FamRadius.SmallShape).background(Brush.linearGradient(listOf(Color(0xFFDCE6EC), Fam.TripThread))),
         contentAlignment = Alignment.Center,
     ) {
         Text(if (flat) "2D" else "3D", color = SettingsInk, fontWeight = FontWeight.ExtraBold, fontSize = FamSize.Note)

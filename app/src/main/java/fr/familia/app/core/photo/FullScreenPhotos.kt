@@ -1,5 +1,6 @@
 package fr.familia.app.core.photo
 
+import fr.familia.app.core.theme.Fam
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
@@ -34,7 +35,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChanged
@@ -66,13 +66,13 @@ fun FullScreenPhotos(paths: List<String>, start: Int, onClose: () -> Unit) {
         val pager = rememberPagerState(initialPage = start.coerceIn(0, (paths.size - 1).coerceAtLeast(0))) { paths.size }
         // Lancer une photo (PRODUIT-10): 5 quick touches show « ✨ Lancer », hidden otherwise.
         val secret = rememberThrowSecret()
-        Box(Modifier.fillMaxSize().background(Color.Black).countsThrowTouches(secret)) {
+        Box(Modifier.fillMaxSize().background(Fam.PhotoShade).countsThrowTouches(secret)) {
             HorizontalPager(pager, Modifier.fillMaxSize(), beyondViewportPageCount = 1) { page ->
                 ZoomablePhoto(paths[page])
             }
             IconButton(
                 onClick = onClose,
-                colors = IconButtonDefaults.iconButtonColors(containerColor = Color.Black.copy(alpha = 0.55f), contentColor = Color.White),
+                colors = IconButtonDefaults.iconButtonColors(containerColor = Fam.PhotoShade.copy(alpha = 0.55f), contentColor = Fam.OnDark),
                 modifier = Modifier.align(Alignment.TopStart).safeDrawingPadding().padding(8.dp).size(56.dp).clip(CircleShape),
             ) {
                 Icon(Icons.Outlined.Close, contentDescription = stringResource(R.string.photo_viewer_close))
@@ -83,13 +83,13 @@ fun FullScreenPhotos(paths: List<String>, start: Int, onClose: () -> Unit) {
                     "${pager.currentPage + 1} / ${paths.size}",
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.ExtraBold,
-                    color = Color.White,
+                    color = Fam.OnDark,
                     modifier = Modifier
                         .align(Alignment.TopCenter)
                         .safeDrawingPadding()
                         .padding(top = 20.dp)
                         .clip(RoundedCornerShape(14.dp))
-                        .background(Color.Black.copy(alpha = 0.55f))
+                        .background(Fam.PhotoShade.copy(alpha = 0.55f))
                         .padding(horizontal = 12.dp, vertical = 4.dp),
                 )
             }

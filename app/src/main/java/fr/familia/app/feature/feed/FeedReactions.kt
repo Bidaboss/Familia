@@ -191,7 +191,7 @@ private fun EmojiPile(emojis: List<String>) {
                     .padding(start = (index * 20).dp)
                     .size(28.dp)
                     .clip(CircleShape)
-                    .background(Color.White)
+                    .background(Fam.Surface)
                     .border(1.5.dp, ReactionEdge, CircleShape),
             ) {
                 fr.familia.app.core.ui.ModuleEmoji(emoji, FamSize.Text)
@@ -320,7 +320,7 @@ private fun ReactionTab(text: String, spoken: String, on: Boolean, onClick: () -
                 .border(1.5.dp, if (on) Fam.Ink else ReactionEdge, FamRadius.Circle)
                 .padding(horizontal = 12.dp),
         ) {
-            Text(text, fontSize = FamSize.Note, fontWeight = FontWeight.ExtraBold, color = if (on) Color.White else Fam.Ink)
+            Text(text, fontSize = FamSize.Note, fontWeight = FontWeight.ExtraBold, color = if (on) Fam.OnDark else Fam.Ink)
         }
     }
 }

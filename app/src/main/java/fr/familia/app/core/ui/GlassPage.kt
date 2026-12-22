@@ -80,7 +80,7 @@ fun GlassPage(
                             },
                             navigationIcon = navigationIcon ?: { BackButton(onClick = onBack) },
                             actions = actions,
-                            contentColor = if (photo != null) Color.White else Color.Unspecified,
+                            contentColor = if (photo != null) Fam.OnDark else Color.Unspecified,
                         )
                     }
                 },
@@ -176,32 +176,32 @@ object GlassColors {
     val Warning = Color(0xFF9A4413)
     val Lilac = Fam.Mention
     val LilacLight = Color(0xFFB9A8F0)
-    val LilacPale = Color(0xFFECE6FA)
+    val LilacPale = Fam.LilacPale
     val PostIt = Color(0xFFFFE98A)
     val Danger = Fam.Danger
 
     /** [base] with the light colors of the glass: white fields, brown ink, brown when chosen. */
     fun scheme(base: androidx.compose.material3.ColorScheme) = base.copy(
         primary = Brown,
-        onPrimary = Color.White,
+        onPrimary = Fam.OnDark,
         primaryContainer = Fam.Sand,
         onPrimaryContainer = Brown,
         secondaryContainer = Fam.Sand,
         onSecondaryContainer = Brown,
-        surface = Color.White,
+        surface = Fam.Surface,
         onSurface = Brown,
-        surfaceVariant = Color(0xFFF4EDE3),
+        surfaceVariant = Fam.SandPale,
         onSurfaceVariant = Soft,
-        surfaceContainerHighest = Color(0xFFF4EDE3),
+        surfaceContainerHighest = Fam.SandPale,
         surfaceContainerHigh = Color(0xFFF7F1E8),
         surfaceContainer = Color(0xFFFAF5EE),
         surfaceContainerLow = Color(0xFFFCF8F2),
-        surfaceContainerLowest = Color.White,
+        surfaceContainerLowest = Fam.Surface,
         background = Cream,
         onBackground = Brown,
         outline = Fam.Edge,
-        outlineVariant = Color(0xFFE3D6C8),
+        outlineVariant = Fam.ChipEdge,
         error = Danger,
-        onError = Color.White,
+        onError = Fam.OnDark,
     )
 }

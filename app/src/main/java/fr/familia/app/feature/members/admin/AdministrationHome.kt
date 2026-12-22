@@ -19,7 +19,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -179,7 +178,7 @@ internal fun AdminTodoCard(feedbackUnseen: Int, onOpenFeedback: (() -> Unit)?, c
     val feedback = feedbackUnseen > 0 && onOpenFeedback != null
     val crashes = crashCount > 0 && onOpenCrashes != null
     if (!feedback && !crashes) return
-    val shape = RoundedCornerShape(24.dp)
+    val shape = FamRadius.LargeShape
     Column(
         Modifier
             .fillMaxWidth()
@@ -196,7 +195,7 @@ internal fun AdminTodoCard(feedbackUnseen: Int, onOpenFeedback: (() -> Unit)?, c
                     title = pluralStringResource(R.plurals.administration_todo_feedback, feedbackUnseen, feedbackUnseen),
                     end = LineEnd.Screen,
                     onClick = onOpenFeedback,
-                    round = Color.White,
+                    round = Fam.Surface,
                 )
             }
             if (crashes && onOpenCrashes != null) {
@@ -205,7 +204,7 @@ internal fun AdminTodoCard(feedbackUnseen: Int, onOpenFeedback: (() -> Unit)?, c
                     title = pluralStringResource(R.plurals.administration_todo_crashes, crashCount, crashCount),
                     end = LineEnd.Screen,
                     onClick = onOpenCrashes,
-                    round = Color.White,
+                    round = Fam.Surface,
                 )
             }
         }
@@ -262,7 +261,7 @@ private fun AdminTile(page: AdminPage, badge: Int, onClick: () -> Unit, modifier
                         .padding(horizontal = 6.dp),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Text(badge.toString(), color = Color.White, fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.labelMedium)
+                    Text(badge.toString(), color = Fam.OnDark, fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.labelMedium)
                 }
             }
         }
@@ -349,7 +348,7 @@ internal fun AdminLine(
                 Modifier.widthIn(min = 26.dp).heightIn(min = 26.dp).clip(CircleShape).background(GlassColors.Danger).padding(horizontal = 6.dp),
                 contentAlignment = Alignment.Center,
             ) {
-                Text(badge.toString(), color = Color.White, fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.labelMedium)
+                Text(badge.toString(), color = Fam.OnDark, fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.labelMedium)
             }
         }
         when (end) {

@@ -1,5 +1,6 @@
 package fr.familia.app.core.ui.form
 
+import fr.familia.app.core.theme.FamRadius
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -17,7 +18,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
@@ -56,8 +56,8 @@ import fr.familia.app.core.theme.specialDark
  * of the event and the poll « Trouver une date ».
  */
 
-private val TrackShape = RoundedCornerShape(28.dp)
-private val PartShape = RoundedCornerShape(24.dp)
+private val TrackShape = FamRadius.ButtonShape
+private val PartShape = FamRadius.LargeShape
 private val TrackEdge = 1.5.dp
 private val TrackInset = 3.dp
 private val PartMargin = 2.dp
@@ -195,7 +195,7 @@ private fun animatedFill(on: Boolean, track: Boolean = false): Color {
 @Composable
 private fun Word(word: String, on: Boolean, faded: Boolean) {
     // Closed: what I answered stays dark, only the others fade (GAZ-130).
-    Text(word, modifier = Modifier.alpha(if (faded) 0.6f else 1f), style = AnswerWordStyle, color = if (on) Color.White else Fam.AnswerChosen, maxLines = 2)
+    Text(word, modifier = Modifier.alpha(if (faded) 0.6f else 1f), style = AnswerWordStyle, color = if (on) Fam.OnDark else Fam.AnswerChosen, maxLines = 2)
 }
 
 /** One radio button of the group, with its place « 1 sur 3 ». The Material ripple comes with it. */

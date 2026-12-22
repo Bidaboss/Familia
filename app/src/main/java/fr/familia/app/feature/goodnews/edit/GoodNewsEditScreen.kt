@@ -1,5 +1,6 @@
 package fr.familia.app.feature.goodnews.edit
 
+import fr.familia.app.core.theme.FamRadius
 import fr.familia.app.core.ui.SkeletonPage
 import fr.familia.app.core.ui.UnsavedWork
 import fr.familia.app.core.ui.FamConfirmDialog
@@ -23,7 +24,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AddAPhoto
@@ -248,7 +248,7 @@ private fun Form(
                 val existing = state.existing!!
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     existing.photoIds.forEachIndexed { index, id ->
-                        StorageImage(existing.thumbnailPath(id), stringResource(R.string.goodnews_photo_number, index + 1), Modifier.size(96.dp).clip(RoundedCornerShape(16.dp)))
+                        StorageImage(existing.thumbnailPath(id), stringResource(R.string.goodnews_photo_number, index + 1), Modifier.size(96.dp).clip(FamRadius.CardShape))
                     }
                 }
                 FormHint(stringResource(R.string.goodnews_photos_fixed))
@@ -342,7 +342,7 @@ private fun NewPhotos(state: GoodNewsEditUiState.Editing, onAddPhotos: (List<Str
                     model = uri,
                     contentDescription = stringResource(R.string.goodnews_photo_number, index + 1),
                     contentScale = ContentScale.Crop,
-                    modifier = Modifier.matchParentSize().clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.surfaceVariant),
+                    modifier = Modifier.matchParentSize().clip(FamRadius.CardShape).background(MaterialTheme.colorScheme.surfaceVariant),
                 )
                 if (!state.isSaving) {
                     FilledTonalIconButton(onClick = { onRemovePhoto(uri) }, modifier = Modifier.align(Alignment.TopEnd).size(56.dp)) {

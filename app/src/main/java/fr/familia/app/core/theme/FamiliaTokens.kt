@@ -200,6 +200,88 @@ object Fam {
 
     /** Grimaces: the ring of the face chosen, its number, the edge of the number chosen. */
     val Spotlight = Color(0xFFF0A030)
+
+    /** A text or an icon on a photo, a dark page or a colored band. A white card is [Surface]. */
+    val OnDark = Color(0xFFFFFFFF)
+
+    /*
+     * Values that several screens wrote by hand, brought here on 22/12 (TRA-10), unchanged.
+     */
+
+    /** A field, a sheet or a button on [NightPage]. */
+    val NightField = Color(0xFF2A2622)
+
+    /** The dark page of a photo in large, of a story. */
+    val NightPage = Color(0xFF15110E)
+
+    /** The edge of a field on [NightPage]. Never text. */
+    val NightEdge = Color(0xFF4A433C)
+
+    /** The credit of a photo, on the dark. Text on a photo only. */
+    val NightSoft = Color(0xFFCFC8BD)
+
+    /** The icon of the tab that is on, on [Highlight]. */
+    val TabInk = Color(0xFF1B1B1B)
+
+    /** A thin line or a light shadow, black at 20 %. Never text. */
+    val ThinShade = Color(0x33000000)
+
+    /** The veil under a word written on a photo, black at 60 %. */
+    val PhotoVeil = Color(0x99000000)
+
+    /** The thread that ties the days of a trip. Never text. */
+    val TripThread = Color(0xFFB8C7D0)
+
+    /** Background of a lilac pill. Never text. */
+    val LilacPale = Color(0xFFECE6FA)
+
+    /** The handle of a sheet, a dot or a choice that is off. Never text. */
+    val Handle = Color(0xFFD9CDBB)
+
+    /** A cream card or button laid on a photo, at 95 %. */
+    val PhotoCream = Color(0xF2FFFAF2)
+
+    /** A pale blue area (Tout Familia, the menu of a trip). Never text. */
+    val BluePale = Color(0xFFE3EEF8)
+
+    /** A pale yellow cream (a lodging, the page of a challenge). Never text. */
+    val SunPale = Color(0xFFFFF6E3)
+
+    /** A pale yellow area: what is still to place, a piece of news. Never text. */
+    val YellowPale = Color(0xFFFFF1C2)
+
+    /** The top of the night behind the globe. */
+    val NightSky = Color(0xFF0B1F45)
+
+    /** The bottom of the night behind the globe. */
+    val NightSkyDeep = Color(0xFF050B1A)
+
+    /** A very pale blue card. Never text. */
+    val IcePale = Color(0xFFF3F8FB)
+
+    /** A dark pill on the photo of a trip, at 85 %; its text is [OnDark]. */
+    val TripPill = Color(0xD917333F)
+
+    /** Background of a green pill. Never text. */
+    val GreenPale = Color(0xFFDDF0E3)
+
+    /** The band of what the family organises. Never text. */
+    val Lilac = Color(0xFFC9B8F5)
+
+    /** The band of a party. Never text. */
+    val Peach = Color(0xFFF9B99A)
+
+    /** The text of a yellow label. */
+    val GoldInk = Color(0xFF7A5A00)
+
+    /** The thin edge of a chip on a cream card. Never text. */
+    val ChipEdge = Color(0xFFE3D6C8)
+
+    /** A calm area on a cream card, paler than [Sand]. Never text. */
+    val SandPale = Color(0xFFF4EDE3)
+
+    /** A badge, the edge of the version just installed. Never text. */
+    val BadgeOrange = Color(0xFFF2A25C)
 }
 
 /**

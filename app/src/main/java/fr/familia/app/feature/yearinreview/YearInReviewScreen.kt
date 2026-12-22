@@ -1,5 +1,6 @@
 package fr.familia.app.feature.yearinreview
 
+import fr.familia.app.core.theme.FamRadius
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -178,7 +179,7 @@ private fun Page(page: ReviewPage, year: Int, onClose: () -> Unit) {
                             StorageImage(
                                 photo.path,
                                 stringResource(R.string.year_photo_by, photo.authorName),
-                                Modifier.weight(1f).aspectRatio(1f).clip(RoundedCornerShape(16.dp)),
+                                Modifier.weight(1f).aspectRatio(1f).clip(FamRadius.CardShape),
                             )
                         }
                         if (row.size == 1) Spacer(Modifier.weight(1f))

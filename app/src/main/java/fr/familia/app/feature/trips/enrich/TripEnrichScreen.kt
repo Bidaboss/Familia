@@ -38,7 +38,6 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
@@ -268,13 +267,13 @@ private fun StepRound(index: Int, each: EnrichStep, step: EnrichStep) {
     val on = each == step
     val done = each.ordinal < step.ordinal
     Box(
-        Modifier.size(44.dp).background(if (on) TripPathColors.Ink else if (done) DoneGreen else Color.White, CircleShape),
+        Modifier.size(44.dp).background(if (on) TripPathColors.Ink else if (done) DoneGreen else Fam.Surface, CircleShape),
         contentAlignment = Alignment.Center,
     ) {
         if (done) {
-            Icon(Icons.Filled.Check, contentDescription = null, tint = Color.White, modifier = Modifier.size(22.dp))
+            Icon(Icons.Filled.Check, contentDescription = null, tint = Fam.OnDark, modifier = Modifier.size(22.dp))
         } else {
-            Text("${index + 1}", fontSize = FamSize.Body, fontWeight = FontWeight.ExtraBold, color = if (on) Color.White else TripPathColors.Ink)
+            Text("${index + 1}", fontSize = FamSize.Body, fontWeight = FontWeight.ExtraBold, color = if (on) Fam.OnDark else TripPathColors.Ink)
         }
     }
 }
@@ -333,7 +332,7 @@ private fun CopyStep(prompt: String, onNext: () -> Unit) {
                 Text(custom, fontSize = FamSize.Note, lineHeight = 18.sp, color = TripPathColors.Ink.copy(alpha = 0.85f), maxLines = 7)
                 Box(
                     Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(48.dp)
-                        .background(Brush.verticalGradient(listOf(Color.White.copy(alpha = 0f), Color.White))),
+                        .background(Brush.verticalGradient(listOf(Fam.OnDark.copy(alpha = 0f), Fam.OnDark))),
                 )
             }
         }

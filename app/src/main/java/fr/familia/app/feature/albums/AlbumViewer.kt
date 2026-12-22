@@ -1,5 +1,6 @@
 package fr.familia.app.feature.albums
 
+import fr.familia.app.core.theme.Fam
 import fr.familia.app.core.video.VideoPlayerSheet
 import fr.familia.app.core.ui.elidedStringResource
 import fr.familia.app.core.video.VideoThumbnail
@@ -24,7 +25,6 @@ import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
@@ -53,7 +53,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
@@ -142,7 +141,7 @@ fun AlbumPhotoViewer(
         Box(
             Modifier
                 .fillMaxSize()
-                .background(Color.Black)
+                .background(Fam.PhotoShade)
                 .countsThrowTouches(secret)
                 .draggable(
                     state = rememberDraggableState { delta -> pulled = (pulled + delta).coerceAtLeast(0f) },
@@ -183,11 +182,11 @@ fun AlbumPhotoViewer(
                     "${page + 1} / ${maxOf(total, photos.size)}",
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.ExtraBold,
-                    color = Color.White,
+                    color = Fam.OnDark,
                     modifier = Modifier
                         .padding(end = 8.dp)
                         .clip(FamRadius.SmallShape)
-                        .background(Color.Black.copy(alpha = 0.55f))
+                        .background(Fam.PhotoShade.copy(alpha = 0.55f))
                         .padding(horizontal = 12.dp, vertical = 4.dp),
                 )
                 if (photo != null && !photo.isVideo && onGrimaces != null) {
@@ -228,17 +227,17 @@ fun AlbumPhotoViewer(
                         .align(Alignment.BottomCenter)
                         .fillMaxWidth()
                         // Dark enough for white text on any photo (contrast 4.5:1).
-                        .background(Color.Black.copy(alpha = 0.75f))
+                        .background(Fam.PhotoShade.copy(alpha = 0.75f))
                         .onSizeChanged { footHeight = with(density) { it.height.toDp() } }
                         .safeDrawingPadding()
                         .padding(horizontal = 16.dp, vertical = 8.dp),
                     verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
                     Row {
-                        Text(photo.authorName, color = Color.White, fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.bodyLarge)
+                        Text(photo.authorName, color = Fam.OnDark, fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.bodyLarge)
                         photo.shotAt?.let {
                             Spacer(Modifier.size(8.dp))
-                            Text(frenchDate(it, "d MMMM yyyy"), color = Color.White, style = MaterialTheme.typography.bodyLarge)
+                            Text(frenchDate(it, "d MMMM yyyy"), color = Fam.OnDark, style = MaterialTheme.typography.bodyLarge)
                         }
                     }
                     if (social != null && photo.threadId.isNotEmpty()) {
@@ -268,7 +267,7 @@ private fun PhotoCommentsButton(threadId: String, social: FeedSocialEnv, onClick
     val count = thread.commentCount
     Text(
         "💬 " + if (count > 0) pluralStringResource(R.plurals.album_photo_comments, count, count) else stringResource(R.string.album_photo_comment),
-        color = Color.White,
+        color = Fam.OnDark,
         fontWeight = FontWeight.ExtraBold,
         style = MaterialTheme.typography.bodyLarge,
         textAlign = TextAlign.Center,
@@ -289,7 +288,7 @@ private fun PhotoMenu(allowed: AlbumPhotoRights, onMove: () -> Unit, onDelete: (
     Box {
         IconButton(
             onClick = { open = true },
-            colors = IconButtonDefaults.iconButtonColors(containerColor = Color.Black.copy(alpha = 0.55f), contentColor = Color.White),
+            colors = IconButtonDefaults.iconButtonColors(containerColor = Fam.PhotoShade.copy(alpha = 0.55f), contentColor = Fam.OnDark),
             modifier = Modifier.size(56.dp).clip(CircleShape),
         ) { Icon(Icons.Outlined.MoreVert, contentDescription = stringResource(R.string.album_photo_more)) }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
@@ -342,7 +341,7 @@ private fun ViewerButton(
 ) {
     IconButton(
         onClick = onClick,
-        colors = IconButtonDefaults.iconButtonColors(containerColor = Color.Black.copy(alpha = 0.55f), contentColor = Color.White),
+        colors = IconButtonDefaults.iconButtonColors(containerColor = Fam.PhotoShade.copy(alpha = 0.55f), contentColor = Fam.OnDark),
         modifier = modifier
             .then(if (insets) Modifier.safeDrawingPadding().padding(8.dp) else Modifier.padding(end = 8.dp))
             .size(56.dp)

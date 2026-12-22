@@ -1,5 +1,6 @@
 package fr.familia.app.feature.trips.map
 
+import fr.familia.app.core.theme.Fam
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -21,7 +22,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
@@ -122,7 +122,7 @@ private fun MapPoint(stop: MapStop, selected: Boolean, onClick: () -> Unit, modi
             Modifier
                 .defaultMinSize(if (selected) 48.dp else 38.dp, if (selected) 48.dp else 38.dp)
                 .clip(CircleShape)
-                .background(if (selected) TripPathColors.Sun else Color.White)
+                .background(if (selected) TripPathColors.Sun else Fam.Surface)
                 .border(BorderStroke(if (selected) 3.dp else 2.dp, TripPathColors.Ink), CircleShape),
             contentAlignment = Alignment.Center,
         ) {

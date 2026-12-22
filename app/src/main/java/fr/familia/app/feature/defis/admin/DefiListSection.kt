@@ -1,5 +1,6 @@
 package fr.familia.app.feature.defis.admin
 
+import fr.familia.app.core.theme.FamRadius
 import fr.familia.app.core.theme.FamEmoji
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -300,7 +301,7 @@ private fun Banner(text: String) {
         color = MaterialTheme.colorScheme.onErrorContainer,
         modifier = Modifier
             .fillMaxWidth()
-            .background(MaterialTheme.colorScheme.errorContainer, RoundedCornerShape(16.dp))
+            .background(MaterialTheme.colorScheme.errorContainer, FamRadius.CardShape)
             .padding(horizontal = 16.dp, vertical = 12.dp),
     )
 }
@@ -326,7 +327,7 @@ private fun Upcoming(upcoming: List<Pair<DefiItem, YearMonth>>, onReorder: (Int,
                 }
                 .background(
                     if (dragging) MaterialTheme.colorScheme.surface else androidx.compose.ui.graphics.Color.Transparent,
-                    RoundedCornerShape(16.dp),
+                    FamRadius.CardShape,
                 ),
         ) {
             DefiRow(

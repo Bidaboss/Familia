@@ -1,9 +1,10 @@
 package fr.familia.app.core.ui
 
+import fr.familia.app.core.theme.FamRadius
+import fr.familia.app.core.theme.Fam
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.FloatingActionButtonDefaults
 import androidx.compose.material3.Text
@@ -37,11 +38,11 @@ import fr.familia.app.core.theme.specialDark
 object FamiliaFabDefaults {
     /** Style D « verre crème » (choix de l'admin du 29/11, DESIGN-GAZETTE-2): cream glass, brown edge and text. */
     val Container = Color(0xEBFFF8EC)
-    val Content = Color(0xFF3A2A1A)
-    val Edge = Color(0xFF3A2A1A)
+    val Content = Fam.Ink
+    val Edge = Fam.Ink
     val EdgeWidth = 2.dp
     val Height = 56.dp
-    val Shape = RoundedCornerShape(28.dp)
+    val Shape = FamRadius.ButtonShape
     val TextSize = 16.sp
 
     /** From the right edge and from the bottom bar, the same place on every screen. */

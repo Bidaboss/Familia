@@ -1,5 +1,6 @@
 package fr.familia.app.core.navigation
 
+import fr.familia.app.core.theme.Fam
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -306,7 +307,7 @@ private fun MeCard(member: Member, onClick: (() -> Unit)?) {
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(20.dp))
-            .background(Color.White)
+            .background(Fam.Surface)
             .then(if (onClick != null) Modifier.clickable(role = Role.Button, onClick = onClick) else Modifier)
             .semantics(mergeDescendants = true) { }
             .heightIn(min = 72.dp)
@@ -336,7 +337,7 @@ private fun AccountGroup(@StringRes titleRes: Int?, items: List<AccountItem>) {
         Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(18.dp))
-            .background(Color.White)
+            .background(Fam.Surface)
             .padding(horizontal = 6.dp, vertical = 2.dp),
     ) {
         items.forEachIndexed { index, item ->
@@ -403,8 +404,8 @@ private fun Chevron() {
 
 /** The cream glass of the sheet (rgba 255, 248, 236, .97). */
 private val SheetGlass = Color(0xF7FFF8EC)
-private val HandleColor = Color(0xFFD9CDBB)
+private val HandleColor = Fam.Handle
 private val GroupLabel = Color(0xFF6E5E4C)
 private val RowLine = Color(0xFFF0E6D4)
 private val ChevronColor = Color(0xFFB5A590)
-private val BadgeOrange = Color(0xFFF2A25C)
+private val BadgeOrange = Fam.BadgeOrange

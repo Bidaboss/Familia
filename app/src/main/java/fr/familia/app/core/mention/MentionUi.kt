@@ -1,5 +1,6 @@
 package fr.familia.app.core.mention
 
+import fr.familia.app.core.theme.FamRadius
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -7,7 +8,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -177,7 +177,7 @@ fun MentionTextField(
 /** The members to name, by household: photo and first name, 56 dp rows. */
 @Composable
 private fun MentionSuggestions(groups: List<PickGroup>, onPick: (Member) -> Unit) {
-    Surface(shape = RoundedCornerShape(16.dp), tonalElevation = 3.dp, shadowElevation = 3.dp, modifier = Modifier.fillMaxWidth()) {
+    Surface(shape = FamRadius.CardShape, tonalElevation = 3.dp, shadowElevation = 3.dp, modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.padding(vertical = 4.dp)) {
             groups.forEach { group ->
                 if (group.name.isNotBlank() && groups.size > 1) {

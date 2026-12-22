@@ -1,5 +1,6 @@
 package fr.familia.app.feature.genealogy
 
+import fr.familia.app.core.theme.FamRadius
 import android.content.Context
 import android.view.accessibility.AccessibilityManager
 import androidx.compose.foundation.Canvas
@@ -233,7 +234,7 @@ private fun Pill(text: String, style: TextStyle, outlined: Boolean, modifier: Mo
         overflow = TextOverflow.Ellipsis,
         modifier = modifier
             .clearAndSetSemantics {}
-            .background(Color.White.copy(alpha = 0.92f), shape)
+            .background(Fam.Surface.copy(alpha = 0.92f), shape)
             .then(if (outlined) Modifier.border(2.dp, Palette.Outline, shape) else Modifier)
             .padding(horizontal = 10.dp, vertical = 2.dp),
     )
@@ -267,7 +268,7 @@ private fun Medallion(person: TreePerson, name: String, radius: Dp, word: String
                         .then(if (isMe) Modifier.border(4.dp, Fam.Accent, CircleShape).padding(4.dp) else if (outlined) Modifier.border(2.dp, Palette.Outline, CircleShape) else Modifier)
                         .background(color, CircleShape)
                         .padding(2.5.dp)
-                        .background(Color.White, CircleShape)
+                        .background(Fam.Surface, CircleShape)
                         .padding(2.5.dp)
                         .clip(CircleShape)
                         .background(color),
@@ -290,7 +291,7 @@ private fun Medallion(person: TreePerson, name: String, radius: Dp, word: String
                         .size(size)
                         .clearAndSetSemantics {}
                         .then(if (outlined) Modifier.border(2.dp, Palette.Outline, CircleShape) else Modifier.border(2.dp, Palette.DiscEdge, CircleShape))
-                        .background(Color.White, CircleShape)
+                        .background(Fam.Surface, CircleShape)
                         .padding(2.dp)
                         .clip(CircleShape),
                     contentAlignment = Alignment.Center,
@@ -379,7 +380,7 @@ private fun DrawScope.drawLeaf(at: Offset, index: Int) {
     val h = 8 * density
     rotate((index * 47 % 180).toFloat(), pivot = at) {
         drawOval(Palette.Leaves[index % Palette.Leaves.size], topLeft = Offset(at.x - w / 2, at.y - h / 2), size = Size(w, h))
-        drawLine(Color.White.copy(alpha = 0.7f), Offset(at.x - w * 0.35f, at.y), Offset(at.x + w * 0.35f, at.y), density)
+        drawLine(Fam.OnDark.copy(alpha = 0.7f), Offset(at.x - w * 0.35f, at.y), Offset(at.x + w * 0.35f, at.y), density)
     }
 }
 
@@ -453,7 +454,7 @@ internal fun TreeOfLifeView(
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
         )
         // A card with rounded corners and margins, never a hard cut across the photo.
-        Box(Modifier.fillMaxSize().padding(start = 12.dp, end = 12.dp, top = 4.dp).clip(RoundedCornerShape(24.dp))) {
+        Box(Modifier.fillMaxSize().padding(start = 12.dp, end = 12.dp, top = 4.dp).clip(FamRadius.LargeShape)) {
             TreeOfLifeDrawing(state.tree, state.words, onOpen, outlined, bottomSpace = if (onAddKin != null) FamiliaFabDefaults.ListBottomSpace else 0.dp, me = state.me)
             if (onAddKin != null) {
                 FamiliaFab(stringResource(R.string.tree_of_life_add_kin), onClick = onAddKin, modifier = Modifier.align(Alignment.BottomEnd).padding(FamiliaFabDefaults.Margin))

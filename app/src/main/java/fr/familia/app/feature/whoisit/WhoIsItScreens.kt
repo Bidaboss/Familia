@@ -1,5 +1,6 @@
 package fr.familia.app.feature.whoisit
 
+import fr.familia.app.core.theme.FamRadius
 import fr.familia.app.core.ui.SkeletonPage
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
@@ -332,7 +333,7 @@ private fun RevealBanner(state: WhoIsItPostUiState.Ready) {
         fontSize = FamSize.Text,
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp))
+            .clip(FamRadius.CardShape)
             .background(if (state.revealed) GlassColors.GreenPale else WaitYellow)
             .padding(horizontal = 14.dp, vertical = 12.dp),
     )
@@ -440,7 +441,7 @@ private fun SectionTitle(text: String) {
     val photo = LocalPhotoTheme.current != null
     Text(
         text,
-        color = if (photo) Color.White else MaterialTheme.colorScheme.onBackground,
+        color = if (photo) Fam.OnDark else MaterialTheme.colorScheme.onBackground,
         fontWeight = FontWeight.ExtraBold,
         fontSize = FamSize.Body,
         style = if (photo) LocalTextStyle.current.copy(shadow = PhotoTitleShadow) else LocalTextStyle.current,
@@ -470,7 +471,7 @@ private fun PostRow(post: WhoIsItPost, meId: String, now: Instant, onClick: () -
             .clickable(onClickLabel = stringResource(R.string.who_is_it_open), onClick = onClick)
             .padding(10.dp),
     ) {
-        StorageImage(post.thumbPath, null, Modifier.size(80.dp).clip(RoundedCornerShape(16.dp)), colorFilter = OldPhotoSepia)
+        StorageImage(post.thumbPath, null, Modifier.size(80.dp).clip(FamRadius.CardShape), colorFilter = OldPhotoSepia)
         Spacer(Modifier.width(12.dp))
         GlassInk {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -553,7 +554,7 @@ fun WhoIsItEditScreen(
                         contentDescription = stringResource(R.string.who_is_it_photo),
                         contentScale = ContentScale.Fit,
                         colorFilter = OldPhotoSepia,
-                        modifier = Modifier.fillMaxWidth().aspectRatio(4f / 3f).clip(RoundedCornerShape(16.dp)).background(GlassColors.Line),
+                        modifier = Modifier.fillMaxWidth().aspectRatio(4f / 3f).clip(FamRadius.CardShape).background(GlassColors.Line),
                     )
                 }
                 GlassButton(

@@ -97,16 +97,16 @@ fun TraceMap(
                     if (points.size < 2) return@forEachIndexed
                     val path = Path()
                     points.forEachIndexed { i, p -> if (i == 0) path.moveTo(p.x * size.width, p.y * size.height) else path.lineTo(p.x * size.width, p.y * size.height) }
-                    drawPath(path, Color.White, style = Stroke(width = 7.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
+                    drawPath(path, Fam.OnDark, style = Stroke(width = 7.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
                     drawPath(path, lines[k].color, style = Stroke(width = 4.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
                 }
                 if (showEnds) projected.forEach { points ->
                     val first = points.firstOrNull() ?: return@forEach
                     val last = points.last()
-                    drawCircle(Color.White, 8.dp.toPx(), Offset(first.x * size.width, first.y * size.height))
+                    drawCircle(Fam.OnDark, 8.dp.toPx(), Offset(first.x * size.width, first.y * size.height))
                     drawCircle(Fam.Eco, 6.dp.toPx(), Offset(first.x * size.width, first.y * size.height))
                     val s = 7.dp.toPx()
-                    drawRect(Color.White, Offset(last.x * size.width - s - 2.dp.toPx(), last.y * size.height - s - 2.dp.toPx()), androidx.compose.ui.geometry.Size((s + 2.dp.toPx()) * 2, (s + 2.dp.toPx()) * 2))
+                    drawRect(Fam.OnDark, Offset(last.x * size.width - s - 2.dp.toPx(), last.y * size.height - s - 2.dp.toPx()), androidx.compose.ui.geometry.Size((s + 2.dp.toPx()) * 2, (s + 2.dp.toPx()) * 2))
                     drawRect(Fam.TripNavy, Offset(last.x * size.width - s, last.y * size.height - s), androidx.compose.ui.geometry.Size(s * 2, s * 2))
                 }
             }
@@ -117,7 +117,7 @@ fun TraceMap(
                             .offset(x = maxWidth * p.x - 13.dp, y = maxHeight * p.y - 13.dp)
                             .size(26.dp)
                             .clip(CircleShape)
-                            .background(Color.White)
+                            .background(Fam.Surface)
                             .border(2.5.dp, Fam.TripBlue, CircleShape),
                         contentAlignment = Alignment.Center,
                     ) {

@@ -1,5 +1,6 @@
 package fr.familia.app.feature.trips.story
 
+import fr.familia.app.core.theme.Fam
 import androidx.annotation.OptIn
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -134,8 +135,8 @@ import kotlinx.coroutines.launch
 /** How long a photo stays (règle 8). */
 const val STORY_PHOTO_MILLIS = 5_000L
 
-private val Shade = Color.Black
-private val Ghost = Color.White.copy(alpha = 0.15f)
+private val Shade = Fam.PhotoShade
+private val Ghost = Fam.OnDark.copy(alpha = 0.15f)
 private val Liked = Color(0xFFFF8FAB)
 private val TripRound = Color(0xFF2E7FA6)
 
@@ -295,10 +296,10 @@ fun StoryViewerContent(
                     .fillMaxSize()
                     .background(
                         Brush.verticalGradient(
-                            0f to Color.Black.copy(alpha = 0.55f),
+                            0f to Fam.PhotoShade.copy(alpha = 0.55f),
                             0.22f to Color.Transparent,
                             0.55f to Color.Transparent,
-                            1f to Color.Black.copy(alpha = 0.8f),
+                            1f to Fam.PhotoShade.copy(alpha = 0.8f),
                         ),
                     ),
             )
@@ -328,7 +329,7 @@ fun StoryViewerContent(
                 Row(verticalAlignment = Alignment.Bottom) {
                     Text(
                         shown.caption,
-                        color = Color.White,
+                        color = Fam.OnDark,
                         fontSize = FamSize.Text,
                         lineHeight = 20.sp,
                         fontWeight = FontWeight.ExtraBold,
@@ -358,8 +359,8 @@ internal fun StoryBars(count: Int, current: Int, progress: Float, modifier: Modi
                 i == current -> progress
                 else -> 0f
             }
-            Box(Modifier.weight(1f).height(3.dp).clip(FamRadius.Circle).background(Color.White.copy(alpha = 0.45f))) {
-                if (filled > 0f) Box(Modifier.fillMaxHeight().fillMaxWidth(filled).background(Color.White))
+            Box(Modifier.weight(1f).height(3.dp).clip(FamRadius.Circle).background(Fam.Surface.copy(alpha = 0.45f))) {
+                if (filled > 0f) Box(Modifier.fillMaxHeight().fillMaxWidth(filled).background(Fam.Surface))
             }
         }
     }
@@ -370,16 +371,16 @@ internal fun StoryBars(count: Int, current: Int, progress: Float, modifier: Modi
 private fun StoryViewerHeader(shown: StoryShown, showMute: Boolean, muted: Boolean, onMute: () -> Unit, onClose: () -> Unit) {
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().padding(top = 4.dp)) {
         Box(
-            Modifier.size(34.dp).clip(CircleShape).background(TripRound).border(2.dp, Color.White, CircleShape),
+            Modifier.size(34.dp).clip(CircleShape).background(TripRound).border(2.dp, Fam.OnDark, CircleShape),
             contentAlignment = Alignment.Center,
         ) {
-            Icon(Icons.Outlined.Luggage, contentDescription = null, tint = Color.White, modifier = Modifier.size(20.dp))
+            Icon(Icons.Outlined.Luggage, contentDescription = null, tint = Fam.OnDark, modifier = Modifier.size(20.dp))
         }
         Spacer(Modifier.width(10.dp))
         Column(Modifier.weight(1f)) {
             Text(
                 stringResource(R.string.story_viewer_title, shown.tripTitle, shown.dayNumber),
-                color = Color.White,
+                color = Fam.OnDark,
                 fontSize = FamSize.Note,
                 lineHeight = 17.sp,
                 fontWeight = FontWeight.ExtraBold,
@@ -388,7 +389,7 @@ private fun StoryViewerHeader(shown: StoryShown, showMute: Boolean, muted: Boole
             )
             Text(
                 frenchDate(shown.day, "EEE d MMMM") + " · " + pluralStringResource(R.plurals.story_viewer_elements, shown.size, shown.size),
-                color = Color.White,
+                color = Fam.OnDark,
                 fontSize = FamSize.Note,
                 lineHeight = 18.sp,
                 fontWeight = FontWeight.Bold,
@@ -413,7 +414,7 @@ private fun GhostRound(icon: ImageVector, label: String, onClick: () -> Unit) {
             .semantics { contentDescription = label },
     ) {
         Box(Modifier.size(44.dp).clip(CircleShape).background(Ghost), contentAlignment = Alignment.Center) {
-            Icon(icon, contentDescription = null, tint = Color.White, modifier = Modifier.size(24.dp))
+            Icon(icon, contentDescription = null, tint = Fam.OnDark, modifier = Modifier.size(24.dp))
         }
     }
 }
@@ -428,14 +429,14 @@ private fun AuthorChip(element: StoryElement, context: FeedContext) {
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
             .clip(FamRadius.LargeShape)
-            .background(Color.Black.copy(alpha = 0.45f))
+            .background(Fam.PhotoShade.copy(alpha = 0.45f))
             .padding(start = 3.dp, end = 12.dp, top = 3.dp, bottom = 3.dp),
     ) {
         if (member != null) {
-            Box(Modifier.border(1.5.dp, Color.White, CircleShape).padding(1.5.dp)) { MemberAvatar(member, size = 26.dp) }
+            Box(Modifier.border(1.5.dp, Fam.OnDark, CircleShape).padding(1.5.dp)) { MemberAvatar(member, size = 26.dp) }
             Spacer(Modifier.width(6.dp))
         }
-        Text(listOfNotNull(name, time).joinToString(" · "), color = Color.White, fontSize = FamSize.Note, fontWeight = FontWeight.ExtraBold)
+        Text(listOfNotNull(name, time).joinToString(" · "), color = Fam.OnDark, fontSize = FamSize.Note, fontWeight = FontWeight.ExtraBold)
     }
 }
 
@@ -451,7 +452,7 @@ private fun StorySideButtons(shown: StoryShown, env: FeedSocialEnv, onComments: 
     Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(2.dp)) {
         SideRound(
             symbol = mine ?: "♥",
-            tint = if (mine != null) Liked else Color.White,
+            tint = if (mine != null) Liked else Fam.OnDark,
             label = pluralStringResource(R.plurals.feed_social_likes, likes, likes),
             enabled = !env.readOnly,
             on = mine != null,
@@ -466,11 +467,11 @@ private fun StorySideButtons(shown: StoryShown, env: FeedSocialEnv, onComments: 
                 }
             }
         }
-        Text("$likes", color = Color.White, fontSize = FamSize.Note, fontWeight = FontWeight.Black, modifier = Modifier.clearAndSetSemantics { })
+        Text("$likes", color = Fam.OnDark, fontSize = FamSize.Note, fontWeight = FontWeight.Black, modifier = Modifier.clearAndSetSemantics { })
         Spacer(Modifier.height(8.dp))
         val comments = thread.commentCount
-        SideRound("💬", Color.White, pluralStringResource(R.plurals.story_viewer_comments, comments, comments), enabled = env.comments != null, onClick = onComments)
-        Text("$comments", color = Color.White, fontSize = FamSize.Note, fontWeight = FontWeight.Black, modifier = Modifier.clearAndSetSemantics { })
+        SideRound("💬", Fam.OnDark, pluralStringResource(R.plurals.story_viewer_comments, comments, comments), enabled = env.comments != null, onClick = onComments)
+        Text("$comments", color = Fam.OnDark, fontSize = FamSize.Note, fontWeight = FontWeight.Black, modifier = Modifier.clearAndSetSemantics { })
     }
 }
 
@@ -490,7 +491,7 @@ private fun SideRound(symbol: String, tint: Color, label: String, enabled: Boole
                 if (state != null) stateDescription = state
             },
     ) {
-        Box(Modifier.size(48.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.18f)), contentAlignment = Alignment.Center) {
+        Box(Modifier.size(48.dp).clip(CircleShape).background(Fam.Surface.copy(alpha = 0.18f)), contentAlignment = Alignment.Center) {
             Text(symbol, color = tint, fontSize = FamSize.Figure, fontWeight = FontWeight.Black, modifier = Modifier.clearAndSetSemantics { })
         }
     }
@@ -506,11 +507,11 @@ private fun CommentInvite(onClick: () -> Unit, modifier: Modifier = Modifier) {
             .fillMaxWidth()
             .heightIn(min = 56.dp)
             .clip(FamRadius.Circle)
-            .border(1.5.dp, Color.White.copy(alpha = 0.5f), FamRadius.Circle)
+            .border(1.5.dp, Fam.OnDark.copy(alpha = 0.5f), FamRadius.Circle)
             .clickable(role = Role.Button, onClick = onClick)
             .padding(horizontal = 16.dp),
     ) {
-        Text(label, color = Color.White.copy(alpha = 0.8f), fontSize = FamSize.Text, fontWeight = FontWeight.Bold)
+        Text(label, color = Fam.OnDark.copy(alpha = 0.8f), fontSize = FamSize.Text, fontWeight = FontWeight.Bold)
     }
 }
 
@@ -519,17 +520,17 @@ private fun CommentInvite(onClick: () -> Unit, modifier: Modifier = Modifier) {
 @Composable
 private fun StoryComments(shown: StoryShown, context: FeedContext, env: FeedSocialEnv, onClose: () -> Unit) {
     val social = remember(shown.threadId) { FeedSocial(shown.threadId, dark = true) }
-    ModalBottomSheet(onDismissRequest = onClose, containerColor = Color(0xFF15110E), contentColor = Color.White) {
+    ModalBottomSheet(onDismissRequest = onClose, containerColor = Fam.NightPage, contentColor = Fam.OnDark) {
         val scheme = MaterialTheme.colorScheme.copy(
-            onSurface = Color.White,
+            onSurface = Fam.OnDark,
             onSurfaceVariant = DetailCream,
-            onBackground = Color.White,
+            onBackground = Fam.OnDark,
             primary = DetailCream,
-            surface = Color(0xFF2A2622),
-            surfaceContainerHigh = Color(0xFF2A2622),
+            surface = Fam.NightField,
+            surfaceContainerHigh = Fam.NightField,
         )
         MaterialTheme(colorScheme = scheme) {
-            CompositionLocalProvider(LocalContentColor provides Color.White) {
+            CompositionLocalProvider(LocalContentColor provides Fam.OnDark) {
                 if (env.comments == null) return@CompositionLocalProvider
                 val comments = rememberDetailComments(env, social)
                 val state by comments.uiState.collectAsStateWithLifecycle()
@@ -651,12 +652,12 @@ private fun StoryVideoStage(
         when {
             missing -> Text(
                 stringResource(R.string.video_not_yet),
-                color = Color.White,
+                color = Fam.OnDark,
                 fontSize = FamSize.Body,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.padding(32.dp),
             )
-            !playing && !inspection -> CircularProgressIndicator(Modifier.size(40.dp), color = Color.White, strokeWidth = 3.dp)
+            !playing && !inspection -> CircularProgressIndicator(Modifier.size(40.dp), color = Fam.OnDark, strokeWidth = 3.dp)
         }
     }
 }

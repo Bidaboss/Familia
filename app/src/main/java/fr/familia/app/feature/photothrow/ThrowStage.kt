@@ -44,7 +44,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
@@ -185,7 +184,7 @@ fun PhotoThrowStage(path: String, album: String?, onClose: () -> Unit) {
         Box(
             Modifier
                 .fillMaxSize()
-                .background(Brush.verticalGradient(listOf(Fam.TripNavy, Color.Black))),
+                .background(Brush.verticalGradient(listOf(Fam.TripNavy, Fam.PhotoShade))),
         ) {
             Column(
                 Modifier.fillMaxSize().safeDrawingPadding().padding(horizontal = 20.dp, vertical = 16.dp),
@@ -198,7 +197,7 @@ fun PhotoThrowStage(path: String, album: String?, onClose: () -> Unit) {
                             if (catchers.isEmpty() && now == ThrowStep.Looking) {
                                 Text(
                                     stringResource(R.string.photo_throw_looking),
-                                    color = Color.White,
+                                    color = Fam.OnDark,
                                     fontSize = FamSize.Body,
                                     textAlign = TextAlign.Center,
                                     modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
@@ -339,7 +338,7 @@ private fun StageWords(step: ThrowStep) {
             val done = step is ThrowStep.Thrown
             Text(
                 if (done) "✨ $title" else title,
-                color = if (done) Fam.Ink else Color.White,
+                color = if (done) Fam.Ink else Fam.OnDark,
                 fontSize = FamSize.Title,
                 fontWeight = FontWeight.ExtraBold,
                 textAlign = TextAlign.Center,
@@ -352,7 +351,7 @@ private fun StageWords(step: ThrowStep) {
         }
         if (body != null) {
             Spacer(Modifier.height(8.dp))
-            Text(body, color = Color.White, fontSize = FamSize.Body, textAlign = TextAlign.Center)
+            Text(body, color = Fam.OnDark, fontSize = FamSize.Body, textAlign = TextAlign.Center)
         }
     }
 }
@@ -370,7 +369,7 @@ private fun CatcherRound(
     Column(
         modifier
             .widthIn(min = 88.dp)
-            .clip(RoundedCornerShape(16.dp))
+            .clip(FamRadius.CardShape)
             .clickable(onClickLabel = label, onClick = onThrow)
             .clearAndSetSemantics {
                 contentDescription = label
@@ -386,12 +385,12 @@ private fun CatcherRound(
         Box(
             Modifier
                 .size(ROUND + 8.dp)
-                .border(3.dp, if (aimed) Fam.Highlight else Color.White.copy(alpha = 0.5f), FamRadius.Circle)
+                .border(3.dp, if (aimed) Fam.Highlight else Fam.OnDark.copy(alpha = 0.5f), FamRadius.Circle)
                 .padding(4.dp),
             contentAlignment = Alignment.Center,
         ) { avatar() }
         Spacer(Modifier.height(6.dp))
-        Text(name, color = Color.White, fontSize = FamSize.Body, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(name, color = Fam.OnDark, fontSize = FamSize.Body, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 

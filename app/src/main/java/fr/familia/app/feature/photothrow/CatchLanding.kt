@@ -28,7 +28,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -89,7 +88,7 @@ fun CatchLanding(caught: CaughtPhoto, sender: Member, onClose: () -> Unit) {
         onDismissRequest = onClose,
         properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
     ) {
-        Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.45f))) {
+        Box(Modifier.fillMaxSize().background(Fam.PhotoShade.copy(alpha = 0.45f))) {
             Box(Modifier.align(Alignment.Center).padding(bottom = 160.dp), contentAlignment = Alignment.Center) {
                 Sparkles(Modifier.size(320.dp), still = still, seed = 11)
                 Box(

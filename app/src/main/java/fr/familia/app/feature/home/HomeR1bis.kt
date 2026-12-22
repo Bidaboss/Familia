@@ -19,8 +19,8 @@ import fr.familia.app.core.theme.FamPastels
 internal data class ToneColors(val pill: Color, val pale: Color, val text: Color)
 
 internal fun toneColors(tone: DayTone): ToneColors = when (tone) {
-    DayTone.Organise -> ToneColors(Color(0xFFC9B8F5), FamPastels[3], Fam.MentionDeep)
-    DayTone.Party -> ToneColors(Color(0xFFF9B99A), Fam.AccentPale, Fam.Ink)
+    DayTone.Organise -> ToneColors(Fam.Lilac, FamPastels[3], Fam.MentionDeep)
+    DayTone.Party -> ToneColors(Fam.Peach, Fam.AccentPale, Fam.Ink)
 }
 
 /** What the Accueil opens, beside [HomeActions]. */

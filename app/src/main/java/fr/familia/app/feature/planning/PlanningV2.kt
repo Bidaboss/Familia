@@ -339,7 +339,7 @@ private fun DayPill(date: LocalDate, today: LocalDate) {
             val fit = fr.familia.app.feature.feed.dayLabelFit(step, label, dayPillShort(date, today))
             Text(
                 fit.text,
-                color = Color.White,
+                color = Fam.OnDark,
                 fontWeight = FontWeight.ExtraBold,
                 fontSize = fit.size.sp,
                 lineHeight = 19.sp,
@@ -537,12 +537,12 @@ private fun Segment(label: String, on: Boolean, modifier: Modifier, onClick: () 
         modifier = modifier
             .heightIn(min = 56.dp)
             .clip(FamRadius.CardShape)
-            .background(if (on) Brown else Color.White)
+            .background(if (on) Brown else Fam.Surface)
             .clickable(role = Role.Tab, onClick = onClick)
             .semantics { selected = on }
             .padding(horizontal = 8.dp, vertical = 6.dp),
     ) {
-        Text(label, color = if (on) Color.White else Brown, fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center)
+        Text(label, color = if (on) Fam.OnDark else Brown, fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center)
     }
 }
 
@@ -557,7 +557,7 @@ private fun RoundArrow(back: Boolean, enabled: Boolean, label: String, onClick: 
     ) {
         Box(
             contentAlignment = Alignment.Center,
-            modifier = Modifier.size(40.dp).clip(CircleShape).background(Color.White).alpha(if (enabled) 1f else 0.6f),
+            modifier = Modifier.size(40.dp).clip(CircleShape).background(Fam.Surface).alpha(if (enabled) 1f else 0.6f),
         ) {
             Icon(
                 if (back) Icons.AutoMirrored.Outlined.KeyboardArrowLeft else Icons.AutoMirrored.Outlined.KeyboardArrowRight,
@@ -703,7 +703,7 @@ private fun DayCell(
             .padding(horizontal = if (showWeekday) 0.dp else 1.dp)
             .heightIn(min = minHeight)
             .clip(shape)
-            .background(if (chosen) Brown else if (gold) CustodyGold else Color.White)
+            .background(if (chosen) Brown else if (gold) CustodyGold else Fam.Surface)
             // AUDIT-29 (PLA-32): the ring of today in the accent, 5,1:1 on white (2,0:1 in coral).
             .then(if (date == today && !chosen) Modifier.border(2.dp, Fam.Accent, shape) else Modifier)
             .padding(top = if (showWeekday) 6.dp else 4.dp, bottom = 5.dp),
@@ -721,7 +721,7 @@ private fun DayCell(
         }
         Text(
             date.dayOfMonth.toString(),
-            color = if (chosen) Color.White else Brown,
+            color = if (chosen) Fam.OnDark else Brown,
             fontWeight = FontWeight.ExtraBold,
             fontSize = if (showWeekday) FamSize.Band else FamSize.Note,
             maxLines = 1,
@@ -734,7 +734,7 @@ private fun DayCell(
             modifier = Modifier.padding(top = 2.dp).height(9.dp).clearAndSetSemantics { },
         ) {
             // A white ring, so that each dot stands out on the brown day touched and the gold of custody.
-            kinds.forEach { kind -> Box(Modifier.size(9.dp).clip(CircleShape).background(Color.White).padding(1.dp).clip(CircleShape).background(kind.tint.dot)) }
+            kinds.forEach { kind -> Box(Modifier.size(9.dp).clip(CircleShape).background(Fam.Surface).padding(1.dp).clip(CircleShape).background(kind.tint.dot)) }
         }
         // A cell of 45 dp cut the name of the place (« 🏠 », « Port »): 🏠 alone on a day of custody, the whole
         // name is in the gold band of the chosen day (AUDIT-25, PLA-07).
@@ -1162,7 +1162,7 @@ private fun FamilyChip(label: String, colorIndex: Int?, on: Boolean, onClick: ()
         modifier = Modifier
             .heightIn(min = 56.dp)
             .planningGlass(radius = 24.dp)
-            .then(if (on) Modifier.border(2.dp, color, RoundedCornerShape(24.dp)) else Modifier)
+            .then(if (on) Modifier.border(2.dp, color, FamRadius.LargeShape) else Modifier)
             .clickable(role = Role.Button, onClick = onClick)
             .semantics { selected = on }
             .padding(horizontal = 14.dp, vertical = 8.dp),

@@ -1,5 +1,6 @@
 package fr.familia.app.core.ui.form
 
+import fr.familia.app.core.theme.FamRadius
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -15,7 +16,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.Icon
@@ -33,7 +33,7 @@ import androidx.compose.ui.unit.dp
 import fr.familia.app.core.ui.LARGE_TEXT_SCALE
 import fr.familia.app.core.ui.VERY_LARGE_TEXT_SCALE
 
-private val ChoiceTileShape = RoundedCornerShape(16.dp)
+private val ChoiceTileShape = FamRadius.CardShape
 
 /**
  * Columns of [ChoiceTiles]: [wanted] at the normal size, 2 at most from 130 % of text, 1 from 150 %.

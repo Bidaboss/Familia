@@ -51,7 +51,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInParent
@@ -308,7 +307,7 @@ private fun PreviewBanner(form: TripForm, cover: (@Composable (Modifier) -> Unit
                 .align(Alignment.BottomStart)
                 .padding(12.dp)
                 .clip(FamRadius.CardShape)
-                .background(Color.White)
+                .background(Fam.Surface)
                 .padding(horizontal = 14.dp, vertical = 8.dp),
         ) {
             Text(
@@ -488,7 +487,7 @@ private fun PersonPill(member: Member, chosen: Boolean, enabled: Boolean, onClic
             Modifier
                 .heightIn(min = 44.dp)
                 .clip(FamRadius.LargeShape)
-                .background(if (chosen) PillChosen else Color.White)
+                .background(if (chosen) PillChosen else Fam.Surface)
                 .border(if (chosen) 2.dp else 1.dp, if (chosen) PillChosenBorder else PillBorder, FamRadius.LargeShape)
                 .padding(start = 5.dp, end = 14.dp),
             verticalAlignment = Alignment.CenterVertically,

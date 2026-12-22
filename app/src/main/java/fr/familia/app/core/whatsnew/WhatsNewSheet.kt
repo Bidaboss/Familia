@@ -251,7 +251,7 @@ private val UpToDateInk = Fam.Success
 /** The dots of the sheet: the page shown is a long brown pill, the others small beige dots. */
 internal object WhatsNewDots {
     val On = GlassColors.Brown
-    val Off = Color(0xFFD9CDBB)
+    val Off = Fam.Handle
 }
 
 /**
@@ -345,7 +345,7 @@ internal fun FixesList(lines: List<String>, modifier: Modifier = Modifier, frame
             .fillMaxWidth()
             .then(
                 if (framed) {
-                    Modifier.clip(shape).background(Color.White).border(1.5.dp, WhatsNewInk.Edge, shape).padding(horizontal = 14.dp, vertical = 12.dp)
+                    Modifier.clip(shape).background(Fam.Surface).border(1.5.dp, WhatsNewInk.Edge, shape).padding(horizontal = 14.dp, vertical = 12.dp)
                 } else {
                     Modifier
                 },

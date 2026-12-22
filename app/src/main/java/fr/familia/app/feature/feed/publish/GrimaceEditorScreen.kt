@@ -1,5 +1,6 @@
 package fr.familia.app.feature.feed.publish
 
+import fr.familia.app.core.theme.FamRadius
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.AnimationVector1D
 import androidx.compose.animation.core.tween
@@ -217,7 +218,7 @@ internal fun GrimaceEditorScreen(state: PostEditUiState.Editing, editor: Grimace
                 )
             },
             containerColor = Fam.PhotoStage,
-            contentColor = Color.White,
+            contentColor = Fam.OnDark,
             // « ? » and « Terminé » leave « Grimaces » 60 dp on a phone of 320 dp.
             titleBelow = LocalConfiguration.current.screenWidthDp < NARROW,
         )
@@ -325,7 +326,7 @@ private fun PhotoStage(photo: String, scan: FaceScan?, outfit: GrimaceOutfit, ed
                         } else {
                             drawCircle(Fam.Ink, radius, center, alpha = 0.7f, style = Stroke(5.dp.toPx()))
                             drawCircle(
-                                Color.White, radius, center,
+                                Fam.OnDark, radius, center,
                                 style = Stroke(2.5.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(7.dp.toPx(), 6.dp.toPx()))),
                             )
                         }
@@ -343,7 +344,7 @@ private fun PhotoStage(photo: String, scan: FaceScan?, outfit: GrimaceOutfit, ed
                                     style = Stroke(2.5.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(8.dp.toPx(), 6.dp.toPx()))),
                                 )
                                 listOf(box.topLeft, box.topRight, box.bottomLeft, box.bottomRight).forEach { corner ->
-                                    drawCircle(Color.White, 7.dp.toPx(), corner)
+                                    drawCircle(Fam.OnDark, 7.dp.toPx(), corner)
                                     drawCircle(Fam.Spotlight, 7.dp.toPx(), corner, style = Stroke(2.5.dp.toPx()))
                                 }
                             }
@@ -424,10 +425,10 @@ private fun FaceNumber(number: Int, chosen: Boolean, modifier: Modifier = Modifi
             .sizeIn(minWidth = 28.dp, minHeight = 28.dp)
             .clip(CircleShape)
             .background(if (chosen) Fam.Spotlight else Fam.Ink)
-            .border(2.dp, if (chosen) Fam.Ink else Color.White, CircleShape),
+            .border(2.dp, if (chosen) Fam.Ink else Fam.OnDark, CircleShape),
         contentAlignment = Alignment.Center,
     ) {
-        Text("$number", color = if (chosen) Fam.Ink else Color.White, fontSize = FamSize.Note, fontWeight = FontWeight.Black)
+        Text("$number", color = if (chosen) Fam.Ink else Fam.OnDark, fontSize = FamSize.Note, fontWeight = FontWeight.Black)
     }
 }
 
@@ -443,7 +444,7 @@ private fun UndoBanner(onUndo: () -> Unit, modifier: Modifier = Modifier) {
             .padding(start = 16.dp, end = 4.dp)
             .semantics { liveRegion = LiveRegionMode.Polite },
     ) {
-        Text(stringResource(R.string.grimaces_removed), color = Color.White, fontSize = FamSize.Body, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+        Text(stringResource(R.string.grimaces_removed), color = Fam.OnDark, fontSize = FamSize.Body, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
         TextButton(onClick = onUndo, modifier = Modifier.heightIn(min = 56.dp)) {
             Text(stringResource(R.string.grimaces_undo), color = Fam.Highlight, fontSize = FamSize.Body, fontWeight = FontWeight.Bold)
         }
@@ -597,9 +598,9 @@ private fun MoveControls(grimace: Grimace, actions: GrimaceActions) {
                 contentAlignment = Alignment.Center,
                 modifier = Modifier
                     .size(56.dp)
-                    .clip(RoundedCornerShape(16.dp))
+                    .clip(FamRadius.CardShape)
                     .background(Fam.Surface)
-                    .border(1.5.dp, Fam.Filet, RoundedCornerShape(16.dp))
+                    .border(1.5.dp, Fam.Filet, FamRadius.CardShape)
                     .clickable(role = Role.Button, onClickLabel = said) { actions.onNudge(step.first, step.second, step.third) }
                     .semantics { contentDescription = said },
             ) {
@@ -635,7 +636,7 @@ private fun TargetPill(text: String, chosen: Boolean, enabled: Boolean, wide: Bo
             .padding(horizontal = if (wide) 20.dp else 8.dp)
             .alpha(if (enabled) 1f else 0.4f),
     ) {
-        Text(text, color = if (chosen) Color.White else Fam.Ink, fontSize = FamSize.Body, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+        Text(text, color = if (chosen) Fam.OnDark else Fam.Ink, fontSize = FamSize.Body, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
     }
 }
 
@@ -681,7 +682,7 @@ private fun GrimaceGrid(outfit: GrimaceOutfit, target: GrimaceTarget, faces: Int
 /** The inner margin of a tile on each side. */
 private val TILE_SIDE_PADDING = 4.dp
 
-private val TileShape = RoundedCornerShape(16.dp)
+private val TileShape = FamRadius.CardShape
 
 @Composable
 private fun GrimaceTile(
@@ -732,7 +733,7 @@ private fun GrimaceTile(
             Box(
                 Modifier.align(Alignment.TopEnd).offset(x = 4.dp, y = (-4).dp).size(22.dp).clip(CircleShape).background(Fam.BandTerracotta),
                 contentAlignment = Alignment.Center,
-            ) { Text("✓", color = Color.White, fontSize = FamSize.Note, fontWeight = FontWeight.Bold, modifier = Modifier.clearAndSetSemantics { }) }
+            ) { Text("✓", color = Fam.OnDark, fontSize = FamSize.Note, fontWeight = FontWeight.Bold, modifier = Modifier.clearAndSetSemantics { }) }
         }
     }
 }

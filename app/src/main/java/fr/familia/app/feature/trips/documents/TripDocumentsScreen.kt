@@ -49,7 +49,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -410,7 +409,7 @@ private fun OfflineLine(look: OfflineLook, onKeep: () -> Unit) {
     when {
         look.reason == OfflineReason.Soon -> Text(stringResource(R.string.documents_offline_soon_hint), fontSize = FamSize.Note, color = TripPathColors.Ink.copy(alpha = 0.8f))
         look.reason == OfflineReason.Kept -> Text(stringResource(R.string.documents_offline_kept_hint), fontSize = FamSize.Note, color = TripPathColors.Ink.copy(alpha = 0.8f))
-        look.canKeep -> Surface(shape = FamRadius.CardShape, color = Color.White, contentColor = TripPathColors.Ink, modifier = Modifier.fillMaxWidth()) {
+        look.canKeep -> Surface(shape = FamRadius.CardShape, color = Fam.Surface, contentColor = TripPathColors.Ink, modifier = Modifier.fillMaxWidth()) {
             Column(Modifier.padding(horizontal = 14.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(stringResource(R.string.documents_offline_keep_hint), fontSize = FamSize.Note)
                 FamButton(stringResource(R.string.documents_offline_keep), onClick = onKeep, modifier = Modifier.fillMaxWidth(), kind = FamButtonKind.Secondary)
@@ -445,7 +444,7 @@ private fun DocumentRow(
     val openingText = stringResource(R.string.documents_opening)
     val open = stringResource(R.string.documents_open, document.title)
     val variant = TripPathColors.Ink.copy(alpha = 0.7f)
-    Surface(shape = FamRadius.LargeShape, color = Color.White, contentColor = TripPathColors.Ink, modifier = Modifier.fillMaxWidth()) {
+    Surface(shape = FamRadius.LargeShape, color = Fam.Surface, contentColor = TripPathColors.Ink, modifier = Modifier.fillMaxWidth()) {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().heightIn(min = 72.dp)) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,

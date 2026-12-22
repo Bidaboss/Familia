@@ -462,7 +462,7 @@ private fun KindTile(kind: Poll.Kind, selected: Boolean, modifier: Modifier, onC
         modifier = modifier
             .heightIn(min = 72.dp)
             .clip(shape)
-            .background(if (selected) GlassColors.LilacPale else androidx.compose.ui.graphics.Color.White)
+            .background(if (selected) GlassColors.LilacPale else Fam.Surface)
             .border(if (selected) 2.5.dp else 1.5.dp, if (selected) GlassColors.Brown else GlassColors.Line, shape)
             .selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
             .padding(horizontal = 8.dp, vertical = 10.dp),
@@ -590,7 +590,7 @@ private fun DateCard(
         modifier = Modifier
             .fillMaxWidth()
             .clip(shape)
-            .background(androidx.compose.ui.graphics.Color.White)
+            .background(Fam.Surface)
             .border(1.dp, GlassColors.Line, shape)
             .padding(start = 12.dp, end = 6.dp, top = 6.dp, bottom = 10.dp),
     ) {

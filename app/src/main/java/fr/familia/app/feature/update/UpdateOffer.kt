@@ -114,7 +114,7 @@ fun UpdateReadyBanner(onInstall: () -> Unit, modifier: Modifier = Modifier, onCl
         Box(Modifier.clearAndSetSemantics { }) { UpdateOlive(size = 28) }
         Text(
             stringResource(R.string.update_ready_line),
-            color = Color.White,
+            color = Fam.OnDark,
             fontWeight = FontWeight.Bold,
             fontSize = FamSize.Note,
             modifier = Modifier.weight(1f).padding(vertical = 8.dp),
@@ -128,7 +128,7 @@ fun UpdateReadyBanner(onInstall: () -> Unit, modifier: Modifier = Modifier, onCl
         }
         // Closed until the next launch, my account still offers it (REG-103).
         IconButton(onClick = onClose, modifier = Modifier.size(56.dp)) {
-            Icon(Icons.Outlined.Close, contentDescription = stringResource(R.string.update_ready_close), tint = Color.White)
+            Icon(Icons.Outlined.Close, contentDescription = stringResource(R.string.update_ready_close), tint = Fam.OnDark)
         }
     }
 }
@@ -145,7 +145,7 @@ fun AccountUpdateRow(versionName: String, onUpdate: () -> Unit, modifier: Modifi
         modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(20.dp))
-            .background(Color.White)
+            .background(Fam.Surface)
             .clickable(role = Role.Button, onClick = onUpdate)
             .semantics(mergeDescendants = true) { }
             .heightIn(min = 56.dp)

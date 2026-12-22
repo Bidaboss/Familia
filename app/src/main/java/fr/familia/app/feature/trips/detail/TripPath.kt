@@ -1,5 +1,6 @@
 package fr.familia.app.feature.trips.detail
 
+import fr.familia.app.core.theme.Fam
 import androidx.compose.ui.geometry.Rect
 import fr.familia.app.core.theme.FamSize
 import fr.familia.app.core.theme.inRunningFont
@@ -12,7 +13,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.PathMeasure
@@ -50,8 +50,8 @@ fun TripPathIllustration(
     val measurer = rememberTextMeasurer()
     val chosenIndex = days.indexOf(chosen).coerceAtLeast(0)
     val shown = TripDays.window(days.size, chosenIndex)
-    val numberStyle = TextStyle(color = Color.White, fontSize = FamSize.Note, fontWeight = FontWeight.ExtraBold).inRunningFont()
-    val labelStyle = TextStyle(color = Color.White, fontSize = FamSize.Note, fontWeight = FontWeight.Bold).inRunningFont()
+    val numberStyle = TextStyle(color = Fam.OnDark, fontSize = FamSize.Note, fontWeight = FontWeight.ExtraBold).inRunningFont()
+    val labelStyle = TextStyle(color = Fam.OnDark, fontSize = FamSize.Note, fontWeight = FontWeight.Bold).inRunningFont()
     Canvas(modifier.fillMaxWidth().height(300.dp).clearAndSetSemantics { }) {
         val sx = size.width / 390f
         val sy = size.height / 420f
@@ -102,7 +102,7 @@ private fun Path.curve(a: Offset, b: Offset, c: Offset) = cubicTo(a.x, a.y, b.x,
 private fun DrawScope.drawStop(at: Offset, look: StopLook, number: String, measurer: androidx.compose.ui.text.TextMeasurer, style: TextStyle) {
     val ink = TripPathColors.Ink
     val textColor = when (look) {
-        StopLook.Passed -> Color.White
+        StopLook.Passed -> Fam.OnDark
         StopLook.Chosen, StopLook.ToCome -> ink
     }
     when (look) {
@@ -112,7 +112,7 @@ private fun DrawScope.drawStop(at: Offset, look: StopLook, number: String, measu
             drawCircle(ink, 22.dp.toPx(), at, style = Stroke(4.dp.toPx()))
         }
         StopLook.ToCome -> {
-            drawCircle(Color.White, 18.dp.toPx(), at)
+            drawCircle(Fam.OnDark, 18.dp.toPx(), at)
             drawCircle(ink, 18.dp.toPx(), at, style = Stroke(3.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(4.dp.toPx(), 4.dp.toPx()))))
         }
     }

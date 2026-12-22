@@ -50,7 +50,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -90,7 +89,7 @@ import fr.familia.app.feature.trips.map.GlobeHealth
 
 /** The grey blue of « Continuer » while no place is chosen (fiche F4). */
 private val ContinueOff = Fam.Edge
-private val Night = Brush.verticalGradient(listOf(Color(0xFF0B1F45), Color(0xFF050B1A)))
+private val Night = Brush.verticalGradient(listOf(Fam.NightSky, Fam.NightSkyDeep))
 
 /**
  * « Où allez-vous ? » (récit 95, variante A de DESIGN-65; fiche F4): one question, the destination of
@@ -164,7 +163,7 @@ fun TripDestinationScreen(
                 when (search) {
                     DestinationSearch.Searching -> SheetHint(stringResource(R.string.trip_destination_searching))
                     DestinationSearch.NothingFound -> SheetHint(stringResource(R.string.trip_destination_none), isError = true)
-                    is DestinationSearch.Found -> Surface(shape = FamRadius.LargeShape, color = Color.White, contentColor = TripPathColors.Ink) {
+                    is DestinationSearch.Found -> Surface(shape = FamRadius.LargeShape, color = Fam.Surface, contentColor = TripPathColors.Ink) {
                         Column(Modifier.selectableGroup()) {
                             search.places.forEachIndexed { index, place ->
                                 if (index > 0) HorizontalDivider(color = RowLine)
@@ -210,7 +209,7 @@ private fun TopRow(onBack: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        Surface(shape = CircleShape, color = Color.White, contentColor = TripPathColors.Ink, shadowElevation = 2.dp) { BackButton(onClick = onBack) }
+        Surface(shape = CircleShape, color = Fam.Surface, contentColor = TripPathColors.Ink, shadowElevation = 2.dp) { BackButton(onClick = onBack) }
         Text(
             stringResource(R.string.trip_destination_title),
             fontFamily = titleFontFamily,
@@ -220,7 +219,7 @@ private fun TopRow(onBack: () -> Unit) {
             maxLines = 2,
             modifier = Modifier.weight(1f).semantics { heading() },
         )
-        Surface(shape = CircleShape, color = Color.White, contentColor = TripPathColors.Ink, shadowElevation = 2.dp) { HelpButton(ScreenHelp.TripEdit) }
+        Surface(shape = CircleShape, color = Fam.Surface, contentColor = TripPathColors.Ink, shadowElevation = 2.dp) { HelpButton(ScreenHelp.TripEdit) }
     }
 }
 
@@ -255,7 +254,7 @@ private fun SearchField(query: String, onQueryChange: (String) -> Unit, onSearch
                 Modifier
                     .fillMaxWidth()
                     .heightIn(min = 56.dp)
-                    .background(Color.White, FamRadius.Circle)
+                    .background(Fam.Surface, FamRadius.Circle)
                     // Vague 2 C: the dark edge of the search, as in « Nouvelle destination ».
                     .border(2.dp, TripPathColors.Ink, FamRadius.Circle)
                     .padding(horizontal = 16.dp),

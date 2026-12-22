@@ -1,5 +1,6 @@
 package fr.familia.app.feature.recap
 
+import fr.familia.app.core.theme.FamRadius
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -12,7 +13,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -127,7 +127,7 @@ private fun PhotosCard(photos: List<WeekPhoto>, onOpen: (String) -> Unit) {
                     modifier = Modifier
                         .weight(1f)
                         .aspectRatio(1f)
-                        .clip(RoundedCornerShape(16.dp))
+                        .clip(FamRadius.CardShape)
                         .clickable(onClickLabel = openLabel, role = Role.Button) { onOpen(photo.newsId) },
                 )
             }
