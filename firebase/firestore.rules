@@ -2736,7 +2736,7 @@ service cloud.firestore {
     // recipes/{recipeId}/photos/{photoId} (récit 38, partie 2): the photos of the dish, shaped like
     // the photos of a trip (isValidAlbumPhoto) but with 3 places, 1 to 3. The author of the recipe
     // adds and removes them; the files are in Storage at recipes/{recipeId}/{authorId}/.
-    // Deleting the recipe deletes them on the server (onRecipeDeleted).
+    // Deleting the recipe deletes them on the server (onRecipeWritten).
     function recipeOf(recipeId) {
       return fdoc('recipes/' + recipeId);
     }

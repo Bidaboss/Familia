@@ -509,6 +509,24 @@ describe('the vote', () => {
     assert.deepEqual(await vote(taleId, 'noe', lou), { ok: false, reason: 'closed' });
   });
 
+  test('once revealed, no « mine » keeps an end, a key or a vote, a child\'s included (audit sécurité F1)', async () => {
+    const taleId = await toEnding();
+    await end(taleId, 'ines', 'Fin de Jules.', 'jules');
+    await end(taleId, 'lou', 'Fin de Lou.');
+    await advanceTales(db, fakeSender().send, new Date('2026-12-21T08:00:00Z'));
+    const lou = (await mineOf(taleId, 'lou'))?.endKey as string;
+    const jules = (await mineOf(taleId, 'ines'))?.kids.jules.endKey as string;
+    await vote(taleId, 'ines', lou, 'jules');
+    await vote(taleId, 'noe', jules);
+    await advanceTales(db, fakeSender().send, new Date('2026-12-22T08:30:00Z'));
+    assert.equal((await taleOf(taleId))?.status, 'revealed');
+    const mines = await db.collection(`${TALES}/${taleId}/mine`).get();
+    assert.ok(mines.size > 0);
+    for (const m of mines.docs) {
+      for (const field of ['end', 'endKey', 'vote', 'kids']) assert.equal(m.get(field), undefined, `${m.id} keeps ${field}`);
+    }
+  });
+
   test('a child\'s end keeps who wrote it for them once revealed', async () => {
     const taleId = await toEnding();
     await end(taleId, 'ines', 'Fin de Jules.', 'jules');

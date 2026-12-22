@@ -1,5 +1,6 @@
 package fr.familia.app.feature.trips.place
 
+import fr.familia.app.core.ui.UnsavedWork
 import fr.familia.app.core.ui.FamConfirmDialog
 import fr.familia.app.core.ui.formatTime
 import androidx.activity.compose.BackHandler
@@ -147,6 +148,8 @@ fun PlaceEditScreen(
             else -> onBack()
         }
     }
+    // REG-101: the silent update waits while something is typed here.
+    UnsavedWork.Track(hasChanges)
     BackHandler(enabled = hasChanges || (editing != null && !editing.isNew && !reading)) { back() }
     if (confirmLeave) {
         FamConfirmDialog(

@@ -54,6 +54,9 @@ object AppMessages {
         }
     }
 
+    /** True once a message area is on screen (a message asked before would be lost). */
+    val ready: Boolean get() = synchronized(hosts) { hosts.isNotEmpty() }
+
     /** Same, with a text of the app. */
     fun say(context: Context, @StringRes message: Int) = say(context.getString(message))
 

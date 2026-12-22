@@ -1,5 +1,6 @@
 package fr.familia.app.feature.gifts.item
 
+import fr.familia.app.core.ui.UnsavedWork
 import fr.familia.app.core.ui.SideBySide
 import fr.familia.app.core.ui.FamConfirmDialog
 import android.content.ActivityNotFoundException
@@ -129,6 +130,8 @@ fun GiftItemEditScreen(
     var confirmLeave by rememberSaveable { mutableStateOf(false) }
     val hasChanges = (state as? GiftItemEditUiState.Editing)?.hasChanges == true
     val leave: () -> Unit = { if (hasChanges) confirmLeave = true else onBack() }
+    // REG-101: the silent update waits while something is typed here.
+    UnsavedWork.Track(hasChanges)
     BackHandler(enabled = hasChanges) { confirmLeave = true }
     if (confirmLeave) {
         FamConfirmDialog(

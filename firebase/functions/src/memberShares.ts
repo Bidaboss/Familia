@@ -1,7 +1,7 @@
 // Retirer un membre (récit 114, lot A2; décision de l'admin du 25/11 16 h 28): TOUT ce qu'il a
 // partagé avec la famille part avec lui, sans choix. The exact list:
 //
-//   recipes/{id} they wrote            → with their photos, comments and files (onRecipeDeleted)
+//   recipes/{id} they wrote            → with their photos, comments and files (partRecipeDeleted of onRecipeWritten)
 //   recipes/*/comments they wrote
 //   events/*/photos they added         → and their files events/{eventId}/{memberId}/
 //   events/*/comments they wrote
@@ -25,7 +25,7 @@
 //                                        wishes and birthday), with their comments
 //
 // Already removed elsewhere when a member goes: rsvps, bags, trip documents and voice notes
-// (deleteMemberData), wishes and notebook (partMemberDeletedGifts of onMemberDeleted), surprises and their parts
+// (deleteMemberData), wishes and notebook (partMemberDeletedGifts of onMemberWritten), surprises and their parts
 // (deleteMemberSurprises), birthday cards, moments, souvenirs, answers, votes, tree, their card.
 // Capsules keep their rule (EXPERT-1): they still open, the admin principal decides on the rest.
 // The events, trips, polls and coups de main they created stay: they belong to the family agenda.

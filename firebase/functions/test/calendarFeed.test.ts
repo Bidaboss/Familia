@@ -87,7 +87,7 @@ describe('the calendar feed against the emulator', () => {
   const token = TOKEN.slice(0, 43);
 
   beforeEach(async () => {
-    for (const c of ['members', 'events', 'calendarFeeds', 'config']) await db.recursiveDelete(db.collection(c));
+    for (const c of ['members', 'events', 'calendarFeeds', 'config', 'families']) await db.recursiveDelete(db.collection(c));
     const batch = db.batch();
     batch.set(db.doc('members/camille'), { firstName: 'Camille', profile: 'adult', parentIds: [] });
     batch.set(db.doc('members/noe'), { firstName: 'Noé', profile: 'childWithApp', parentIds: ['camille'] });
@@ -125,6 +125,27 @@ describe('the calendar feed against the emulator', () => {
     assert.equal(await feedFor(db, token, now), null);
     await db.doc('calendarFeeds/noe').set({ token });
     assert.equal(await feedFor(db, token, now), null);
+  });
+
+  test('the link of a member of another family gives the events of that family only (audit sécurité F2)', async () => {
+    const other = `${token.slice(0, 42)}z`;
+    const batch = db.batch();
+    batch.set(db.doc('families/f2'), { name: 'Famille 2' });
+    batch.set(db.doc('families/f2/members/lou'), { firstName: 'Lou', profile: 'adult', parentIds: [] });
+    batch.set(db.doc('families/f2/calendarFeeds/lou'), { token: other });
+    batch.set(db.doc('families/f2/events/theirs'), event('Raclette de la famille 2', '2026-12-26', null));
+    await batch.commit();
+    const feed = await feedFor(db, other, now);
+    assert.ok(feed?.includes('SUMMARY:Raclette de la famille 2'));
+    assert.equal(feed?.includes('Galette'), false);
+    // The root's link still gives the root's events, never the other family's.
+    const mine = await feedFor(db, token, now);
+    assert.ok(mine?.includes('Galette'));
+    assert.equal(mine?.includes('Raclette'), false);
+    // A token nobody has, and a link of the other family whose member left, lead nowhere.
+    assert.equal(await feedFor(db, `${token.slice(0, 42)}w`, now), null);
+    await db.doc('families/f2/members/lou').delete();
+    assert.equal(await feedFor(db, other, now), null);
   });
 
   test('a member gone loses their feed', async () => {

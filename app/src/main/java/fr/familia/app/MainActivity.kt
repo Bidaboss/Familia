@@ -11,6 +11,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import fr.familia.app.core.ui.UnsavedWork
 import fr.familia.app.core.family.EXTRA_FAMILY_RESTART
 import fr.familia.app.core.family.FamilyRestartStart
 import fr.familia.app.core.family.OpenFamily
@@ -102,6 +103,8 @@ class MainActivity : ComponentActivity() {
         if (savedInstanceState == null) open(intent)
         val app = application as FamiliaApplication
         val container = app.container
+        // REG-101: a mark of a form left before Android stopped the app is dropped; a restored form marks itself again.
+        UnsavedWork.screensOpened()
         // The pictures of the wishes' links, read once while the app lives.
         val linkImages = LinkImages(container.linkPreviewRepository)
         setContent {

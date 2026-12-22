@@ -1,5 +1,6 @@
 package fr.familia.app.feature.trips.word
 
+import fr.familia.app.core.ui.UnsavedWork
 import fr.familia.app.core.ui.FamConfirmDialog
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
@@ -123,6 +124,8 @@ fun StepWordScreen(
     val ready = state as? StepWordUiState.Ready
     var confirmLeave by rememberSaveable { mutableStateOf(false) }
     val hasChanges = ready?.canWrite == true && ready.hasChanges
+    // REG-101: the silent update waits while something is typed here.
+    UnsavedWork.Track(hasChanges)
     BackHandler(enabled = hasChanges) { confirmLeave = true }
     if (confirmLeave) {
         FamConfirmDialog(

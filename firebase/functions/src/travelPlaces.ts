@@ -12,7 +12,7 @@
 //
 // A member without the app may be listed too (demande de l'admin du 29/11): their name shows on the
 // trip of the author, and nothing is copied. Once they have the app (their account linked, or a child
-// given the app), onMemberWrittenCarnet copies to them the trips that list them.
+// given the app), partMemberCarnet of onMemberWritten copies to them the trips that list them.
 
 import { FieldValue, type DocumentData, type Firestore } from 'firebase-admin/firestore';
 import { inRootFamily } from './families';

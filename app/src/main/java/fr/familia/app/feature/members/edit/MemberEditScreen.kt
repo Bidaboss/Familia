@@ -1,5 +1,6 @@
 package fr.familia.app.feature.members.edit
 
+import fr.familia.app.core.ui.UnsavedWork
 import fr.familia.app.core.ui.FamDialogButton
 import fr.familia.app.core.ui.elidedStringResource
 import fr.familia.app.core.ui.FamConfirmDialog
@@ -123,6 +124,8 @@ fun MemberEditScreen(
             onBack()
         }
     }
+    // REG-101: the silent update waits while something is typed here.
+    UnsavedWork.Track(hasChanges)
     BackHandler(enabled = hasChanges) { confirmLeave = true }
     if (confirmLeave) {
         FamConfirmDialog(
