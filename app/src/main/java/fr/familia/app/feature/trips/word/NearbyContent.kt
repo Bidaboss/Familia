@@ -44,9 +44,8 @@ import fr.familia.app.core.place.geoLink
 import fr.familia.app.core.theme.FamRadius
 import fr.familia.app.core.ui.FamTextButton
 import fr.familia.app.core.ui.form.FormHint
-import fr.familia.app.feature.trips.TripTile
 
-/** What the tile shows for the chosen kind. */
+/** What is shown for the chosen kind. */
 private sealed interface NearbyState {
     data object Loading : NearbyState
     /** No network on the phone. */
@@ -58,13 +57,12 @@ private sealed interface NearbyState {
 }
 
 /**
- * « Autour de l'étape » (récit 96, DESIGN-69): up to 5 places within 5 km of the place of the step,
+ * What unfolds under « Autour de l'étape » (récit 96, DESIGN-69): up to 5 places within 5 km of the place of the step,
  * « À manger » or « À voir », nearest first. A touch opens the place in the map app. The search is
  * around the step, never around the phone: no location permission. Nothing is stored.
  */
 @Composable
-fun NearbyTile(lat: Double, lng: Double, nearby: NearbyPlaces?) {
-    if (nearby == null) return
+internal fun NearbyContent(lat: Double, lng: Double, nearby: NearbyPlaces) {
     var kind by rememberSaveable { mutableStateOf(NearbyKind.Eat) }
     var attempt by remember { mutableIntStateOf(0) }
     var state by remember(lat, lng, kind, attempt) { mutableStateOf<NearbyState>(NearbyState.Loading) }
@@ -73,44 +71,42 @@ fun NearbyTile(lat: Double, lng: Double, nearby: NearbyPlaces?) {
         state = nearby.around(lat, lng, kind)?.let { NearbyState.Found(it) } ?: if (hasNetwork(context)) NearbyState.Unavailable else NearbyState.Offline
     }
     val uri = LocalUriHandler.current
-    TripTile(Icons.Outlined.Place, stringResource(R.string.nearby_title)) {
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.selectableGroup()) {
-            FilterChip(
-                selected = kind == NearbyKind.Eat,
-                onClick = { kind = NearbyKind.Eat },
-                label = { Text(stringResource(R.string.nearby_eat)) },
-                modifier = Modifier.heightIn(min = 56.dp),
-            )
-            FilterChip(
-                selected = kind == NearbyKind.See,
-                onClick = { kind = NearbyKind.See },
-                label = { Text(stringResource(R.string.nearby_see)) },
-                modifier = Modifier.heightIn(min = 56.dp),
-            )
-        }
-        when (val current = state) {
-            NearbyState.Loading -> {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    repeat(3) {
-                        Box(Modifier.fillMaxWidth().height(40.dp).clip(FamRadius.SmallShape).background(MaterialTheme.colorScheme.surfaceVariant))
-                    }
-                }
-                FormHint(stringResource(R.string.nearby_loading))
-            }
-            NearbyState.Offline -> FormHint(stringResource(R.string.nearby_offline))
-            NearbyState.Unavailable -> {
-                FormHint(stringResource(R.string.nearby_unavailable))
-                FamTextButton(stringResource(R.string.action_retry), onClick = { attempt++ })
-            }
-            is NearbyState.Found -> if (current.places.isEmpty()) {
-                FormHint(stringResource(R.string.nearby_none))
-            } else {
-                current.places.forEach { place -> NearbyRow(place, onOpen = { runCatching { uri.openUri(geoLink(place)) } }) }
-                FormHint(stringResource(R.string.nearby_opens_map))
-            }
-        }
-        FormHint(stringResource(R.string.nearby_source))
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.selectableGroup()) {
+        FilterChip(
+            selected = kind == NearbyKind.Eat,
+            onClick = { kind = NearbyKind.Eat },
+            label = { Text(stringResource(R.string.nearby_eat)) },
+            modifier = Modifier.heightIn(min = 56.dp),
+        )
+        FilterChip(
+            selected = kind == NearbyKind.See,
+            onClick = { kind = NearbyKind.See },
+            label = { Text(stringResource(R.string.nearby_see)) },
+            modifier = Modifier.heightIn(min = 56.dp),
+        )
     }
+    when (val current = state) {
+        NearbyState.Loading -> {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                repeat(3) {
+                    Box(Modifier.fillMaxWidth().height(40.dp).clip(FamRadius.SmallShape).background(MaterialTheme.colorScheme.surfaceVariant))
+                }
+            }
+            FormHint(stringResource(R.string.nearby_loading))
+        }
+        NearbyState.Offline -> FormHint(stringResource(R.string.nearby_offline))
+        NearbyState.Unavailable -> {
+            FormHint(stringResource(R.string.nearby_unavailable))
+            FamTextButton(stringResource(R.string.action_retry), onClick = { attempt++ })
+        }
+        is NearbyState.Found -> if (current.places.isEmpty()) {
+            FormHint(stringResource(R.string.nearby_none))
+        } else {
+            current.places.forEach { place -> NearbyRow(place, onOpen = { runCatching { uri.openUri(geoLink(place)) } }) }
+            FormHint(stringResource(R.string.nearby_opens_map))
+        }
+    }
+    FormHint(stringResource(R.string.nearby_source))
 }
 
 /** One place, at least 56 dp high, read as « Le Cabanon, Restaurant, à 350 m, ouvre la carte ». */

@@ -14,10 +14,7 @@ import fr.familia.app.core.model.Member
 import fr.familia.app.core.model.isOwner
 import fr.familia.app.core.viewas.LocalViewAs
 import fr.familia.app.feature.events.comments.CommentsSection
-import fr.familia.app.feature.trips.money.StepMoneyTile
-import fr.familia.app.feature.trips.phrases.StepPhrasesTile
 import fr.familia.app.feature.trips.photos.stepAiSubject
-import fr.familia.app.feature.trips.safety.StepSafetyTile
 
 /** « Le mot de l'étape » of [stepId]: closes itself once the word is published, changed or taken back. */
 @Composable
@@ -67,23 +64,17 @@ fun StepWordRoute(
     val readOnly = LocalViewAs.current.viewed != null
     val wordAuthorId = (state as? StepWordUiState.Ready)?.word?.authorId
     val ready = state as? StepWordUiState.Ready
-    StepWordScreen(state, actions, onSite = {
+    StepWordScreen(state, actions, weather = {
+        val lat = ready?.step?.lat
+        val lng = ready?.step?.lng
+        if (lat != null && lng != null) StepWeather(lat, lng, container?.placeWeather)
+    }, onSite = {
         if (ready != null) {
-            val aiSubject = remember(ready.step, ready.album, ready.word) { stepAiSubject(ready.step, ready.album, ready.word) }
-            StepFilm(container, tripId, stepId, ready.album, ready.trip, currentMember.takeIf { !readOnly }, ready.step.place, aiSubject)
-            val lat = ready.step.lat
-            val lng = ready.step.lng
-            // Règle 45: the weather and the local time first, the anecdote at the bottom.
-            if (lat != null && lng != null) WeatherTimeTile(lat, lng, container?.placeWeather)
-            // Règles 39, 42, 43 et 44: the phrases, the emergency numbers and the currency of the country
-            // are on the page of a step abroad, no longer round buttons of the trip.
-            StepPhrasesTile(container, ready.step, onOpenPhrases)
-            StepSafetyTile(container, ready.step)
-            StepMoneyTile(container, ready.step, onOpenMoney)
-            PlaceArticleTile(ready.step.place, container?.placeArticles)
-            if (lat != null && lng != null) NearbyTile(lat, lng, container?.nearbyPlaces)
-            PlaceLinksTile(ready.step.place)
-            PlaceAnecdoteTile(ready.step.place, container?.placeAnecdotes)
+            val step = ready.step
+            val aiSubject = remember(step, ready.album, ready.word) { stepAiSubject(step, ready.album, ready.word) }
+            StepFilm(container, tripId, stepId, ready.album, ready.trip, currentMember.takeIf { !readOnly }, step.place, aiSubject)
+            StepPracticalTile(container, step, onOpenPhrases, onOpenMoney)
+            StepDiscoverTile(step.place, step.lat, step.lng, container?.placeArticles, container?.nearbyPlaces, container?.placeAnecdotes)
         }
     }) {
         CommentsSection(

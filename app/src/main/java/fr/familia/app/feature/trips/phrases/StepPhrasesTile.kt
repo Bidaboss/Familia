@@ -1,20 +1,13 @@
 package fr.familia.app.feature.trips.phrases
 
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.QuestionAnswer
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import fr.familia.app.R
-import fr.familia.app.core.data.AppContainer
-import fr.familia.app.core.model.TripStep
-import fr.familia.app.core.theme.FamSize
 import fr.familia.app.core.ui.FamButton
-import fr.familia.app.feature.trips.TripTile
+import fr.familia.app.core.ui.FamButtonKind
 import java.util.Locale
 
 /** What the page of a step shows of « Phrases utiles »: the language of its country and the first phrases. */
@@ -44,29 +37,20 @@ fun stepWithoutPhrases(countryCode: String?): String? {
 private val FRENCH_SPOKEN = setOf("FR", "GP", "MQ", "GF", "RE", "YT", "PM", "BL", "MF", "WF", "PF", "NC", "BE", "CH", "LU", "MC")
 
 /**
- * « Phrases utiles » on the page of a step abroad (récit 112, règle 44): a large tile high on the page,
- * the first phrases with their speaker, and « Les 10 phrases » for the language of that country.
- * Nothing in France, nor while the phone has not placed the step; one line in a country without a table.
+ * « Phrases utiles » unfolded on the page of a step abroad (récit 112, règle 44): the first phrases with
+ * their speaker, and « Les 10 phrases » for the language of that country.
  */
 @Composable
-fun StepPhrasesTile(container: AppContainer?, step: TripStep, onOpen: ((country: String) -> Unit)?) {
-    val steps = remember(step.id, step.lat, step.lng) { listOf(step) }
-    val country = rememberAbroadCountries(container, steps).firstOrNull()
-    val shown = stepPhrases(country)
-    if (shown == null) {
-        if (stepWithoutPhrases(country) != null) {
-            TripTile(Icons.Outlined.QuestionAnswer, stringResource(R.string.phrases_title)) {
-                Text(stringResource(R.string.phrases_not_yet), fontSize = FamSize.Text)
-            }
-        }
-        return
-    }
+internal fun StepPhrasesContent(shown: StepPhrases, onOpen: ((country: String) -> Unit)?) {
     val speaker = rememberSpeaker()
-    TripTile(Icons.Outlined.QuestionAnswer, stringResource(R.string.phrases_step_title, shown.language.frenchName)) {
-        VoiceMissingNote(shown.language, speaker)
-        shown.phrases.forEach { phrase -> PhraseRow(phrase, shown.language, speaker) }
-        if (onOpen != null) {
-            FamButton(stringResource(R.string.phrases_step_all, PhraseBook.COUNT), onClick = { onOpen(shown.country) }, modifier = Modifier.padding(top = 4.dp))
-        }
+    VoiceMissingNote(shown.language, speaker)
+    shown.phrases.forEach { phrase -> PhraseRow(phrase, shown.language, speaker) }
+    if (onOpen != null) {
+        FamButton(
+            stringResource(R.string.phrases_step_all, PhraseBook.COUNT),
+            onClick = { onOpen(shown.country) },
+            modifier = Modifier.padding(top = 4.dp),
+            kind = FamButtonKind.Secondary,
+        )
     }
 }

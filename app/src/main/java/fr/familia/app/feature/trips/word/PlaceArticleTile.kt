@@ -19,47 +19,55 @@ import fr.familia.app.core.ui.FamTextButton
 import fr.familia.app.core.ui.form.FormHint
 import fr.familia.app.feature.trips.TripTile
 
-/** What the tile shows while it asks the web. */
+/** What is shown while it asks the web. */
 private sealed interface ArticleState {
     data object Loading : ArticleState
     data object None : ArticleState
     data class Found(val article: PlaceArticle) : ArticleState
 }
 
-/**
- * « À savoir sur La Samoure » (récit 96): a few lines of Wikivoyage about the place of the step, the
- * source and licence under them, « Lire la suite » in the browser. Hidden when there is no article
- * (or no network); grey blocks while loading, never a spinner. Nothing is stored.
- */
+/** Asks for the article of [place] once shown; [ArticleState.None] without one, or without network. */
 @Composable
-fun PlaceArticleTile(place: String, articles: PlaceArticles?) {
-    ArticleTile(place, articles, stringResource(R.string.place_article_title, place), stringResource(R.string.place_article_source))
-}
-
-/**
- * « Le saviez-vous ? » (récit 105, règle 45): the anecdote of a destination, a few lines of
- * Wikipédia at the bottom of the step, with its source and licence. Hidden without an article.
- */
-@Composable
-fun PlaceAnecdoteTile(place: String, anecdotes: PlaceArticles?) {
-    ArticleTile(place, anecdotes, stringResource(R.string.place_anecdote_title), stringResource(R.string.place_anecdote_source))
-}
-
-@Composable
-private fun ArticleTile(place: String, articles: PlaceArticles?, title: String, source: String) {
+private fun rememberArticle(place: String, articles: PlaceArticles?): ArticleState {
     var state by remember(place) { mutableStateOf<ArticleState>(if (articles == null) ArticleState.None else ArticleState.Loading) }
     LaunchedEffect(place, articles) {
         if (articles == null) return@LaunchedEffect
         state = articles.about(place)?.let { ArticleState.Found(it) } ?: ArticleState.None
     }
-    val uri = LocalUriHandler.current
-    when (val current = state) {
-        // Nothing while it looks (VOB-36): grey bars that go away when there is no article made the page jump.
-        ArticleState.None, ArticleState.Loading -> Unit
-        is ArticleState.Found -> TripTile(Icons.Outlined.Place, title) {
-            Text(current.article.extract, style = MaterialTheme.typography.bodyLarge)
-            FamTextButton(stringResource(R.string.place_article_more), onClick = { runCatching { uri.openUri(current.article.url) } })
-            FormHint(source)
-        }
+    return state
+}
+
+/**
+ * « Le saviez-vous ? » (récit 105, règle 45) on the page of a destination: a few lines of Wikipédia, with
+ * its source and licence. Hidden without an article, and nothing while it looks (VOB-36): grey bars that go
+ * away when there is no article made the page jump.
+ */
+@Composable
+fun PlaceAnecdoteTile(place: String, anecdotes: PlaceArticles?) {
+    val state = rememberArticle(place, anecdotes)
+    if (state is ArticleState.Found) {
+        TripTile(Icons.Outlined.Place, stringResource(R.string.place_anecdote_title)) { Article(state.article, stringResource(R.string.place_anecdote_source)) }
     }
+}
+
+/**
+ * What unfolds under « À savoir sur… » (récit 96) and « Le saviez-vous ? » on the page of a step: the few
+ * lines of the article, or what to do when there is none to show. Nothing is stored.
+ */
+@Composable
+internal fun ArticleContent(place: String, articles: PlaceArticles, source: String) {
+    when (val state = rememberArticle(place, articles)) {
+        ArticleState.Loading -> FormHint(stringResource(R.string.step_discover_loading))
+        ArticleState.None -> FormHint(stringResource(R.string.step_discover_none, place.trim()))
+        is ArticleState.Found -> Article(state.article, source)
+    }
+}
+
+/** The lines of [article], « Lire la suite » in the browser, and its [source]. */
+@Composable
+private fun Article(article: PlaceArticle, source: String) {
+    val uri = LocalUriHandler.current
+    Text(article.extract, style = MaterialTheme.typography.bodyLarge)
+    FamTextButton(stringResource(R.string.place_article_more), onClick = { runCatching { uri.openUri(article.url) } })
+    FormHint(source)
 }

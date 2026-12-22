@@ -182,6 +182,9 @@ class VoyageEtatsScreenshotTest {
     fun stepWord() {
         page("etape_mot_ecrire", "the word of a step, to write", 1700)
         page("etape_mot_lire", "the word of a step, to read, with comments", 1700)
+        page("etape_page_etranger", "the page of a step abroad, to read", 2600)
+        page("etape_page_etranger_ecrire", "the page of a step abroad, to write", 2800)
+        page("etape_page_etranger_ouvert", "the lines of a step abroad, unfolded", 2200)
     }
 
     private val ines = Member("ines", "Inès", null, null, "h1", MemberProfile.Adult, false, emptyList(), null, colorIndex = 0)

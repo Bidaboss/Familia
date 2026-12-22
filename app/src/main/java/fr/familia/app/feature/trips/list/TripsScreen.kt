@@ -309,6 +309,8 @@ internal fun TripsTopBar(
     onAccount: (() -> Unit)? = null,
     /** A round button of the screen before « ? » (the « ⋯ » of the page of a place). */
     menu: (@Composable () -> Unit)? = null,
+    /** 2 on the forms, so that « Le mot de l'étape » is whole on a small phone. */
+    titleLines: Int = 1,
 ) {
     Row(
         Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp),
@@ -322,7 +324,7 @@ internal fun TripsTopBar(
             fontWeight = FontWeight.SemiBold,
             color = if (onDark) Fam.OnDark else TripPathColors.Ink,
             // Short on room (E-62): the title gives way, never the 56 dp buttons.
-            maxLines = 1,
+            maxLines = titleLines,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f).padding(start = 8.dp).semantics { heading() },
         )

@@ -120,7 +120,9 @@ data class StepWordActions(
 fun StepWordScreen(
     state: StepWordUiState,
     actions: StepWordActions,
-    /** « Sur place » (récit 96): ideas about the place of the step, under the word. */
+    /** The weather and the local time, at the end of the card of the step (AUDIT-39). */
+    weather: @Composable () -> Unit = {},
+    /** The film, then « Pratique sur place » and « Découvrir… » (récit 96, AUDIT-39), under the comments. */
     onSite: @Composable () -> Unit = {},
     comments: @Composable () -> Unit = {},
 ) {
@@ -155,35 +157,41 @@ fun StepWordScreen(
             StepWordUiState.Loading -> SkeletonList(Modifier.padding(16.dp))
             StepWordUiState.Missing -> EmptyState(Icons.Outlined.CardTravel, stringResource(R.string.trip_missing_title), stringResource(R.string.trip_missing_body))
             StepWordUiState.Error -> ErrorState(onRetry = actions.onRetry, title = stringResource(R.string.step_error_title))
-            is StepWordUiState.Ready -> WordContent(state, actions, comments, onSite)
+            is StepWordUiState.Ready -> WordContent(state, actions, weather, comments, onSite)
         }
     }
 }
 
 @Composable
-private fun WordContent(state: StepWordUiState.Ready, actions: StepWordActions, comments: @Composable () -> Unit, onSite: @Composable () -> Unit) {
+private fun WordContent(
+    state: StepWordUiState.Ready,
+    actions: StepWordActions,
+    weather: @Composable () -> Unit,
+    comments: @Composable () -> Unit,
+    onSite: @Composable () -> Unit,
+) {
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        StepRecap(state, actions.onEditStep)
+        StepRecap(state, actions.onEditStep, weather)
         if (state.sendFailed) {
             Text(stringResource(R.string.word_failed), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
         }
         if (state.canWrite) WriteWord(state, actions) else ReadWord(state, actions)
-        onSite()
-        // The comments come under a published word only (the rules check the same), in their own card (photos C).
+        // The comments come right under a published word only (the rules check the same), in their own card (photos C).
         if (state.word != null && !state.busy) {
             Surface(shape = FamRadius.LargeShape, color = Fam.Surface, contentColor = TripPathColors.Ink, modifier = Modifier.fillMaxWidth()) {
                 Box(Modifier.padding(16.dp)) { comments() }
             }
         }
+        onSite()
     }
 }
 
-/** The step the word is about: its type, place, rank and day, « Bien arrivé ». */
+/** The step the word is about: its type, place, rank and day, « Bien arrivé », the weather there. */
 @Composable
-private fun StepRecap(state: StepWordUiState.Ready, onEditStep: () -> Unit) {
+private fun StepRecap(state: StepWordUiState.Ready, onEditStep: () -> Unit, weather: @Composable () -> Unit) {
     val step = state.step
     Surface(shape = FamRadius.LargeShape, color = Fam.Surface, modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -215,6 +223,7 @@ private fun StepRecap(state: StepWordUiState.Ready, onEditStep: () -> Unit) {
             if (state.isParticipant) {
                 FamTextButton(stringResource(R.string.word_edit_step), onClick = onEditStep, icon = Icons.Outlined.Edit)
             }
+            weather()
         }
     }
 }
