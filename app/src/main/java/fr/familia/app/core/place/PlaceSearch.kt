@@ -54,8 +54,12 @@ sealed interface PlaceSearchAnswer {
  * typed words leave the phone; nothing is stored.
  */
 interface PlaceSearch {
-    /** Up to [PLACE_SEARCH_MAX] places within [PLACE_SEARCH_RADIUS] m, nearest first; empty when none, or why the service did not answer. */
-    suspend fun search(lat: Double, lng: Double, kind: TripPlaceKind, text: String): PlaceSearchAnswer
+    /**
+     * Up to [PLACE_SEARCH_MAX] places within [PLACE_SEARCH_RADIUS] m, nearest first; empty when none, or why
+     * the service did not answer. [onNear] gets the few found close by at once, while the search goes on
+     * further (VOB-104).
+     */
+    suspend fun search(lat: Double, lng: Double, kind: TripPlaceKind, text: String, onNear: (List<FoundPlace>) -> Unit = {}): PlaceSearchAnswer
 }
 
 /**
@@ -67,13 +71,14 @@ class OverpassPlaceSearch(private val now: () -> Long = System::currentTimeMilli
     /** The answers of the last day (VOB-02): back on the search, the list shows at once. */
     private val cache = PlaceSearchCache(now)
 
-    override suspend fun search(lat: Double, lng: Double, kind: TripPlaceKind, text: String): PlaceSearchAnswer {
+    override suspend fun search(lat: Double, lng: Double, kind: TripPlaceKind, text: String, onNear: (List<FoundPlace>) -> Unit): PlaceSearchAnswer {
         cache.get(lat, lng, kind, text)?.let { return PlaceSearchAnswer.Found(it) }
         // 2 km first (VOB-03): a light question, and really the nearest; 10 km only when that is too few.
         val near = askAny(placeSearchQuery(kind, lat, lng, text, PLACE_SEARCH_NEAR), lat, lng, kind)
         val answer = if (near is PlaceSearchAnswer.Found && near.places.size < PLACE_SEARCH_MAX) {
+            if (near.places.isNotEmpty()) onNear(near.places)
             val wide = askAny(placeSearchQuery(kind, lat, lng, text, PLACE_SEARCH_RADIUS), lat, lng, kind)
-            if (wide is PlaceSearchAnswer.Found && wide.places.size >= near.places.size) wide else near
+            if (wide is PlaceSearchAnswer.Found) PlaceSearchAnswer.Found(mergeFound(near.places, wide.places)) else near
         } else {
             near
         }
@@ -243,6 +248,13 @@ fun searchWords(text: String): String {
         }
     }
 }
+
+/**
+ * The places close by, then those found further (VOB-03): the wide answer holds the first 80 by their
+ * number, not by distance, so it may miss some of the near ones.
+ */
+fun mergeFound(near: List<FoundPlace>, wide: List<FoundPlace>): List<FoundPlace> =
+    (near + wide).distinctBy { it.name.lowercase() }.sortedBy { it.meters }.take(PLACE_SEARCH_MAX)
 
 /** Reads an Overpass answer: named places, nearest first, at most [PLACE_SEARCH_MAX]; null when it is not readable. */
 fun parseFoundPlaces(json: String, lat: Double, lng: Double, kind: TripPlaceKind): List<FoundPlace>? = runCatching {

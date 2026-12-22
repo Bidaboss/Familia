@@ -40,6 +40,16 @@ class TripTimelineTest {
     }
 
     @Test
+    fun theFreeNightsAreSaidAtTheirPlace() {
+        val one = step("one", StepType.Lodging, 11, 12)
+        val two = step("two", StepType.Lodging, 14, 15)
+        val home = step("home", StepType.Car, 17)
+        val gaps = nightGaps(trip, tripTimeline(trip, listOf(two, one, home)).rows)
+        assertEquals(listOf(NightGap(day(10), day(11), -1), NightGap(day(12), day(14), 0), NightGap(day(15), day(17), 1)), gaps)
+        assertEquals(emptyList<NightGap>(), nightGaps(trip, tripTimeline(trip, steps).rows))
+    }
+
+    @Test
     fun aMoveAfterAPlacedStepHasItsDistance() {
         val back = step("back", StepType.Car, 16, lat = 48.85, lng = 2.35)
         val move = tripTimeline(trip, steps + back).rows.last() as TimelineRow.Move

@@ -450,11 +450,7 @@
         <item quantity="many">%1$d nuits planifiées sur %2$d</item>
         <item quantity="other">%1$d nuits planifiées sur %2$d</item>
     </plurals>
-    <plurals name="timeline_missing">
-        <item quantity="one">%1$d nuit sans destination</item>
-        <item quantity="many">%1$d nuits sans destination</item>
-        <item quantity="other">%1$d nuits sans destination</item>
-    </plurals>
+    <string name="timeline_gap">Du %1$s au %2$s : aucune destination</string>
     <string name="timeline_dates">%1$s – %2$s</string>
     <string name="timeline_open">Ouvrir %1$s</string>
     <string name="timeline_less_a11y">Une nuit de moins à %1$s</string>
@@ -4624,8 +4620,8 @@
     <string name="place_search_restaurant">Trouver un restaurant</string>
     <string name="place_search_spot">Trouver un spot</string>
     <string name="place_search_field">Nom ou mot (pizza, plage, camping…)</string>
-    <string name="place_search_hint">Autour de %1$s, les plus proches d’abord.</string>
-    <string name="place_search_hint_nowhere">Autour de la destination, les plus proches d’abord.</string>
+    <string name="place_search_hint">Autour de %1$s. Tape un nom pour chercher un lieu précis.</string>
+    <string name="place_search_hint_nowhere">Autour de la destination. Tape un nom pour chercher un lieu précis.</string>
     <string name="place_search_add_typed">Ajouter « %1$s »</string>
     <string name="place_search_add_typed_hint">Il n’est pas dans la liste : tu l’ajoutes avec ce nom.</string>
     <string name="place_search_loading">On cherche autour de la destination…</string>

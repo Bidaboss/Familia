@@ -240,15 +240,6 @@ fun TripTimelineSection(trip: Trip, steps: List<TripStep>, actions: TimelineActi
             headingText = title,
             trailing = { PlannedPill(line.planned, line.total) },
         )
-        if (line.missing > 0 && line.destinations.isNotEmpty()) {
-            Text(
-                pluralStringResource(R.plurals.timeline_missing, line.missing, line.missing),
-                style = MaterialTheme.typography.bodyMedium,
-                color = TripSheetColors.OnWarning,
-                // E-57: a band of 40 dp right under the departure.
-                modifier = Modifier.fillMaxWidth().heightIn(min = 40.dp).clip(FamRadius.SmallShape).background(TripSheetColors.Warning).padding(horizontal = 12.dp, vertical = 10.dp),
-            )
-        }
         undo?.let { (name, before) ->
             Row(
                 Modifier.fillMaxWidth().clip(FamRadius.SmallShape).background(Deep).padding(start = 12.dp),
@@ -271,6 +262,9 @@ fun TripTimelineSection(trip: Trip, steps: List<TripStep>, actions: TimelineActi
         }
         val spots = remember(trip, line) { insertSpots(trip, line.rows) }
         val hasDestination = line.destinations.isNotEmpty()
+        // VOA-108: the free nights at their place in the trip, with their days, not all at its head.
+        val gaps = remember(trip, line) { if (hasDestination) nightGaps(trip, line.rows).associateBy { it.afterIndex } else emptyMap() }
+        gaps[-1]?.let { NightGapRow(it, actions) }
         // E-57: one row of 56 dp per « + »; retour du 25/11 soir: a transport has its « + » on the row above it, not beside it.
         if (line.rows.firstOrNull() !is TimelineRow.Move) spots.firstOrNull()?.let { InsertPoint(it, actions, hasDestination) }
         val legs = remember(trip, line) { roadTripLegs(trip, line.rows) }
@@ -301,6 +295,7 @@ fun TripTimelineSection(trip: Trip, steps: List<TripStep>, actions: TimelineActi
                 }
                 is TimelineRow.Move -> PlusAndMove(spots.getOrNull(index), row, actions, hasDestination)
             }
+            gaps[index]?.let { NightGapRow(it, actions) }
             if (insertAfter(line.rows, index)) spots.getOrNull(index + 1)?.let { InsertPoint(it, actions, hasDestination) }
         }
         if (actions.withoutStep > 0) {
@@ -308,6 +303,25 @@ fun TripTimelineSection(trip: Trip, steps: List<TripStep>, actions: TimelineActi
             FamTextButton("$label ›", onClick = actions.onSeePhotos, modifier = Modifier.padding(start = ROUND_SIZE))
         }
         EndRow(text = stringResource(R.string.timeline_end), day = trip.endDate, icon = Icons.Outlined.Flag, round = EndRound, trailing = {})
+    }
+}
+
+/** « Du 9 au 16 août : aucune destination », and « Ajouter une destination » from that day for who goes. */
+@Composable
+private fun NightGapRow(gap: NightGap, actions: TimelineActions) {
+    val sameMonth = gap.from.year == gap.to.year && gap.from.month == gap.to.month
+    val from = frenchDate(gap.from, if (sameMonth) "d" else "d MMMM")
+    Column(
+        Modifier.padding(start = ROUND_SIZE + 8.dp).fillMaxWidth().clip(FamRadius.SmallShape).background(TripSheetColors.Warning).padding(horizontal = 12.dp, vertical = 10.dp),
+    ) {
+        Text(stringResource(R.string.timeline_gap, from, frenchDate(gap.to, "d MMMM")), style = MaterialTheme.typography.bodyMedium, color = TripSheetColors.OnWarning)
+        actions.onInsertStep?.let { insert ->
+            FamTextButton(
+                stringResource(R.string.timeline_add_destination),
+                onClick = { insert(StepAddKind.Destination, gap.from) },
+                icon = Icons.Outlined.Add,
+            )
+        }
     }
 }
 

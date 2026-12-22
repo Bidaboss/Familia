@@ -65,41 +65,39 @@ fun PlaceEditRoute(
     var searching by rememberSaveable { mutableStateOf(placeId == null && presetName == null && kind != TripPlaceKind.Excursion) }
     var chosen by rememberSaveable { mutableStateOf(placeId != null || presetName != null) }
     val editing = state as? PlaceEditUiState.Editing
-    if (searching && state == PlaceEditUiState.Loading && kind != null) {
+    // VOB-103: the letters typed while the destination is still read, given to the search when it starts.
+    var early by rememberSaveable { mutableStateOf("") }
+    val waiting = state == PlaceEditUiState.Loading && kind != null
+    if (searching && (waiting || editing?.canEdit == true)) {
         // VOB-25: the search opens at once, full page, its skeleton waiting for the destination;
-        // no sheet over the map first, then a jump to the page.
-        PlaceSearchScreen(
-            state = PlaceSearchUiState(kind = kind),
-            destination = null,
-            onType = {},
-            onRetry = {},
-            onChoose = {},
-            onChooseTyped = {},
-            onBack = onDone,
-        )
-    } else if (searching && editing != null && editing.canEdit) {
-        val search: PlaceSearchViewModel = viewModel(
-            key = "place_search",
-            factory = viewModelFactory {
-                initializer {
-                    PlaceSearchViewModel(
-                        search = container?.placeSearch,
-                        kind = editing.kind,
-                        lat = editing.destinationLat,
-                        lng = editing.destinationLng,
-                        savedState = createSavedStateHandle(),
-                    )
-                }
-            },
-        )
-        val searchState by search.uiState.collectAsStateWithLifecycle()
+        // no sheet over the map first, then a jump to the page. One screen for both, so the keyboard stays open.
+        val search: PlaceSearchViewModel? = editing?.let {
+            viewModel(
+                key = "place_search",
+                factory = viewModelFactory {
+                    initializer {
+                        PlaceSearchViewModel(
+                            search = container?.placeSearch,
+                            kind = it.kind,
+                            lat = it.destinationLat,
+                            lng = it.destinationLng,
+                            savedState = createSavedStateHandle(),
+                            startText = early,
+                        )
+                    }
+                },
+            )
+        }
+        val searchState = search?.uiState?.collectAsStateWithLifecycle()?.value
+            ?: PlaceSearchUiState(kind = kind ?: TripPlaceKind.Spot, text = early)
         PlaceSearchScreen(
             state = searchState,
-            destination = editing.destination,
-            onType = search::type,
-            onRetry = search::retry,
+            destination = editing?.destination,
+            onType = { text -> if (search != null) search.type(text) else early = text.take(MAX_PLACE_NAME) },
+            onRetry = { search?.retry() },
             onChoose = { found -> viewModel.choose(found); chosen = true; searching = false },
-            onChooseTyped = { name -> viewModel.chooseTyped(name); chosen = true; searching = false },
+            // Before the trip is read there is no form to fill yet: the words stay in the field.
+            onChooseTyped = { name -> if (search != null) { viewModel.chooseTyped(name); chosen = true; searching = false } },
             onBack = { if (chosen) searching = false else onDone() },
         )
     } else {

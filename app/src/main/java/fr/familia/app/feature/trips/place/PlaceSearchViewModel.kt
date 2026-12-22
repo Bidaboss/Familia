@@ -71,9 +71,11 @@ class PlaceSearchViewModel(
     private val waitMillis: Long = 600,
     /** Keeps the typed words when Android stops the app in the background. */
     private val savedState: SavedStateHandle = SavedStateHandle(),
+    /** What was typed while the destination was still read (VOB-103). */
+    startText: String = "",
 ) : ViewModel() {
 
-    private val _uiState = MutableStateFlow(PlaceSearchUiState(kind = kind, text = savedState.get<String>(TEXT).orEmpty()))
+    private val _uiState = MutableStateFlow(PlaceSearchUiState(kind = kind, text = savedState.get<String>(TEXT) ?: startText.take(MAX_PLACE_NAME)))
     val uiState: StateFlow<PlaceSearchUiState> = _uiState.asStateFlow()
 
     private var job: Job? = null
@@ -115,13 +117,18 @@ class PlaceSearchViewModel(
         }
         job = viewModelScope.launch {
             if (wait) delay(waitMillis)
-            val results = when (val answer = service.search(lat, lng, state.kind, state.text.trim())) {
+            val results = when (val answer = service.search(lat, lng, state.kind, state.text.trim(), onNear = ::showNear)) {
                 is PlaceSearchAnswer.Found -> PlaceSearchResults.Found(answer.places)
                 is PlaceSearchAnswer.Failed -> PlaceSearchResults.Failed(answer.cause)
             }
             clock?.cancel()
             _uiState.value = _uiState.value.copy(results = results, searching = false, wait = SearchWait.Short)
         }
+    }
+
+    /** The places close by are shown at once, the search going on further (VOB-104). */
+    private fun showNear(places: List<FoundPlace>) {
+        _uiState.value = _uiState.value.copy(results = PlaceSearchResults.Found(places))
     }
 
     private companion object {
