@@ -1,11 +1,5 @@
 package fr.familia.app.feature.trips.enrich
 
-import fr.familia.app.core.ui.FamChoiceRow
-import fr.familia.app.core.ui.FamChoiceDialog
-import fr.familia.app.core.ui.VERY_LARGE_TEXT_SCALE
-import androidx.compose.ui.platform.LocalDensity
-import fr.familia.app.core.ui.formatTime
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -24,25 +18,20 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.ExpandLess
 import androidx.compose.material.icons.outlined.ExpandMore
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.runtime.setValue
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -51,6 +40,7 @@ import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -66,13 +56,22 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
-import fr.familia.app.core.theme.FamSize
-import fr.familia.app.core.theme.titleFontFamily
 import fr.familia.app.R
 import fr.familia.app.core.data.AppContainer
 import fr.familia.app.core.model.Member
 import fr.familia.app.core.model.TripPlaceKind
 import fr.familia.app.core.model.TripStep
+import fr.familia.app.core.theme.Fam
+import fr.familia.app.core.theme.FamRadius
+import fr.familia.app.core.theme.FamSize
+import fr.familia.app.core.theme.titleFontFamily
+import fr.familia.app.core.ui.FamButton
+import fr.familia.app.core.ui.FamButtonKind
+import fr.familia.app.core.ui.FamChoiceDialog
+import fr.familia.app.core.ui.FamChoiceRow
+import fr.familia.app.core.ui.FamTextButton
+import fr.familia.app.core.ui.VERY_LARGE_TEXT_SCALE
+import fr.familia.app.core.ui.formatTime
 import fr.familia.app.feature.trips.TripFormColors
 import fr.familia.app.feature.trips.TripPage
 import fr.familia.app.feature.trips.TripPageAction
@@ -80,8 +79,8 @@ import fr.familia.app.feature.trips.TripPageCard
 import fr.familia.app.feature.trips.TripPageCheck
 import fr.familia.app.feature.trips.TripPageField
 import fr.familia.app.feature.trips.detail.TripDetailUiState
-import fr.familia.app.feature.trips.detail.TripNotLoaded
 import fr.familia.app.feature.trips.detail.TripDetailViewModel
+import fr.familia.app.feature.trips.detail.TripNotLoaded
 import fr.familia.app.feature.trips.detail.TripPathColors
 import fr.familia.app.feature.trips.detail.placeName
 import fr.familia.app.feature.trips.detail.tripTimeline
@@ -90,8 +89,6 @@ import fr.familia.app.feature.trips.place.placeKindIcon
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
-import fr.familia.app.core.theme.Fam
-import fr.familia.app.core.theme.FamRadius
 
 /** « Enrichir avec une IA » of [tripId] (récit 106), for those who go. */
 @Composable
@@ -300,15 +297,14 @@ private fun CopyStep(prompt: String, onNext: () -> Unit) {
             Text(stringResource(R.string.enrich_copy_title), fontFamily = titleFontFamily, fontSize = FamSize.Title, fontWeight = FontWeight.SemiBold, modifier = Modifier.semantics { heading() })
         }
         Text(stringResource(R.string.enrich_copy_hint), fontSize = FamSize.Text, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 6.dp))
-        Button(
+        FamButton(
+            stringResource(R.string.enrich_copy),
             onClick = {
                 clipboard.setText(AnnotatedString(custom))
                 copied = true
             },
-            shape = FamRadius.Circle,
-            colors = ButtonDefaults.buttonColors(containerColor = TripPathColors.Ink, contentColor = Color.White),
-            modifier = Modifier.fillMaxWidth().padding(top = 12.dp).heightIn(min = 56.dp),
-        ) { Text(stringResource(R.string.enrich_copy), fontSize = FamSize.Body, fontWeight = FontWeight.ExtraBold) }
+            modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
+        )
         if (copied) {
             Row(
                 Modifier.padding(top = 8.dp, bottom = 6.dp).semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
@@ -341,25 +337,14 @@ private fun CopyStep(prompt: String, onNext: () -> Unit) {
                 )
             }
         }
-        TextButton(
+        FamTextButton(
+            stringResource(if (open) R.string.enrich_hide_prompt else R.string.enrich_show_prompt),
             onClick = { open = !open },
-            colors = ButtonDefaults.textButtonColors(contentColor = TripPathColors.Ink),
-            modifier = Modifier.align(Alignment.CenterHorizontally).heightIn(min = 56.dp),
-        ) {
-            Text(stringResource(R.string.enrich_show_prompt), fontSize = FamSize.Note, fontWeight = FontWeight.ExtraBold)
-            Icon(if (open) Icons.Outlined.ExpandLess else Icons.Outlined.ExpandMore, contentDescription = null, modifier = Modifier.size(20.dp))
-        }
+            modifier = Modifier.align(Alignment.CenterHorizontally),
+            icon = if (open) Icons.Outlined.ExpandLess else Icons.Outlined.ExpandMore,
+        )
     }
-    OutlinedButton(
-        onClick = onNext,
-        shape = FamRadius.Circle,
-        border = BorderStroke(2.dp, TripPathColors.Ink),
-        colors = ButtonDefaults.outlinedButtonColors(containerColor = Color.White, contentColor = TripPathColors.Ink),
-        modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
-    ) {
-        Text(stringResource(R.string.enrich_have_answer), fontSize = FamSize.Text, fontWeight = FontWeight.ExtraBold)
-        Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, contentDescription = null, modifier = Modifier.size(20.dp))
-    }
+    FamButton(stringResource(R.string.enrich_have_answer), onClick = onNext, modifier = Modifier.fillMaxWidth(), kind = FamButtonKind.Secondary)
 }
 
 /** Step 2: the answer pasted, read by « Analyser » at the bottom; a refused answer says why, in red. */

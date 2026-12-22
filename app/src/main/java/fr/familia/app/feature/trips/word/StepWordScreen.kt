@@ -1,7 +1,5 @@
 package fr.familia.app.feature.trips.word
 
-import fr.familia.app.core.ui.UnsavedWork
-import fr.familia.app.core.ui.FamConfirmDialog
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -35,13 +33,11 @@ import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.outlined.Groups
 import androidx.compose.material.icons.outlined.PhotoLibrary
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -73,12 +69,18 @@ import fr.familia.app.core.model.TripWord
 import fr.familia.app.core.photo.StorageImage
 import fr.familia.app.core.photo.opensFullScreen
 import fr.familia.app.core.photo.rememberFullScreenPhotos
+import fr.familia.app.core.theme.FamPastels
+import fr.familia.app.core.theme.FamRadius
 import fr.familia.app.core.theme.FamSize
 import fr.familia.app.core.theme.FamiliaTheme
 import fr.familia.app.core.ui.EmptyState
 import fr.familia.app.core.ui.ErrorState
+import fr.familia.app.core.ui.FamConfirmDialog
+import fr.familia.app.core.ui.FamTextButton
 import fr.familia.app.core.ui.FamiliaPreviews
 import fr.familia.app.core.ui.MemberAvatar
+import fr.familia.app.core.ui.SkeletonList
+import fr.familia.app.core.ui.UnsavedWork
 import fr.familia.app.core.ui.form.FormDeleteButton
 import fr.familia.app.core.ui.form.FormHint
 import fr.familia.app.core.ui.form.FormTile
@@ -93,9 +95,6 @@ import fr.familia.app.feature.trips.joinNames
 import fr.familia.app.feature.trips.stepTypeIcon
 import fr.familia.app.feature.trips.stepTypeLabel
 import java.time.Instant
-import fr.familia.app.core.theme.FamPastels
-import fr.familia.app.core.theme.FamRadius
-import fr.familia.app.core.ui.SkeletonList
 
 /** What the page of a word can ask for. The defaults do nothing, for previews and tests. */
 data class StepWordActions(
@@ -210,15 +209,7 @@ private fun StepRecap(state: StepWordUiState.Ready, onEditStep: () -> Unit) {
                 }
             }
             if (state.isParticipant) {
-                TextButton(
-                    onClick = onEditStep,
-                    colors = ButtonDefaults.textButtonColors(contentColor = TripPathColors.Ink),
-                    modifier = Modifier.heightIn(min = 56.dp),
-                ) {
-                    Icon(Icons.Outlined.Edit, contentDescription = null, modifier = Modifier.size(18.dp))
-                    Spacer(Modifier.width(6.dp))
-                    Text(stringResource(R.string.word_edit_step), fontWeight = FontWeight.Bold)
-                }
+                FamTextButton(stringResource(R.string.word_edit_step), onClick = onEditStep, icon = Icons.Outlined.Edit)
             }
         }
     }

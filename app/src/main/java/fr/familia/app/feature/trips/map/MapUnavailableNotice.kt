@@ -5,13 +5,11 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -21,6 +19,7 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import fr.familia.app.R
+import fr.familia.app.core.ui.FamTextButton
 import fr.familia.app.feature.trips.detail.TripPathColors
 import fr.familia.app.feature.trips.detail.TripSheetColors
 
@@ -40,9 +39,7 @@ fun MapUnavailableNotice(onRetry: () -> Unit, modifier: Modifier = Modifier, rea
             Text(stringResource(R.string.trip_map_unavailable), style = MaterialTheme.typography.bodyLarge, color = TripSheetColors.InkSoft)
             // The reason, small, so that a screenshot is enough to say why (no waiting for « Plantages »).
             reason?.let { Text(stringResource(R.string.trip_map_unavailable_reason, it), style = MaterialTheme.typography.bodySmall, color = TripSheetColors.InkSoft) }
-            TextButton(onClick = onRetry, modifier = Modifier.heightIn(min = 56.dp)) {
-                Text(stringResource(R.string.trip_map_retry), color = TripSheetColors.Ink)
-            }
+            FamTextButton(stringResource(R.string.trip_map_retry), onClick = onRetry)
         }
     }
 }

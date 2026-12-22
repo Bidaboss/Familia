@@ -7,10 +7,9 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
@@ -36,11 +35,11 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
-import fr.familia.app.core.theme.FamSize
-import fr.familia.app.core.theme.titleFontFamily
 import fr.familia.app.R
 import fr.familia.app.core.data.AppContainer
 import fr.familia.app.core.model.Member
+import fr.familia.app.core.theme.FamSize
+import fr.familia.app.core.theme.titleFontFamily
 import fr.familia.app.feature.trips.TripPage
 import fr.familia.app.feature.trips.detail.ChecklistActions
 import fr.familia.app.feature.trips.detail.TripChecklist
@@ -164,15 +163,15 @@ private fun Pill(label: String, selected: Boolean, badge: Int?, onClick: () -> U
     ) {
         Row(
             Modifier
-                .height(48.dp)
+                .heightIn(min = 48.dp)
                 .background(if (selected) TripPathColors.Ink else Color.White, CircleShape)
-                .padding(horizontal = 18.dp),
+                .padding(horizontal = 18.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Text(label, fontSize = FamSize.Text, fontWeight = FontWeight.ExtraBold, color = if (selected) Color.White else TripPathColors.Ink)
             if (badge != null) {
-                Box(Modifier.size(24.dp).background(BadgePeach, CircleShape), contentAlignment = Alignment.Center) {
+                Box(Modifier.sizeIn(minWidth = 24.dp, minHeight = 24.dp).background(BadgePeach, CircleShape), contentAlignment = Alignment.Center) {
                     Text("$badge", fontSize = FamSize.Note, fontWeight = FontWeight.ExtraBold, color = TripPathColors.Ink)
                 }
             }

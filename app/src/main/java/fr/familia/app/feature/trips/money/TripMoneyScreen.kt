@@ -30,13 +30,11 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -69,27 +67,28 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
-import fr.familia.app.core.theme.FamSize
-import fr.familia.app.core.theme.titleFontFamily
 import fr.familia.app.R
 import fr.familia.app.core.data.AppContainer
 import fr.familia.app.core.model.Member
 import fr.familia.app.core.money.Currencies
 import fr.familia.app.core.money.OpenExchangeRates
 import fr.familia.app.core.money.TripCurrency
+import fr.familia.app.core.theme.Fam
+import fr.familia.app.core.theme.FamRadius
+import fr.familia.app.core.theme.FamSize
+import fr.familia.app.core.theme.titleFontFamily
+import fr.familia.app.core.ui.FamTextButton
 import fr.familia.app.core.ui.FormSubmitButton
 import fr.familia.app.core.ui.withFontSpaces
 import fr.familia.app.feature.trips.TripPageField
 import fr.familia.app.feature.trips.detail.TripDetailUiState
-import fr.familia.app.feature.trips.detail.TripNotLoaded
 import fr.familia.app.feature.trips.detail.TripDetailViewModel
+import fr.familia.app.feature.trips.detail.TripNotLoaded
 import fr.familia.app.feature.trips.detail.TripPathColors
 import fr.familia.app.feature.trips.phrases.rememberAbroadCountries
 import java.text.NumberFormat
 import java.time.format.DateTimeFormatter
 import java.util.Locale
-import fr.familia.app.core.theme.Fam
-import fr.familia.app.core.theme.FamRadius
 
 /** The currency of the step to show above the one of the trip: none when it is the same, or the euro. */
 fun stepOnlyCurrency(step: TripCurrency?, trip: TripCurrency): TripCurrency? = step?.takeIf { it != trip && it != Currencies.EURO }
@@ -326,11 +325,7 @@ private fun RateBlock(currency: TripCurrency, rates: RatesState, onRetry: () -> 
             RatesState.Loading -> Text(stringResource(R.string.money_rate_loading), fontSize = FamSize.Text, fontWeight = FontWeight.Bold)
             RatesState.Unavailable -> {
                 Text(stringResource(R.string.money_rate_unavailable), fontSize = FamSize.Text, fontWeight = FontWeight.Bold)
-                TextButton(
-                    onClick = onRetry,
-                    colors = ButtonDefaults.textButtonColors(contentColor = TripPathColors.Ink),
-                    modifier = Modifier.heightIn(min = 56.dp),
-                ) { Text(stringResource(R.string.money_retry), fontWeight = FontWeight.ExtraBold) }
+                FamTextButton(stringResource(R.string.money_retry), onClick = onRetry)
             }
             is RatesState.Ready -> if (perEuro == null) {
                 Text(stringResource(R.string.money_rate_missing, currency.name), fontSize = FamSize.Text, fontWeight = FontWeight.Bold)

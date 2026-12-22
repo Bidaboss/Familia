@@ -5,28 +5,23 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.ContentCopy
-import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
-import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -49,11 +44,13 @@ import fr.familia.app.core.photo.PhotoStorage
 import fr.familia.app.core.share.ShareConsentReminder
 import fr.familia.app.core.share.openUrl
 import fr.familia.app.core.share.shareImagesWithText
+import fr.familia.app.core.ui.FamButton
+import fr.familia.app.core.ui.FamTextButton
+import java.io.File
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.io.File
 
 /**
  * « Faire un vrai film avec une IA » (récit 108, règle 33, prototype v75): the criteria, the prompt
@@ -107,22 +104,19 @@ fun FilmAiSheet(subject: FilmAiSubject, storage: PhotoStorage?, onDismiss: () ->
                 maxLines = 6,
                 modifier = Modifier.fillMaxWidth(),
             )
-            Button(
+            FamButton(
+                stringResource(R.string.film_ai_copy),
                 onClick = { clipboard.setText(AnnotatedString(prompt)); copied = true },
-                modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
-            ) {
-                Icon(Icons.Outlined.ContentCopy, contentDescription = null)
-                Spacer(Modifier.width(8.dp))
-                Text(stringResource(R.string.film_ai_copy))
-            }
+                modifier = Modifier.fillMaxWidth(),
+                icon = Icons.Outlined.ContentCopy,
+            )
             if (copied) Text(stringResource(R.string.film_ai_copied), style = MaterialTheme.typography.bodyMedium)
-            TextButton(
+            FamTextButton(
+                stringResource(R.string.film_ai_export_long),
                 onClick = { remind = true },
+                modifier = Modifier.fillMaxWidth(),
                 enabled = storage != null && subject.elementCount > 0 && !exporting,
-                modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
-            ) {
-                Text(stringResource(R.string.film_ai_export_long))
-            }
+            )
             if (exporting) {
                 Text(stringResource(R.string.film_ai_exporting), style = MaterialTheme.typography.bodyMedium)
                 LinearProgressIndicator(Modifier.fillMaxWidth())

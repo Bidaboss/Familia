@@ -7,15 +7,12 @@ import android.net.Uri
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Directions
 import androidx.compose.material.icons.outlined.Place
 import androidx.compose.material.icons.outlined.Streetview
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -25,6 +22,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import fr.familia.app.R
 import fr.familia.app.core.ui.AppMessages
+import fr.familia.app.core.ui.FamButton
+import fr.familia.app.core.ui.FamButtonKind
 
 /*
  * The place component every module uses (PRD, récit 33): what a place says, and « Itinéraire »,
@@ -59,13 +58,13 @@ fun PlaceLines(place: Place, modifier: Modifier = Modifier) {
 fun DirectionsButton(uri: String, modifier: Modifier = Modifier) {
     val context = LocalContext.current
     val noApp = stringResource(R.string.place_no_maps_app)
-    OutlinedButton(
+    FamButton(
+        stringResource(R.string.place_directions),
         onClick = { if (!openDirections(context, uri)) AppMessages.say(noApp) },
-        modifier = modifier.heightIn(min = 56.dp),
-    ) {
-        Icon(Icons.Outlined.Directions, contentDescription = null)
-        Text(stringResource(R.string.place_directions), modifier = Modifier.padding(start = 8.dp))
-    }
+        modifier = modifier,
+        kind = FamButtonKind.Secondary,
+        icon = Icons.Outlined.Directions,
+    )
 }
 
 /** « Voir la rue »: Google Street View at the point of a shared place (retour d'essai, 17/11). */
@@ -73,11 +72,11 @@ fun DirectionsButton(uri: String, modifier: Modifier = Modifier) {
 fun StreetViewButton(uri: String, modifier: Modifier = Modifier) {
     val context = LocalContext.current
     val noApp = stringResource(R.string.place_no_maps_app)
-    OutlinedButton(
+    FamButton(
+        stringResource(R.string.place_street_view),
         onClick = { if (!openDirections(context, uri)) AppMessages.say(noApp) },
-        modifier = modifier.heightIn(min = 56.dp),
-    ) {
-        Icon(Icons.Outlined.Streetview, contentDescription = null)
-        Text(stringResource(R.string.place_street_view), modifier = Modifier.padding(start = 8.dp))
-    }
+        modifier = modifier,
+        kind = FamButtonKind.Secondary,
+        icon = Icons.Outlined.Streetview,
+    )
 }

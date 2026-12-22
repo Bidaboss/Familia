@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -31,18 +30,16 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Place
 import androidx.compose.material.icons.outlined.Edit
-import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -71,12 +68,16 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import fr.familia.app.R
+import fr.familia.app.core.place.Place
+import fr.familia.app.core.theme.Fam
+import fr.familia.app.core.theme.FamRadius
 import fr.familia.app.core.theme.FamSize
 import fr.familia.app.core.theme.inRunningFont
 import fr.familia.app.core.theme.titleFontFamily
-import fr.familia.app.R
-import fr.familia.app.core.place.Place
 import fr.familia.app.core.ui.BackButton
+import fr.familia.app.core.ui.FamButton
+import fr.familia.app.core.ui.FamTextButton
 import fr.familia.app.feature.help.HelpButton
 import fr.familia.app.feature.help.ScreenHelp
 import fr.familia.app.feature.trips.detail.TripPathColors
@@ -86,8 +87,6 @@ import fr.familia.app.feature.trips.list.TripsGlobe
 import fr.familia.app.feature.trips.list.talkBackOn
 import fr.familia.app.feature.trips.map.GeoPoint
 import fr.familia.app.feature.trips.map.GlobeHealth
-import fr.familia.app.core.theme.Fam
-import fr.familia.app.core.theme.FamRadius
 
 /** The grey blue of « Continuer » while no place is chosen (fiche F4). */
 private val ContinueOff = Fam.Edge
@@ -176,30 +175,16 @@ fun TripDestinationScreen(
                     DestinationSearch.Idle -> Unit
                 }
                 // Not in the prototype: without it, a trip without a place (a wedding…) could not be made.
-                TextButton(
-                    onClick = onTypeAName,
-                    modifier = Modifier.heightIn(min = 56.dp),
-                    colors = ButtonDefaults.textButtonColors(contentColor = TripPathColors.Ink),
-                ) {
-                    Icon(Icons.Outlined.Edit, contentDescription = null, modifier = Modifier.size(18.dp))
-                    Spacer(Modifier.width(8.dp))
-                    Text(stringResource(R.string.trip_destination_type_name), fontSize = FamSize.Body, fontWeight = FontWeight.ExtraBold)
-                }
+                FamTextButton(stringResource(R.string.trip_destination_type_name), onClick = onTypeAName, icon = Icons.Outlined.Edit)
                 SheetHint(stringResource(R.string.trip_destination_hint))
             }
             Box(Modifier.fillMaxWidth().background(TripPathColors.Sky).navigationBarsPadding().padding(horizontal = 16.dp, vertical = 10.dp)) {
-                Button(
+                FamButton(
+                    stringResource(R.string.trip_destination_continue),
                     onClick = onContinue,
-                    enabled = chosen != null,
-                    shape = FamRadius.Circle,
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = TripPathColors.Ink,
-                        contentColor = Color.White,
-                        disabledContainerColor = ContinueOff,
-                        disabledContentColor = Color.White,
-                    ),
                     modifier = Modifier.fillMaxWidth().height(56.dp),
-                ) { Text(stringResource(R.string.trip_destination_continue), fontSize = FamSize.Body, fontWeight = FontWeight.ExtraBold) }
+                    enabled = chosen != null,
+                )
             }
         }
     }

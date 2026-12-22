@@ -1,19 +1,15 @@
 package fr.familia.app.feature.trips.edit
 
-import fr.familia.app.core.ui.UnsavedWork
-import fr.familia.app.core.ui.form.oneLineField
-import fr.familia.app.core.ui.form.onOneLine
-import fr.familia.app.core.ui.form.oneLineFieldAction
-import fr.familia.app.core.ui.form.oneLineFieldMaxLines
-import fr.familia.app.core.ui.isLargeText
-import fr.familia.app.core.ui.FamConfirmDialog
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -24,6 +20,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.selection.triStateToggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
@@ -31,32 +28,33 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CardTravel
 import androidx.compose.material.icons.outlined.Groups
+import androidx.compose.material.icons.outlined.KeyboardArrowDown
+import androidx.compose.material.icons.outlined.KeyboardArrowUp
 import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TriStateCheckbox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInParent
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -68,34 +66,38 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.foundation.Image
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.selection.toggleable
-import androidx.compose.material.icons.outlined.KeyboardArrowDown
-import androidx.compose.material.icons.outlined.KeyboardArrowUp
-import androidx.compose.material3.IconButton
-import androidx.compose.ui.layout.ContentScale
-import fr.familia.app.core.ui.LocalMemberPhotos
-import fr.familia.app.core.theme.MemberColors
-import fr.familia.app.core.theme.OnMemberColor
-import fr.familia.app.core.ui.form.FormDeleteButton
-import kotlin.math.absoluteValue
 import fr.familia.app.R
 import fr.familia.app.core.model.Member
 import fr.familia.app.core.model.MemberProfile
 import fr.familia.app.core.model.Trip
 import fr.familia.app.core.model.TripLandscape
+import fr.familia.app.core.theme.Fam
+import fr.familia.app.core.theme.FamRadius
 import fr.familia.app.core.theme.FamiliaTheme
+import fr.familia.app.core.theme.MemberColors
+import fr.familia.app.core.theme.OnMemberColor
 import fr.familia.app.core.ui.EmptyState
+import fr.familia.app.core.ui.FamConfirmDialog
+import fr.familia.app.core.ui.FamButtonTone
+import fr.familia.app.core.ui.FamRoundButton
+import fr.familia.app.core.ui.FamTextButton
 import fr.familia.app.core.ui.FamiliaPreviews
 import fr.familia.app.core.ui.HouseholdMemberPicker
+import fr.familia.app.core.ui.LocalMemberPhotos
 import fr.familia.app.core.ui.PickGroup
+import fr.familia.app.core.ui.SkeletonList
+import fr.familia.app.core.ui.UnsavedWork
 import fr.familia.app.core.ui.form.ChipGroup
 import fr.familia.app.core.ui.form.FormChip
+import fr.familia.app.core.ui.form.FormDeleteButton
 import fr.familia.app.core.ui.form.FormHint
 import fr.familia.app.core.ui.form.FormLabel
+import fr.familia.app.core.ui.form.onOneLine
+import fr.familia.app.core.ui.form.oneLineField
+import fr.familia.app.core.ui.form.oneLineFieldAction
+import fr.familia.app.core.ui.form.oneLineFieldMaxLines
 import fr.familia.app.core.ui.householdState
+import fr.familia.app.core.ui.isLargeText
 import fr.familia.app.core.ui.toggleHousehold
 import fr.familia.app.core.ui.toggleMember
 import fr.familia.app.feature.help.ScreenHelp
@@ -107,9 +109,7 @@ import fr.familia.app.feature.trips.list.MiniLandscape
 import fr.familia.app.feature.trips.list.tripLength
 import fr.familia.app.feature.trips.list.tripRangeEnds
 import java.time.LocalDate
-import fr.familia.app.core.theme.Fam
-import fr.familia.app.core.theme.FamRadius
-import fr.familia.app.core.ui.SkeletonList
+import kotlin.math.absoluteValue
 
 /** The parts of the form, in their order on the page, to go up to the first one to fix. */
 private enum class TripPart { Trip, Who }
@@ -382,12 +382,7 @@ private fun PastDays(form: TripForm, onChange: ((TripForm) -> TripForm) -> Unit)
         Text(stringResource(R.string.trip_past_days_title), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             val less = stringResource(R.string.trip_past_days_less)
-            OutlinedButton(
-                onClick = { onChange { withDays(it, days - 1) } },
-                enabled = days > 1,
-                modifier = Modifier.size(56.dp).semantics { contentDescription = less },
-                contentPadding = PaddingValues(0.dp),
-            ) { Text("−", style = MaterialTheme.typography.titleLarge) }
+            DaysStep("−", less, enabled = days > 1) { onChange { withDays(it, days - 1) } }
             Text(
                 pluralStringResource(R.plurals.trips_days, days, days),
                 style = MaterialTheme.typography.titleMedium,
@@ -396,14 +391,17 @@ private fun PastDays(form: TripForm, onChange: ((TripForm) -> TripForm) -> Unit)
                 textAlign = TextAlign.Center,
             )
             val more = stringResource(R.string.trip_past_days_more)
-            OutlinedButton(
-                onClick = { onChange { withDays(it, days + 1) } },
-                enabled = days < MAX_PAST_TRIP_DAYS,
-                modifier = Modifier.size(56.dp).semantics { contentDescription = more },
-                contentPadding = PaddingValues(0.dp),
-            ) { Text("+", style = MaterialTheme.typography.titleLarge) }
+            DaysStep("+", more, enabled = days < MAX_PAST_TRIP_DAYS) { onChange { withDays(it, days + 1) } }
         }
         FormHint(stringResource(R.string.trip_past_days_hint), isError = false)
+    }
+}
+
+/** The − and + of a number: the common round, in the navy of the trips. */
+@Composable
+private fun DaysStep(sign: String, description: String, enabled: Boolean, onClick: () -> Unit) {
+    FamRoundButton(description, onClick, tone = FamButtonTone.Trip, strong = true, enabled = enabled) {
+        Text(sign, style = MaterialTheme.typography.titleLarge, modifier = Modifier.clearAndSetSemantics { })
     }
 }
 
@@ -535,9 +533,7 @@ private fun Readers(state: TripEditUiState.Editing, onChange: ((TripForm) -> Tri
     }
     Row(verticalAlignment = Alignment.CenterVertically) {
         Text(summary, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
-        TextButton(onClick = { open = !open }, modifier = Modifier.heightIn(min = 56.dp)) {
-            Text(stringResource(if (open) R.string.trip_readers_fold else R.string.trip_readers_change), fontWeight = FontWeight.Bold)
-        }
+        FamTextButton(stringResource(if (open) R.string.trip_readers_fold else R.string.trip_readers_change), onClick = { open = !open })
     }
     if (open) {
         // A participant always follows the trip: their box stays ticked, and says why.

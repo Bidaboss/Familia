@@ -1,20 +1,34 @@
 package fr.familia.app.feature.trips.detail
 
-import fr.familia.app.feature.trips.TripOpenTiming
-import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.composed
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.text.style.TextOverflow
-import fr.familia.app.core.data.FAMILY_ZONE
-import fr.familia.app.core.power.BatterySavingBanner
-import fr.familia.app.core.power.rememberBatterySavingAtOpening
-import fr.familia.app.core.ui.ClayLink
-import fr.familia.app.core.ui.ClayCardTitle
-import fr.familia.app.core.ui.ClaySpacing
-import fr.familia.app.core.share.ShareButton
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.CardTravel
+import androidx.compose.material.icons.outlined.CheckCircle
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -22,105 +36,80 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.layout.navigationBars
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.Orientation
-import androidx.compose.foundation.gestures.draggable
-import androidx.compose.foundation.gestures.rememberDraggableState
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.semantics.Role
-import fr.familia.app.feature.trips.map.GeoPoint
-import fr.familia.app.feature.trips.map.MapFailureLog
-import fr.familia.app.feature.trips.map.backdropSheetShare
-import fr.familia.app.feature.trips.map.MapUnavailable
-import fr.familia.app.feature.trips.map.MapUnavailableNotice
-import fr.familia.app.feature.trips.map.TripSatelliteMap
-import fr.familia.app.core.ui.animationsOff
-import fr.familia.app.feature.trips.list.talkBackOn
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowDownward
-import androidx.compose.material.icons.outlined.CardTravel
-import androidx.compose.material.icons.outlined.CheckCircle
-import androidx.compose.material3.Button
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import fr.familia.app.core.ui.ErrorState
-import fr.familia.app.core.ui.FamiliaTopBar
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.text.font.FontWeight
-import fr.familia.app.feature.trips.TripCountdown
-import fr.familia.app.feature.trips.tripCountdown
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import fr.familia.app.R
-import fr.familia.app.feature.trips.list.TripPart
 import fr.familia.app.core.album.AlbumPhotosSection
 import fr.familia.app.core.album.AlbumPhotosUiState
 import fr.familia.app.core.album.PhotoActions
 import fr.familia.app.core.album.previewAlbumPhotos
+import fr.familia.app.core.data.FAMILY_ZONE
 import fr.familia.app.core.model.StepType
 import fr.familia.app.core.model.Trip
 import fr.familia.app.core.model.TripArrival
 import fr.familia.app.core.model.TripItem
 import fr.familia.app.core.model.TripStep
+import fr.familia.app.core.power.BatterySavingBanner
+import fr.familia.app.core.power.rememberBatterySavingAtOpening
+import fr.familia.app.core.share.ShareButton
 import fr.familia.app.core.theme.ClayTint
+import fr.familia.app.core.theme.Fam
+import fr.familia.app.core.theme.FamRadius
 import fr.familia.app.core.theme.FamiliaClay
 import fr.familia.app.core.theme.FamiliaTheme
 import fr.familia.app.core.ui.BackButton
 import fr.familia.app.core.ui.ClayCard
+import fr.familia.app.core.ui.ClayCardTitle
+import fr.familia.app.core.ui.ClayLink
+import fr.familia.app.core.ui.ClaySpacing
 import fr.familia.app.core.ui.EmptyState
+import fr.familia.app.core.ui.ErrorState
+import fr.familia.app.core.ui.FamButton
+import fr.familia.app.core.ui.FamButtonTone
+import fr.familia.app.core.ui.FamTextButton
+import fr.familia.app.core.ui.FamiliaFab
+import fr.familia.app.core.ui.FamiliaFabDefaults
 import fr.familia.app.core.ui.FamiliaPreviews
+import fr.familia.app.core.ui.FamiliaTopBar
+import fr.familia.app.core.ui.SkeletonList
+import fr.familia.app.core.ui.animationsOff
 import fr.familia.app.core.ui.formatDay
 import fr.familia.app.core.ui.formatTime
+import fr.familia.app.core.ui.rememberFabScroll
 import fr.familia.app.feature.help.HelpButton
 import fr.familia.app.feature.help.ScreenHelp
+import fr.familia.app.feature.trips.TripCountdown
+import fr.familia.app.feature.trips.TripOpenTiming
 import fr.familia.app.feature.trips.TripSectionTitle
 import fr.familia.app.feature.trips.joinNames
-import androidx.compose.material3.IconButton
-import androidx.compose.ui.semantics.contentDescription
+import fr.familia.app.feature.trips.list.TripPart
+import fr.familia.app.feature.trips.list.talkBackOn
+import fr.familia.app.feature.trips.map.GeoPoint
+import fr.familia.app.feature.trips.map.MapFailureLog
+import fr.familia.app.feature.trips.map.MapUnavailable
+import fr.familia.app.feature.trips.map.MapUnavailableNotice
+import fr.familia.app.feature.trips.map.TripSatelliteMap
+import fr.familia.app.feature.trips.map.backdropSheetShare
 import fr.familia.app.feature.trips.stepTypeIcon
 import fr.familia.app.feature.trips.stepTypeLabel
+import fr.familia.app.feature.trips.tripCountdown
 import fr.familia.app.feature.trips.tripDatesLabel
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalTime
 import java.util.Locale
-import fr.familia.app.core.ui.FamiliaFab
-import fr.familia.app.core.ui.FamiliaFabDefaults
-import fr.familia.app.core.ui.rememberFabScroll
-import fr.familia.app.core.theme.Fam
-import androidx.compose.ui.graphics.luminance
-import fr.familia.app.core.theme.FamRadius
-import fr.familia.app.core.ui.SkeletonList
 
 /** One trip: its dates, who takes part, the steps and « bien arrivé ». Stateless. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -194,12 +183,8 @@ fun TripDetailScreen(
                 containerColor = Color.Transparent,
                 actions = {
                     if (success?.canManage == true) {
-                        TextButton(
-                            onClick = onEditTrip,
-                            modifier = Modifier.heightIn(min = 56.dp),
-                        ) {
-                            Text(stringResource(R.string.trip_edit))
-                        }
+                        // This bar keeps the ground of the theme, not the light one of the trips.
+                        FamTextButton(stringResource(R.string.trip_edit), onClick = onEditTrip, tone = FamButtonTone.Family)
                     }
                     if (onShare != null && success != null) ShareButton(onClick = onShare)
                     HelpButton(ScreenHelp.TripDetail)
@@ -290,7 +275,7 @@ private fun Content(
                 step = step,
                 today = state.today,
                 isParticipant = state.isParticipant,
-                onEdit = { onEditStep(step.id) },
+                onOpen = { onEditStep(step.id) },
                 onArrived = { onArrived(step.id) },
                 onClearArrival = { onClearArrival(step.id) },
                 onOpenWord = onOpenWord?.let { open -> { open(step.id) } },
@@ -535,14 +520,17 @@ private fun PathContent(
         }
         if (showNext && nextStep != null) {
             item(key = "next-title") {
-                TripSectionTitle(stringResource(R.string.timeline_next), Modifier.padding(horizontal = ClaySpacing.screen), color = TripSheetColors.Ink)
+                // VOA-107: « Prochaine étape » was said of the step already begun.
+                val title = if (StepArrivalDay.hasStarted(nextStep, state.today)) R.string.timeline_current else R.string.timeline_next
+                TripSectionTitle(stringResource(title), Modifier.padding(horizontal = ClaySpacing.screen), color = TripSheetColors.Ink)
             }
             item(key = "next-${nextStep.id}") {
                 StepCard(
                     step = nextStep,
                     today = state.today,
                     isParticipant = state.isParticipant,
-                    onEdit = { onEditStep(nextStep.id) },
+                    // As in « Le trajet » (VOA-107): a destination opens its page, a transport its form.
+                    onOpen = { (timeline?.onOpen ?: onEditStep)(nextStep.id) },
                     onArrived = { onArrived(nextStep.id) },
                     onClearArrival = { onClearArrival(nextStep.id) },
                     onOpenWord = onOpenWord?.let { open -> { open(nextStep.id) } },
@@ -629,7 +617,7 @@ private fun StepCard(
     step: TripStep,
     today: LocalDate,
     isParticipant: Boolean,
-    onEdit: () -> Unit,
+    onOpen: () -> Unit,
     onArrived: () -> Unit,
     onClearArrival: () -> Unit,
     modifier: Modifier = Modifier,
@@ -638,8 +626,8 @@ private fun StepCard(
     val variant = FamiliaClay.colors.onTintVariant(ClayTint.Plain)
     ClayCard(
         modifier = modifier.fillMaxWidth(),
-        onClick = if (isParticipant) onEdit else null,
-        onClickLabel = stringResource(R.string.trip_step_edit_action),
+        onClick = if (isParticipant) onOpen else null,
+        onClickLabel = stringResource(R.string.trip_step_open_action),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(stepTypeIcon(step.type), contentDescription = null, tint = MaterialTheme.colorScheme.primary)
@@ -670,18 +658,19 @@ private fun StepCard(
             ArrivedRow(arrival, today, isParticipant, onClearArrival)
         } else if (StepArrivalDay.isOpen(step, today)) {
             if (isParticipant) {
-                FilledTonalButton(onClick = onArrived, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
-                    Icon(Icons.Outlined.CheckCircle, contentDescription = null)
-                    Spacer(Modifier.width(8.dp))
-                    Text(stringResource(R.string.trip_arrived_action))
-                }
+                FamButton(
+                    stringResource(R.string.trip_arrived_action),
+                    onClick = onArrived,
+                    modifier = Modifier.fillMaxWidth(),
+                    icon = Icons.Outlined.CheckCircle,
+                )
             } else {
                 Text(stringResource(R.string.trip_not_arrived), style = MaterialTheme.typography.bodyMedium, color = variant)
             }
         }
         // The word of the step (récit 88): written by a participant, read by the followers.
         if (onOpenWord != null && StepArrivalDay.hasStarted(step, today)) {
-            TextButton(onClick = onOpenWord, modifier = Modifier.heightIn(min = 56.dp)) { Text(stringResource(R.string.word_title)) }
+            FamTextButton(stringResource(R.string.word_title), onClick = onOpenWord)
         }
     }
 }
@@ -703,9 +692,7 @@ private fun ArrivedRow(arrival: TripArrival, today: LocalDate, isParticipant: Bo
         Text(label, style = MaterialTheme.typography.bodyLarge, color = green, modifier = Modifier.weight(1f))
     }
     if (isParticipant) {
-        TextButton(onClick = onClearArrival, modifier = Modifier.heightIn(min = 56.dp)) {
-            Text(stringResource(R.string.trip_arrived_undo), color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
+        FamTextButton(stringResource(R.string.trip_arrived_undo), onClick = onClearArrival)
     }
 }
 

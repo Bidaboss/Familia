@@ -12,6 +12,8 @@ import fr.familia.app.core.album.PhotoActions
 import fr.familia.app.core.album.previewAlbumPhotos
 import fr.familia.app.core.power.LocalBatterySaving
 import fr.familia.app.core.theme.FamiliaTheme
+import fr.familia.app.core.ui.FamButtonTone
+import fr.familia.app.core.ui.LocalFamTone
 import fr.familia.app.feature.trips.detail.TimelineActions
 import fr.familia.app.feature.trips.detail.TripDetailScreen
 import fr.familia.app.feature.trips.detail.previewTripDetail
@@ -23,12 +25,12 @@ import fr.familia.app.feature.trips.step.StepEditScreen
 import fr.familia.app.feature.trips.step.previewStepEditState
 import fr.familia.app.feature.trips.word.FilmTileLabels
 import fr.familia.app.feature.trips.word.StepFilmTile
+import java.time.LocalDate
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
-import java.time.LocalDate
 
 /** The trip screens (V3) in light, dark and at 200 % font size, like ScreenshotTest. Fictional data. */
 @RunWith(RobolectricTestRunner::class)
@@ -203,7 +205,8 @@ class TripScreenshotTest {
 
     private fun capture(name: String, darkTheme: Boolean = false, content: @Composable () -> Unit) {
         captureRoboImage("build/outputs/roborazzi/$name.png") {
-            FamiliaTheme(darkTheme = darkTheme) { content() }
+            // Navy buttons, as the pages of Voyages give them.
+            FamiliaTheme(darkTheme = darkTheme) { CompositionLocalProvider(LocalFamTone provides FamButtonTone.Trip) { content() } }
         }
     }
 }

@@ -1,20 +1,6 @@
 package fr.familia.app.feature.trips.guest
 
 import androidx.compose.foundation.clickable
-import fr.familia.app.core.ui.elidedStringResource
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material3.Icon
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.semantics.Role
-import fr.familia.app.core.data.TripEndFilm
-import fr.familia.app.core.data.TripEndFilms
-import fr.familia.app.core.data.TripFilm
-import fr.familia.app.core.data.TripFilms
-import fr.familia.app.core.photo.opensFullScreen
-import fr.familia.app.core.photo.rememberFullScreenPhotos
-import fr.familia.app.core.video.VideoPlayerSheet
-import fr.familia.app.core.video.VideoThumbnail
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -27,7 +13,10 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.Button
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -40,9 +29,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -50,6 +41,10 @@ import fr.familia.app.R
 import fr.familia.app.core.album.AlbumPhoto
 import fr.familia.app.core.data.AppContainer
 import fr.familia.app.core.data.CommentPage
+import fr.familia.app.core.data.TripEndFilm
+import fr.familia.app.core.data.TripEndFilms
+import fr.familia.app.core.data.TripFilm
+import fr.familia.app.core.data.TripFilms
 import fr.familia.app.core.family.familyTagOf
 import fr.familia.app.core.model.Member
 import fr.familia.app.core.model.MemberProfile
@@ -57,10 +52,16 @@ import fr.familia.app.core.model.Trip
 import fr.familia.app.core.model.TripStep
 import fr.familia.app.core.photo.LocalPhotoStorage
 import fr.familia.app.core.photo.StorageImage
+import fr.familia.app.core.photo.opensFullScreen
+import fr.familia.app.core.photo.rememberFullScreenPhotos
+import fr.familia.app.core.ui.FamButton
 import fr.familia.app.core.ui.GlassPage
 import fr.familia.app.core.ui.SectionLabel
 import fr.familia.app.core.ui.creamGlass
+import fr.familia.app.core.ui.elidedStringResource
 import fr.familia.app.core.ui.frenchDate
+import fr.familia.app.core.video.VideoPlayerSheet
+import fr.familia.app.core.video.VideoThumbnail
 import fr.familia.app.feature.albums.albumCommentThreads
 import fr.familia.app.feature.trips.photos.tripAlbumFolder
 import kotlinx.coroutines.CancellationException
@@ -304,11 +305,7 @@ internal fun GuestTripScreen(
                             label = { Text(stringResource(R.string.guest_trip_write)) },
                             modifier = Modifier.fillMaxWidth(),
                         )
-                        Button(
-                            onClick = { onSend(text.trim()); text = "" },
-                            enabled = text.isNotBlank(),
-                            modifier = Modifier.heightIn(min = 56.dp),
-                        ) { Text(stringResource(R.string.guest_trip_send)) }
+                        FamButton(stringResource(R.string.guest_trip_send), onClick = { onSend(text.trim()); text = "" }, enabled = text.isNotBlank())
                     }
                 }
             }

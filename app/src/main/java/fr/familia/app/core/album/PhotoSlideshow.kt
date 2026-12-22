@@ -1,7 +1,6 @@
 package fr.familia.app.core.album
 
 import androidx.compose.animation.Crossfade
-import fr.familia.app.core.ui.elidedStringResource
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -20,7 +19,6 @@ import androidx.compose.material.icons.outlined.PlayArrow
 import androidx.compose.material.icons.outlined.Slideshow
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -44,6 +42,9 @@ import androidx.compose.ui.window.DialogProperties
 import fr.familia.app.R
 import fr.familia.app.core.photo.PrefetchStorageImage
 import fr.familia.app.core.photo.StorageImage
+import fr.familia.app.core.ui.FamButton
+import fr.familia.app.core.ui.FamButtonKind
+import fr.familia.app.core.ui.elidedStringResource
 import kotlinx.coroutines.delay
 
 /** How long each photo stays on screen. */
@@ -63,11 +64,13 @@ fun slideshowOrder(photos: List<AlbumPhoto>): List<AlbumPhoto> = photos.sortedWi
 fun SlideshowButton(photos: List<AlbumPhoto>, modifier: Modifier = Modifier) {
     if (photos.size < 2) return
     var playing by rememberSaveable { mutableStateOf(false) }
-    OutlinedButton(onClick = { playing = true }, modifier = modifier.fillMaxWidth().heightIn(min = 56.dp)) {
-        Icon(Icons.Outlined.Slideshow, contentDescription = null)
-        Spacer(Modifier.width(8.dp))
-        Text(stringResource(R.string.album_slideshow_start))
-    }
+    FamButton(
+        stringResource(R.string.album_slideshow_start),
+        onClick = { playing = true },
+        modifier = modifier.fillMaxWidth(),
+        kind = FamButtonKind.Secondary,
+        icon = Icons.Outlined.Slideshow,
+    )
     if (playing) PhotoSlideshow(slideshowOrder(photos), onClose = { playing = false })
 }
 

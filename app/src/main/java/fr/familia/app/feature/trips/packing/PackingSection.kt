@@ -1,23 +1,21 @@
 package fr.familia.app.feature.trips.packing
 
-import fr.familia.app.core.ui.FamConfirmDialog
-import fr.familia.app.core.ui.elidedStringResource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -26,12 +24,10 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.foundation.layout.size
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -43,21 +39,24 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
-import fr.familia.app.core.theme.FamSize
-import fr.familia.app.core.theme.titleFontFamily
-import fr.familia.app.core.ui.form.oneLineField
-import fr.familia.app.core.ui.form.onOneLine
-import fr.familia.app.core.ui.form.oneLineFieldMaxLines
-import fr.familia.app.core.ui.rememberTick
 import fr.familia.app.R
 import fr.familia.app.core.data.AppContainer
 import fr.familia.app.core.model.Member
 import fr.familia.app.core.model.PackingLine
+import fr.familia.app.core.theme.Fam
+import fr.familia.app.core.theme.FamSize
+import fr.familia.app.core.theme.titleFontFamily
+import fr.familia.app.core.ui.FamConfirmDialog
+import fr.familia.app.core.ui.FamTextButton
+import fr.familia.app.core.ui.elidedStringResource
+import fr.familia.app.core.ui.form.onOneLine
+import fr.familia.app.core.ui.form.oneLineField
+import fr.familia.app.core.ui.form.oneLineFieldMaxLines
+import fr.familia.app.core.ui.rememberTick
 import fr.familia.app.feature.trips.TripPageCard
 import fr.familia.app.feature.trips.TripPageCheck
 import fr.familia.app.feature.trips.TripPageLink
 import fr.familia.app.feature.trips.detail.TripPathColors
-import fr.familia.app.core.theme.Fam
 
 /** The ViewModel of the bags I see in [tripId]: mine, and those of my children who come (récit 62). */
 @Composable
@@ -109,13 +108,7 @@ fun PackingBags(state: PackingUiState, actions: PackingActions) {
                     color = Fam.Danger,
                     modifier = Modifier.weight(1f),
                 )
-                TextButton(
-                    onClick = actions.onDismissFailure,
-                    modifier = Modifier.heightIn(min = 56.dp),
-                    colors = ButtonDefaults.textButtonColors(contentColor = TripPathColors.Ink),
-                ) {
-                    Text(stringResource(R.string.action_close))
-                }
+                FamTextButton(stringResource(R.string.action_close), onClick = actions.onDismissFailure)
             }
         }
         state.bags.forEach { bag -> BagCard(bag, actions) }
@@ -166,11 +159,7 @@ internal fun BagCard(bag: BagUiState, actions: PackingActions) {
             if (kept) {
                 Text(stringResource(R.string.packing_kept), fontSize = FamSize.Note, color = variant)
             } else {
-                TextButton(
-                    onClick = { actions.onKeepAsMyList(); kept = true },
-                    modifier = Modifier.heightIn(min = 56.dp),
-                    colors = ButtonDefaults.textButtonColors(contentColor = TripPathColors.Ink),
-                ) { Text(stringResource(R.string.packing_keep), fontSize = FamSize.Note, fontWeight = FontWeight.ExtraBold) }
+                FamTextButton(stringResource(R.string.packing_keep), onClick = { actions.onKeepAsMyList(); kept = true })
             }
         }
     }

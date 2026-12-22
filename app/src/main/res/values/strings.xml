@@ -465,6 +465,7 @@
     <string name="timeline_changed">Nuits de %1$s changées</string>
     <string name="timeline_undo">Annuler</string>
     <string name="timeline_next">Prochaine étape</string>
+    <string name="timeline_current">En ce moment</string>
     <string name="timeline_empty">Aucune destination pour le moment. Ajoute une destination pour commencer le trajet.</string>
     <string name="timeline_km">≈ %1$d km à vol d’oiseau</string>
     <string name="timeline_road_leg">🚗 %1$d km</string>
@@ -1758,6 +1759,8 @@
     <string name="trips_dates_and_length">%1$s · %2$s</string>
     <string name="trips_dates_short">%1$s au %2$s</string>
     <string name="trips_dates_spoken">du %1$s au %2$s</string>
+    <!-- TalkBack: a trip shared with another family. -->
+    <string name="trips_family_spoken">voyage de la famille « %1$s »</string>
     <string name="trips_hero_dates">Du %1$s au %2$s</string>
     <string name="trips_hero_date_single">Le %1$s</string>
     <string name="trips_souvenirs_intro">Les voyages passés, du plus récent au plus ancien. Touche-en un pour revoir son chemin et ses photos.</string>
@@ -2560,7 +2563,7 @@
     <string name="trip_missing_title">Ce voyage n’est plus disponible</string>
     <string name="trip_missing_body">Il a été supprimé, ou son créateur ne le partage plus avec toi.</string>
     <string name="trip_unavailable_body">Il a été supprimé, ou seul son créateur peut le modifier.</string>
-    <string name="trip_step_edit_action">modifier l’étape</string>
+    <string name="trip_step_open_action">ouvrir l’étape</string>
     <string name="trip_step_depart">Départ : %1$s</string>
     <string name="trip_step_arrive">Arrivée prévue : %1$s</string>
     <string name="trip_day_time">%1$s, %2$s</string>
@@ -4695,6 +4698,7 @@
     <string name="enrich_copy_title">Copie le prompt</string>
     <string name="enrich_copy_hint">Il contient ton voyage. Colle-le dans l’IA de ton choix, puis reviens avec sa réponse.</string>
     <string name="enrich_show_prompt">Voir ou personnaliser le prompt</string>
+    <string name="enrich_hide_prompt">Replier le prompt</string>
     <string name="enrich_prompt_label">Le prompt, à modifier si tu veux</string>
     <string name="enrich_have_answer">J’ai la réponse de l’IA</string>
     <!-- Listes d'envies refaites d'après le prototype (correctif E2 à E4) -->

@@ -2,14 +2,13 @@ package fr.familia.app.feature.trips.map
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -23,8 +22,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -34,29 +31,32 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import fr.familia.app.R
 import fr.familia.app.core.model.TripStep
+import fr.familia.app.core.model.TripWord
+import fr.familia.app.core.theme.FamRadius
 import fr.familia.app.core.theme.FamiliaTheme
 import fr.familia.app.core.ui.BackButton
 import fr.familia.app.core.ui.EmptyState
+import fr.familia.app.core.ui.FamButton
+import fr.familia.app.core.ui.FamTextButton
 import fr.familia.app.core.ui.FamiliaPreviews
 import fr.familia.app.core.ui.FamiliaTopBar
 import fr.familia.app.core.ui.LoadingState
-import fr.familia.app.core.ui.frenchDate
 import fr.familia.app.core.ui.form.FormHint
 import fr.familia.app.core.ui.form.FormTile
+import fr.familia.app.core.ui.frenchDate
 import fr.familia.app.feature.trips.detail.TripDetailUiState
-import fr.familia.app.core.model.TripWord
 import fr.familia.app.feature.trips.detail.TripPathColors
 import fr.familia.app.feature.trips.detail.palette
 import fr.familia.app.feature.trips.detail.previewTripDetail
 import fr.familia.app.feature.trips.stepTypeIcon
 import fr.familia.app.feature.trips.stepTypeLabel
-import fr.familia.app.core.theme.FamRadius
 
 /**
  * « La carte du voyage » (récit 87): the steps joined in order on the landscape of the trip, with
@@ -147,7 +147,7 @@ private fun MapContent(state: TripDetailUiState.Success, onOpenStep: (String) ->
         if (listFirst) TripRouteTile(entries, onOpenStep)
         // The flight is for who sees: not offered with TalkBack or without animations, nor with fewer than two points.
         if (onLaunch != null && !listFirst && placed.size >= 2) {
-            Button(onClick = onLaunch, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) { Text(stringResource(R.string.globe_launch)) }
+            FamButton(stringResource(R.string.globe_launch), onClick = onLaunch, modifier = Modifier.fillMaxWidth())
         }
         if (streets == null) {
             TripMap(placed, selectedId, onSelect = { selectedId = it }, landscape = state.trip.landscape, modifier = Modifier.fillMaxWidth())
@@ -181,7 +181,7 @@ private fun StreetsCredit() {
                 R.string.trip_map_credit_osm to "https://www.openstreetmap.org/about/",
                 R.string.trip_map_credit_improve to "https://apps.mapbox.com/feedback/",
             ).forEach { (label, url) ->
-                TextButton(onClick = { runCatching { uri.openUri(url) } }, modifier = Modifier.heightIn(min = 56.dp)) { Text(stringResource(label)) }
+                FamTextButton(stringResource(label), onClick = { runCatching { uri.openUri(url) } })
             }
         }
     }
@@ -203,9 +203,7 @@ private fun UnplacedTile(unplaced: List<MapStop>, canEdit: Boolean, onEditStep: 
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 if (canEdit) {
-                    TextButton(onClick = { onEditStep(stop.step.id) }, modifier = Modifier.heightIn(min = 56.dp)) {
-                        Text(stringResource(R.string.trip_map_type_address))
-                    }
+                    FamTextButton(stringResource(R.string.trip_map_type_address), onClick = { onEditStep(stop.step.id) })
                 }
             }
         }
@@ -240,9 +238,7 @@ private fun StopCard(stop: MapStop, onOpen: () -> Unit) {
             step.arrival?.let {
                 Text(stringResource(R.string.trip_arrived_by, it.name), style = MaterialTheme.typography.bodyMedium, color = TripPathColors.InkSoft)
             }
-            Button(onClick = onOpen, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
-                Text(stringResource(R.string.trip_map_open_step))
-            }
+            FamButton(stringResource(R.string.trip_map_open_step), onClick = onOpen, modifier = Modifier.fillMaxWidth())
         }
     }
 }

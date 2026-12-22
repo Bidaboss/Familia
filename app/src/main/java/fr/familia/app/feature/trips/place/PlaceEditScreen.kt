@@ -1,18 +1,11 @@
 package fr.familia.app.feature.trips.place
 
-import fr.familia.app.core.ui.UnsavedWork
-import fr.familia.app.core.ui.FamConfirmDialog
-import fr.familia.app.core.ui.form.oneLineField
-import fr.familia.app.core.ui.form.onOneLine
-import fr.familia.app.core.ui.form.oneLineFieldAction
-import fr.familia.app.core.ui.form.oneLineFieldMaxLines
-import fr.familia.app.core.ui.formatTime
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -21,73 +14,86 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.OpenInNew
-import androidx.compose.material.icons.outlined.CardTravel
-import androidx.compose.material.icons.outlined.EditNote
 import androidx.compose.material.icons.outlined.Attractions
+import androidx.compose.material.icons.outlined.CardTravel
+import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.outlined.Directions
+import androidx.compose.material.icons.outlined.EditNote
 import androidx.compose.material.icons.outlined.Hotel
+import androidx.compose.material.icons.outlined.MoreVert
 import androidx.compose.material.icons.outlined.Place
 import androidx.compose.material.icons.outlined.Restaurant
 import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.Search
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.runtime.setValue
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.outlined.Delete
-import androidx.compose.material.icons.outlined.Directions
-import androidx.compose.material.icons.outlined.MoreVert
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.runtime.remember
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.text.font.FontWeight
-import fr.familia.app.core.place.directionsUri
-import fr.familia.app.core.place.openDirections
-import fr.familia.app.core.place.Place as GeoPlace
 import fr.familia.app.R
 import fr.familia.app.core.model.TripPlaceKind
+import fr.familia.app.core.place.Place as GeoPlace
+import fr.familia.app.core.place.directionsUri
+import fr.familia.app.core.place.openDirections
+import fr.familia.app.core.theme.Fam
+import fr.familia.app.core.theme.FamPastels
+import fr.familia.app.core.theme.FamRadius
 import fr.familia.app.core.theme.FamiliaTheme
 import fr.familia.app.core.ui.EmptyState
+import fr.familia.app.core.ui.FamButton
+import fr.familia.app.core.ui.FamButtonKind
+import fr.familia.app.core.ui.FamConfirmDialog
+import fr.familia.app.core.ui.FamTextButton
 import fr.familia.app.core.ui.FamiliaPreviews
+import fr.familia.app.core.ui.SideBySide
+import fr.familia.app.core.ui.SkeletonList
+import fr.familia.app.core.ui.UnsavedWork
 import fr.familia.app.core.ui.form.FormDeleteButton
 import fr.familia.app.core.ui.form.FormHint
 import fr.familia.app.core.ui.form.FormLabel
 import fr.familia.app.core.ui.form.TimeBox
+import fr.familia.app.core.ui.form.onOneLine
+import fr.familia.app.core.ui.form.oneLineField
+import fr.familia.app.core.ui.form.oneLineFieldAction
+import fr.familia.app.core.ui.form.oneLineFieldMaxLines
+import fr.familia.app.core.ui.formatTime
 import fr.familia.app.feature.help.ScreenHelp
 import fr.familia.app.feature.trips.TripFormScaffold
 import fr.familia.app.feature.trips.TripTile
@@ -95,10 +101,6 @@ import fr.familia.app.feature.trips.detail.TripPathColors
 import fr.familia.app.feature.trips.map.PlaceLinkKind
 import fr.familia.app.feature.trips.map.placeLinks
 import java.time.LocalTime
-import fr.familia.app.core.theme.Fam
-import fr.familia.app.core.theme.FamPastels
-import fr.familia.app.core.theme.FamRadius
-import fr.familia.app.core.ui.SkeletonList
 
 /** The icon of each kind of place, as on the panel of a destination. */
 fun placeKindIcon(kind: TripPlaceKind): ImageVector = when (kind) {
@@ -229,12 +231,12 @@ private fun ExcursionLengthAndWho(state: PlaceEditUiState.Editing, onChange: ((P
         val durationError = errorMessage(state.errors, PlaceFormError.DurationInvalid)
         FormHint(durationError ?: stringResource(R.string.place_duration_hint), isError = durationError != null)
         FormLabel(stringResource(R.string.place_fiche_excursion_who))
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        // One under the other from 130 % (VOA-110): « À notre façon » was cut at 200 %.
+        SideBySide { item ->
             listOf(true to R.string.excursion_by_ship, false to R.string.excursion_our_way).forEach { (ship, text) ->
                 val chosen = form.byShip == ship
                 Box(
-                    Modifier
-                        .weight(1f)
+                    item
                         .heightIn(min = 56.dp)
                         .clip(FamRadius.Circle)
                         .background(if (chosen) TripPathColors.Ink else Color.White)
@@ -243,7 +245,7 @@ private fun ExcursionLengthAndWho(state: PlaceEditUiState.Editing, onChange: ((P
                         .padding(horizontal = 8.dp),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Text(stringResource(text), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = if (chosen) Color.White else TripPathColors.Ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(stringResource(text), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = if (chosen) Color.White else TripPathColors.Ink, textAlign = TextAlign.Center)
                 }
             }
         }
@@ -323,9 +325,7 @@ private fun ExcursionPresentation(text: String) {
             onTextLayout = { if (!open) long = it.hasVisualOverflow },
         )
         if (long || open) {
-            TextButton(onClick = { open = !open }, modifier = Modifier.heightIn(min = 56.dp)) {
-                Text(stringResource(if (open) R.string.place_presentation_less else R.string.place_presentation_more))
-            }
+            FamTextButton(stringResource(if (open) R.string.place_presentation_less else R.string.place_presentation_more), onClick = { open = !open })
         }
     }
 }
@@ -412,19 +412,17 @@ private fun FormContent(
                 form.pick?.takeIf { it.name == form.name.trim() }?.address?.let { FormHint(it) }
                 // Récit 138: an excursion is not searched on the map, its name is typed.
                 if (onSearch != null && state.kind != TripPlaceKind.Excursion) {
-                    TextButton(onClick = onSearch, modifier = Modifier.heightIn(min = 56.dp)) {
-                        Icon(Icons.Outlined.Search, contentDescription = null)
-                        Spacer(Modifier.width(8.dp))
-                        Text(
-                            stringResource(
+                    FamTextButton(
+                        stringResource(
                                 when (state.kind) {
                                     TripPlaceKind.Lodging -> R.string.place_choose_other_lodging
                                     TripPlaceKind.Restaurant -> R.string.place_choose_other_restaurant
                                     TripPlaceKind.Spot, TripPlaceKind.Excursion -> R.string.place_choose_other_spot
                                 },
                             ),
-                        )
-                    }
+                        onClick = onSearch,
+                        icon = Icons.Outlined.Search,
+                    )
                 }
             } else {
                 Text(form.name, style = MaterialTheme.typography.titleMedium)
@@ -708,11 +706,12 @@ private fun PlaceFiche(state: PlaceEditUiState.Editing) {
             TripTile(Icons.Outlined.Place, stringResource(R.string.place_fiche_address)) {
                 address?.let { Text(it, style = MaterialTheme.typography.bodyLarge) }
                 if (directions != null) {
-                    OutlinedButton(onClick = { openDirections(context, directions) }, modifier = Modifier.heightIn(min = 56.dp)) {
-                        Icon(Icons.Outlined.Directions, contentDescription = null)
-                        Spacer(Modifier.width(8.dp))
-                        Text(stringResource(R.string.place_directions))
-                    }
+                    FamButton(
+                        stringResource(R.string.place_directions),
+                        onClick = { openDirections(context, directions) },
+                        kind = FamButtonKind.Secondary,
+                        icon = Icons.Outlined.Directions,
+                    )
                 }
             }
         }
