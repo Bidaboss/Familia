@@ -57,6 +57,7 @@ import fr.familia.app.core.theme.FamSize
 import fr.familia.app.core.theme.inRunningFont
 import fr.familia.app.core.theme.titleFontFamily
 import fr.familia.app.core.ui.BackButton
+import fr.familia.app.core.ui.FamButton
 import fr.familia.app.core.ui.MemberAvatar
 import fr.familia.app.core.ui.SideBySide
 import fr.familia.app.core.ui.isLargeText
@@ -426,22 +427,7 @@ internal fun TodayStoryCard(story: TodayStory, modifier: Modifier = Modifier) {
                 repeat((4 - story.photoPaths.size).coerceAtLeast(0)) { Box(Modifier.weight(1f)) }
             }
         }
-        Box(
-            Modifier
-                .fillMaxWidth()
-                .heightIn(min = 56.dp)
-                .clip(FamRadius.Circle)
-                .background(Fam.Ink)
-                .clickable(role = Role.Button, onClick = story.onShare),
-            contentAlignment = Alignment.Center,
-        ) {
-            Text(
-                stringResource(if (story.startedBy == null) R.string.story_share_mine else R.string.story_add_mine),
-                fontSize = FamSize.Body,
-                fontWeight = FontWeight.ExtraBold,
-                color = Fam.OnDark,
-            )
-        }
+        FamButton(stringResource(if (story.startedBy == null) R.string.story_share_mine else R.string.story_add_mine), story.onShare, Modifier.fillMaxWidth())
         val mine = pluralStringResource(R.plurals.story_today_mine, story.mine, story.mine)
         val state = story.startedBy?.let { stringResource(R.string.story_today_started, it) } ?: stringResource(R.string.story_today_none_yet)
         Text(

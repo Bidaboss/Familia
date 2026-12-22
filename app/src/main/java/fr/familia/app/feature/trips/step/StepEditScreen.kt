@@ -71,7 +71,7 @@ import fr.familia.app.core.ui.form.onOneLine
 import fr.familia.app.core.ui.form.oneLineField
 import fr.familia.app.core.ui.form.oneLineFieldAction
 import fr.familia.app.core.ui.form.oneLineFieldMaxLines
-import fr.familia.app.core.ui.isLargeText
+import fr.familia.app.core.ui.isTightLine
 import fr.familia.app.core.ui.isVeryLargeText
 import fr.familia.app.feature.help.ScreenHelp
 import fr.familia.app.feature.trips.TripDayBox
@@ -193,7 +193,7 @@ private fun FormContent(
                 columns = when {
                     // One a line at 200 % (VOA-31): no word cut in two.
                     isVeryLargeText() -> 1
-                    isLargeText() -> 2
+                    isTightLine() -> 2
                     state.typeOptions.size > 4 -> 3
                     else -> state.typeOptions.size
                 },
@@ -356,7 +356,7 @@ private fun TripReminder(trip: Trip) {
 }
 
 /**
- * A day box and the hour (TimeBox) side by side, one under the other with a big font. No big
+ * A day box and the hour (TimeBox) side by side, one under the other with a big font or on a small phone. No big
  * « Sans heure » chip under each pair (E-18): « Choisir » already means no hour, and a small
  * « Sans heure » link clears an hour once one is set.
  */
@@ -373,7 +373,7 @@ private fun DayAndTime(
     val dayLabel = stringResource(R.string.trip_step_day)
     val timeLabel = stringResource(R.string.trip_step_time)
     Column {
-        if (isLargeText()) {
+        if (isTightLine()) {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 TripDayBox(dayLabel, day, onDay, Modifier.fillMaxWidth(), initial = initial)
                 TimeBox(time = time, onPick = onTime, modifier = Modifier.fillMaxWidth(), label = timeLabel, clearLabel = null)

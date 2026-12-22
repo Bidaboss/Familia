@@ -78,6 +78,7 @@ import fr.familia.app.core.ui.FamiliaPicto
 import fr.familia.app.core.ui.LocalMemberPhotos
 import fr.familia.app.core.ui.Picto
 import fr.familia.app.core.ui.isLargeText
+import fr.familia.app.core.ui.isTightLine
 
 /*
  * The tiles of the gazette, style « ticket » v2 (spec-tuiles-gazette-v2 and maquette
@@ -301,12 +302,12 @@ private fun BandPicto(emoji: String) {
 
 /**
  * The light band of an automatic tile (spec §4): one line of at least 52, the title in 19 sp, the
- * yellow [label] (a date or a place, always whole) and the emoji in 26 sp. With a large font the
- * band grows and the label goes under the title.
+ * yellow [label] (a date or a place, always whole) and the emoji in 26 sp. With a large font or on a
+ * small phone the band grows and the label goes under the title (« Notre année 20… »).
  */
 @Composable
 fun GazetteLightBand(title: String, label: String?, emoji: String, band: GazetteBand) {
-    val big = gazetteBigFont()
+    val big = gazetteBigFont() || isTightLine()
     val titleStyle = TextStyle(fontSize = FamSize.Band, lineHeight = 23.sp, fontWeight = FontWeight.Black, shadow = BandShadow).inTitleFont()
     if (big) {
         Column(

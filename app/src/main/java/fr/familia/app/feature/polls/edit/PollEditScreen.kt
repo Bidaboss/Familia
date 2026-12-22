@@ -115,6 +115,7 @@ import fr.familia.app.core.ui.form.oneLineFieldMaxLines
 import fr.familia.app.core.ui.formatDay
 import fr.familia.app.core.ui.formatTime
 import fr.familia.app.core.ui.isLargeText
+import fr.familia.app.core.ui.isTightLine
 import fr.familia.app.feature.help.HelpButton
 import fr.familia.app.feature.help.ScreenHelp
 import fr.familia.app.feature.home.DayTone
@@ -594,28 +595,9 @@ private fun DateCard(
             .border(1.dp, GlassColors.Line, shape)
             .padding(start = 12.dp, end = 6.dp, top = 6.dp, bottom = 10.dp),
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier
-                    .weight(1f, fill = false)
-                    .heightIn(min = 56.dp)
-                    .clip(FamRadius.SmallShape)
-                    .clickable(role = Role.Button, onClick = onDay)
-                    .clearAndSetSemantics {
-                        contentDescription = "$dayLabel ${day ?: ""}".trim()
-                        role = Role.Button
-                        onClick { onDay(); true }
-                    }
-                    .padding(horizontal = 4.dp),
-            ) {
-                fr.familia.app.core.ui.PictoText(
-                    "${fr.familia.app.core.ui.Picto.Calendar.emoji} " + (day ?: stringResource(R.string.event_pick_date)),
-                    color = if (day != null) GlassColors.Brown else GlassColors.Soft,
-                    fontWeight = FontWeight.ExtraBold,
-                    fontSize = if (day != null) FamSize.Title else FamSize.Body,
-                )
-            }
+        // In large text or on a small phone the hour goes under the day: beside it, the date was cut.
+        val under = isTightLine()
+        val hourPill: @Composable () -> Unit = {
             Box(
                 contentAlignment = Alignment.Center,
                 modifier = Modifier
@@ -640,6 +622,30 @@ private fun DateCard(
                         .padding(horizontal = 10.dp, vertical = 4.dp),
                 )
             }
+        }
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier
+                    .weight(1f, fill = false)
+                    .heightIn(min = 56.dp)
+                    .clip(FamRadius.SmallShape)
+                    .clickable(role = Role.Button, onClick = onDay)
+                    .clearAndSetSemantics {
+                        contentDescription = "$dayLabel ${day ?: ""}".trim()
+                        role = Role.Button
+                        onClick { onDay(); true }
+                    }
+                    .padding(horizontal = 4.dp),
+            ) {
+                fr.familia.app.core.ui.PictoText(
+                    "${fr.familia.app.core.ui.Picto.Calendar.emoji} " + (day ?: stringResource(R.string.event_pick_date)),
+                    color = if (day != null) GlassColors.Brown else GlassColors.Soft,
+                    fontWeight = FontWeight.ExtraBold,
+                    fontSize = if (day != null) FamSize.Title else FamSize.Body,
+                )
+            }
+            if (!under) hourPill()
             Spacer(Modifier.weight(0.01f))
             if (canRemove) {
                 val name = day ?: stringResource(R.string.event_pick_date)
@@ -650,6 +656,7 @@ private fun DateCard(
                 }
             }
         }
+        if (under) hourPill()
         if (choice.day != null && planned != null) {
             PlannedLine(planned, Modifier.padding(start = 4.dp), extra = answers)
         } else if (answers != null) {

@@ -13,18 +13,36 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.runAndroidComposeUiTest
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.dp
+import fr.familia.app.core.model.Birthday
+import fr.familia.app.core.model.Family
+import fr.familia.app.core.model.Member
+import fr.familia.app.core.model.MemberProfile
 import fr.familia.app.core.model.TripPlace
 import fr.familia.app.core.model.TripPlaceKind
 import fr.familia.app.core.theme.FamiliaTheme
+import fr.familia.app.feature.a11y.VoyageScreens
+import fr.familia.app.feature.events.edit.EventEditScreen
+import fr.familia.app.feature.events.edit.previewEventState
+import fr.familia.app.feature.feed.BirthdayFeedCard
+import fr.familia.app.feature.feed.FeedContext
+import fr.familia.app.feature.feed.FeedList
+import fr.familia.app.feature.feed.FeedState
+import fr.familia.app.feature.feed.YearTileFeedCard
 import fr.familia.app.feature.gifts.GiftsScreen
 import fr.familia.app.feature.gifts.previewGifts
 import fr.familia.app.feature.members.MembersUiState
 import fr.familia.app.feature.members.edit.BirthDateField
 import fr.familia.app.feature.members.manage.ManageFamilyScreen
 import fr.familia.app.feature.members.previewGroups
+import fr.familia.app.feature.polls.detail.PollDetailScreen
+import fr.familia.app.feature.polls.detail.previewPollDetail
+import fr.familia.app.feature.polls.edit.PollEditScreen
+import fr.familia.app.feature.polls.edit.previewPollEdit
 import fr.familia.app.feature.trips.detail.TimelineActions
 import fr.familia.app.feature.trips.detail.TripTimelineSection
 import fr.familia.app.feature.trips.detail.previewTripDetail
+import fr.familia.app.feature.trips.step.StepEditScreen
+import fr.familia.app.feature.trips.step.previewStepEditState
 import fr.familia.app.screenshots.Look
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -60,7 +78,47 @@ class WholeWordsTest {
         Surface { Column(Modifier.padding(24.dp)) { BirthDateField(LocalDate.of(1990, 5, 4), false, LocalDate.of(2026, 12, 22)) {} } }
     }
 
-    /** « À caser » and a place with its hour. At 100 % on 360 dp the page stays as it was (« Crêpe / rie »: the lots of Voyages). */
+    @Test
+    fun `the answers of a poll, its dates and its result`() {
+        val open = previewPollDetail()
+        val chosen = open.copy(
+            poll = open.poll.copy(closed = true, chosen = 0), isOpen = false, answers = emptyList(),
+            results = open.results.map { it.copy(isChosen = it.index == 0) },
+        )
+        listOf(open to "Peut-être", chosen to "décembre").forEach { (state, text) ->
+            assertWhole(text) { Surface { PollDetailScreen(state, { _, _, _ -> }, { _, _ -> }, {}, {}, { _, _ -> }, {}, {}, {}, {}, today = pollDay) } }
+        }
+        assertWhole("déc.") { Surface { PollEditScreen(previewPollEdit(), {}, {}, {}, {}, {}, {}, {}, today = pollDay) } }
+    }
+
+    @Test
+    fun `the hour of an event`() = assertWhole("Repas de Noël", "19\u00A0h\u00A030") {
+        Surface { EventEditScreen(previewEventState(), {}, {}, {}, {}) }
+    }
+
+    @Test
+    fun `the kinds and the dates of a step`() = assertWhole("Destination", "2\u00A0août\u00A02027") {
+        Surface { StepEditScreen(previewStepEditState(), {}, {}, {}, {}) }
+    }
+
+    @Test
+    fun `the dates and the accommodation of a destination`() = assertWhole("2\u00A0août", "9\u00A0août", "Hébergement", "Gîte des Pins", "Spot") {
+        Surface { VoyageScreens.screen("the page of a destination")() }
+    }
+
+    @Test
+    fun `a birthday and the year in the Gazette`() {
+        val sam = Member("s", "Sam", null, null, "h1", MemberProfile.ChildWithoutApp, false, emptyList(), null)
+        val me = sam.copy(id = "a", firstName = "Camille", profile = MemberProfile.Adult)
+        val today = LocalDate.of(2026, 12, 19)
+        val cards = listOf(BirthdayFeedCard(Birthday(sam, today, 11), wishes = true), YearTileFeedCard(2026))
+        val state = FeedState(cards, FeedContext(me, Family(emptyList(), listOf(me, sam)), today, false), 0, canLoadMore = false, onMore = {}, onSeen = {})
+        assertWhole("19\u00A0décembre", "2026") { Surface { FeedList(state, onPublish = {}) } }
+    }
+
+    private val pollDay = LocalDate.of(2026, 11, 20)
+
+    /** « À caser », whose « Choisir le jour » is under the name, and a place with its hour. */
     @Test
     fun `the places of a destination`() {
         val trip = previewTripDetail().trip
@@ -69,7 +127,7 @@ class WholeWordsTest {
             TripPlace("p3", "s2", TripPlaceKind.Restaurant, "Crêperie du Port", null, null, null, null, null),
         )
         val actions = TimelineActions(onPlaceDay = { _, _ -> }, places = mapOf("s2" to places))
-        assertWhole("Crêperie du Port", "Restaurant", "Phare de la Pointe", looks = Look.entries - Look.Normal) {
+        assertWhole("Crêperie du Port", "Restaurant", "Phare de la Pointe") {
             Surface { Column(Modifier.padding(16.dp)) { TripTimelineSection(trip, previewTripDetail().steps, actions, today = trip.startDate) } }
         }
     }

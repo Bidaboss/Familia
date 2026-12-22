@@ -1,6 +1,8 @@
 package fr.familia.app.feature.polls.detail
 
 import fr.familia.app.core.theme.Fam
+import fr.familia.app.core.ui.form.FamAnswerSegment
+import fr.familia.app.core.ui.isTightLine
 import fr.familia.app.feature.polls.pollCountsLabel
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -18,7 +20,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
@@ -627,12 +628,14 @@ private fun DateAnswerRow(poll: Poll, index: Int, result: OptionResult?, card: A
             }
         }
         val chosen = card.draft.answers.getOrNull(index)
-        // In large text the three answers go one under the other (maquette : 3 lignes à 200 %).
-        SideBySide(Modifier.selectableGroup()) { item ->
-            DateAnswer.entries.forEach { answer ->
-                AnswerButton(answerLabel(answer), chosen == answer, { onAnswer(card.memberId, index, answer) }, item)
-            }
-        }
+        // The same track as on the tile of the Gazette: one under the other when a word does not fit (large
+        // text, small phone), so « Peut-être » is never cut.
+        val answers = DateAnswer.entries
+        FamAnswerSegment(
+            words = answers.map { answerLabel(it) },
+            chosen = chosen?.let(answers::indexOf),
+            onChoose = { onAnswer(card.memberId, index, answers[it]) },
+        )
     }
 }
 
@@ -679,7 +682,7 @@ private fun LeaderPill(chosen: Boolean) {
     )
 }
 
-/** Oui, Peut-être or Non: brown when chosen, white with a light edge otherwise. 56 dp high. */
+/** « Je peux » or « Je ne peux pas » of a coup de main: brown when chosen, white with a light edge otherwise. 56 dp high. */
 @Composable
 private fun AnswerButton(label: String, selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val shape = FamRadius.ButtonShape
@@ -713,9 +716,17 @@ private fun askedCount(poll: Poll): Int? = poll.askedIds.size.takeIf { it > 0 }
 @Composable
 private fun ResultRow(poll: Poll, result: OptionResult, today: LocalDate, canChoose: Boolean, onChoose: () -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(4.dp), modifier = Modifier.padding(top = 4.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(optionLabel(poll, result.index, today), fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f, fill = false))
-            if (result.isChosen || result.isLeader) LeaderPill(result.isChosen)
+        val label = optionLabel(poll, result.index, today)
+        val leads = result.isChosen || result.isLeader
+        if (isTightLine()) {
+            // The pill under the date: beside it, « 19 décembre » was cut in the word.
+            Text(label, fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.titleMedium)
+            if (leads) LeaderPill(result.isChosen)
+        } else {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(label, fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f, fill = false))
+                if (leads) LeaderPill(result.isChosen)
+            }
         }
         val counts = if (poll.kind == Poll.Kind.Date) countsLabel(result) else stringResource(R.string.poll_count_choice, result.yesNames.size)
         Text(counts, fontWeight = FontWeight.Bold, color = GlassColors.Soft)

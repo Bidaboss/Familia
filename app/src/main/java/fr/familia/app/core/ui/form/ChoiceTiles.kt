@@ -95,6 +95,8 @@ fun ChoiceTile(
                 shape = ChoiceTileShape,
             )
             .selectable(selected = selected, role = Role.RadioButton, onClick = onClick),
+        // A short title in the middle of the height, as in FamChoiceRow.
+        contentAlignment = Alignment.CenterStart,
     ) {
         Column(
             Modifier.fillMaxWidth().padding(start = 12.dp, end = 30.dp, top = 10.dp, bottom = 10.dp),

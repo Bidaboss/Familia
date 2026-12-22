@@ -54,7 +54,6 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -73,6 +72,8 @@ import fr.familia.app.core.theme.Fam
 import fr.familia.app.core.theme.FamRadius
 import fr.familia.app.core.theme.FamSize
 import fr.familia.app.core.ui.AppMessages
+import fr.familia.app.core.ui.FamButton
+import fr.familia.app.core.ui.FamButtonKind
 import fr.familia.app.core.ui.FamConfirmDialog
 import fr.familia.app.core.ui.SideBySide
 import fr.familia.app.core.ui.UndoQueue
@@ -333,9 +334,9 @@ private fun TodayCard(
         }
         // One under the other in large text (AUDIT-25, SideBySide).
         SideBySide { item ->
-            if (story != null && onPlay != null) DarkButton(stringResource(R.string.stories_see), item, light = true) { onPlay(story) }
+            if (story != null && onPlay != null) FamButton(stringResource(R.string.stories_see), { onPlay(story) }, item, kind = FamButtonKind.Secondary)
             if (isParticipant && onShare != null) {
-                DarkButton(stringResource(if (story == null) R.string.story_share_mine else R.string.story_add_mine), item, onClick = onShare)
+                FamButton(stringResource(if (story == null) R.string.story_share_mine else R.string.story_add_mine), onShare, item)
             }
         }
         val mine = story?.entries?.get(meId)
@@ -474,22 +475,5 @@ private fun Cover(path: String?) {
     Box(Modifier.size(width = 76.dp, height = 92.dp).clip(FamRadius.CardShape).background(Fam.Surface)) {
         if (path != null) StorageImage(path = path, contentDescription = null, modifier = Modifier.fillMaxSize())
         else Text("📷", fontSize = FamSize.Large, modifier = Modifier.align(Alignment.Center))
-    }
-}
-
-/** The dark pill of the trips, 56 dp; [light]: white with a dark edge (« ▶ Voir »). */
-@Composable
-internal fun DarkButton(text: String, modifier: Modifier = Modifier, light: Boolean = false, onClick: () -> Unit) {
-    Box(
-        modifier
-            .heightIn(min = 56.dp)
-            .clip(FamRadius.Circle)
-            .background(if (light) Fam.Surface else Fam.Ink)
-            .then(if (light) Modifier.border(1.5.dp, Fam.Ink, FamRadius.Circle) else Modifier)
-            .clickable(role = Role.Button, onClick = onClick)
-            .padding(horizontal = 14.dp),
-        contentAlignment = Alignment.Center,
-    ) {
-        Text(text, fontSize = FamSize.Text, fontWeight = FontWeight.ExtraBold, color = if (light) Fam.Ink else Fam.OnDark, maxLines = 2, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
     }
 }
