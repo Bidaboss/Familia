@@ -1,5 +1,6 @@
 package fr.familia.app.feature.trips.trace
 
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -120,7 +121,10 @@ fun TraceMap(
                             .border(2.5.dp, Fam.TripBlue, CircleShape),
                         contentAlignment = Alignment.Center,
                     ) {
-                        Text("${i + 1}", fontSize = FamSize.Note, fontWeight = FontWeight.ExtraBold, color = Fam.TripNavy)
+                        // A drawn mark of the map (the list says the steps): its number keeps the size of its round.
+                        // Its line too: the line height of the theme grows with the text and pushed the number out.
+                        val size = with(LocalDensity.current) { 14.dp.toSp() }
+                        Text("${i + 1}", fontSize = size, lineHeight = size * 1.2f, fontWeight = FontWeight.ExtraBold, color = Fam.TripNavy)
                     }
                 }
             }

@@ -1,5 +1,7 @@
 package fr.familia.app.feature.trips.safety
 
+import fr.familia.app.core.ui.LARGE_TEXT_SCALE
+import androidx.compose.ui.platform.LocalDensity
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.net.Uri
@@ -66,14 +68,15 @@ internal fun dial(context: android.content.Context, number: String) {
 }
 
 /**
- * Pastille « À savoir » (03/12): the numbers of [code] as buttons of 56 dp, three by line, the number
+ * Pastille « À savoir » (03/12): the numbers of [code] as buttons of 56 dp, three by line (two in large text), the number
  * in red over its kind. Same table as the « Sécurité » tile, kept in the app: readable without network.
  */
 @Composable
 internal fun EmergencyButtons(code: String) {
     val context = LocalContext.current
+    val perLine = if (LocalDensity.current.fontScale >= LARGE_TEXT_SCALE) 2 else 3
     androidx.compose.foundation.layout.Column(verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp)) {
-        EmergencyNumbers.of(code).chunked(3).forEach { line ->
+        EmergencyNumbers.of(code).chunked(perLine).forEach { line ->
             Row(horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp)) {
                 line.forEach { number ->
                     val description = stringResource(R.string.safety_call, number.kind.label, number.number)
@@ -93,7 +96,7 @@ internal fun EmergencyButtons(code: String) {
                         Text(number.kind.label, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold, maxLines = 2, textAlign = androidx.compose.ui.text.style.TextAlign.Center, color = Fam.Ink)
                     }
                 }
-                repeat(3 - line.size) { androidx.compose.foundation.layout.Spacer(Modifier.weight(1f)) }
+                repeat(perLine - line.size) { androidx.compose.foundation.layout.Spacer(Modifier.weight(1f)) }
             }
         }
     }

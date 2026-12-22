@@ -1,5 +1,7 @@
 package fr.familia.app.feature.trips.enrich
 
+import fr.familia.app.core.ui.VERY_LARGE_TEXT_SCALE
+import androidx.compose.ui.platform.LocalDensity
 import fr.familia.app.core.ui.FamDialogButton
 import fr.familia.app.core.ui.formatTime
 import androidx.compose.foundation.BorderStroke
@@ -226,34 +228,58 @@ private fun Steps(step: EnrichStep, canCheck: Boolean, onPick: (EnrichStep) -> U
         EnrichStep.Paste to stringResource(R.string.enrich_step_paste),
         EnrichStep.Check to stringResource(R.string.enrich_step_check),
     )
-    Row(Modifier.fillMaxWidth().selectableGroup(), verticalAlignment = Alignment.CenterVertically) {
-        labels.forEachIndexed { index, (each, label) ->
-            if (index > 0) Box(Modifier.weight(0.4f).padding(horizontal = 6.dp).height(2.dp).background(StepLine))
-            val on = each == step
-            // A step already passed is green with ✓, and stays touchable to go back (enrichir A).
-            val done = each.ordinal < step.ordinal
-            Row(
-                Modifier
-                    .weight(1f, fill = false)
-                    .heightIn(min = 56.dp)
-                    .clip(FamRadius.Circle)
-                    .selectable(selected = on, enabled = each != EnrichStep.Check || canCheck, role = Role.Tab) { onPick(each) }
-                    .padding(horizontal = 2.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-            ) {
-                Box(
-                    Modifier.size(44.dp).background(if (on) TripPathColors.Ink else if (done) DoneGreen else Color.White, CircleShape),
-                    contentAlignment = Alignment.Center,
+    if (LocalDensity.current.fontScale >= VERY_LARGE_TEXT_SCALE) {
+        // Very large text: one step a line, or its name breaks letter by letter (VOY-3).
+        Column(Modifier.fillMaxWidth().selectableGroup()) {
+            labels.forEachIndexed { index, (each, label) ->
+                Row(
+                    stepTouch(each, step, canCheck, onPick).fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
-                    if (done) {
-                        Icon(Icons.Filled.Check, contentDescription = null, tint = Color.White, modifier = Modifier.size(22.dp))
-                    } else {
-                        Text("${index + 1}", fontSize = FamSize.Body, fontWeight = FontWeight.ExtraBold, color = if (on) Color.White else TripPathColors.Ink)
-                    }
+                    StepRound(index, each, step)
+                    Text(label, fontSize = FamSize.Note, fontWeight = FontWeight.ExtraBold)
                 }
-                Text(label, fontSize = FamSize.Note, fontWeight = FontWeight.ExtraBold)
             }
+        }
+        return
+    }
+    Row(Modifier.fillMaxWidth().selectableGroup(), verticalAlignment = Alignment.Top) {
+        labels.forEachIndexed { index, (each, label) ->
+            // The line runs between the rounds, whose names are under them.
+            if (index > 0) Box(Modifier.weight(0.4f).padding(top = 25.dp).height(2.dp).background(StepLine))
+            Column(
+                Modifier.weight(1f).then(stepTouch(each, step, canCheck, onPick)),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(2.dp),
+            ) {
+                StepRound(index, each, step)
+                Text(label, fontSize = FamSize.Note, fontWeight = FontWeight.ExtraBold, maxLines = 1)
+            }
+        }
+    }
+}
+
+private fun stepTouch(each: EnrichStep, step: EnrichStep, canCheck: Boolean, onPick: (EnrichStep) -> Unit): Modifier =
+    Modifier
+        .heightIn(min = 56.dp)
+        .clip(FamRadius.CardShape)
+        .selectable(selected = each == step, enabled = each != EnrichStep.Check || canCheck, role = Role.Tab) { onPick(each) }
+        .padding(vertical = 4.dp)
+
+/** The round of a step; one already passed is green with ✓, and stays touchable to go back (enrichir A). */
+@Composable
+private fun StepRound(index: Int, each: EnrichStep, step: EnrichStep) {
+    val on = each == step
+    val done = each.ordinal < step.ordinal
+    Box(
+        Modifier.size(44.dp).background(if (on) TripPathColors.Ink else if (done) DoneGreen else Color.White, CircleShape),
+        contentAlignment = Alignment.Center,
+    ) {
+        if (done) {
+            Icon(Icons.Filled.Check, contentDescription = null, tint = Color.White, modifier = Modifier.size(22.dp))
+        } else {
+            Text("${index + 1}", fontSize = FamSize.Body, fontWeight = FontWeight.ExtraBold, color = if (on) Color.White else TripPathColors.Ink)
         }
     }
 }
