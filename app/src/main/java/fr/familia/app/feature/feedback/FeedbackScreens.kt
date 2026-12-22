@@ -1,7 +1,7 @@
 package fr.familia.app.feature.feedback
 
+import fr.familia.app.core.ui.FamInfoDialog
 import fr.familia.app.core.ui.rememberLeaveGuard
-import fr.familia.app.core.ui.FamDialogButton
 import fr.familia.app.core.ui.frenchDateTime
 import fr.familia.app.core.ui.FamConfirmDialog
 import androidx.compose.material.icons.outlined.BugReport
@@ -38,7 +38,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AddPhotoAlternate
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.Lightbulb
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
@@ -350,13 +349,7 @@ fun FeedbackListScreen(
         }
     }
     if (actionFailed) {
-        AlertDialog(
-            onDismissRequest = onFailureShown,
-            text = { Text(stringResource(R.string.feedback_action_failed)) },
-            confirmButton = {
-                FamDialogButton(stringResource(R.string.action_close), onClick = onFailureShown, strong = true)
-            },
-        )
+        FamInfoDialog(stringResource(R.string.action_failed_title), stringResource(R.string.feedback_action_failed), onDismiss = onFailureShown)
     }
 }
 

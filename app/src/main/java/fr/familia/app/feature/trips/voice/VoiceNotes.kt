@@ -1,8 +1,13 @@
 package fr.familia.app.feature.trips.voice
 
+import androidx.compose.foundation.layout.fillMaxWidth
+import fr.familia.app.core.theme.Fam
+import fr.familia.app.core.ui.FamTextButton
+import fr.familia.app.core.ui.FamButtonKind
+import fr.familia.app.core.ui.FamButton
+import fr.familia.app.core.ui.FamWindow
 import fr.familia.app.core.ui.rememberLeaveGuard
 import androidx.compose.ui.window.DialogProperties
-import fr.familia.app.core.ui.FamDialogButton
 import fr.familia.app.core.ui.elidedStringResource
 import android.Manifest
 import android.content.Context
@@ -14,9 +19,6 @@ import android.os.Build
 import android.os.SystemClock
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -34,7 +36,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import fr.familia.app.R
 import fr.familia.app.core.data.TripVoiceNote
@@ -163,45 +164,40 @@ fun VoiceNoteDialog(destination: String, onSend: (file: File, seconds: Int) -> U
         keep = stringResource(R.string.voice_keep),
         handleBack = false,
     )
-    AlertDialog(
+    FamWindow(
+        title = stringResource(R.string.voice_title, destination),
         // While it records, a touch beside the window or Retour no longer loses the note (VOB-14):
         // « Arrêter » or « Annuler » say it. Recorded, a touch beside does nothing and Retour asks.
-        // The window keeps its own layout, its buttons are the common ones.
         onDismissRequest = { if (!recording) guard.leave() },
         properties = DialogProperties(dismissOnClickOutside = !recording && current !is Recording.Done, dismissOnBackPress = !recording),
-        title = { Text(stringResource(R.string.voice_title, destination)) },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(
-                    when (current) {
-                        Recording.Idle -> stringResource(if (allowed) R.string.voice_ready else R.string.voice_needs_mic, voiceDuration(TripVoiceNotes.MAX_SECONDS))
-                        Recording.On -> stringResource(R.string.voice_recording, voiceDuration(elapsed), voiceDuration(TripVoiceNotes.MAX_SECONDS))
-                        is Recording.Done -> elidedStringResource(R.string.voice_done, voiceDuration(current.seconds))
-                        Recording.Failed -> stringResource(R.string.voice_failed)
-                    },
-                    style = MaterialTheme.typography.bodyLarge,
-                    modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-                )
-                Text(stringResource(R.string.voice_quiet), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-        },
-        confirmButton = {
+        buttons = {
             when (current) {
-                Recording.On -> FamDialogButton(stringResource(R.string.voice_stop), onClick = { stop() }, strong = true)
-                is Recording.Done -> FamDialogButton(stringResource(R.string.voice_send), onClick = { onSend(file, current.seconds) }, strong = true)
-                else -> FamDialogButton(
+                Recording.On -> FamButton(stringResource(R.string.voice_stop), { stop() }, Modifier.fillMaxWidth())
+                is Recording.Done -> {
+                    FamButton(stringResource(R.string.voice_send), { onSend(file, current.seconds) }, Modifier.fillMaxWidth())
+                    FamButton(stringResource(R.string.voice_again), { begin() }, Modifier.fillMaxWidth(), kind = FamButtonKind.Secondary)
+                }
+                else -> FamButton(
                     stringResource(R.string.voice_record),
-                    onClick = { if (allowed) begin() else ask.launch(Manifest.permission.RECORD_AUDIO) },
-                    strong = true,
+                    { if (allowed) begin() else ask.launch(Manifest.permission.RECORD_AUDIO) },
+                    Modifier.fillMaxWidth(),
                 )
             }
+            // A note already recorded is asked about before it is lost.
+            FamTextButton(stringResource(R.string.action_cancel), { if (current is Recording.Done) guard.leave() else onDismiss() }, Modifier.fillMaxWidth())
         },
-        dismissButton = {
-            if (current is Recording.Done) {
-                FamDialogButton(stringResource(R.string.voice_again), onClick = { begin() })
-            } else {
-                FamDialogButton(stringResource(R.string.action_cancel), onClick = onDismiss)
-            }
+        content = {
+            Text(
+                when (current) {
+                    Recording.Idle -> stringResource(if (allowed) R.string.voice_ready else R.string.voice_needs_mic, voiceDuration(TripVoiceNotes.MAX_SECONDS))
+                    Recording.On -> stringResource(R.string.voice_recording, voiceDuration(elapsed), voiceDuration(TripVoiceNotes.MAX_SECONDS))
+                    is Recording.Done -> elidedStringResource(R.string.voice_done, voiceDuration(current.seconds))
+                    Recording.Failed -> stringResource(R.string.voice_failed)
+                },
+                style = MaterialTheme.typography.bodyLarge,
+                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+            )
+            Text(stringResource(R.string.voice_quiet), color = Fam.InkSoft)
         },
     )
 }

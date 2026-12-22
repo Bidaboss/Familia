@@ -1,6 +1,5 @@
 package fr.familia.app.core.ui
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -10,14 +9,11 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -31,7 +27,6 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -148,9 +143,8 @@ fun GlassInk(content: @Composable () -> Unit) {
 }
 
 /**
- * A button on the cream glass: white with a light edge; [strong] with the brown edge of the choice
- * that matters (« 🗓️ Choisir le sam. 19 »), [danger] in red (« Supprimer le sondage »). 56 dp high,
- * and its text wraps in large text.
+ * A button on the cream glass, one of the looks of [FamButton]: [strong] is the choice that matters,
+ * filled (« 🗓️ Choisir le sam. 19 »), one per card; [danger] in red (« Supprimer le sondage »).
  */
 @Composable
 fun GlassButton(
@@ -161,23 +155,8 @@ fun GlassButton(
     strong: Boolean = false,
     danger: Boolean = false,
 ) {
-    val ink = if (danger) GlassColors.Danger else GlassColors.Brown
-    OutlinedButton(
-        onClick = onClick,
-        enabled = enabled,
-        shape = RoundedCornerShape(28.dp),
-        border = BorderStroke(if (strong || danger) 2.dp else 1.5.dp, if (strong || danger) ink else GlassColors.Line),
-        colors = ButtonDefaults.outlinedButtonColors(
-            containerColor = Color.White,
-            contentColor = ink,
-            disabledContainerColor = Color.White,
-            disabledContentColor = GlassColors.Soft,
-        ),
-        modifier = modifier.heightIn(min = 56.dp),
-    ) {
-        // « 🗓️ Choisir le sam. 19 »: the app draws the calendar, never the « July 17 » of an old phone.
-        PictoText(text, fontWeight = FontWeight.ExtraBold, fontSize = FamSize.Body, textAlign = TextAlign.Center)
-    }
+    val kind = if (danger) FamButtonKind.Danger else if (strong) FamButtonKind.Primary else FamButtonKind.Secondary
+    FamButton(text, onClick, modifier, kind = kind, enabled = enabled)
 }
 
 /** The colors of the glass pages (maquettes Planning v2 et Sondages v2), now named by role in [Fam]. */

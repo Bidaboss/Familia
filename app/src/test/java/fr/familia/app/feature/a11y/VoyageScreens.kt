@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import fr.familia.app.R
@@ -32,6 +33,8 @@ import fr.familia.app.core.model.RecipeComment
 import fr.familia.app.core.model.TripPlaceKind
 import fr.familia.app.core.model.TripWord
 import fr.familia.app.core.model.WhoIsItPost
+import fr.familia.app.core.ui.FamButtonTone
+import fr.familia.app.core.ui.LocalFamTone
 import fr.familia.app.feature.albums.AlbumEntry
 import fr.familia.app.feature.albums.AlbumGridActions
 import fr.familia.app.feature.albums.AlbumGridScreen
@@ -121,7 +124,9 @@ internal object VoyageScreens {
     private fun member(id: String, name: String, born: LocalDate? = null, parents: List<String> = emptyList(), profile: MemberProfile = MemberProfile.Adult) =
         Member(id, name, null, born, "h1", profile, false, parents, null)
 
-    private fun screen(name: String, content: @Composable () -> Unit) = name to content
+    /** In the navy of the trips, as `TripsNavigation` gives it. */
+    private fun screen(name: String, content: @Composable () -> Unit): Pair<String, @Composable () -> Unit> =
+        name to { CompositionLocalProvider(LocalFamTone provides FamButtonTone.Trip) { content() } }
 
     val all: List<Pair<String, @Composable () -> Unit>> = listOf(
         screen("the trips") { TripsScreen(previewTrips(), {}, {}, {}, {}) },

@@ -15,7 +15,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.PlayArrow
 import androidx.compose.material.icons.outlined.SaveAlt
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
@@ -50,6 +49,10 @@ import fr.familia.app.core.share.FilmSource
 import fr.familia.app.core.share.galleryFilmName
 import fr.familia.app.core.share.playVideoUrl
 import fr.familia.app.core.share.rememberFilmDownload
+import fr.familia.app.core.theme.Fam
+import fr.familia.app.core.theme.FamPastels
+import fr.familia.app.core.theme.FamRadius
+import fr.familia.app.core.ui.FamTextButton
 import fr.familia.app.core.ui.frenchDate
 import fr.familia.app.core.video.FilmStyle
 import fr.familia.app.core.video.PhotoFilmMaker
@@ -62,9 +65,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
-import fr.familia.app.core.theme.Fam
-import fr.familia.app.core.theme.FamPastels
-import fr.familia.app.core.theme.FamRadius
 
 // --- Film de la journée (récit 108, règle 32, PRD 156 à 158) ---------------------------------------
 
@@ -184,7 +184,7 @@ fun DayFilmsPart(
             is DayFilmState.Working -> {
                 Text(stringResource(R.string.day_film_sending, frenchDate(state.day, "d MMMM")), style = MaterialTheme.typography.bodyLarge)
                 LinearProgressIndicator(Modifier.fillMaxWidth())
-                TextButton(onClick = onCancel, modifier = Modifier.heightIn(min = 56.dp)) { Text(stringResource(R.string.album_film_cancel)) }
+                FamTextButton(stringResource(R.string.album_film_cancel), onClick = onCancel)
             }
             is DayFilmState.Done -> Text(
                 stringResource(if (state.alreadyThere) R.string.day_film_already else R.string.day_film_done, frenchDate(state.day, "d MMMM")),
@@ -209,13 +209,7 @@ fun DayFilmsPart(
                     color = FilmInk,
                     modifier = Modifier.weight(1f).padding(vertical = 10.dp),
                 )
-                TextButton(
-                    onClick = { onPublish(reminderDay) },
-                    colors = ButtonDefaults.textButtonColors(contentColor = FilmInk),
-                    modifier = Modifier.heightIn(min = 56.dp),
-                ) {
-                    Text(stringResource(R.string.day_film_publish_short), fontWeight = FontWeight.ExtraBold)
-                }
+                FamTextButton(stringResource(R.string.day_film_publish_short), onClick = { onPublish(reminderDay) })
             }
         }
         published.forEach { film ->

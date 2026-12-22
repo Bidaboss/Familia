@@ -3546,3 +3546,9 @@ Sur un vrai téléphone, avec l'APK de publication (l'APK de test n'a pas la cl�
 1. Ouvrir « Voyages ». **Attendu :** le globe montre les vraies couleurs de la Terre (terres vertes et ocre, mers bleues), comme celui d'un voyage, jamais des continents blancs. Aucun nom de pays, aucune frontière, aucune route ; il tourne, avec les étoiles et les points des voyages.
 2. Les premières secondes, ou avec un réseau lent : des terres beiges et des mers bleues, que les images recouvrent en arrivant.
 3. Zoomer avec deux doigts : les images restent, toujours sans écriture.
+
+## Graisse des boutons (AUDIT-32)
+
+Sur un vrai téléphone : certaines captures montrent les mêmes boutons tantôt gras, tantôt fins.
+
+1. Ouvrir Réglages > « Une idée ? Un souci ? », puis un formulaire de voyage. **Attendu :** « Envoyer » et « Enregistrer » ont la même épaisseur de lettres, demi-grasse.

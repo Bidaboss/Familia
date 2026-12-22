@@ -23,7 +23,6 @@ import fr.familia.app.core.data.AppContainer
 import fr.familia.app.core.data.CustodyRepository
 import fr.familia.app.core.data.familyToday
 import fr.familia.app.core.model.Custody
-import fr.familia.app.core.model.CustodyPlace
 import fr.familia.app.core.model.Family
 import fr.familia.app.core.model.Member
 import fr.familia.app.core.model.custodyChildren
@@ -128,7 +127,7 @@ fun CustodyFicheContent(
             } else {
                 stringResource(R.string.custody_see_days, joinNames(names))
             }
-            GlassButton("${fr.familia.app.core.ui.Picto.Calendar.emoji} $label", onClick = { showDays = !showDays }, strong = true, modifier = Modifier.fillMaxWidth())
+            GlassButton("${fr.familia.app.core.ui.Picto.Calendar.emoji} $label", onClick = { showDays = !showDays }, modifier = Modifier.fillMaxWidth())
             if (showDays) {
                 val monday = today.with(DayOfWeek.MONDAY)
                 val weeks = listOf(monday, monday.plusWeeks(1)).map { start -> (0L until 7L).map { start.plusDays(it) } }

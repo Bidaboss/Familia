@@ -1,9 +1,5 @@
 package fr.familia.app.feature.trips
 
-import fr.familia.app.core.ui.form.endingOneLineField
-import fr.familia.app.core.ui.form.oneLineFieldMaxLines
-import fr.familia.app.core.ui.form.oneLineField
-import fr.familia.app.core.ui.form.onOneLine
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -12,7 +8,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -27,14 +22,12 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.outlined.Search
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
@@ -52,16 +45,24 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import fr.familia.app.core.ui.usefulTextMaxLines
+import fr.familia.app.core.theme.Fam
+import fr.familia.app.core.theme.FamRadius
 import fr.familia.app.core.theme.FamSize
 import fr.familia.app.core.theme.inRunningFont
 import fr.familia.app.core.theme.titleFontFamily
 import fr.familia.app.core.ui.BackButton
+import fr.familia.app.core.ui.FamButtonTone
+import fr.familia.app.core.ui.FamTextButton
+import fr.familia.app.core.ui.LocalFamTone
 import fr.familia.app.core.ui.form.StickyActionBar
+import fr.familia.app.core.ui.form.endingOneLineField
+import fr.familia.app.core.ui.form.onOneLine
+import fr.familia.app.core.ui.form.oneLineField
+import fr.familia.app.core.ui.form.oneLineFieldMaxLines
 import fr.familia.app.feature.help.HelpButton
 import fr.familia.app.feature.help.ScreenHelp
 import fr.familia.app.feature.trips.detail.TripPathColors
-import fr.familia.app.core.theme.Fam
-import fr.familia.app.core.theme.FamRadius
 
 /** The bottom button of a [TripPage]: the one full button of the screen (fiche F3). */
 class TripPageAction(val text: String, val onClick: () -> Unit, val enabled: Boolean = true, val busy: Boolean = false)
@@ -82,7 +83,7 @@ internal fun TripPage(
     onSubtitle: (() -> Unit)? = null,
     subtitleLabel: String? = null,
     content: @Composable BoxScope.() -> Unit,
-) {
+) = CompositionLocalProvider(LocalFamTone provides FamButtonTone.Trip) {
     Scaffold(
         containerColor = TripPathColors.Sky,
         contentColor = TripPathColors.Ink,
@@ -104,7 +105,7 @@ internal fun TripPage(
                         fontFamily = titleFontFamily,
                         fontSize = if (subtitle == null) 22.sp else 24.sp,
                         fontWeight = FontWeight.Bold,
-                        maxLines = 1,
+                        maxLines = usefulTextMaxLines(),
                         overflow = TextOverflow.Ellipsis,
                     )
                     if (subtitle != null) {
@@ -116,9 +117,7 @@ internal fun TripPage(
         },
         bottomBar = {
             if (action != null) {
-                MaterialTheme(colorScheme = MaterialTheme.colorScheme.copy(inverseSurface = TripPathColors.Ink, inverseOnSurface = Color.White)) {
-                    StickyActionBar(text = action.text, onClick = action.onClick, enabled = action.enabled, busy = action.busy)
-                }
+                StickyActionBar(text = action.text, onClick = action.onClick, enabled = action.enabled, busy = action.busy)
             }
         },
     ) { padding ->
@@ -152,18 +151,10 @@ internal fun TripPageCheck(checked: Boolean) {
     }
 }
 
-/** « + Ajouter une ligne » at the foot of a card (fiche F3: 14 sp, 800), 56 dp high. */
+/** « + Ajouter une ligne » at the foot of a card (fiche F3): the common link. */
 @Composable
 internal fun TripPageLink(text: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    TextButton(
-        onClick = onClick,
-        modifier = modifier.heightIn(min = 56.dp),
-        contentPadding = PaddingValues(horizontal = 4.dp),
-        colors = ButtonDefaults.textButtonColors(contentColor = TripPathColors.Ink),
-    ) {
-        Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(18.dp))
-        Text(text, fontSize = FamSize.Note, fontWeight = FontWeight.ExtraBold, modifier = Modifier.padding(start = 4.dp))
-    }
+    FamTextButton(text, onClick, modifier, icon = Icons.Filled.Add)
 }
 
 /**

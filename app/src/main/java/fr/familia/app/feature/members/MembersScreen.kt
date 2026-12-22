@@ -1,5 +1,6 @@
 package fr.familia.app.feature.members
 
+import fr.familia.app.core.ui.FamInfoDialog
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -29,7 +30,6 @@ import androidx.compose.material.icons.outlined.ChatBubbleOutline
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.Groups
 import androidx.compose.material.icons.outlined.Settings
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -39,7 +39,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
@@ -156,16 +155,7 @@ fun MembersScreen(
         )
     }
     if (renameFailed) {
-        AlertDialog(
-            onDismissRequest = onRenameFailureShown,
-            title = { Text(stringResource(R.string.household_rename_failed_title)) },
-            text = { Text(stringResource(R.string.household_rename_failed_body)) },
-            confirmButton = {
-                TextButton(onClick = onRenameFailureShown, modifier = Modifier.heightIn(min = 56.dp)) {
-                    Text(stringResource(R.string.action_close))
-                }
-            },
-        )
+        FamInfoDialog(stringResource(R.string.household_rename_failed_title), stringResource(R.string.household_rename_failed_body), onDismiss = onRenameFailureShown)
     }
 }
 

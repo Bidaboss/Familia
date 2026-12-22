@@ -1,5 +1,8 @@
 package fr.familia.app.feature.members.admin
 
+import fr.familia.app.core.ui.FamButtonKind
+import fr.familia.app.core.ui.FamButton
+import fr.familia.app.core.ui.form.FormOutlineButton
 import fr.familia.app.core.ui.FamConfirmDialog
 import fr.familia.app.core.ui.form.oneLineField
 import fr.familia.app.core.ui.form.onOneLine
@@ -9,13 +12,11 @@ import fr.familia.app.core.ui.formatTime
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.Composable
@@ -171,10 +172,8 @@ internal fun CustodyAdminSection(
             },
         )
         if (hasUrl && config != null) {
-            FormSubmitButton(stringResource(R.string.custody_admin_read_now), enabled = !busy, onClick = { write { repository.requestRead() } })
-            TextButton(onClick = { removing = true }, enabled = !busy, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
-                Text(stringResource(R.string.custody_admin_remove), color = MaterialTheme.colorScheme.error)
-            }
+            FormOutlineButton(stringResource(R.string.custody_admin_read_now), enabled = !busy, onClick = { write { repository.requestRead() } })
+            FamButton(stringResource(R.string.custody_admin_remove), { removing = true }, Modifier.fillMaxWidth(), kind = FamButtonKind.Danger, enabled = !busy)
         }
         result?.let { shown ->
             Text(

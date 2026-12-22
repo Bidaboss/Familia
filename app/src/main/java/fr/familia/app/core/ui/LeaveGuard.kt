@@ -86,9 +86,6 @@ fun rememberLeaveGuard(
             body = body,
             dismiss = keep,
             danger = true,
-            confirmEnabled = true,
-            filled = false,
-            content = null,
         )
     }
     return guard

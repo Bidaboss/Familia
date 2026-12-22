@@ -200,7 +200,7 @@ fun WhatsNewSheetContent(
                 }
             }
             Spacer(Modifier.height(10.dp))
-            GlassButton(stringResource(R.string.whats_new_go), onClick = onGo, strong = true, modifier = Modifier.fillMaxWidth())
+            GlassButton(stringResource(R.string.whats_new_go), onClick = onGo, modifier = Modifier.fillMaxWidth())
             TextButton(onClick = onLater, modifier = Modifier.padding(bottom = 8.dp).heightIn(min = 56.dp)) {
                 Text(
                     stringResource(R.string.whats_new_later),

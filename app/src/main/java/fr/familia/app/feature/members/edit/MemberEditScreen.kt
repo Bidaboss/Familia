@@ -478,7 +478,7 @@ internal fun BirthDateField(date: LocalDate?, inFuture: Boolean, today: LocalDat
                 FamDialogButton(stringResource(R.string.action_choose), onClick = {
                     pickerState.selectedDateMillis?.let { onPick(it.toUtcDate()) }
                     pickerOpen = false
-                }, strong = true)
+                })
             },
             dismissButton = {
                 FamDialogButton(stringResource(R.string.action_cancel), onClick = { pickerOpen = false })

@@ -1,46 +1,29 @@
 package fr.familia.app.feature.trips.carnet
 
-import androidx.compose.ui.text.style.LineBreak
-import fr.familia.app.core.ui.WordsBeside
-import fr.familia.app.core.ui.KeptWords
-import fr.familia.app.core.ui.FamConfirmDialog
-import fr.familia.app.core.ui.FormSubmitButton
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Close
 import androidx.compose.foundation.gestures.detectDragGestures
-import androidx.compose.ui.zIndex
-import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.layout.onSizeChanged
-import androidx.compose.ui.semantics.customActions
-import androidx.compose.runtime.mutableStateListOf
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.text.style.TextAlign
-import fr.familia.app.core.model.TravelPlace
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.outlined.Place
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -49,10 +32,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -60,28 +43,45 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.style.LineBreak
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.zIndex
 import fr.familia.app.R
+import fr.familia.app.core.model.TravelPlace
 import fr.familia.app.core.model.TravelPlaceProblem
 import fr.familia.app.core.model.travelPlaceProblem
 import fr.familia.app.core.place.Place
-import fr.familia.app.core.ui.form.oneLineField
+import fr.familia.app.core.theme.FamRadius
+import fr.familia.app.core.ui.FamConfirmDialog
+import fr.familia.app.core.ui.FamTextButton
+import fr.familia.app.core.ui.FormSubmitButton
+import fr.familia.app.core.ui.HouseholdMemberPicker
+import fr.familia.app.core.ui.KeptWords
+import fr.familia.app.core.ui.PickGroup
+import fr.familia.app.core.ui.WordsBeside
 import fr.familia.app.core.ui.form.onOneLine
+import fr.familia.app.core.ui.form.oneLineField
 import fr.familia.app.core.ui.form.oneLineFieldMaxLines
 import fr.familia.app.feature.trips.TripDateButton
 import fr.familia.app.feature.trips.edit.DestinationSearch
 import java.time.LocalDate
 import kotlinx.coroutines.launch
-import fr.familia.app.core.ui.HouseholdMemberPicker
-import fr.familia.app.core.ui.PickGroup
-import fr.familia.app.core.theme.FamRadius
 
 /** One place of « Ajouter un voyage »: what is typed, the place chosen, its days. */
 private class StopDraft(query: String = "", place: Place? = null, days: Int = DEFAULT_DAYS) {
@@ -254,13 +254,15 @@ fun AddTravelPlaceSheet(
                 busy = saving,
             )
             if (editing != null) {
-                TextButton(onClick = onDismiss, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
-                    Text(stringResource(R.string.action_cancel), color = CarnetColors.Ink)
-                }
+                FamTextButton(stringResource(R.string.action_cancel), onClick = onDismiss, modifier = Modifier.fillMaxWidth())
                 if (onRemoveTrip != null) {
-                    TextButton(onClick = { askingRemove = true }, enabled = !saving, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
-                        Text(stringResource(R.string.carnet_edit_remove), color = MaterialTheme.colorScheme.error, fontWeight = FontWeight.Bold)
-                    }
+                    FamTextButton(
+                        stringResource(R.string.carnet_edit_remove),
+                        onClick = { askingRemove = true },
+                        modifier = Modifier.fillMaxWidth(),
+                        enabled = !saving,
+                        danger = true,
+                    )
                 }
             }
         }
@@ -361,7 +363,7 @@ private fun StopCard(
                     }
                 },
             ) {
-                TextButton(onClick = { stop.place = null; stop.label = ""; onChange() }, modifier = Modifier.heightIn(min = 56.dp)) { Text(stringResource(R.string.carnet_add_change)) }
+                FamTextButton(stringResource(R.string.carnet_add_change), onClick = { stop.place = null; stop.label = ""; onChange() })
                 remove()
             }
         } else {
@@ -382,11 +384,12 @@ private fun StopCard(
                 keyboardActions = KeyboardActions(onSearch = { onSearch() }),
                 modifier = Modifier.fillMaxWidth(),
             )
-            TextButton(
+            FamTextButton(
+                stringResource(R.string.carnet_add_search),
                 onClick = onSearch,
+                modifier = Modifier.fillMaxWidth(),
                 enabled = stop.query.isNotBlank() && stop.search != DestinationSearch.Searching,
-                modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
-            ) { Text(stringResource(R.string.carnet_add_search)) }
+            )
             when (val s = stop.search) {
                 DestinationSearch.Searching -> Text(stringResource(R.string.carnet_add_searching), color = CarnetColors.Soft)
                 DestinationSearch.NothingFound -> Text(stringResource(R.string.carnet_add_none), color = MaterialTheme.colorScheme.error)

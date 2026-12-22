@@ -6,12 +6,10 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Place
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -26,9 +24,10 @@ import androidx.compose.ui.unit.dp
 import fr.familia.app.R
 import fr.familia.app.core.place.PlaceArticle
 import fr.familia.app.core.place.PlaceArticles
+import fr.familia.app.core.theme.FamRadius
+import fr.familia.app.core.ui.FamTextButton
 import fr.familia.app.core.ui.form.FormHint
 import fr.familia.app.feature.trips.TripTile
-import fr.familia.app.core.theme.FamRadius
 
 /** What the tile shows while it asks the web. */
 private sealed interface ArticleState {
@@ -74,10 +73,7 @@ private fun ArticleTile(place: String, articles: PlaceArticles?, title: String, 
         }
         is ArticleState.Found -> TripTile(Icons.Outlined.Place, title) {
             Text(current.article.extract, style = MaterialTheme.typography.bodyLarge)
-            TextButton(
-                onClick = { runCatching { uri.openUri(current.article.url) } },
-                modifier = Modifier.heightIn(min = 56.dp),
-            ) { Text(stringResource(R.string.place_article_more)) }
+            FamTextButton(stringResource(R.string.place_article_more), onClick = { runCatching { uri.openUri(current.article.url) } })
             FormHint(source)
         }
     }

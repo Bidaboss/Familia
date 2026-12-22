@@ -1,7 +1,5 @@
 package fr.familia.app.feature.trips.documents
 
-import androidx.compose.foundation.text.KeyboardOptions
-import fr.familia.app.core.ui.FamConfirmDialog
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
@@ -12,7 +10,6 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -24,23 +21,22 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.triStateToggleable
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.MoreHoriz
 import androidx.compose.material.icons.outlined.Hotel
 import androidx.compose.material.icons.outlined.LocalActivity
 import androidx.compose.material.icons.outlined.Lock
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Icon
+import androidx.compose.material.icons.outlined.MoreHoriz
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TriStateCheckbox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -70,52 +66,56 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
-import fr.familia.app.core.theme.FamSize
-import fr.familia.app.core.theme.titleFontFamily
 import fr.familia.app.R
-import fr.familia.app.core.ui.form.ChoiceTile
 import fr.familia.app.core.data.AppContainer
 import fr.familia.app.core.data.OFFLINE_DAYS_AHEAD
 import fr.familia.app.core.data.OfflineDocumentStore
 import fr.familia.app.core.data.OfflineDocuments
 import fr.familia.app.core.data.OfflineKeptTrips
 import fr.familia.app.core.data.OfflineReason
-import fr.familia.app.core.data.offlineReason
 import fr.familia.app.core.data.TripDocument
 import fr.familia.app.core.data.TripDocumentKind
 import fr.familia.app.core.data.TripDocuments
+import fr.familia.app.core.data.offlineReason
 import fr.familia.app.core.model.Member
 import fr.familia.app.core.model.Trip
-import fr.familia.app.core.ui.form.oneLineField
-import fr.familia.app.core.ui.form.onOneLine
-import fr.familia.app.core.ui.form.oneLineFieldAction
-import fr.familia.app.core.ui.form.oneLineFieldMaxLines
-import fr.familia.app.core.viewas.LocalViewAs
+import fr.familia.app.core.theme.Fam
+import fr.familia.app.core.theme.FamPastels
+import fr.familia.app.core.theme.FamRadius
+import fr.familia.app.core.theme.FamSize
+import fr.familia.app.core.theme.titleFontFamily
+import fr.familia.app.core.ui.ErrorState
+import fr.familia.app.core.ui.FamButton
+import fr.familia.app.core.ui.FamButtonKind
+import fr.familia.app.core.ui.FamConfirmDialog
+import fr.familia.app.core.ui.FamTextButton
 import fr.familia.app.core.ui.HouseholdMemberPicker
 import fr.familia.app.core.ui.PickGroup
+import fr.familia.app.core.ui.SkeletonList
+import fr.familia.app.core.ui.form.ChoiceTile
+import fr.familia.app.core.ui.form.onOneLine
+import fr.familia.app.core.ui.form.oneLineField
+import fr.familia.app.core.ui.form.oneLineFieldAction
+import fr.familia.app.core.ui.form.oneLineFieldMaxLines
 import fr.familia.app.core.ui.householdState
 import fr.familia.app.core.ui.toggleHousehold
-import fr.familia.app.feature.trips.joinNames
+import fr.familia.app.core.viewas.LocalViewAs
 import fr.familia.app.feature.trips.TripPage
 import fr.familia.app.feature.trips.TripPageAction
 import fr.familia.app.feature.trips.detail.TripDetailUiState
-import fr.familia.app.feature.trips.detail.TripNotLoaded
 import fr.familia.app.feature.trips.detail.TripDetailViewModel
+import fr.familia.app.feature.trips.detail.TripNotLoaded
 import fr.familia.app.feature.trips.detail.TripPathColors
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
+import fr.familia.app.feature.trips.joinNames
 import java.io.File
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
-import fr.familia.app.core.theme.Fam
-import fr.familia.app.core.theme.FamPastels
-import fr.familia.app.core.theme.FamRadius
-import fr.familia.app.core.ui.SkeletonList
-import fr.familia.app.core.ui.ErrorState
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /** « Documents » of [tripId] (récit 105, règle 41), for those who go only. */
 @Composable
@@ -321,11 +321,7 @@ fun TripDocumentsScreen(
                         fontWeight = FontWeight.Bold,
                         modifier = Modifier.weight(1f),
                     )
-                    TextButton(
-                        onClick = onDismissProblem,
-                        modifier = Modifier.heightIn(min = 56.dp),
-                        colors = ButtonDefaults.textButtonColors(contentColor = TripPathColors.Ink),
-                    ) { Text(stringResource(R.string.documents_ok), fontWeight = FontWeight.ExtraBold) }
+                    FamTextButton(stringResource(R.string.documents_ok), onClick = onDismissProblem)
                 }
             }
             when (state) {
@@ -404,11 +400,7 @@ private fun OfflineLine(look: OfflineLook, onKeep: () -> Unit) {
         look.canKeep -> Surface(shape = FamRadius.CardShape, color = Color.White, contentColor = TripPathColors.Ink, modifier = Modifier.fillMaxWidth()) {
             Column(Modifier.padding(horizontal = 14.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(stringResource(R.string.documents_offline_keep_hint), fontSize = FamSize.Note)
-                OutlinedButton(
-                    onClick = onKeep,
-                    modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
-                    colors = ButtonDefaults.outlinedButtonColors(contentColor = TripPathColors.Ink),
-                ) { Text(stringResource(R.string.documents_offline_keep), fontWeight = FontWeight.ExtraBold) }
+                FamButton(stringResource(R.string.documents_offline_keep), onClick = onKeep, modifier = Modifier.fillMaxWidth(), kind = FamButtonKind.Secondary)
             }
         }
     }
@@ -545,7 +537,7 @@ private fun AddDocumentDialog(suggested: String, groups: List<PickGroup>, onConf
         onConfirm = { onConfirm(title.trim(), kind, if (shared) selected.toSet() else emptySet()) },
         onDismiss = onDismiss,
         content = {
-            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(
                     value = title,
                     onValueChange = { title = it.onOneLine().take(TripDocuments.TITLE_MAX) },
@@ -578,7 +570,7 @@ private fun ShareDialog(title: String, groups: List<PickGroup>, initial: Set<Str
         onConfirm = { onConfirm(if (shared) selected.toSet() else emptySet()) },
         onDismiss = onDismiss,
         content = {
-            Column(Modifier.verticalScroll(rememberScrollState())) {
+            Column {
                 SharingChoice(groups, shared, { shared = it }, selected.toSet(), { selected = it.toList() })
             }
         },

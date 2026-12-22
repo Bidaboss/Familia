@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import com.github.takahirom.roborazzi.captureRoboImage
 import fr.familia.app.core.data.TripDocument
@@ -18,6 +19,8 @@ import fr.familia.app.core.money.Currencies
 import fr.familia.app.core.money.RatesTable
 import fr.familia.app.core.place.PlaceArticle
 import fr.familia.app.core.theme.FamiliaTheme
+import fr.familia.app.core.ui.FamButtonTone
+import fr.familia.app.core.ui.LocalFamTone
 import fr.familia.app.feature.trips.TripPage
 import fr.familia.app.feature.trips.detail.AboutPlaceCards
 import fr.familia.app.feature.trips.detail.AboutPlacesLinks
@@ -50,14 +53,14 @@ import fr.familia.app.feature.trips.trace.TracePoint
 import fr.familia.app.feature.trips.trace.TraceScreen
 import fr.familia.app.feature.trips.trace.TraceStep
 import fr.familia.app.feature.trips.trace.TraceSummary
+import java.time.Instant
+import java.time.LocalDate
+import java.time.LocalTime
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
-import java.time.Instant
-import java.time.LocalDate
-import java.time.LocalTime
 
 /**
  * The tools of a trip that had no capture (VOY-3, 21/12), light and at 200 % font size: Valise,
@@ -276,9 +279,22 @@ class TripToolsScreenshotTest {
     @Config(fontScale = 2f)
     fun enrichCheckFontScale200() = capture("voyage_ia_validation_police_200", enrichCheck)
 
+    private val dates: @Composable () -> Unit = {
+        fr.familia.app.feature.trips.edit.TripDatesScreen(LocalDate.of(2027, 8, 2), LocalDate.of(2027, 8, 9), { _, _ -> }, {})
+    }
+
+    /** VOA-16: the whole title, on its own line. */
+    @Test
+    fun datesLight() = capture("voyage_dates_clair", dates)
+
+    @Test
+    @Config(fontScale = 2f)
+    fun datesFontScale200() = capture("voyage_dates_police_200", dates)
+
     private fun capture(name: String, content: @Composable () -> Unit) {
         captureRoboImage("build/outputs/roborazzi/$name.png") {
-            FamiliaTheme(darkTheme = false) { content() }
+            // Navy buttons, as the pages of Voyages give them.
+            FamiliaTheme(darkTheme = false) { CompositionLocalProvider(LocalFamTone provides FamButtonTone.Trip) { content() } }
         }
     }
 }

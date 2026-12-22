@@ -1,9 +1,5 @@
 package fr.familia.app.core.photo
 
-import androidx.compose.ui.semantics.Role
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.setValue
-import fr.familia.app.core.ui.FamConfirmDialog
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.pm.PackageManager
@@ -32,14 +28,14 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -47,6 +43,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -54,6 +51,10 @@ import androidx.core.content.FileProvider
 import coil.compose.AsyncImage
 import fr.familia.app.R
 import fr.familia.app.core.theme.FamiliaTheme
+import fr.familia.app.core.ui.FamButton
+import fr.familia.app.core.ui.FamButtonKind
+import fr.familia.app.core.ui.FamConfirmDialog
+import fr.familia.app.core.ui.FamTextButton
 import fr.familia.app.core.ui.FamiliaPreviews
 import java.io.File
 
@@ -81,18 +82,23 @@ fun PhotoField(
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         if (shown != null) {
             PhotoPreview(shown, Modifier.fillMaxWidth().aspectRatio(16f / 9f))
-            OutlinedButton(onClick = { choosing = true }, enabled = enabled, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
-                Text(stringResource(R.string.photo_viewer_change))
-            }
-            TextButton(onClick = { confirmRemove = true }, enabled = enabled, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
-                Text(stringResource(R.string.photo_remove))
-            }
+            FamButton(
+                stringResource(R.string.photo_viewer_change),
+                onClick = { choosing = true },
+                modifier = Modifier.fillMaxWidth(),
+                enabled = enabled,
+                kind = FamButtonKind.Secondary,
+            )
+            FamTextButton(stringResource(R.string.photo_remove), onClick = { confirmRemove = true }, modifier = Modifier.fillMaxWidth(), enabled = enabled)
         } else {
-            OutlinedButton(onClick = { choosing = true }, enabled = enabled, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
-                Icon(Icons.Outlined.AddAPhoto, contentDescription = null)
-                Spacer(Modifier.width(8.dp))
-                Text(stringResource(R.string.photo_add))
-            }
+            FamButton(
+                stringResource(R.string.photo_add),
+                onClick = { choosing = true },
+                modifier = Modifier.fillMaxWidth(),
+                enabled = enabled,
+                kind = FamButtonKind.Secondary,
+                icon = Icons.Outlined.AddAPhoto,
+            )
         }
     }
     if (choosing) {

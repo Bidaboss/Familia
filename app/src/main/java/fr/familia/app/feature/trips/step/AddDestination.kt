@@ -51,8 +51,6 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
-import fr.familia.app.core.theme.FamSize
-import fr.familia.app.core.theme.titleFontFamily
 import fr.familia.app.R
 import fr.familia.app.core.data.AppContainer
 import fr.familia.app.core.data.TravelPlaceRepository
@@ -64,8 +62,13 @@ import fr.familia.app.core.model.TripStep
 import fr.familia.app.core.place.Place
 import fr.familia.app.core.place.PlaceLocator
 import fr.familia.app.core.place.PlaceScale
-import fr.familia.app.core.ui.LocalSay
+import fr.familia.app.core.theme.Fam
+import fr.familia.app.core.theme.FamRadius
+import fr.familia.app.core.theme.FamSize
+import fr.familia.app.core.theme.titleFontFamily
 import fr.familia.app.core.ui.BackButton
+import fr.familia.app.core.ui.LocalSay
+import fr.familia.app.core.ui.usefulTextMaxLines
 import fr.familia.app.feature.trips.carnet.countryName
 import fr.familia.app.feature.trips.carnet.flagOf
 import fr.familia.app.feature.trips.detail.TripPathColors
@@ -88,8 +91,6 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
-import fr.familia.app.core.theme.Fam
-import fr.familia.app.core.theme.FamRadius
 
 /** A place offered by « Ajouter une destination » (fiche F2 §3): its name, its point, its country, its size. */
 data class DestinationChoice(
@@ -449,11 +450,12 @@ private fun ChoiceRow(choice: DestinationChoice, enabled: Boolean, onClick: () -
                 fontSize = FamSize.Body,
                 fontWeight = FontWeight.Bold,
                 color = Ink,
-                maxLines = 1,
+                maxLines = usefulTextMaxLines(),
                 overflow = TextOverflow.Ellipsis,
             )
+            // VOA-111: the country tells two towns of the same name apart, so it is never cut in large text.
             if (subtitle.isNotEmpty()) {
-                Text(subtitle, fontSize = FamSize.Note, color = Ink.copy(alpha = 0.75f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(subtitle, fontSize = FamSize.Note, color = Ink.copy(alpha = 0.75f), maxLines = usefulTextMaxLines(), overflow = TextOverflow.Ellipsis)
             }
         }
     }

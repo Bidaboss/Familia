@@ -594,7 +594,6 @@ fun TaleSkipDialog(onConfirm: () -> Unit, onDismiss: () -> Unit) {
         title = stringResource(R.string.tale_skip_title),
         body = stringResource(R.string.tale_skip_body),
         confirm = stringResource(R.string.tale_admin_skip),
-        filled = true,
         onConfirm = onConfirm,
         onDismiss = onDismiss,
     )

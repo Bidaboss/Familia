@@ -1,8 +1,5 @@
 package fr.familia.app.feature.trips.detail
 
-import fr.familia.app.core.ui.FamConfirmDialog
-import fr.familia.app.core.theme.FamSize
-import fr.familia.app.core.ui.ClayLink
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -13,14 +10,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.IconButton
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.Edit
@@ -28,11 +21,12 @@ import androidx.compose.material.icons.outlined.PersonOff
 import androidx.compose.material.icons.outlined.RadioButtonUnchecked
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -53,17 +47,21 @@ import androidx.compose.ui.unit.dp
 import fr.familia.app.R
 import fr.familia.app.core.model.TripItem
 import fr.familia.app.core.theme.ClayTint
+import fr.familia.app.core.theme.Fam
+import fr.familia.app.core.theme.FamSize
 import fr.familia.app.core.theme.FamiliaClay
 import fr.familia.app.core.ui.ClayCard
+import fr.familia.app.core.ui.ClayLink
+import fr.familia.app.core.ui.FamConfirmDialog
+import fr.familia.app.core.ui.FamTextButton
 import fr.familia.app.core.ui.form.PeopleRow
 import fr.familia.app.core.ui.form.PersonChoice
-import fr.familia.app.core.ui.form.oneLineField
 import fr.familia.app.core.ui.form.onOneLine
+import fr.familia.app.core.ui.form.oneLineField
 import fr.familia.app.core.ui.form.oneLineFieldMaxLines
 import fr.familia.app.feature.trips.TripPageCard
 import fr.familia.app.feature.trips.TripPageCheck
 import fr.familia.app.feature.trips.TripPageLink
-import fr.familia.app.core.theme.Fam
 
 /** What the checklist can do; only a participant gets the changing ones. */
 data class ChecklistActions(
@@ -160,13 +158,9 @@ private fun TakeButton(item: TripItem, actions: ChecklistActions, onPage: Boolea
     val colors = if (onPage) ButtonDefaults.textButtonColors(contentColor = TripPathColors.Ink) else ButtonDefaults.textButtonColors()
     when {
         item.assigneeId == null && take != null ->
-            TextButton(onClick = { take(item) }, modifier = Modifier.heightIn(min = 56.dp).padding(start = 36.dp), colors = colors) {
-                Text(stringResource(R.string.packing_take))
-            }
+            FamTextButton(stringResource(R.string.packing_take), onClick = { take(item) }, modifier = Modifier.padding(start = 36.dp))
         item.assigneeId != null && item.assigneeId == actions.myId && release != null ->
-            TextButton(onClick = { release(item) }, modifier = Modifier.heightIn(min = 56.dp).padding(start = 36.dp), colors = colors) {
-                Text(stringResource(R.string.packing_release))
-            }
+            FamTextButton(stringResource(R.string.packing_release), onClick = { release(item) }, modifier = Modifier.padding(start = 36.dp))
     }
 }
 
@@ -270,15 +264,12 @@ private fun ItemRow(
                     Icon(Icons.Outlined.Edit, contentDescription = editLabel, tint = TripPathColors.Ink.copy(alpha = 0.6f))
                 }
             } else {
-                TextButton(
+                FamTextButton(
+                    stringResource(R.string.trip_checklist_edit),
                     onClick = onEdit,
-                    modifier = Modifier.heightIn(min = 56.dp).semantics { contentDescription = editLabel },
-                    colors = if (onPage) ButtonDefaults.textButtonColors(contentColor = TripPathColors.Ink) else ButtonDefaults.textButtonColors(),
-                ) {
-                    Icon(Icons.Outlined.Edit, contentDescription = null)
-                    Spacer(Modifier.width(8.dp))
-                    Text(stringResource(R.string.trip_checklist_edit))
-                }
+                    modifier = Modifier.semantics { contentDescription = editLabel },
+                    icon = Icons.Outlined.Edit,
+                )
             }
         } else {
             Icon(
@@ -325,7 +316,7 @@ private fun ItemDialog(
         onConfirm = { onSave(label, assigneeId) },
         onDismiss = onDismiss,
         content = {
-            Column(Modifier.verticalScroll(rememberScrollState())) {
+            Column {
                 OutlinedTextField(
                     value = label,
                     onValueChange = { label = it.onOneLine().take(ITEM_LABEL_MAX) },
@@ -355,9 +346,12 @@ private fun ItemDialog(
                     onToggle = { key -> assigneeId = key.takeIf { it != NOBODY } },
                 )
                 if (onDelete != null) {
-                    TextButton(onClick = { confirmDelete = true }, modifier = Modifier.padding(top = 8.dp).heightIn(min = 56.dp)) {
-                        Text(stringResource(R.string.trip_checklist_delete), color = MaterialTheme.colorScheme.error)
-                    }
+                    FamTextButton(
+                        stringResource(R.string.trip_checklist_delete),
+                        onClick = { confirmDelete = true },
+                        modifier = Modifier.padding(top = 8.dp),
+                        danger = true,
+                    )
                 }
             }
         },

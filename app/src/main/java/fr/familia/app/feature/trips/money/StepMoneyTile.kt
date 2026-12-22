@@ -1,11 +1,9 @@
 package fr.familia.app.feature.trips.money
 
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Euro
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -23,6 +21,8 @@ import fr.familia.app.core.model.TripStep
 import fr.familia.app.core.money.Currencies
 import fr.familia.app.core.money.RatesTable
 import fr.familia.app.core.money.TripCurrency
+import fr.familia.app.core.ui.FamButton
+import fr.familia.app.core.ui.FamButtonKind
 import fr.familia.app.feature.trips.TripTile
 import fr.familia.app.feature.trips.phrases.rememberAbroadCountries
 import java.time.format.DateTimeFormatter
@@ -51,9 +51,12 @@ fun StepMoneyTile(container: AppContainer?, step: TripStep, onOpen: ((String) ->
             Source(rates.date.format(DateTimeFormatter.ofPattern("d MMMM yyyy", Locale.FRANCE)))
         }
         if (onOpen != null) {
-            OutlinedButton(onClick = { onOpen(currency.code) }, modifier = Modifier.padding(top = 4.dp).heightIn(min = 56.dp)) {
-                Text(stringResource(R.string.money_step_open))
-            }
+            FamButton(
+                stringResource(R.string.money_step_open),
+                onClick = { onOpen(currency.code) },
+                modifier = Modifier.padding(top = 4.dp),
+                kind = FamButtonKind.Secondary,
+            )
         }
     }
 }

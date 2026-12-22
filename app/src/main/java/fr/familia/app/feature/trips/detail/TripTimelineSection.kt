@@ -1,12 +1,5 @@
 package fr.familia.app.feature.trips.detail
 
-import androidx.compose.foundation.layout.sizeIn
-import fr.familia.app.core.ui.usefulTextMaxLines
-import fr.familia.app.core.ui.KeptWords
-import fr.familia.app.core.ui.WordsBeside
-import androidx.compose.ui.text.style.LineBreak
-import fr.familia.app.core.ui.FamConfirmDialog
-import fr.familia.app.core.ui.elidedStringResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -15,30 +8,36 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.sizeIn
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.AddPhotoAlternate
 import androidx.compose.material.icons.outlined.AutoAwesome
+import androidx.compose.material.icons.outlined.Check
+import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.outlined.DirectionsCar
+import androidx.compose.material.icons.outlined.Flag
+import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.KeyboardArrowDown
 import androidx.compose.material.icons.outlined.KeyboardArrowUp
-import androidx.compose.material.icons.outlined.Check
-import androidx.compose.material.icons.outlined.DirectionsCar
-import androidx.compose.material.icons.outlined.Delete
-import androidx.compose.material.icons.outlined.Home
-import androidx.compose.material.icons.outlined.PlayArrow
 import androidx.compose.material.icons.outlined.Pause
+import androidx.compose.material.icons.outlined.PlayArrow
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -50,10 +49,12 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.zIndex
-import androidx.compose.ui.layout.layout
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -62,44 +63,44 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.LineBreak
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import fr.familia.app.core.theme.FamSize
-import fr.familia.app.feature.trips.map.GeoPoint
-import fr.familia.app.feature.trips.PlaceCover
-import fr.familia.app.core.place.PlacePhotos
-import fr.familia.app.core.place.PlacePhoto
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.layout.offset
-import androidx.compose.material.icons.outlined.Flag
-import androidx.compose.material.icons.outlined.Add
-import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.draw.drawBehind
-import fr.familia.app.core.data.TripVoiceNote
+import androidx.compose.ui.zIndex
 import fr.familia.app.R
+import fr.familia.app.core.album.AlbumPhoto
+import fr.familia.app.core.data.TripVoiceNote
 import fr.familia.app.core.model.StepType
 import fr.familia.app.core.model.Trip
-import fr.familia.app.core.album.AlbumPhoto
 import fr.familia.app.core.model.TripPlace
-import fr.familia.app.core.photo.StorageImage
 import fr.familia.app.core.model.TripPlaceKind
 import fr.familia.app.core.model.TripStep
-import fr.familia.app.feature.trips.place.placeKindIcon
-import fr.familia.app.core.ui.frenchDate
-import fr.familia.app.feature.trips.stepTypeIcon
-import fr.familia.app.feature.trips.voice.voiceDuration
-import fr.familia.app.feature.trips.stepTypeLabel
-import fr.familia.app.feature.trips.step.StepAddKind
-import java.time.LocalDate
-import java.time.LocalTime
-import kotlinx.coroutines.delay
+import fr.familia.app.core.photo.StorageImage
+import fr.familia.app.core.place.PlacePhoto
+import fr.familia.app.core.place.PlacePhotos
 import fr.familia.app.core.theme.Fam
 import fr.familia.app.core.theme.FamPastels
 import fr.familia.app.core.theme.FamRadius
+import fr.familia.app.core.theme.FamSize
+import fr.familia.app.core.ui.FamConfirmDialog
+import fr.familia.app.core.ui.FamTextButton
+import fr.familia.app.core.ui.KeptWords
+import fr.familia.app.core.ui.WordsBeside
+import fr.familia.app.core.ui.elidedStringResource
+import fr.familia.app.core.ui.frenchDate
+import fr.familia.app.core.ui.usefulTextMaxLines
+import fr.familia.app.feature.trips.PlaceCover
+import fr.familia.app.feature.trips.map.GeoPoint
+import fr.familia.app.feature.trips.place.placeKindIcon
+import fr.familia.app.feature.trips.step.StepAddKind
+import fr.familia.app.feature.trips.stepTypeIcon
+import fr.familia.app.feature.trips.stepTypeLabel
+import fr.familia.app.feature.trips.voice.voiceDuration
+import java.time.LocalDate
+import java.time.LocalTime
+import kotlinx.coroutines.delay
 
 /** What « Le trajet » does: open a step, change the nights of a stay, take back a change. */
 class TimelineActions(
@@ -254,6 +255,7 @@ fun TripTimelineSection(trip: Trip, steps: List<TripStep>, actions: TimelineActi
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(elidedStringResource(R.string.timeline_changed, name), color = Color.White, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+                // On the dark band: neither the words of a link nor their edge would show there.
                 TextButton(onClick = { actions.onUndo(before); undo = null }, modifier = Modifier.heightIn(min = 56.dp)) {
                     Text(stringResource(R.string.timeline_undo), color = TripSheetColors.Highlight, fontWeight = FontWeight.Bold)
                 }
@@ -303,9 +305,7 @@ fun TripTimelineSection(trip: Trip, steps: List<TripStep>, actions: TimelineActi
         }
         if (actions.withoutStep > 0) {
             val label = pluralStringResource(R.plurals.timeline_photos_without_step, actions.withoutStep, actions.withoutStep)
-            TextButton(onClick = actions.onSeePhotos, modifier = Modifier.padding(start = ROUND_SIZE).heightIn(min = 56.dp)) {
-                Text("$label ›", color = Deep, fontWeight = FontWeight.Bold)
-            }
+            FamTextButton("$label ›", onClick = actions.onSeePhotos, modifier = Modifier.padding(start = ROUND_SIZE))
         }
         EndRow(text = stringResource(R.string.timeline_end), day = trip.endDate, icon = Icons.Outlined.Flag, round = EndRound, trailing = {})
     }

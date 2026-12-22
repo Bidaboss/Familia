@@ -1,5 +1,7 @@
 package fr.familia.app.feature.events.edit
 
+import fr.familia.app.core.ui.FamChoiceRow
+import fr.familia.app.core.ui.FamChoiceDialog
 import fr.familia.app.core.ui.FamDialogButton
 import fr.familia.app.core.ui.FamConfirmDialog
 import androidx.annotation.StringRes
@@ -13,20 +15,15 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Repeat
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -142,7 +139,7 @@ internal fun RepeatSection(
             onDismiss = { picking = false },
             content = {
                 Column(
-                    Modifier.selectableGroup().verticalScroll(rememberScrollState()),
+                    Modifier.selectableGroup(),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     choices.forEach { choice ->
@@ -236,7 +233,7 @@ private fun EndSection(form: EventForm, invalid: Boolean, onChange: ((EventForm)
                 FamDialogButton(stringResource(R.string.action_choose), onClick = {
                     pickerState.selectedDateMillis?.let { millis -> onChange { it.copy(end = RepeatEnd.OnDay(millis.toUtcDate())) } }
                     datePicker = false
-                }, strong = true)
+                })
             },
             dismissButton = { FamDialogButton(stringResource(R.string.action_cancel), onClick = { datePicker = false }) },
         ) { DatePicker(state = pickerState) }
@@ -254,23 +251,10 @@ internal fun SeriesScopeDialog(
     onPick: (SeriesScope) -> Unit,
     onDismiss: () -> Unit,
 ) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(title)) },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(stringResource(body), style = MaterialTheme.typography.bodyMedium)
-                Button(onClick = { onPick(SeriesScope.ThisOnly) }, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
-                    Text(stringResource(R.string.event_scope_this))
-                }
-                OutlinedButton(onClick = { onPick(SeriesScope.ThisAndFollowing) }, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
-                    Text(stringResource(R.string.event_scope_following))
-                }
-            }
-        },
-        confirmButton = {},
-        dismissButton = { FamDialogButton(stringResource(R.string.action_cancel), onClick = onDismiss) },
-    )
+    FamChoiceDialog(stringResource(title), onDismiss, body = stringResource(body)) {
+        FamChoiceRow(stringResource(R.string.event_scope_this), { onPick(SeriesScope.ThisOnly) })
+        FamChoiceRow(stringResource(R.string.event_scope_following), { onPick(SeriesScope.ThisAndFollowing) })
+    }
 }
 
 /** « Chaque semaine, le mardi », « Chaque mois, le 2e dimanche », « Chaque année, le 12 mars »… */

@@ -1,6 +1,5 @@
 package fr.familia.app.feature.trips.phrases
 
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -17,13 +16,11 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Campaign
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -41,6 +38,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
@@ -50,20 +48,21 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
-import fr.familia.app.core.theme.FamSize
-import fr.familia.app.core.theme.titleFontFamily
 import fr.familia.app.R
 import fr.familia.app.core.data.AppContainer
 import fr.familia.app.core.model.Member
+import fr.familia.app.core.theme.FamPastels
+import fr.familia.app.core.theme.FamRadius
+import fr.familia.app.core.theme.FamSize
+import fr.familia.app.core.theme.titleFontFamily
+import fr.familia.app.core.ui.FamTextButton
 import fr.familia.app.feature.trips.TripPage
 import fr.familia.app.feature.trips.carnet.flagOf
 import fr.familia.app.feature.trips.detail.TripDetailUiState
-import fr.familia.app.feature.trips.detail.TripNotLoaded
 import fr.familia.app.feature.trips.detail.TripDetailViewModel
+import fr.familia.app.feature.trips.detail.TripNotLoaded
 import fr.familia.app.feature.trips.detail.TripPathColors
 import java.util.Locale
-import fr.familia.app.core.theme.FamPastels
-import fr.familia.app.core.theme.FamRadius
 
 /**
  * « Phrases utiles » of [tripId] (récit 105, règle 44): one block per country abroad, read by anyone who
@@ -161,13 +160,7 @@ private fun LanguageBlock(language: PhraseLanguage, codes: List<String>, speaker
                     modifier = Modifier.weight(1f).padding(vertical = 10.dp).padding(end = 8.dp),
                 )
                 if (!noInstaller) {
-                    TextButton(
-                        onClick = { noInstaller = !openVoiceInstall(context) },
-                        modifier = Modifier.heightIn(min = 56.dp),
-                        colors = ButtonDefaults.textButtonColors(contentColor = TripPathColors.Ink),
-                    ) {
-                        Text(stringResource(R.string.phrases_voice_install), fontWeight = FontWeight.ExtraBold)
-                    }
+                    FamTextButton(stringResource(R.string.phrases_voice_install), onClick = { noInstaller = !openVoiceInstall(context) })
                 }
             }
             if (noInstaller) {

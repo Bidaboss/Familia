@@ -1,10 +1,8 @@
 package fr.familia.app.feature.trips.phrases
 
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.QuestionAnswer
-import androidx.compose.material3.Button
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -15,6 +13,7 @@ import fr.familia.app.R
 import fr.familia.app.core.data.AppContainer
 import fr.familia.app.core.model.TripStep
 import fr.familia.app.core.theme.FamSize
+import fr.familia.app.core.ui.FamButton
 import fr.familia.app.feature.trips.TripTile
 import java.util.Locale
 
@@ -66,9 +65,7 @@ fun StepPhrasesTile(container: AppContainer?, step: TripStep, onOpen: ((country:
     TripTile(Icons.Outlined.QuestionAnswer, stringResource(R.string.phrases_step_title, shown.language.frenchName)) {
         shown.phrases.forEach { phrase -> PhraseRow(phrase, shown.language, speaker) }
         if (onOpen != null) {
-            Button(onClick = { onOpen(shown.country) }, modifier = Modifier.padding(top = 4.dp).heightIn(min = 56.dp)) {
-                Text(stringResource(R.string.phrases_step_all, PhraseBook.COUNT))
-            }
+            FamButton(stringResource(R.string.phrases_step_all, PhraseBook.COUNT), onClick = { onOpen(shown.country) }, modifier = Modifier.padding(top = 4.dp))
         }
     }
 }

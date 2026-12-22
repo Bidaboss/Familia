@@ -1,7 +1,6 @@
 package fr.familia.app.feature.trips.detail
 
 import androidx.compose.foundation.background
-import fr.familia.app.core.ui.elidedStringResource
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -9,10 +8,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
@@ -23,15 +20,11 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
-import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.outlined.Edit
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -41,35 +34,33 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import fr.familia.app.core.theme.FamSize
-import fr.familia.app.core.theme.titleFontFamily
 import fr.familia.app.R
 import fr.familia.app.core.data.AppContainer
-import fr.familia.app.core.model.TripPlaceKind
+import fr.familia.app.core.theme.Fam
+import fr.familia.app.core.theme.FamRadius
+import fr.familia.app.core.theme.FamSize
+import fr.familia.app.core.theme.titleFontFamily
+import fr.familia.app.core.ui.FamTextButton
+import fr.familia.app.core.ui.elidedStringResource
 import fr.familia.app.core.ui.frenchDate
 import fr.familia.app.feature.help.ScreenHelp
 import fr.familia.app.feature.trips.TripFormScaffold
 import fr.familia.app.feature.trips.edit.TripDatesDialog
 import fr.familia.app.feature.trips.joinNames
-import fr.familia.app.feature.trips.place.placeKindIcon
-import fr.familia.app.feature.trips.place.placeKindLabel
 import fr.familia.app.feature.trips.word.PlaceAnecdoteTile
 import fr.familia.app.feature.trips.word.WeatherTimeLine
 import java.time.temporal.ChronoUnit
-import fr.familia.app.core.theme.Fam
-import fr.familia.app.core.theme.FamRadius
 
 /** What the page of a destination opens besides the timeline (fiche F5). */
 class DestinationLinks(
@@ -135,13 +126,7 @@ internal fun DestinationPage(
             Souvenirs(row, name, actions)
             PlaceAnecdoteTile(row.step.place, container?.placeAnecdotes)
             links.onAllAbout?.let { open ->
-                TextButton(
-                    onClick = { open(row.step.id) },
-                    modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
-                    colors = ButtonDefaults.textButtonColors(contentColor = Deep),
-                ) {
-                    Text(stringResource(R.string.destination_all_about, name), fontSize = FamSize.Text, fontWeight = FontWeight.ExtraBold, textDecoration = TextDecoration.Underline)
-                }
+                FamTextButton(stringResource(R.string.destination_all_about, name), onClick = { open(row.step.id) }, modifier = Modifier.fillMaxWidth())
             }
         }
         if (quickAdd != null) {

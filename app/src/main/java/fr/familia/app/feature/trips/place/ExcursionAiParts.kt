@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -17,11 +16,8 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.outlined.Close
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -48,16 +44,18 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import fr.familia.app.R
+import fr.familia.app.core.theme.Fam
+import fr.familia.app.core.theme.FamPastels
+import fr.familia.app.core.theme.FamRadius
 import fr.familia.app.core.theme.FamSize
+import fr.familia.app.core.ui.FamButton
+import fr.familia.app.core.ui.FamButtonKind
 import fr.familia.app.core.ui.form.FormHint
 import fr.familia.app.core.ui.form.FormLabel
 import fr.familia.app.feature.trips.TripPageCard
 import fr.familia.app.feature.trips.TripPageField
 import fr.familia.app.feature.trips.detail.TripPathColors
 import fr.familia.app.feature.trips.enrich.EnrichReading
-import fr.familia.app.core.theme.Fam
-import fr.familia.app.core.theme.FamPastels
-import fr.familia.app.core.theme.FamRadius
 
 /** The violet of the excursions (récit 138), for the link card and the marks « ✨ IA ». */
 private val Violet = Fam.Mention
@@ -124,14 +122,13 @@ internal fun ExcursionLinkCard(link: String, onLink: (String) -> Unit, onFill: (
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
             )
             if (link.isNotBlank() && !valid) FormHint(stringResource(R.string.excursion_ai_link_invalid), isError = true)
-            OutlinedButton(
+            FamButton(
+                stringResource(R.string.excursion_ai_fill),
                 onClick = onFill,
+                modifier = Modifier.fillMaxWidth(),
                 enabled = valid,
-                shape = FamRadius.Circle,
-                border = BorderStroke(1.5.dp, Fam.Edge),
-                colors = ButtonDefaults.outlinedButtonColors(containerColor = Color.White, contentColor = TripPathColors.Ink),
-                modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
-            ) { Text(stringResource(R.string.excursion_ai_fill), fontSize = FamSize.Body, fontWeight = FontWeight.ExtraBold) }
+                kind = FamButtonKind.Secondary,
+            )
             FormHint(stringResource(R.string.excursion_ai_never_filled))
         }
     }
@@ -173,15 +170,14 @@ internal fun ExcursionAiDialog(link: String, currency: String?, onFill: (Excursi
                         Text(prompt, fontFamily = FontFamily.Monospace, fontSize = FamSize.Note, lineHeight = 18.sp, maxLines = 6)
                     }
                 }
-                Button(
+                FamButton(
+                    stringResource(R.string.enrich_copy),
                     onClick = {
                         clipboard.setText(AnnotatedString(prompt))
                         copied = true
                     },
-                    shape = FamRadius.Circle,
-                    colors = ButtonDefaults.buttonColors(containerColor = TripPathColors.Ink, contentColor = Color.White),
-                    modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
-                ) { Text(stringResource(R.string.enrich_copy), fontSize = FamSize.Body, fontWeight = FontWeight.ExtraBold) }
+                    modifier = Modifier.fillMaxWidth(),
+                )
                 if (copied) {
                     Row(
                         Modifier.semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
@@ -219,19 +215,18 @@ internal fun ExcursionAiDialog(link: String, currency: String?, onFill: (Excursi
                         )
                     }
                 }
-                OutlinedButton(
+                FamButton(
+                    stringResource(R.string.excursion_ai_apply),
                     onClick = {
                         when (val reading = readExcursionAnswer(answer)) {
                             is ExcursionReading.Read -> onFill(reading.fill)
                             is ExcursionReading.Refused -> refused = reading.why
                         }
                     },
+                    modifier = Modifier.fillMaxWidth(),
                     enabled = answer.isNotBlank(),
-                    shape = FamRadius.Circle,
-                    border = BorderStroke(2.dp, TripPathColors.Ink),
-                    colors = ButtonDefaults.outlinedButtonColors(containerColor = Fam.Cream, contentColor = TripPathColors.Ink),
-                    modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
-                ) { Text(stringResource(R.string.excursion_ai_apply), fontSize = FamSize.Body, fontWeight = FontWeight.ExtraBold) }
+                    kind = FamButtonKind.Secondary,
+                )
             }
         }
     }
