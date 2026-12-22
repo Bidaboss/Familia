@@ -1,7 +1,5 @@
 package fr.familia.app.core.ui.form
 
-import fr.familia.app.core.ui.isVeryLargeText
-import fr.familia.app.core.ui.isLargeText
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -22,6 +20,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -32,6 +31,8 @@ import fr.familia.app.core.theme.FamSize
 import fr.familia.app.core.ui.GlassColors
 import fr.familia.app.core.ui.GlassInk
 import fr.familia.app.core.ui.creamGlass
+import fr.familia.app.core.ui.isLargeText
+import fr.familia.app.core.ui.isVeryLargeText
 import java.util.Locale
 
 /**
@@ -95,6 +96,10 @@ fun FormTile(
         }
     }
 }
+
+/** How much a small icon grows beside its words: with the text, up to 1.5 times (PLA-119). */
+@Composable
+internal fun iconScale(): Float = LocalDensity.current.fontScale.coerceIn(1f, 1.5f)
 
 /** A small label above a field of a tile (« Le titre », « Adresse »…). */
 @Composable

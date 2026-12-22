@@ -42,7 +42,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedIconButton
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -106,6 +105,7 @@ import fr.familia.app.core.ui.form.ChipGroup
 import fr.familia.app.core.ui.form.FormChip
 import fr.familia.app.core.ui.form.FormHint
 import fr.familia.app.core.ui.form.StickyActionBar
+import fr.familia.app.core.ui.form.iconScale
 import fr.familia.app.core.ui.form.onOneLine
 import fr.familia.app.core.ui.form.oneLineField
 import fr.familia.app.core.ui.form.oneLineFieldAction
@@ -269,51 +269,41 @@ private fun FormContent(
             }
         }
 
-        // AUDIT-29 (PLA-05): the lock and its reason in the normal soft ink, not the grey of a disabled field (1,8:1).
-        val lockedHint: (@Composable () -> Unit)? = if (modify?.locked == true) {
-            {
+        val locked = modify?.locked == true
+        GlassSection(stringResource(R.string.poll_tile_question), Modifier.tile(PollTile.Question)) {
+            // Once someone answered, the question stays as it was asked (récit 127): words, not a field (PLA-120).
+            if (locked) {
+                Text(form.question, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Outlined.Lock, contentDescription = null, tint = GlassColors.Soft, modifier = Modifier.size(16.dp))
+                    Icon(Icons.Outlined.Lock, contentDescription = null, tint = GlassColors.Soft, modifier = Modifier.size(16.dp * iconScale()))
                     Text(stringResource(R.string.poll_question_locked), color = GlassColors.Soft)
                 }
+            } else {
+                OutlinedTextField(
+                    value = form.question,
+                    onValueChange = { value -> onChange { it.copy(question = value) } },
+                    label = { Text(stringResource(R.string.poll_question)) },
+                    placeholder = {
+                        Text(
+                            event?.let { stringResource(R.string.poll_question_hint_event, it.title) }
+                                ?: stringResource(
+                                    when (form.kind) {
+                                        Poll.Kind.Date -> R.string.poll_question_hint_date
+                                        Poll.Kind.Choice -> R.string.poll_question_hint_choice
+                                        Poll.Kind.Help -> R.string.poll_help_question_hint
+                                    },
+                                ),
+                        )
+                    },
+                    isError = PollFormError.QuestionMissing in errors || PollFormError.QuestionTooLong in errors,
+                    supportingText = errorText(errors, PollFormError.QuestionMissing, PollFormError.QuestionTooLong),
+                    // The whole text stays readable on up to 4 lines; the key stays « Suivant » (AUDIT-25, PLA-13).
+                    singleLine = false,
+                    maxLines = 4,
+                    keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Next),
+                    modifier = Modifier.fillMaxWidth(),
+                )
             }
-        } else {
-            null
-        }
-        GlassSection(stringResource(R.string.poll_tile_question), Modifier.tile(PollTile.Question)) {
-            OutlinedTextField(
-                value = form.question,
-                onValueChange = { value -> onChange { it.copy(question = value) } },
-                label = { Text(stringResource(R.string.poll_question)) },
-                placeholder = {
-                    Text(
-                        event?.let { stringResource(R.string.poll_question_hint_event, it.title) }
-                            ?: stringResource(
-                                when (form.kind) {
-                                    Poll.Kind.Date -> R.string.poll_question_hint_date
-                                    Poll.Kind.Choice -> R.string.poll_question_hint_choice
-                                    Poll.Kind.Help -> R.string.poll_help_question_hint
-                                },
-                            ),
-                    )
-                },
-                isError = PollFormError.QuestionMissing in errors || PollFormError.QuestionTooLong in errors,
-                // Once someone answered, the question stays as it was asked (récit 127).
-                enabled = modify?.locked != true,
-                supportingText = errorText(errors, PollFormError.QuestionMissing, PollFormError.QuestionTooLong) ?: lockedHint,
-                // The whole text stays readable on up to 4 lines; the key stays « Suivant » (AUDIT-25, PLA-13).
-                singleLine = false,
-                maxLines = 4,
-                keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Next),
-                // A locked question stays readable: brown text, soft label and hint, a visible edge (AUDIT-29, PLA-05).
-                colors = OutlinedTextFieldDefaults.colors(
-                    disabledTextColor = GlassColors.Brown,
-                    disabledLabelColor = GlassColors.Soft,
-                    disabledSupportingTextColor = GlassColors.Soft,
-                    disabledBorderColor = Fam.Edge,
-                ),
-                modifier = Modifier.fillMaxWidth(),
-            )
             if (form.kind == Poll.Kind.Help) HelpDetailsField(form, errors, onChange)
         }
 

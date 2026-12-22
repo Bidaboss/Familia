@@ -21,6 +21,8 @@ import fr.familia.app.feature.polls.edit.PollMotive
 import fr.familia.app.feature.polls.list.PollsUiState
 import fr.familia.app.feature.polls.list.PollsViewModel
 import fr.familia.app.testing.MainDispatcherRule
+import java.time.Instant
+import java.time.LocalDate
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
@@ -32,8 +34,6 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
-import java.time.Instant
-import java.time.LocalDate
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class PollViewModelsTest {
@@ -86,6 +86,22 @@ class PollViewModelsTest {
         // Only a coup de main (PRODUIT, 30/11): the form opens on it.
         assertTrue(state.canAsk)
         assertTrue(state.open.single().meToAnswer)
+    }
+
+    @Test
+    fun `a coup de main does not ask the children without the app, unless ticked by hand (PLA-15)`() = runTest {
+        val viewModel = PollEditViewModel(FakePolls(), FakeMembers(), "adult1", today = { today })
+        fun asked() = (viewModel.uiState.value as PollEditUiState.Editing).form.askedIds
+        val everyone = setOf("admin1", "adult1", "adult2", "kid1", "kid2")
+        assertEquals(everyone, asked())
+        viewModel.update { it.copy(kind = Poll.Kind.Help) }
+        assertEquals(everyone - "kid2", asked())
+        viewModel.update { it.copy(kind = Poll.Kind.Choice) }
+        assertEquals(everyone, asked())
+        // A list chosen by hand stays as it is.
+        viewModel.setAsked(setOf("adult2", "kid2"))
+        viewModel.update { it.copy(kind = Poll.Kind.Help) }
+        assertEquals(setOf("adult2", "kid2"), asked())
     }
 
     // --- The polls of an event (récit 2 quater) ---------------------------------------------------

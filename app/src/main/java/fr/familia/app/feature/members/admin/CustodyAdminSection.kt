@@ -20,6 +20,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardCapitalization
@@ -43,6 +45,8 @@ import fr.familia.app.core.ui.FamButton
 import fr.familia.app.core.ui.FamButtonKind
 import fr.familia.app.core.ui.FamConfirmDialog
 import fr.familia.app.core.ui.FormSubmitButton
+import fr.familia.app.core.ui.form.FormHint
+import fr.familia.app.core.ui.form.FormLabel
 import fr.familia.app.core.ui.form.FormOutlineButton
 import fr.familia.app.core.ui.form.onOneLine
 import fr.familia.app.core.ui.form.oneLineField
@@ -120,17 +124,23 @@ internal fun CustodyAdminSection(
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         ClayCardTitle("📍 " + stringResource(R.string.custody_admin_title), style = MaterialTheme.typography.titleMedium)
-        Text(stringResource(R.string.custody_admin_help), style = MaterialTheme.typography.bodyMedium)
+        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            listOf(R.string.custody_admin_step_1, R.string.custody_admin_step_2, R.string.custody_admin_step_3).forEachIndexed { i, step ->
+                Text(stringResource(R.string.calendar_feed_step, i + 1, stringResource(step)), style = MaterialTheme.typography.bodyMedium)
+            }
+        }
+        val urlLabel = stringResource(if (hasUrl) R.string.custody_admin_url_new else R.string.custody_admin_url)
+        FormLabel(urlLabel, Modifier.clearAndSetSemantics { })
         OutlinedTextField(
             value = url,
             onValueChange = { url = it.onOneLine().take(URL_MAX) },
-            label = { Text(stringResource(if (hasUrl) R.string.custody_admin_url_new else R.string.custody_admin_url)) },
             placeholder = { Text(URL_HINT) },
             singleLine = oneLineField(),
             maxLines = oneLineFieldMaxLines(),
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = oneLineFieldAction()),
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().semantics { contentDescription = urlLabel },
         )
+        FormHint(stringResource(R.string.custody_admin_privacy))
         ReadState(custody.days)
         Field(title, { title = it.take(CustodyConfig.TITLE_MAX) }, R.string.custody_admin_title_label)
         Field(placeWith, { placeWith = it.take(CustodyConfig.PLACE_MAX) }, R.string.custody_admin_with_label)

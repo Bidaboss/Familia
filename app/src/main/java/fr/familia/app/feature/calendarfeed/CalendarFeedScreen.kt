@@ -1,6 +1,5 @@
 package fr.familia.app.feature.calendarfeed
 
-import fr.familia.app.core.ui.FamConfirmDialog
 import android.content.Context
 import android.content.Intent
 import androidx.compose.foundation.layout.Arrangement
@@ -37,14 +36,17 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import fr.familia.app.R
 import fr.familia.app.core.data.AppContainer
 import fr.familia.app.core.data.CalendarFeedRepository
+import fr.familia.app.core.data.Reloads
 import fr.familia.app.core.data.calendarFeedUrl
-import fr.familia.app.core.ui.LocalSay
 import fr.familia.app.core.ui.ClaySpacing
+import fr.familia.app.core.ui.ErrorState
+import fr.familia.app.core.ui.FamConfirmDialog
 import fr.familia.app.core.ui.GlassButton
-import fr.familia.app.core.ui.GlassCard
 import fr.familia.app.core.ui.GlassColors
 import fr.familia.app.core.ui.GlassPage
 import fr.familia.app.core.ui.GlassSection
+import fr.familia.app.core.ui.LoadingState
+import fr.familia.app.core.ui.LocalSay
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -56,7 +58,6 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
-import fr.familia.app.core.ui.LoadingState
 
 /** How long a write may hold the buttons before the screen lets go (it goes on in the background). */
 private const val WRITE_TIMEOUT_MILLIS = 4_000L
@@ -71,9 +72,22 @@ sealed interface CalendarFeedState {
 /** « Voir dans mon agenda » (récit 49): reads my token and writes a fresh one on demand. */
 class CalendarFeedViewModel(private val repo: CalendarFeedRepository?, private val memberId: String) : ViewModel() {
 
-    val state: StateFlow<CalendarFeedState> = (repo?.observeToken(memberId) ?: emptyFlow())
-        .map<String?, CalendarFeedState> { token -> CalendarFeedState.Ready(token?.let(::calendarFeedUrl)) }
-        .catch { e -> if (e is CancellationException) throw e else emit(CalendarFeedState.Error) }
+    private val reloads = Reloads()
+
+    /** « Réessayer » (PLA-16). */
+    fun retry() = reloads.again()
+
+    val state: StateFlow<CalendarFeedState> = (
+        if (repo == null) {
+            emptyFlow()
+        } else {
+            reloads.states<CalendarFeedState>(CalendarFeedState.Loading) {
+                repo.observeToken(memberId)
+                    .map<String?, CalendarFeedState> { token -> CalendarFeedState.Ready(token?.let(::calendarFeedUrl)) }
+                    .catch { e -> if (e is CancellationException) throw e else emit(CalendarFeedState.Error) }
+            }
+        }
+        )
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), if (repo == null) CalendarFeedState.Error else CalendarFeedState.Loading)
 
     private val _busy = MutableStateFlow(false)
@@ -150,11 +164,11 @@ fun CalendarFeedRoute(container: AppContainer?, memberId: String, onBack: () -> 
             viewModel.failureShown()
         }
     }
-    CalendarFeedScreen(state = state, busy = busy, onRenew = viewModel::renew, onBack = onBack, onRemove = viewModel::remove)
+    CalendarFeedScreen(state = state, busy = busy, onRenew = viewModel::renew, onBack = onBack, onRemove = viewModel::remove, onRetry = viewModel::retry)
 }
 
 @Composable
-fun CalendarFeedScreen(state: CalendarFeedState, busy: Boolean, onRenew: () -> Unit, onBack: () -> Unit, onRemove: () -> Unit = {}) {
+fun CalendarFeedScreen(state: CalendarFeedState, busy: Boolean, onRenew: () -> Unit, onBack: () -> Unit, onRemove: () -> Unit = {}, onRetry: () -> Unit = {}) {
     var confirmRenew by rememberSaveable { mutableStateOf(false) }
     var confirmRemove by rememberSaveable { mutableStateOf(false) }
     val clipboard = LocalClipboardManager.current
@@ -167,9 +181,7 @@ fun CalendarFeedScreen(state: CalendarFeedState, busy: Boolean, onRenew: () -> U
         Box(Modifier.padding(padding).fillMaxSize()) {
             when (state) {
                 CalendarFeedState.Loading -> LoadingState(Modifier.align(Alignment.Center))
-                CalendarFeedState.Error -> GlassCard(Modifier.align(Alignment.Center).padding(ClaySpacing.screen)) {
-                    Text(stringResource(R.string.calendar_feed_error), style = MaterialTheme.typography.bodyLarge)
-                }
+                CalendarFeedState.Error -> ErrorState(onRetry = onRetry, title = stringResource(R.string.calendar_feed_error))
                 is CalendarFeedState.Ready -> Column(
                     Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(vertical = 16.dp),
                     verticalArrangement = Arrangement.spacedBy(14.dp),

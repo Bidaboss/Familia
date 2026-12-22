@@ -817,7 +817,6 @@ internal fun previewHelpDetail(): PollDetailUiState.Success {
         ),
         answers = listOf(
             AnswerCard("me", "Camille", isMe = true, draft = Draft(listOf(DateAnswer.Yes)), isSaved = true),
-            AnswerCard("noe", "Noé", isMe = false, draft = Draft(listOf(null)), isSaved = false),
         ),
         results = listOf(OptionResult(0, listOf("Camille"), emptyList(), isLeader = false, isChosen = false)),
         table = emptyList(),

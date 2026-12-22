@@ -1,10 +1,5 @@
 package fr.familia.app.feature.joinme
 
-import fr.familia.app.core.ui.form.oneLineField
-import fr.familia.app.core.ui.form.onOneLine
-import fr.familia.app.core.ui.form.oneLineFieldAction
-import fr.familia.app.core.ui.form.oneLineFieldMaxLines
-import fr.familia.app.core.ui.rememberLeaveGuard
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -12,21 +7,25 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.EditNote
+import androidx.compose.material.icons.outlined.Groups
 import androidx.compose.material.icons.outlined.MyLocation
+import androidx.compose.material.icons.outlined.Place
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -42,29 +41,32 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import fr.familia.app.R
-import androidx.compose.foundation.layout.height
-import androidx.compose.material.icons.outlined.EditNote
-import androidx.compose.material.icons.outlined.Groups
-import androidx.compose.material.icons.outlined.Place
+import fr.familia.app.core.model.Member
+import fr.familia.app.core.model.MemberProfile
+import fr.familia.app.core.place.Place
+import fr.familia.app.core.place.PlaceLines
+import fr.familia.app.core.theme.FamiliaTheme
 import fr.familia.app.core.ui.ClaySpacing
+import fr.familia.app.core.ui.FamTextButton
+import fr.familia.app.core.ui.FamiliaPreviews
+import fr.familia.app.core.ui.GlassCard
+import fr.familia.app.core.ui.GlassEmptyState
+import fr.familia.app.core.ui.GlassPage
+import fr.familia.app.core.ui.HouseholdMemberPicker
+import fr.familia.app.core.ui.PickGroup
+import fr.familia.app.core.ui.SideBySide
 import fr.familia.app.core.ui.form.ChipGroup
 import fr.familia.app.core.ui.form.FormChip
 import fr.familia.app.core.ui.form.FormHint
 import fr.familia.app.core.ui.form.FormOutlineButton
 import fr.familia.app.core.ui.form.FormTile
 import fr.familia.app.core.ui.form.StickyActionBar
+import fr.familia.app.core.ui.form.onOneLine
+import fr.familia.app.core.ui.form.oneLineField
+import fr.familia.app.core.ui.form.oneLineFieldAction
+import fr.familia.app.core.ui.form.oneLineFieldMaxLines
 import fr.familia.app.core.ui.form.scrollToFirstError
-import fr.familia.app.core.ui.HouseholdMemberPicker
-import fr.familia.app.core.ui.PickGroup
-import fr.familia.app.core.model.Member
-import fr.familia.app.core.model.MemberProfile
-import fr.familia.app.core.place.Place
-import fr.familia.app.core.place.PlaceLines
-import fr.familia.app.core.theme.FamiliaTheme
-import fr.familia.app.core.ui.GlassCard
-import fr.familia.app.core.ui.GlassEmptyState
-import fr.familia.app.core.ui.GlassPage
-import fr.familia.app.core.ui.FamiliaPreviews
+import fr.familia.app.core.ui.rememberLeaveGuard
 import fr.familia.app.feature.help.HelpButton
 import fr.familia.app.feature.help.ScreenHelp
 
@@ -134,9 +136,11 @@ private fun Form(
         verticalArrangement = Arrangement.spacedBy(ClaySpacing.between),
     ) {
         FormTile(Icons.Outlined.Place, stringResource(R.string.joinme_where), accent = accent) {
-            ChipGroup {
+            // On one line, the two halves of a choice (PLA-17).
+            SideBySide(Modifier.selectableGroup(), sameHeight = true) { item ->
                 PlaceSource.entries.forEach { source ->
                     FormChip(
+                        modifier = item,
                         label = stringResource(if (source == PlaceSource.Here) R.string.joinme_source_here else R.string.joinme_source_elsewhere),
                         selected = state.source == source,
                         onClick = { onSource(source) },
@@ -200,7 +204,8 @@ private fun HereSection(lookup: PlaceLookup, onLocate: () -> Unit) {
             PlaceLookup.Searching -> Searching(stringResource(R.string.joinme_locating))
             is PlaceLookup.Found -> {
                 PlaceLines(lookup.place)
-                FormOutlineButton(stringResource(R.string.joinme_locate_again), onLocate, icon = Icons.Outlined.MyLocation)
+                // A small action: « Ma position » is chosen just above (PLA-17).
+                FamTextButton(stringResource(R.string.joinme_locate_again), onClick = onLocate)
             }
             else -> {
                 when (lookup) {

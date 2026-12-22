@@ -23,6 +23,7 @@
     <string name="planning_legend_party">Fête, sortie</string>
     <string name="planning_legend_trip">Voyage</string>
     <string name="planning_legend_other">Autre</string>
+    <string name="planning_legend_custody">Jours de garde</string>
     <string name="planning_legend_ask">Que veulent dire les points ?</string>
     <string name="planning_legend_hide">Cacher le sens des points</string>
     <string name="planning_empty_body">Les événements de la famille apparaîtront ici. Touche « Ajouter » pour créer le premier.</string>
@@ -3648,7 +3649,7 @@
     <string name="joinme_source_elsewhere">Un autre endroit</string>
     <string name="joinme_locate">Prendre ma position</string>
     <string name="joinme_locating">Recherche de ta position…</string>
-    <string name="joinme_locate_again">Reprendre ma position</string>
+    <string name="joinme_locate_again">Actualiser ma position</string>
     <string name="joinme_no_position">Position introuvable. Active la localisation du téléphone, ou choisis un autre endroit.</string>
     <string name="joinme_no_permission">Sans l’autorisation de localisation, choisis un autre endroit : une adresse ou un lien Google Maps.</string>
     <string name="joinme_query">Adresse ou lien Google Maps</string>
@@ -3988,7 +3989,7 @@
     <string name="calendar_links_cut_failed">Le lien n’a pas pu être coupé. Réessaie quand tu as du réseau.</string>
     <string name="calendar_feed_remove_failed">Le lien n’a pas pu être supprimé. Réessaie quand tu as du réseau.</string>
     <string name="calendar_feed_failed">Le lien n’a pas pu être créé. Réessaie quand tu as du réseau.</string>
-    <string name="calendar_feed_error">Ton lien ne s’affiche pas. Vérifie ta connexion, puis réessaie.</string>
+    <string name="calendar_feed_error">Ton lien ne s’affiche pas</string>
     <!-- Récit 52 : On y va ensemble -->
     <string name="event_repeat">Se répète</string>
     <string name="event_repeat_none">Une seule fois</string>
@@ -4843,7 +4844,10 @@
     <string name="custody_see_days_place">Voir ses jours %1$s</string>
     <string name="custody_note">Simple indication, pas un événement.</string>
     <string name="custody_admin_title">Agenda de garde des enfants</string>
-    <string name="custody_admin_help">Colle ici l’adresse secrète au format iCal de ton agenda Google (Paramètres de l’agenda, « Adresse secrète au format iCal »). Seuls les événements « journée entière » portant l’intitulé ci-dessous sont lus. Rien d’autre n’est conservé, et l’adresse ne s’affiche plus une fois enregistrée.</string>
+    <string name="custody_admin_step_1">Dans Google Agenda, sur ordinateur, ouvre les paramètres de ton agenda.</string>
+    <string name="custody_admin_step_2">Copie l’« Adresse secrète au format iCal ».</string>
+    <string name="custody_admin_step_3">Colle-la ici, puis enregistre.</string>
+    <string name="custody_admin_privacy">Seuls les événements « journée entière » qui portent l’intitulé ci-dessous sont lus. L’adresse ne s’affiche plus une fois enregistrée.</string>
     <string name="custody_admin_url">Adresse secrète iCal</string>
     <string name="custody_admin_url_new">Nouvelle adresse secrète iCal (facultatif)</string>
     <string name="custody_admin_title_default">Enfants %1$s</string>
