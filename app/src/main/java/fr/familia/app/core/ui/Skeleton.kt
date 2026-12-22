@@ -220,8 +220,9 @@ fun SkeletonGazetteTile(modifier: Modifier = Modifier) {
             SkeletonLine(0.6f, height = 16.dp)
         }
         Box(Modifier.fillMaxWidth().height(1.dp).background(Fam.Sand))
-        Row(Modifier.fillMaxWidth().height(56.dp).padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
-            SkeletonLine(0.3f)
+        // « J'aime » and « Commenter »: the tile keeps its height when the real one comes (GAZ-126).
+        Row(Modifier.fillMaxWidth().padding(8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            repeat(2) { Box(Modifier.weight(1f).height(56.dp).clip(FamRadius.Circle).background(Fam.Sand)) }
         }
     }
 }

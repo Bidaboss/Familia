@@ -220,7 +220,8 @@ class BringFeedCard(
                         actions = actions,
                         careChildren = careChildren,
                         maxLines = if (expanded) null else BRING_CARD_LINES,
-                        onMore = open,
+                        // On the spot, like « Voir la liste » (GAZ-24): the foot opens the event.
+                        onMore = { expanded = true },
                         outIds = outIds,
                     )
                 }
@@ -277,5 +278,6 @@ private fun BringFoot(onOpen: () -> Unit) {
             .padding(horizontal = 16.dp, vertical = 8.dp),
     ) {
         PictoText(stringResource(R.string.bring_see_event), color = Fam.Ink, fontSize = FamSize.Text, fontWeight = FontWeight.ExtraBold, modifier = Modifier.weight(1f))
+        Text("›", color = Fam.Ink, fontSize = FamSize.Heading, fontWeight = FontWeight.ExtraBold, modifier = Modifier.clearAndSetSemantics { })
     }
 }

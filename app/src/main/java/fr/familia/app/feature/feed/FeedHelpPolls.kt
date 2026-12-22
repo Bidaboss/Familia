@@ -256,7 +256,7 @@ private fun HelpFound(count: Int, wanted: Int, faces: List<Pair<Member?, String>
             if (shown.isNotEmpty()) {
                 Box {
                     shown.forEachIndexed { index, (member, name) ->
-                        Box(Modifier.padding(start = (12 * index).dp)) { GazetteAvatar(member, name, size = 24.dp, rim = 1.5.dp) }
+                        Box(Modifier.padding(start = (16 * index).dp)) { GazetteAvatar(member, name, size = 24.dp, rim = 1.5.dp) }
                     }
                 }
             }

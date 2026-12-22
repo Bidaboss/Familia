@@ -1,15 +1,5 @@
 package fr.familia.app.feature.home
 
-import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import fr.familia.app.core.ui.FamTextButton
-import androidx.compose.foundation.layout.widthIn
-import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.text.style.TextAlign
-import fr.familia.app.core.ui.ModuleEmoji
-import fr.familia.app.core.ui.form.RsvpChoices
-import fr.familia.app.core.ui.elidedStringResource
-import fr.familia.app.core.model.RsvpStatus
 import android.content.Context
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
@@ -17,6 +7,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -35,6 +27,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -44,18 +38,25 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.core.content.edit
 import fr.familia.app.R
+import fr.familia.app.core.model.RsvpStatus
 import fr.familia.app.core.model.Surprise
 import fr.familia.app.core.model.surprisesToConfirm
 import fr.familia.app.core.theme.Fam
-import fr.familia.app.core.theme.LocalSpecialLook
-import fr.familia.app.core.theme.photoTile
 import fr.familia.app.core.theme.FamRadius
 import fr.familia.app.core.theme.FamSize
+import fr.familia.app.core.theme.LocalSpecialLook
+import fr.familia.app.core.theme.photoTile
+import fr.familia.app.core.ui.FamTextButton
+import fr.familia.app.core.ui.ModuleEmoji
 import fr.familia.app.core.ui.dayShortLabel
+import fr.familia.app.core.ui.elidedStringResource
+import fr.familia.app.core.ui.form.RsvpChoices
 import fr.familia.app.core.ui.formatTime
 import fr.familia.app.core.ui.isLargeText
 import fr.familia.app.core.ui.usefulTextMaxLines
@@ -80,6 +81,8 @@ data class MyDayLine(
     val action: String,
     /** An event to answer: « Je viens » · « Peut-être » · « Non » under the line in place of [action]. */
     val onAnswer: ((RsvpStatus) -> Unit)? = null,
+    /** The page of the event to answer, where its place and its details are (ACC-13); null for an event of another family. */
+    val onOpen: (() -> Unit)? = null,
     /** A line drawn by its feature (« L'histoire sans fin » and its two buttons, maquette R). */
     val content: (@Composable () -> Unit)? = null,
     /** « Plus tard » beside [action]: the line leaves until tomorrow (REG-102). Null: it only leaves once done. */
@@ -219,6 +222,14 @@ private fun BannerTop(count: Int, calm: String, open: Boolean, onToggle: () -> U
 /** Under this width (a phone of 320 dp), « 1 à répondre » goes under « À la une ». */
 private const val NARROW_PHONE_DP = 360
 
+/** As wide as it is high at least, and [min] wide: a figure alone stays in a round when the text grows. */
+private fun Modifier.atLeastSquare(min: Dp): Modifier = layout { measurable, constraints ->
+    val height = measurable.minIntrinsicHeight(constraints.maxWidth)
+    val width = maxOf(min.roundToPx(), height).coerceAtMost(constraints.maxWidth)
+    val placeable = measurable.measure(constraints.copy(minWidth = maxOf(constraints.minWidth, width)))
+    layout(placeable.width, placeable.height) { placeable.place(0, 0) }
+}
+
 /** The red round with the number of actions. */
 @Composable
 private fun CountBadge(count: Int, modifier: Modifier = Modifier) {
@@ -229,8 +240,8 @@ private fun CountBadge(count: Int, modifier: Modifier = Modifier) {
         fontWeight = FontWeight.ExtraBold,
         textAlign = TextAlign.Center,
         maxLines = 1,
-        // A round up to 2 figures, never an oval (AUDIT-25, GAZ-22).
-        modifier = modifier.widthIn(min = 28.dp).clip(CircleShape).background(LocalSpecialLook.current?.badge ?: BannerRed).padding(horizontal = 6.dp, vertical = 1.dp),
+        // A round, never an oval, at every size of the text (GAZ-22, ACC-115): as wide as it is high at least.
+        modifier = modifier.atLeastSquare(28.dp).clip(CircleShape).background(LocalSpecialLook.current?.badge ?: BannerRed).padding(horizontal = 6.dp, vertical = 1.dp),
     )
 }
 
@@ -262,7 +273,8 @@ private fun BannerRow(line: MyDayLine) {
     val onAnswer = line.onAnswer
     if (onAnswer != null) {
         Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp, top = 4.dp, bottom = 4.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.heightIn(min = 48.dp)) {
+            val opens = line.onOpen?.let { Modifier.clip(FamRadius.SmallShape).clickable(role = Role.Button, onClickLabel = stringResource(R.string.home_banner_open_event), onClick = it) } ?: Modifier
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().then(opens).heightIn(min = 56.dp)) {
                 ModuleEmoji(line.emoji, FamSize.Figure)
                 Column(Modifier.padding(start = 12.dp).weight(1f)) {
                     Text(line.title, color = BannerBrown, fontSize = FamSize.Text, fontWeight = FontWeight.ExtraBold, maxLines = if (isLargeText()) 4 else 2, overflow = TextOverflow.Ellipsis)
@@ -336,7 +348,8 @@ fun MyDayPill(count: Int, onClick: () -> Unit, modifier: Modifier = Modifier) {
             .fillMaxWidth()
             .shadow(6.dp, FamRadius.LargeShape)
             .clip(FamRadius.LargeShape)
-            .background(BannerCream)
+            // Opaque: through a clear cream the shadow drew a second edge (ACC-24).
+            .background(Fam.Cream)
             .clickable(onClick = onClick)
             .clearAndSetSemantics {
                 contentDescription = spoken
@@ -465,6 +478,7 @@ internal fun myDayLines(
                             withFamily(family, detail),
                             "",
                             onAction = {},
+                            onOpen = if (family == null) ({ actions.onOpenEvent(event.id) }) else null,
                             onAnswer = { status -> if (family != null) r1.onAnswerIn(family.id, event.id, status) else r1.onAnswer(event.id, status) },
                         ),
                     )

@@ -25,7 +25,6 @@ import fr.familia.app.core.model.Family
 import fr.familia.app.core.model.Trip
 import fr.familia.app.core.model.concerns
 import fr.familia.app.core.theme.Fam
-import fr.familia.app.core.theme.FamSize
 import fr.familia.app.core.ui.FamButton
 import fr.familia.app.core.ui.FamButtonKind
 import fr.familia.app.core.ui.formatTime
@@ -187,12 +186,6 @@ class AlbumFeedCard(
                         overflow = TextOverflow.Ellipsis,
                     )
                 }
-                Text(
-                    pluralStringResource(R.plurals.gazette_album_added, photos.size, photos.size),
-                    color = LocalGazettePalette.current.softText,
-                    fontSize = FamSize.Note,
-                    fontWeight = FontWeight.Bold,
-                )
             }
             return
         }

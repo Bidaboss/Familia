@@ -374,6 +374,7 @@ fun FeedList(
                     color = if (LocalFeedGlass.current) fr.familia.app.core.theme.PhotoSectionText else MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(vertical = 24.dp),
                 )
+                onPublish?.let { FamButton(stringResource(R.string.feed_empty_publish), it, Modifier.fillMaxWidth(), kind = FamButtonKind.Secondary) }
             }
         }
         feedDays(cards).forEach { (day, onDay) ->

@@ -48,7 +48,9 @@ class SpecialThemesTest {
         assertEquals(Color(0xFFEE8A3C), specialLook(FamiliaThemeId.AnimalSnowFox)!!.done.edge)
         assertEquals(Color(0xFF141414), specialLook(FamiliaThemeId.Manga)!!.ink)
         assertNull(specialLook(FamiliaThemeId.Dbz)!!.ink)
-        assertTrue(specialLook(FamiliaThemeId.Dbz)!!.dayFont && specialLook(FamiliaThemeId.Manga)!!.dayFont)
+        assertTrue(specialLook(FamiliaThemeId.Manga)!!.dayFont)
+        // Its capitals and its small letters mixed two heights in the day bubbles (ACC-109).
+        assertTrue(!specialLook(FamiliaThemeId.Dbz)!!.dayFont)
         assertTrue(!specialLook(FamiliaThemeId.Toothless)!!.dayFont && !specialLook(FamiliaThemeId.Pirate)!!.dayFont)
         assertEquals(Color(0xFF3F7A12), specialLook(FamiliaThemeId.Toothless)!!.badge)
         assertNull(specialLook(FamiliaThemeId.Lake))

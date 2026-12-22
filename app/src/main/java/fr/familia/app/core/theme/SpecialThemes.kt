@@ -85,7 +85,8 @@ fun specialLook(id: FamiliaThemeId): SpecialLook? = when (id) {
     FamiliaThemeId.Dbz -> SpecialLook(
         greeting = R.string.theme_greeting_dbz,
         titleFont = LuckiestGuy,
-        dayFont = true,
+        // « HIeR · Jeu. 3 DéC. » mixed two heights of letters, hard to read (ACC-109).
+        dayFont = false,
         badge = FamSpecial.DbzBadge,
         done = DoneColors(FamSpecial.DbzDoneFill, FamSpecial.DbzDoneEdge, FamSpecial.DbzDoneInk),
         calm = R.string.theme_calm_dbz,

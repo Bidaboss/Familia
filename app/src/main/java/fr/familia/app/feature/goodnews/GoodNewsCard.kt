@@ -153,8 +153,10 @@ private fun Photos(item: GoodNewsItem, full: Boolean) {
         full -> {
             val fullScreen = rememberFullScreenPhotos()
             val paths = news.photoIds.map(news::photoPath)
-            news.photoIds.forEachIndexed { index, id ->
-                StorageImage(news.photoPath(id), description, Modifier.fillMaxWidth().aspectRatio(4f / 3f).clip(shape).opensFullScreen(fullScreen, paths, index))
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                news.photoIds.forEachIndexed { index, id ->
+                    StorageImage(news.photoPath(id), description, Modifier.fillMaxWidth().aspectRatio(4f / 3f).clip(shape).opensFullScreen(fullScreen, paths, index))
+                }
             }
         }
         // One photo: the photo itself, the thumbnail would look blurred at this width.

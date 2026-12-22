@@ -60,7 +60,7 @@ class GazetteTileScreenshotTest {
             GazetteTile(
                 band = { GazetteLightBand("Image du jour", "VEN. 4 DÉC.", "🖼️", GazetteBand.Auto) },
                 onOpen = {},
-                foot = { GazetteActionFoot("📜 Ce jour-là · 3", onClick = {}) },
+                foot = { GazetteActionFoot("📜 Ce jour-là · 3 dates", onClick = {}, unfolded = false) },
             ) { GazetteBody { Text("Un phare sous la neige, au petit matin.") } }
             GazetteTile(
                 band = { GazetteLightBand("Il y a un an", "4 DÉC. 2025", "⏳", GazetteBand.Memory) },

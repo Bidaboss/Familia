@@ -1,6 +1,5 @@
 package fr.familia.app.feature.feed
 
-import fr.familia.app.core.theme.FamGazetteShapes
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -12,7 +11,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -23,42 +21,35 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.Close
-import androidx.compose.material.icons.outlined.KeyboardArrowDown
 import androidx.compose.material.icons.outlined.ZoomOut
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.rotate
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.stateDescription
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -72,10 +63,8 @@ import fr.familia.app.core.data.ThisDayRepository
 import fr.familia.app.core.model.ThisDay
 import fr.familia.app.core.photo.PhotoZoom
 import fr.familia.app.core.photo.Zoomable
-import fr.familia.app.core.theme.Fam
-import fr.familia.app.core.theme.FamRadius
+import fr.familia.app.core.theme.FamGazetteShapes
 import fr.familia.app.core.theme.FamSize
-import fr.familia.app.core.theme.titleFontFamily
 import fr.familia.app.core.ui.isLargeText
 import java.time.Instant
 import java.time.LocalDate
@@ -168,11 +157,20 @@ fun ThisDayTicket(day: ThisDay, eventsOpen: Boolean, onEvents: () -> Unit, onIma
                     val request = remember(url, attempt) {
                         coil.request.ImageRequest.Builder(context).data(url).setParameter("essai", attempt, memoryCacheKey = null).build()
                     }
+                    // A busy server can take minutes (ACC-112): the empty frame says that the image is coming.
+                    var shown by remember(day.imageUrl) { mutableStateOf(false) }
+                    var slow by remember(day.imageUrl) { mutableStateOf(false) }
+                    LaunchedEffect(day.imageUrl) {
+                        kotlinx.coroutines.delay(THIS_DAY_SLOW_MILLIS)
+                        slow = true
+                    }
+                    Box(contentAlignment = Alignment.Center) {
                     AsyncImage(
                         model = request,
                         contentDescription = day.caption,
                         contentScale = ContentScale.Crop,
                         onState = {
+                            if (it is AsyncImagePainter.State.Success) shown = true
                             if (it is AsyncImagePainter.State.Error && waitMillis == null) {
                                 val reason = it.result.throwable
                                 val http = reason as? coil.network.HttpException
@@ -199,8 +197,17 @@ fun ThisDayTicket(day: ThisDay, eventsOpen: Boolean, onEvents: () -> Unit, onIma
                             .aspectRatio(16f / 10f)
                             .clip(FamGazetteShapes.Photo)
                             .background(palette.rule)
-                            .clickable(onClickLabel = open, onClick = onImage),
+                            .clickable(onClickLabel = open, role = Role.Button, onClick = onImage),
                     )
+                    if (slow && !shown) {
+                        Text(
+                            stringResource(R.string.this_day_slow),
+                            color = palette.softText,
+                            fontSize = FamSize.Text,
+                            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                        )
+                    }
+                    }
                 }
                 day.caption?.let {
                     Text(
@@ -209,7 +216,7 @@ fun ThisDayTicket(day: ThisDay, eventsOpen: Boolean, onEvents: () -> Unit, onIma
                         fontSize = FamSize.Text,
                         lineHeight = 20.sp,
                         // 4 lines in large text: the story of the photo was cut at 200 % (AUDIT-25, GAZ-20).
-                        maxLines = if (isLargeText()) 4 else 2,
+                        maxLines = if (eventsOpen) Int.MAX_VALUE else if (isLargeText()) 4 else 2,
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.padding(top = 10.dp),
                     )
@@ -232,6 +239,9 @@ internal sealed interface ThisDayRetry {
     /** No image today: the card keeps its caption and credit. */
     data object GiveUp : ThisDayRetry
 }
+
+/** After this long without the image, the frame says that it is coming. */
+private const val THIS_DAY_SLOW_MILLIS = 4_000L
 
 /** How many times a « too many requests » is waited out before giving up. */
 internal const val THIS_DAY_MAX_WAITS = 2
@@ -262,9 +272,10 @@ private fun ThisDayEvents(day: ThisDay, open: Boolean, onToggle: () -> Unit) {
     val palette = LocalGazettePalette.current
     val state = stringResource(if (open) R.string.this_day_unfolded else R.string.this_day_folded)
     GazetteActionFoot(
-        if (open) stringResource(R.string.this_day_events) else stringResource(R.string.this_day_events_count, day.events.size),
+        if (open) stringResource(R.string.this_day_events) else pluralStringResource(R.plurals.this_day_events_count, day.events.size, day.events.size),
         onClick = onToggle,
         state = state,
+        unfolded = open,
     )
     if (open) {
         Column(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 4.dp)) {

@@ -79,7 +79,8 @@ class FeedTilesTest {
         compose.onNodeWithText("a ajouté 23\u00A0photos à l’album · 19\u00A0h\u00A054").assertIsDisplayed()
         compose.onNodeWithContentDescription("Noé a ajouté 23\u00A0photos à l’album, 19\u00A0h\u00A054").assertIsDisplayed()
         compose.onNodeWithText("Repas de fête").assertIsDisplayed()
-        compose.onNodeWithText("23\u00A0photos ajoutées").assertIsDisplayed()
+        // The number is said once, in the band (GAZ-129).
+        compose.onNodeWithText("23\u00A0photos ajoutées").assertDoesNotExist()
         compose.onNodeWithContentDescription("23\u00A0photos").assertIsDisplayed()
     }
 

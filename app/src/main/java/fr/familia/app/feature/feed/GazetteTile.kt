@@ -23,6 +23,10 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.ExpandLess
+import androidx.compose.material.icons.outlined.ExpandMore
+import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -415,6 +419,8 @@ fun GazetteActionFoot(
     chevron: Boolean = onClick != null,
     /** « Replié », « Déplié »: what a reader of the screen says of a foot that folds. */
     state: String? = null,
+    /** A foot that folds: ⌄ folded, ⌃ unfolded (GAZ-25); null for one that opens a page, « › ». */
+    unfolded: Boolean? = null,
 ) {
     val palette = LocalGazettePalette.current
     Row(
@@ -427,7 +433,9 @@ fun GazetteActionFoot(
             .padding(horizontal = 16.dp, vertical = 8.dp),
     ) {
         Text(text, color = palette.text, fontSize = FamSize.Text, fontWeight = FontWeight.ExtraBold, modifier = Modifier.weight(1f))
-        if (chevron) Text("›", color = palette.text, fontSize = FamSize.Heading, fontWeight = FontWeight.ExtraBold, modifier = Modifier.clearAndSetSemantics { })
+        if (unfolded != null) {
+            Icon(if (unfolded) Icons.Outlined.ExpandLess else Icons.Outlined.ExpandMore, contentDescription = null, tint = palette.text)
+        } else if (chevron) Text("›", color = palette.text, fontSize = FamSize.Heading, fontWeight = FontWeight.ExtraBold, modifier = Modifier.clearAndSetSemantics { })
     }
 }
 
