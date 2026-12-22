@@ -1,5 +1,6 @@
 package fr.familia.app.feature.genealogy
 
+import fr.familia.app.core.ui.isVeryLargeText
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.rememberTransformableState
 import androidx.compose.foundation.gestures.transformable
@@ -505,6 +506,9 @@ internal fun PersonCard(
         Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
+        val myWord = words[person.id]?.let { stringResource(R.string.genealogy_my_word, it) }
+        // On the whole width in very large text: « Arrière-grand-mère » was cut in the middle beside the photo.
+        val wordUnder = isVeryLargeText()
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
             if (photo != null) {
                 val open = elidedStringResource(R.string.photo_of, person.firstName)
@@ -522,9 +526,10 @@ internal fun PersonCard(
                     is TreePerson.OfKin -> stringResource(if (person.kin.living) R.string.genealogy_kin_living else R.string.genealogy_kin_remembered)
                 }
                 Text(line, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                words[person.id]?.let { Text(stringResource(R.string.genealogy_my_word, it), style = MaterialTheme.typography.bodyMedium) }
+                if (myWord != null && !wordUnder) Text(myWord, style = MaterialTheme.typography.bodyMedium)
             }
         }
+        if (myWord != null && wordUnder) Text(myWord, style = MaterialTheme.typography.bodyMedium)
         (person as? TreePerson.OfKin)?.kin?.let { kin ->
             lifeLine(person)?.let { Text(it, style = MaterialTheme.typography.bodyLarge) }
             kin.note?.let { Text(it, style = MaterialTheme.typography.bodyLarge) }

@@ -1,5 +1,9 @@
 package fr.familia.app.feature.update
 
+import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.Icons
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.widthIn
@@ -95,7 +99,7 @@ fun UpdateRing(progress: Float, modifier: Modifier = Modifier, size: Dp = 48.dp)
  * téléchargée. » and « Installer » in yellow, which hands the file to Android (it still asks).
  */
 @Composable
-fun UpdateReadyBanner(onInstall: () -> Unit, modifier: Modifier = Modifier) {
+fun UpdateReadyBanner(onInstall: () -> Unit, modifier: Modifier = Modifier, onClose: () -> Unit = {}) {
     Row(
         modifier
             .widthIn(max = 560.dp)
@@ -121,6 +125,10 @@ fun UpdateReadyBanner(onInstall: () -> Unit, modifier: Modifier = Modifier) {
             modifier = Modifier.heightIn(min = 56.dp),
         ) {
             Text(stringResource(R.string.update_ready_install), fontWeight = FontWeight.Black, fontSize = FamSize.Text)
+        }
+        // Closed until the next launch, my account still offers it (REG-103).
+        IconButton(onClick = onClose, modifier = Modifier.size(56.dp)) {
+            Icon(Icons.Outlined.Close, contentDescription = stringResource(R.string.update_ready_close), tint = Color.White)
         }
     }
 }

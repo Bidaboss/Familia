@@ -1,5 +1,8 @@
 package fr.familia.app.core.whatsnew
 
+import fr.familia.app.core.ui.FamButtonKind
+import fr.familia.app.core.ui.FamTextButton
+import fr.familia.app.core.ui.FamButton
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -200,16 +203,8 @@ fun WhatsNewSheetContent(
                 }
             }
             Spacer(Modifier.height(10.dp))
-            GlassButton(stringResource(R.string.whats_new_go), onClick = onGo, modifier = Modifier.fillMaxWidth())
-            TextButton(onClick = onLater, modifier = Modifier.padding(bottom = 8.dp).heightIn(min = 56.dp)) {
-                Text(
-                    stringResource(R.string.whats_new_later),
-                    color = GlassColors.Soft,
-                    fontWeight = FontWeight.ExtraBold,
-                    fontSize = FamSize.Text,
-                    textDecoration = TextDecoration.Underline,
-                )
-            }
+            FamButton(stringResource(R.string.whats_new_go), onClick = onGo, modifier = Modifier.fillMaxWidth())
+            FamTextButton(stringResource(R.string.whats_new_later), onClick = onLater, modifier = Modifier.padding(bottom = 8.dp))
         }
     }
 }
@@ -268,10 +263,10 @@ private fun WhatsNewPage(shown: ShownCard, child: Boolean, onTry: (WhatsNewTarge
                 modifier = Modifier.padding(top = 8.dp),
             )
             if (target != null) {
-                GlassButton(
+                FamButton(
                     stringResource(R.string.whats_new_try),
                     onClick = { onTry(target) },
-                    strong = true,
+                    kind = FamButtonKind.Secondary,
                     modifier = Modifier.fillMaxWidth().padding(top = 18.dp),
                 )
             }

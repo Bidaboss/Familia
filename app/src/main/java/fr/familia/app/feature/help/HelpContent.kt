@@ -34,6 +34,9 @@ enum class ScreenHelp(
     Genealogy(R.string.help_screen_genealogy_title, R.string.help_screen_genealogy_body),
     JoinMe(R.string.help_topic_joinme_title, R.string.help_topic_joinme_body),
     Administration(R.string.help_screen_administration_title, R.string.help_screen_administration_body),
+    Appearance(R.string.help_topic_appearance_title, R.string.help_topic_appearance_body),
+    Updates(R.string.help_topic_updates_title, R.string.help_topic_updates_body),
+    Export(R.string.export_title, R.string.help_screen_export_body),
     /** The long help of the Notifications moved into their « ? » (refonte, lot 3). */
     Notifications(R.string.notifications_title, R.string.notifications_events_help),
     /** The « ? » of the « Quoi de neuf ? » page (maquette du 01/12). */
@@ -56,6 +59,10 @@ enum class HelpTopic(
     Answers(R.string.help_topic_answers_title, R.string.help_topic_answers_body),
     Calendar(R.string.help_topic_calendar_title, R.string.help_topic_calendar_body),
     Polls(R.string.help_topic_polls_title, R.string.help_topic_polls_body),
+    LendAHand(R.string.help_topic_hand_title, R.string.help_topic_hand_body),
+    Tale(R.string.help_topic_tale_title, R.string.help_topic_tale_body),
+    Grimaces(R.string.help_topic_grimaces_title, R.string.help_topic_grimaces_body),
+    Albums(R.string.help_topic_albums_title, R.string.help_topic_albums_body),
     Bring(R.string.help_topic_bring_title, R.string.help_topic_bring_body),
     JoinMe(R.string.help_topic_joinme_title, R.string.help_topic_joinme_body),
     Notifications(R.string.help_topic_notifications_title, R.string.help_topic_notifications_body),

@@ -1,5 +1,8 @@
 package fr.familia.app.core.ui.form
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import fr.familia.app.core.ui.isVeryLargeText
 import fr.familia.app.core.ui.FamButtonKind
 import fr.familia.app.core.ui.FamButton
 import androidx.compose.foundation.background
@@ -44,18 +47,32 @@ fun FormOutlineButton(
  */
 @Composable
 fun FormTileHeading(icon: ImageVector, title: String, modifier: Modifier = Modifier, accent: Color = MaterialTheme.colorScheme.primary) {
-    Row(modifier, verticalAlignment = Alignment.CenterVertically) {
+    val picture = @Composable {
         Box(
             Modifier.size(36.dp).clip(RoundedCornerShape(10.dp)).background(accent.copy(alpha = 0.16f)),
             contentAlignment = Alignment.Center,
         ) {
             Icon(icon, contentDescription = null, tint = accent, modifier = Modifier.size(22.dp))
         }
+    }
+    val words = @Composable { place: Modifier ->
         Text(
             title,
             style = MaterialTheme.typography.titleLarge,
             fontWeight = FontWeight.SemiBold,
-            modifier = Modifier.padding(start = 12.dp).semantics { heading() },
+            modifier = place.semantics { heading() },
         )
+    }
+    if (isVeryLargeText()) {
+        // The picture above, so the title keeps the whole width: no « ? » alone on its line (REG-105).
+        Column(modifier, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            picture()
+            words(Modifier)
+        }
+    } else {
+        Row(modifier, verticalAlignment = Alignment.CenterVertically) {
+            picture()
+            words(Modifier.padding(start = 12.dp))
+        }
     }
 }

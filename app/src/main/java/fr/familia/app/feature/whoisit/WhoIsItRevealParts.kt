@@ -1,5 +1,6 @@
 package fr.familia.app.feature.whoisit
 
+import fr.familia.app.core.ui.FamTextButton
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -20,7 +21,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SelectableDates
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -132,16 +132,16 @@ fun WhoIsItRevealDayDialog(days: ClosedRange<LocalDate>, initial: LocalDate?, on
     DatePickerDialog(
         onDismissRequest = onDismiss,
         confirmButton = {
-            TextButton(
+            FamTextButton(
+                stringResource(R.string.action_choose),
                 onClick = {
                     state.selectedDateMillis?.let(::utcDay)?.takeIf { it in days }?.let(onPick)
                     onDismiss()
                 },
-                modifier = Modifier.heightIn(min = 56.dp),
-            ) { Text(stringResource(R.string.action_choose)) }
+            )
         },
         dismissButton = {
-            TextButton(onClick = onDismiss, modifier = Modifier.heightIn(min = 56.dp)) { Text(stringResource(R.string.action_cancel)) }
+            FamTextButton(stringResource(R.string.action_cancel), onClick = onDismiss)
         },
     ) { DatePicker(state = state) }
 }

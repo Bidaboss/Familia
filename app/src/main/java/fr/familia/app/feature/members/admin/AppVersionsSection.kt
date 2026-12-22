@@ -1,5 +1,8 @@
 package fr.familia.app.feature.members.admin
 
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.foundation.layout.Box
+import fr.familia.app.core.data.FAMILY_ZONE
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -28,7 +31,6 @@ import fr.familia.app.core.theme.Fam
 import fr.familia.app.core.ui.GlassColors
 import fr.familia.app.core.ui.pickGroups
 import java.time.Instant
-import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
@@ -140,9 +142,9 @@ private fun VersionLine(row: AppVersionRow) {
     val detail = when {
         seen == null -> stringResource(R.string.app_versions_unknown)
         else -> stringResource(
-            R.string.app_versions_line,
+            if (row.status == VersionStatus.Behind) R.string.app_versions_late else R.string.app_versions_up_to_date,
             seen.versionName.ifBlank { seen.versionCode.toString() },
-            seen.seenAt?.let { seenDay.format(it.atZone(ZoneId.systemDefault())) } ?: "—",
+            seen.seenAt?.let { seenDay.format(it.atZone(FAMILY_ZONE)) } ?: "—",
         )
     }
     val (emoji, round) = when (row.status) {
@@ -159,7 +161,8 @@ private fun VersionLine(row: AppVersionRow) {
             .semantics(mergeDescendants = true) { },
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        EmojiRound(emoji, round, 36)
+        // The words of the line say the same (REG-106).
+        Box(Modifier.clearAndSetSemantics { }) { EmojiRound(emoji, round, 36) }
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(row.member.firstName, fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.titleSmall, color = GlassColors.Brown)

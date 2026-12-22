@@ -1,5 +1,7 @@
 package fr.familia.app.feature.feed
 
+import androidx.compose.ui.platform.LocalContext
+import fr.familia.app.core.ui.animationsOff
 import fr.familia.app.core.theme.Fam
 import fr.familia.app.core.ui.isLargeText
 import androidx.compose.ui.draw.drawBehind
@@ -390,7 +392,9 @@ private fun WhoLine(shown: StoryShown, author: Member?, companions: List<Member>
 private fun StoryCover(shown: StoryShown, member: (String) -> Member?, onOpen: () -> Unit, animate: Boolean, modifier: Modifier) {
     var at by rememberSaveable(shown.key) { mutableIntStateOf(0) }
     val count = shown.elements.size
-    if (animate && count > 1) {
+    // Animations off on the phone: the cover stays on its first image (TRA-21).
+    val still = animationsOff(LocalContext.current)
+    if (animate && !still && count > 1) {
         LaunchedEffect(shown.key, count) {
             while (true) {
                 delay(STORY_PHOTO_MILLIS)

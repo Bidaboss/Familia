@@ -85,12 +85,13 @@ fun rememberFirstStepsLine(
             }
         },
         onDismiss = home.viewModel::dismiss,
+        onLater = home.viewModel::later,
     )
 }
 
-/** The line of the banner for [card]; [onStep] opens a gesture, [onDismiss] closes « Bravo ». */
+/** The line of the banner for [card]; [onStep] opens a gesture, [onDismiss] closes « Bravo », [onLater] hides the line until tomorrow. */
 @Composable
-internal fun firstStepsLine(card: FirstStepsCard, onStep: (FirstStep) -> Unit, onDismiss: () -> Unit): MyDayLine? = when (card) {
+internal fun firstStepsLine(card: FirstStepsCard, onStep: (FirstStep) -> Unit, onDismiss: () -> Unit, onLater: () -> Unit = {}): MyDayLine? = when (card) {
     FirstStepsCard.Bravo -> MyDayLine(
         key = "first-steps",
         emoji = "🎉",
@@ -111,6 +112,7 @@ internal fun firstStepsLine(card: FirstStepsCard, onStep: (FirstStep) -> Unit, o
                 title = stringResource(R.string.first_steps_title),
                 detail = stringResource(R.string.first_steps_banner_count, done, card.lines.size),
                 action = stringResource(R.string.first_steps_continue),
+                onLater = onLater,
                 onAction = { onStep(next) },
             )
         }

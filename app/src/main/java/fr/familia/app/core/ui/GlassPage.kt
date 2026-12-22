@@ -120,12 +120,14 @@ fun GlassSection(title: String?, modifier: Modifier = Modifier, content: @Compos
     ) {
         GlassInk {
             if (title != null) {
+                // Spaced capitals take too much width in large text (REG-105): the title as it is written.
+                val large = isLargeText()
                 Text(
-                    title.uppercase(java.util.Locale.FRANCE),
+                    if (large) title else title.uppercase(java.util.Locale.FRANCE),
                     color = GlassColors.Soft,
                     fontWeight = FontWeight.ExtraBold,
                     fontSize = FamSize.Note,
-                    letterSpacing = 0.6.sp,
+                    letterSpacing = if (large) 0.sp else 0.6.sp,
                     modifier = Modifier.semantics { heading() },
                 )
             }

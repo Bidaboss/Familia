@@ -1,10 +1,10 @@
 package fr.familia.app.feature.help
 
+import fr.familia.app.core.ui.FamTextButton
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -18,7 +18,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
@@ -50,9 +49,7 @@ fun HelpButton(help: ScreenHelp) {
 @Composable
 fun HelpLink(help: ScreenHelp, modifier: Modifier = Modifier) {
     var open by rememberSaveable { mutableStateOf(false) }
-    TextButton(onClick = { open = true }, modifier = modifier.heightIn(min = 56.dp)) {
-        Text(stringResource(R.string.help_more))
-    }
+    FamTextButton(stringResource(R.string.help_more), onClick = { open = true }, modifier = modifier)
     HelpSheetWhen(open, help) { open = false }
 }
 
@@ -87,9 +84,7 @@ fun HelpSheetContent(help: ScreenHelp, onOpenAllHelp: () -> Unit) {
         help.extras.forEach { line ->
             HelpBody(stringResource(line))
         }
-        TextButton(onClick = onOpenAllHelp, modifier = Modifier.heightIn(min = 56.dp).padding(bottom = 8.dp)) {
-            Text(stringResource(R.string.help_all))
-        }
+        FamTextButton(stringResource(R.string.help_all), onClick = onOpenAllHelp, modifier = Modifier.padding(bottom = 8.dp))
     }
 }
 

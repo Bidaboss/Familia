@@ -1,14 +1,14 @@
 package fr.familia.app.feature.recipes
 
+import fr.familia.app.core.ui.FamButtonKind
+import fr.familia.app.core.ui.FamTextButton
+import fr.familia.app.core.ui.FamButton
 import fr.familia.app.core.ui.FamConfirmDialog
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -168,9 +168,7 @@ fun RecipeCommentsSection(
                 Text(row.comment.authorName, style = MaterialTheme.typography.titleSmall)
                 MentionText(row.comment.text, row.comment.mentionIds, style = MaterialTheme.typography.bodyLarge)
                 if (row.canRemove) {
-                    TextButton(onClick = { removing = row.comment.id }, modifier = Modifier.heightIn(min = 56.dp)) {
-                        Text(stringResource(R.string.recipe_comment_remove))
-                    }
+                    FamTextButton(stringResource(R.string.recipe_comment_remove), onClick = { removing = row.comment.id }, danger = true)
                 }
             }
         }
@@ -191,9 +189,13 @@ fun RecipeCommentsSection(
             minLines = 2,
             maxLength = RecipeComment.MAX_TEXT,
         )
-        OutlinedButton(onClick = onSend, enabled = state.canSend, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
-            Text(stringResource(R.string.recipe_comment_send))
-        }
+        FamButton(
+            stringResource(R.string.recipe_comment_send),
+            onClick = onSend,
+            modifier = Modifier.fillMaxWidth(),
+            enabled = state.canSend,
+            kind = FamButtonKind.Secondary,
+        )
     }
     val target = state.comments.firstOrNull { it.comment.id == removing }
     if (target != null) {

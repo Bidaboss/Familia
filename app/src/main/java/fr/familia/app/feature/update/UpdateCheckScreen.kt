@@ -1,5 +1,7 @@
 package fr.familia.app.feature.update
 
+import fr.familia.app.feature.help.ScreenHelp
+import fr.familia.app.feature.help.HelpButton
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -61,6 +63,7 @@ fun UpdateCheckScreen(
         title = stringResource(R.string.update_check_title),
         onBack = onBack,
         modifier = modifier,
+        actions = { HelpButton(ScreenHelp.Updates) },
         bottomBar = {
             if (state is UpdateCheckUiState.Available) {
                 StickyActionBar(stringResource(R.string.update_action), onClick = onUpdate)

@@ -1,5 +1,6 @@
 package fr.familia.app.feature.trips.story
 
+import fr.familia.app.core.ui.animationsOff
 import androidx.annotation.OptIn
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -175,7 +176,8 @@ fun StoryViewerContent(
             return
         }
         LaunchedEffect(shown.key, shown.size) { StorySeen.mark(android, shown.key, shown.size) }
-        val talkBack = remember(android) { talkBackOn(android) } || !autoPlay
+        // Also with the animations of the phone off (TRA-21): a touch goes on, nothing moves alone.
+        val talkBack = remember(android) { talkBackOn(android) || animationsOff(android) } || !autoPlay
         // The traces shared of the day come last, one image for all (écran G).
         val dayTraces = remember(traces, shown.day) { SharedTraces.ofDay(traces, shown.day) }
         val pages = elements.size + if (dayTraces.isEmpty()) 0 else 1

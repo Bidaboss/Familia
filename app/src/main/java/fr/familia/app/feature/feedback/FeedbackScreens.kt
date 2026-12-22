@@ -1,5 +1,8 @@
 package fr.familia.app.feature.feedback
 
+import fr.familia.app.core.ui.FamButtonKind
+import fr.familia.app.core.ui.FamTextButton
+import fr.familia.app.core.ui.FamButton
 import fr.familia.app.core.ui.FamInfoDialog
 import fr.familia.app.core.ui.rememberLeaveGuard
 import fr.familia.app.core.ui.frenchDateTime
@@ -22,13 +25,11 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
@@ -38,16 +39,13 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AddPhotoAlternate
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.Lightbulb
-import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import fr.familia.app.core.ui.FamiliaTopBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -139,16 +137,10 @@ fun FeedbackFormScreen(
                 if (state.sentWithoutScreenshot) {
                     Text(stringResource(R.string.feedback_sent_without_screenshot), style = MaterialTheme.typography.bodyMedium)
                 }
-                Button(onClick = onBack, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
-                    Text(stringResource(R.string.feedback_back))
-                }
-                OutlinedButton(onClick = onAgain, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
-                    Text(stringResource(R.string.feedback_again))
-                }
+                FamButton(stringResource(R.string.feedback_back), onClick = onBack, modifier = Modifier.fillMaxWidth())
+                FamButton(stringResource(R.string.feedback_again), onClick = onAgain, modifier = Modifier.fillMaxWidth(), kind = FamButtonKind.Secondary)
                 if (onOpenMine != null) {
-                    TextButton(onClick = onOpenMine, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
-                        Text(stringResource(R.string.feedback_mine_title))
-                    }
+                    FamTextButton(stringResource(R.string.feedback_mine_title), onClick = onOpenMine, modifier = Modifier.fillMaxWidth())
                 }
                 return@Column
             }
@@ -182,14 +174,13 @@ fun FeedbackFormScreen(
             if (state.canAddScreenshot) FormTile(icon = Icons.Outlined.AddPhotoAlternate, title = stringResource(R.string.feedback_screenshot)) {
                 val shot = state.screenshot
                 if (shot == null) {
-                    OutlinedButton(
+                    FamButton(
+                        stringResource(R.string.feedback_screenshot_add),
                         onClick = { picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
-                        modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
-                    ) {
-                        Icon(Icons.Outlined.AddPhotoAlternate, contentDescription = null)
-                        Spacer(Modifier.width(8.dp))
-                        Text(stringResource(R.string.feedback_screenshot_add))
-                    }
+                        modifier = Modifier.fillMaxWidth(),
+                        kind = FamButtonKind.Secondary,
+                        icon = Icons.Outlined.AddPhotoAlternate,
+                    )
                     Text(stringResource(R.string.feedback_screenshot_hint), style = MaterialTheme.typography.bodySmall)
                 } else {
                     AsyncImage(
@@ -198,9 +189,7 @@ fun FeedbackFormScreen(
                         contentScale = ContentScale.Fit,
                         modifier = Modifier.fillMaxWidth().height(220.dp),
                     )
-                    TextButton(onClick = { onScreenshot(null) }, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
-                        Text(stringResource(R.string.feedback_screenshot_remove))
-                    }
+                    FamTextButton(stringResource(R.string.feedback_screenshot_remove), onClick = { onScreenshot(null) }, modifier = Modifier.fillMaxWidth())
                 }
             }
             state.failure?.let { failure ->
@@ -210,9 +199,7 @@ fun FeedbackFormScreen(
             }
             Text(stringResource(R.string.feedback_context), style = MaterialTheme.typography.bodySmall)
             if (onOpenMine != null) {
-                TextButton(onClick = onOpenMine, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
-                    Text(stringResource(R.string.feedback_mine_title))
-                }
+                FamTextButton(stringResource(R.string.feedback_mine_title), onClick = onOpenMine, modifier = Modifier.fillMaxWidth())
             }
         }
     }
@@ -297,31 +284,21 @@ fun FeedbackListScreen(
                                 )
                                 if (forAdmin) {
                                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                        TextButton(onClick = { answering = item.id }, modifier = Modifier.heightIn(min = 56.dp)) {
-                                            Text(stringResource(R.string.feedback_answer))
-                                        }
-                                        TextButton(
+                                        FamTextButton(stringResource(R.string.feedback_answer), onClick = { answering = item.id })
+                                        FamTextButton(
+                                            stringResource(if (copied == item.id) R.string.feedback_copied else R.string.feedback_copy_for_claude),
                                             onClick = {
                                                 clipboard.setText(AnnotatedString(feedbackForClaude(item)))
                                                 copied = item.id
                                             },
-                                            modifier = Modifier.heightIn(min = 56.dp),
-                                        ) {
-                                            Text(stringResource(if (copied == item.id) R.string.feedback_copied else R.string.feedback_copy_for_claude))
-                                        }
+                                        )
                                         if (onShareForClaude != null) {
-                                            TextButton(onClick = { onShareForClaude(item) }, modifier = Modifier.heightIn(min = 56.dp)) {
-                                                Text(stringResource(R.string.feedback_share_for_claude))
-                                            }
+                                            FamTextButton(stringResource(R.string.feedback_share_for_claude), onClick = { onShareForClaude(item) })
                                         }
                                         if (onSaveScreenshot != null && item.screenshot != null) {
-                                            TextButton(onClick = { onSaveScreenshot(item) }, modifier = Modifier.heightIn(min = 56.dp)) {
-                                                Text(stringResource(R.string.feedback_save_screenshot))
-                                            }
+                                            FamTextButton(stringResource(R.string.feedback_save_screenshot), onClick = { onSaveScreenshot(item) })
                                         }
-                                        TextButton(onClick = { removing = item.id }, modifier = Modifier.heightIn(min = 56.dp)) {
-                                            Text(stringResource(R.string.feedback_remove))
-                                        }
+                                        FamTextButton(stringResource(R.string.feedback_remove), onClick = { removing = item.id }, danger = true)
                                     }
                                 }
                             }
