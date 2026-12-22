@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.ui.geometry.Offset
 import fr.familia.app.core.theme.FamSize
 import fr.familia.app.core.ui.frenchDate
+import fr.familia.app.core.ui.isTightLine
 import java.time.LocalDate
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -75,6 +76,7 @@ import fr.familia.app.feature.trips.place.stayDays
 import fr.familia.app.core.theme.Fam
 import fr.familia.app.core.theme.FamPastels
 import fr.familia.app.core.theme.FamRadius
+import java.time.LocalTime
 
 private val Ink = TripSheetColors.Ink
 private val InkSoft = TripSheetColors.InkSoft
@@ -578,10 +580,11 @@ private fun AddButton(described: String, text: String, onClick: () -> Unit) {
 /** A restaurant or a spot: its round of colour, its name and kind, its hour at the right; its page on a tap. Under « À caser », « Choisir le jour ». */
 @Composable
 private fun PlaceLine(place: TripPlace, actions: TimelineActions, onChooseDay: (() -> Unit)?) {
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+    // On a tight line, the hour and « Choisir le jour » go under the name, which keeps its words whole.
+    val tight = isTightLine()
+    val line: @Composable (Modifier) -> Unit = { modifier ->
         Row(
-            Modifier
-                .weight(1f)
+            modifier
                 .clip(FamRadius.SmallShape)
                 .clickable(role = androidx.compose.ui.semantics.Role.Button, onClickLabel = stringResource(R.string.timeline_open, place.name)) { actions.onOpenPlace(place.id) }
                 .heightIn(min = 64.dp)
@@ -590,32 +593,51 @@ private fun PlaceLine(place: TripPlace, actions: TimelineActions, onChooseDay: (
         ) {
             KindRound(place.kind)
             Column(Modifier.weight(1f).padding(start = 12.dp)) {
-                Text(place.name, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Bold, color = Ink, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Text(place.name, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Bold, color = Ink, maxLines = if (tight) 3 else 2, overflow = TextOverflow.Ellipsis)
                 Text(placeLineDetail(place, placeKindLabel(place.kind), currencySymbol(actions.currency)), style = MaterialTheme.typography.bodySmall, color = InkSoft)
                 place.byShip?.let { ship -> ExcursionTag(ship) }
+                if (tight) place.arriveTime?.let { PlaceHour(it) }
             }
-            place.arriveTime?.let { Text(formatTime(it), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Bold, color = Ink, modifier = Modifier.padding(start = 8.dp)) }
+            if (!tight) place.arriveTime?.let { PlaceHour(it, Modifier.padding(start = 8.dp)) }
         }
-        if (onChooseDay != null) {
-            val described = elidedStringResource(R.string.day_choose_a11y, place.name)
-            Box(
-                Modifier
-                    .heightIn(min = 56.dp)
-                    .clip(FamRadius.CardShape)
-                    .clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onChooseDay)
-                    .semantics { contentDescription = described }
-                    .padding(horizontal = 4.dp),
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(
-                    stringResource(R.string.day_choose),
-                    style = MaterialTheme.typography.labelLarge,
-                    fontWeight = FontWeight.ExtraBold,
-                    color = ChipInk,
-                    modifier = Modifier.clip(FamRadius.CardShape).background(ChipYellow).padding(horizontal = 12.dp, vertical = 6.dp),
-                )
-            }
+    }
+    if (tight && onChooseDay != null) {
+        Column(Modifier.fillMaxWidth()) {
+            line(Modifier.fillMaxWidth())
+            ChooseDay(place, onChooseDay, Modifier.align(Alignment.End))
         }
+    } else {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            line(Modifier.weight(1f))
+            if (onChooseDay != null) ChooseDay(place, onChooseDay)
+        }
+    }
+}
+
+@Composable
+private fun PlaceHour(hour: LocalTime, modifier: Modifier = Modifier) =
+    Text(formatTime(hour), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Bold, color = Ink, modifier = modifier)
+
+/** « Choisir le jour » of a place « À caser ». */
+@Composable
+private fun ChooseDay(place: TripPlace, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val described = elidedStringResource(R.string.day_choose_a11y, place.name)
+    Box(
+        modifier
+            .heightIn(min = 56.dp)
+            .clip(FamRadius.CardShape)
+            .clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onClick)
+            .semantics { contentDescription = described }
+            .padding(horizontal = 4.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            stringResource(R.string.day_choose),
+            style = MaterialTheme.typography.labelLarge,
+            fontWeight = FontWeight.ExtraBold,
+            color = ChipInk,
+            modifier = Modifier.clip(FamRadius.CardShape).background(ChipYellow).padding(horizontal = 12.dp, vertical = 6.dp),
+        )
     }
 }
 
