@@ -6,6 +6,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -62,6 +64,7 @@ import fr.familia.app.core.ui.elidedStringResource
 import fr.familia.app.core.ui.formatTime
 import fr.familia.app.core.ui.frenchDate
 import fr.familia.app.core.ui.isTightLine
+import fr.familia.app.core.ui.isVeryLargeText
 import fr.familia.app.feature.trips.place.DayChoiceSheet
 import fr.familia.app.feature.trips.place.DayPlan
 import fr.familia.app.feature.trips.place.LodgingMove
@@ -120,7 +123,8 @@ internal fun DayProgramme(row: TimelineRow.Destination, actions: TimelineActions
     val name = placeName(row.step)
     var choosing by remember { mutableStateOf<TripPlace?>(null) }
     val add = actions.onAddPlace
-    val inset = Modifier.padding(start = dateRail())
+    // Nothing is on the rail before the days: in very large text these lines take its width too, or « Hébergement » is cut.
+    val inset = if (isVeryLargeText()) Modifier else Modifier.padding(start = dateRail())
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         plan.lodgings.forEach { Box(inset) { LodgingTile(it, actions) } }
         val aboard = actions.aboard
@@ -397,9 +401,11 @@ private fun MomentCard(content: @Composable () -> Unit) {
  * The pastilles under a day (ajouter-pastilles, décision finale): « Resto » « Spot », 34 dp drawn in a
  * zone of 56 dp; a touch opens the form of that kind on that day, without a menu between.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun DayChips(day: String, kinds: List<TripPlaceKind>, onAdd: (TripPlaceKind) -> Unit) {
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+    // One under the other when the line is too short (large text): « Spot » was cut.
+    FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
         kinds.forEach { kind ->
             val (short, long) = when (kind) {
                 TripPlaceKind.Restaurant -> R.string.day_chip_restaurant to R.string.timeline_add_restaurant
@@ -466,7 +472,7 @@ private fun LodgingTile(lodging: LodgingNights, actions: TimelineActions) {
     ) {
         Icon(placeKindIcon(TripPlaceKind.Lodging), contentDescription = null, tint = InkSoft, modifier = Modifier.size(22.dp))
         Column(Modifier.weight(1f).padding(start = 12.dp)) {
-            Text(place.name, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Bold, color = Ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(place.name, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Bold, color = Ink, maxLines = if (isTightLine()) 3 else 1, overflow = TextOverflow.Ellipsis)
             Text(placeKindLabel(TripPlaceKind.Lodging) + " · " + nights, style = MaterialTheme.typography.bodySmall, color = InkSoft)
         }
         Text("›", style = MaterialTheme.typography.titleMedium, color = InkSoft)
@@ -551,8 +557,11 @@ private fun LodgingMoveLine(move: LodgingMove, actions: TimelineActions) {
             .padding(horizontal = 4.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        KindRound(TripPlaceKind.Lodging)
-        Column(Modifier.weight(1f).padding(start = 12.dp)) {
+        // In very large text the round is over the words: beside it, « Hébergement » was cut.
+        val over = isVeryLargeText()
+        if (!over) KindRound(TripPlaceKind.Lodging)
+        Column(Modifier.weight(1f).padding(start = if (over) 0.dp else 12.dp)) {
+            if (over) KindRound(TripPlaceKind.Lodging)
             Text(place.name, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Bold, color = Ink, maxLines = 2, overflow = TextOverflow.Ellipsis)
             Text(placeKindLabel(TripPlaceKind.Lodging) + " · " + what, style = MaterialTheme.typography.bodySmall, color = InkSoft)
         }
@@ -581,7 +590,7 @@ private fun AddButton(described: String, text: String, onClick: () -> Unit) {
 /** A restaurant or a spot: its round of colour, its name and kind, its hour at the right; its page on a tap. Under « À caser », « Choisir le jour ». */
 @Composable
 private fun PlaceLine(place: TripPlace, actions: TimelineActions, onChooseDay: (() -> Unit)?) {
-    // On a tight line, the hour and « Choisir le jour » go under the name, which keeps its words whole.
+    // On a tight line, the hour goes under the name, which keeps its words whole; « Choisir le jour » always does.
     val tight = isTightLine()
     val line: @Composable (Modifier) -> Unit = { modifier ->
         Row(
@@ -594,7 +603,7 @@ private fun PlaceLine(place: TripPlace, actions: TimelineActions, onChooseDay: (
         ) {
             KindRound(place.kind)
             Column(Modifier.weight(1f).padding(start = 12.dp)) {
-                Text(place.name, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Bold, color = Ink, maxLines = if (tight) 3 else 2, overflow = TextOverflow.Ellipsis)
+                Text(place.name, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Bold, color = Ink, maxLines = if (tight || onChooseDay != null) 3 else 2, overflow = TextOverflow.Ellipsis)
                 Text(placeLineDetail(place, placeKindLabel(place.kind), currencySymbol(actions.currency)), style = MaterialTheme.typography.bodySmall, color = InkSoft)
                 place.byShip?.let { ship -> ExcursionTag(ship) }
                 if (tight) place.arriveTime?.let { PlaceHour(it) }
@@ -602,16 +611,9 @@ private fun PlaceLine(place: TripPlace, actions: TimelineActions, onChooseDay: (
             if (!tight) place.arriveTime?.let { PlaceHour(it, Modifier.padding(start = 8.dp)) }
         }
     }
-    if (tight && onChooseDay != null) {
-        Column(Modifier.fillMaxWidth()) {
-            line(Modifier.fillMaxWidth())
-            ChooseDay(place, onChooseDay, Modifier.align(Alignment.End))
-        }
-    } else {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            line(Modifier.weight(1f))
-            if (onChooseDay != null) ChooseDay(place, onChooseDay)
-        }
+    Column(Modifier.fillMaxWidth()) {
+        line(Modifier.fillMaxWidth())
+        if (onChooseDay != null) ChooseDay(place, onChooseDay, Modifier.align(Alignment.End))
     }
 }
 

@@ -21,6 +21,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -33,10 +34,12 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.colorResource
@@ -97,8 +100,10 @@ fun PhotoHomeHeader(
         val under = familySwitch != null && isLargeText()
         val top = if (under) 60.dp else 48.dp
         // The bubble of the first time lies over what follows.
-        Column(modifier.fillMaxWidth().zIndex(1f)) {
-            Box(Modifier.fillMaxWidth().zIndex(1f).greetingShade(top)) {
+        // The shade is drawn by the column, so under the banner: its long fade does not darken the card.
+        var bottom by remember { mutableIntStateOf(0) }
+        Column(modifier.fillMaxWidth().zIndex(1f).greetingShade(top) { bottom.toFloat() }) {
+            Box(Modifier.fillMaxWidth().zIndex(1f).onSizeChanged { bottom = it.height }) {
                 Box(Modifier.align(Alignment.TopEnd).padding(top = 8.dp)) { avatar() }
                 GreetingRow(firstName, today, familySwitch, Modifier.padding(top = top, end = if (under) 0.dp else 56.dp))
             }
@@ -107,7 +112,7 @@ fun PhotoHomeHeader(
         return
     }
     Row(
-        modifier.fillMaxWidth().greetingShade(top = 18.dp).padding(top = 18.dp),
+        modifier.fillMaxWidth().greetingShade(top = 18.dp) { size.height }.padding(top = 18.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
@@ -118,21 +123,21 @@ fun PhotoHomeHeader(
 
 /**
  * A soft dark band behind the greeting and the date (ACC-101, AUDIT-36): on a pale sky the cream date
- * was at 2:1. It follows the height of the text ([top]: where it starts), fades above and under it, and
- * stops short of the status bar, whose icons are dark. None on the paper of Manga (ink text).
+ * was at 2:1. It follows the height of the text ([top]: where it starts, [bottom]: where it ends), whole
+ * behind it, then fades slowly above and under it, without an edge: a short fade cut the photo like a
+ * ribbon. It stops short of the status bar, whose icons are dark. None on the paper of Manga (ink text).
  */
 @Composable
-private fun Modifier.greetingShade(top: Dp): Modifier {
+private fun Modifier.greetingShade(top: Dp, bottom: DrawScope.() -> Float): Modifier {
     if (LocalPhotoInk.current != null) return this
     return drawBehind {
-        val fade = 18.dp.toPx()
-        val from = top.toPx() - fade
-        val height = size.height + fade - from
+        val above = minOf(top, SHADE_FADE).toPx()
+        val under = SHADE_FADE.toPx()
+        val from = top.toPx() - above
+        val height = bottom() + under - from
         val brush = Brush.verticalGradient(
-            0f to Color.Transparent,
-            fade / height to GREETING_SHADE,
-            1f - fade / height to GREETING_SHADE,
-            1f to Color.Transparent,
+            *SHADE_EASE.map { (at, part) -> at * above / height to GREETING_SHADE.copy(alpha = GREETING_SHADE.alpha * part) }.toTypedArray(),
+            *SHADE_EASE.reversed().map { (at, part) -> 1f - at * under / height to GREETING_SHADE.copy(alpha = GREETING_SHADE.alpha * part) }.toTypedArray(),
             startY = from,
             endY = from + height,
         )
@@ -141,6 +146,12 @@ private fun Modifier.greetingShade(top: Dp): Modifier {
         drawRect(brush, Offset(-beside, from), Size(size.width + 2 * beside, height))
     }
 }
+
+/** How far the shade fades above and under the text. */
+private val SHADE_FADE = 48.dp
+
+/** The fade, slow at both ends: how far along it, and the part of [GREETING_SHADE] there. */
+private val SHADE_EASE = listOf(0f to 0f, 0.25f to 0.16f, 0.5f to 0.5f, 0.75f to 0.84f, 1f to 1f)
 
 /** On a white photo, the cream date keeps 4.5:1 on it (ShadeContrastTest). */
 internal val GREETING_SHADE = Fam.PhotoShade.copy(alpha = 0.57f)
@@ -201,7 +212,7 @@ private fun FamilyTree(switch: FamilySwitch) {
                 onDismiss = { hint = false },
                 modifier = Modifier.layout { measurable, _ ->
                     val bubble = measurable.measure(Constraints(maxWidth = width.roundToPx()))
-                    layout(0, 0) { bubble.place(0, 62.dp.roundToPx()) }
+                    layout(0, 0) { bubble.place(0, 70.dp.roundToPx()) }
                 },
             )
         }

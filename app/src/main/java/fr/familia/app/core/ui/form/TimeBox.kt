@@ -1,5 +1,6 @@
 package fr.familia.app.core.ui.form
 
+import androidx.compose.ui.platform.LocalDensity
 import fr.familia.app.core.theme.FamRadius
 import fr.familia.app.core.theme.FamSize
 import fr.familia.app.core.ui.FamTimePickerDialog
@@ -53,6 +54,8 @@ fun TimeBox(
     val colors = MaterialTheme.colorScheme
     val value = time?.let(::formatTime) ?: stringResource(R.string.form_time_pick)
     val spoken = "$label $value"
+    // The two boxes share a line while their words fit; in large text, one under the other (« 19 h 3 » was cut).
+    val scale = LocalDensity.current.fontScale.coerceAtLeast(1f)
     FlowRow(
         modifier = modifier,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -64,7 +67,7 @@ fun TimeBox(
             border = BorderStroke(1.5.dp, if (time != null) colors.outline else colors.outlineVariant),
             modifier = Modifier
                 .weight(1f)
-                .widthIn(min = 140.dp)
+                .widthIn(min = 140.dp * scale)
                 .heightIn(min = 64.dp)
                 .clickable(role = Role.Button) { clock = true }
                 .clearAndSetSemantics {
@@ -88,7 +91,7 @@ fun TimeBox(
                 clearLabel,
                 selected = time == null,
                 onClick = { onPick(null) },
-                modifier = Modifier.weight(1f).widthIn(min = 120.dp).heightIn(min = 64.dp),
+                modifier = Modifier.weight(1f).widthIn(min = 120.dp * scale).heightIn(min = 64.dp),
             )
         }
     }

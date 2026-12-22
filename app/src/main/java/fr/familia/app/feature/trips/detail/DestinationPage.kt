@@ -53,6 +53,7 @@ import fr.familia.app.core.theme.FamRadius
 import fr.familia.app.core.theme.FamSize
 import fr.familia.app.core.theme.titleFontFamily
 import fr.familia.app.core.ui.FamTextButton
+import fr.familia.app.core.ui.SideBySide
 import fr.familia.app.core.ui.elidedStringResource
 import fr.familia.app.core.ui.frenchDate
 import fr.familia.app.feature.help.ScreenHelp
@@ -174,15 +175,16 @@ private fun DestinationCard(
         val lat = row.step.lat
         val lng = row.step.lng
         if (lat != null && lng != null) WeatherTimeLine(lat, lng, container?.placeWeather, InkSoft)
-        Row(Modifier.padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            DayField(stringResource(R.string.destination_arrival), frenchDate(row.start, "EEE d MMMM"), onClick = null, Modifier.weight(1f))
+        // One under the other in large text: « lun. 2 … » was cut.
+        SideBySide(Modifier.padding(top = 6.dp), spacing = 10.dp) { item ->
+            DayField(stringResource(R.string.destination_arrival), frenchDate(row.start, "EEE d MMMM"), onClick = null, item)
             val canChange = actions.onNights != null
             val departure = frenchDate(row.end, "EEE d MMMM")
             DayField(
                 stringResource(R.string.destination_departure),
                 departure,
                 onClick = if (canChange) ({ picking = true }) else null,
-                Modifier.weight(1f),
+                item,
                 described = stringResource(R.string.destination_departure_a11y, departure),
             )
         }
@@ -245,7 +247,7 @@ private fun DayField(label: String, day: String, onClick: (() -> Unit)?, modifie
                 // Not a field to touch (VOA-33): sand, no edge, a small lock.
                 if (onClick == null) Icon(Icons.Outlined.Lock, contentDescription = null, tint = InkSoft, modifier = Modifier.size(16.dp))
             }
-            Text(day, fontSize = FamSize.Text, fontWeight = FontWeight.ExtraBold, color = Ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(day, fontSize = FamSize.Text, fontWeight = FontWeight.ExtraBold, color = Ink, maxLines = 2, overflow = TextOverflow.Ellipsis)
         }
     }
 }

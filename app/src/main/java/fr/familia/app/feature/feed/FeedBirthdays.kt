@@ -42,6 +42,7 @@ import fr.familia.app.core.theme.dayHeaderTextStyle
 import fr.familia.app.core.ui.FamButton
 import fr.familia.app.core.ui.MemberAvatar
 import fr.familia.app.core.ui.frenchDate
+import fr.familia.app.core.ui.isTightLine
 import fr.familia.app.feature.secrets.BirthdayCake
 import java.time.Instant
 import java.time.LocalDate
@@ -135,7 +136,7 @@ class BirthdayFeedCard(val birthday: Birthday, private val wishes: Boolean) : Fe
                                 .background(Fam.Surface, FamRadius.Circle)
                                 .padding(horizontal = 10.dp, vertical = 4.dp),
                         )
-                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                        val portrait = @Composable {
                             Box(
                                 Modifier
                                     .border(3.dp, BirthdayRing, CircleShape)
@@ -143,12 +144,27 @@ class BirthdayFeedCard(val birthday: Birthday, private val wishes: Boolean) : Fe
                             ) {
                                 MemberAvatar(member, size = 72.dp)
                             }
-                            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        }
+                        val words = @Composable { m: Modifier ->
+                            Column(m, verticalArrangement = Arrangement.spacedBy(2.dp)) {
                                 Text(title, style = dayHeaderTextStyle(), color = BirthdayInk)
                                 Text(date, style = MaterialTheme.typography.bodyLarge, color = BirthdayInkSoft)
                             }
-                            // Secret 4 (récit 159 ter): a touch on the cake blows the candles out.
-                            BirthdayCake()
+                        }
+                        // Secret 4 (récit 159 ter): a touch on the cake blows the candles out.
+                        if (isTightLine()) {
+                            // The words under the portrait and the cake: between them, « 19 décembre » was cut.
+                            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+                                portrait()
+                                BirthdayCake()
+                            }
+                            words(Modifier.fillMaxWidth())
+                        } else {
+                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                                portrait()
+                                words(Modifier.weight(1f))
+                                BirthdayCake()
+                            }
                         }
                     }
                     if (wishes && !mine && !context.readOnly) {

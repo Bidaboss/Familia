@@ -242,7 +242,7 @@ fun AccountSheet(
                         }
                         if (calendarPrompt != null) {
                             add(
-                                AccountItem("📆", R.string.calendar_prompt_setting, {
+                                AccountItem(fr.familia.app.core.ui.Picto.Calendar.emoji, R.string.calendar_prompt_setting, {
                                     calendarPromptOn = !calendarPromptOn
                                     calendarPrompt.enabled = calendarPromptOn
                                 }, checked = calendarPromptOn),
