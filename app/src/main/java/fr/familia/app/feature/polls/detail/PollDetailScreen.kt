@@ -1,5 +1,6 @@
 package fr.familia.app.feature.polls.detail
 
+import fr.familia.app.core.ui.rememberLeaveGuard
 import fr.familia.app.core.ui.FamConfirmDialog
 import fr.familia.app.core.ui.formatTime
 import fr.familia.app.core.ui.elidedStringResource
@@ -126,9 +127,18 @@ fun PollDetailScreen(
     /** « Changer » after « pas concerné »: the answers open again. */
     onReopen: (memberId: String) -> Unit = {},
 ) {
+    // PLA-102 (AUDIT-35): an answer touched for me or a child and not sent, « ← » and Retour ask first.
+    // A « coup de main » is sent at each touch: nothing waits there.
+    val guard = rememberLeaveGuard(
+        dirty = (state as? PollDetailUiState.Success)?.answers?.any { it.isUnsent } == true,
+        onLeave = onBack,
+        title = stringResource(R.string.poll_unsent_title),
+        body = stringResource(R.string.poll_unsent_body),
+        discard = stringResource(R.string.poll_unsent_discard),
+    )
     GlassPage(
         title = stringResource(R.string.poll_detail_title),
-        onBack = onBack,
+        onBack = guard::leave,
         actions = {
             if (onShare != null && state is PollDetailUiState.Success) ShareButton(onClick = onShare)
         },

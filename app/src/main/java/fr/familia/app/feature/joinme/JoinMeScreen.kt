@@ -1,5 +1,6 @@
 package fr.familia.app.feature.joinme
 
+import fr.familia.app.core.ui.rememberLeaveGuard
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -79,10 +80,12 @@ fun JoinMeScreen(
     onSend: () -> Unit,
     onBack: () -> Unit,
 ) {
+    // PLA-103 (AUDIT-35): something typed or ticked, « ← » and Retour ask first.
+    val guard = rememberLeaveGuard(dirty = (state as? JoinMeUiState.Editing)?.hasChanges == true, onLeave = onBack)
     // The photo of the theme behind and the cream rounds « ← » and « ? », like the event form (brief habillage verre, 01/12).
     GlassPage(
         title = stringResource(R.string.joinme_title),
-        onBack = onBack,
+        onBack = guard::leave,
         actions = { HelpButton(ScreenHelp.JoinMe) },
         // The main action stays at the bottom of the screen (plan de refonte du 21/11).
         bottomBar = {

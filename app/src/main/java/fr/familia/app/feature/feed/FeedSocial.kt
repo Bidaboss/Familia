@@ -1,5 +1,6 @@
 package fr.familia.app.feature.feed
 
+import fr.familia.app.core.ui.UnsavedWork
 import androidx.annotation.StringRes
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
@@ -249,8 +250,16 @@ fun FeedSocialBar(
     val scope = rememberCoroutineScope()
     val failed = stringResource(R.string.feed_social_failed)
     var whoLiked by remember { mutableStateOf(false) }
-    // Not saved: leaving the gazette for another menu closes an unused field (l'admin, 06/12).
-    var writing by remember(social.threadId) { mutableStateOf(false) }
+    // Not saved: leaving the gazette for another menu closes an unused field (l'admin, 06/12). What was
+    // written is kept by tile (GAZ-105, AUDIT-35): scrolled away and back, the field is there with it.
+    var draft by rememberSaveable(social.threadId) { mutableStateOf("") }
+    var writing by remember(social.threadId) { mutableStateOf(draft.isNotBlank()) }
+    // Only a touch opens the keyboard, not a tile that comes back on screen.
+    var focusField by remember(social.threadId) { mutableStateOf(false) }
+    val write = {
+        focusField = true
+        writing = true
+    }
     val tick = rememberTick()
     fun react(reaction: String?) {
         // A J'aime given or a reaction chosen vibrates; taking one back does not.
@@ -310,7 +319,11 @@ fun FeedSocialBar(
         if (whoLiked) WhoReactedSheet(thread, onClose = { whoLiked = false })
         return
     }
+    // Counted for the silent update while it is on screen (REG-101).
+    UnsavedWork.Track(draft.isNotBlank())
     val send: suspend (String) -> Boolean = { text ->
+        // Emptied as it leaves, put back on a failure: a tile scrolled away meanwhile never offers it twice.
+        draft = ""
         try {
             if (social.own != null) {
                 social.own.add(text, env.me)
@@ -322,6 +335,9 @@ fun FeedSocialBar(
         } catch (e: CancellationException) {
             throw e
         } catch (_: Exception) {
+            // The field may have closed on its empty text meanwhile: it opens again with the words.
+            draft = text
+            writing = true
             AppMessages.say(failed)
             false
         }
@@ -331,7 +347,7 @@ fun FeedSocialBar(
     LaunchedEffect(asked) {
         if (asked) {
             writeRequest?.pending = false
-            if (canComment) writing = true else openComments?.invoke()
+            if (canComment) write() else openComments?.invoke()
         }
     }
     // Le pied commun (récit 157): the last comment under the content, a thin line over it; then the
@@ -358,12 +374,14 @@ fun FeedSocialBar(
             state = footState,
             onReact = { react(it) },
             // Commenter: the field in the tile; without one, the comments of the detail (rule 9).
-            onComment = { if (canComment) writing = true else openComments?.invoke() },
+            onComment = { if (canComment) write() else openComments?.invoke() },
             onWho = if (thread.reactions.isNotEmpty()) ({ whoLiked = true }) else null,
             onComments = openComments,
         )
         if (writing && canComment) {
-            Box(Modifier.padding(start = 12.dp, end = 12.dp, bottom = 10.dp)) { FeedCommentField(onSend = send, onClose = { writing = false }) }
+            Box(Modifier.padding(start = 12.dp, end = 12.dp, bottom = 10.dp)) {
+                FeedCommentField(draft, onText = { draft = it }, takeFocus = focusField, onSend = send, onClose = { writing = false })
+            }
         }
     }
     if (whoLiked) WhoReactedSheet(thread, onClose = { whoLiked = false })
@@ -474,14 +492,19 @@ fun FeedCommentText(line: FeedCommentLine) {
     )
 }
 
-/** « Écrire un commentaire… » in the card, focused at once, with its send button (56 dp). */
+/** « Écrire un commentaire… » in the card, focused at once when touched open ([takeFocus]), with its send button (56 dp). */
 @Composable
-private fun FeedCommentField(onSend: suspend (String) -> Boolean, onClose: () -> Unit) {
-    var text by rememberSaveable { mutableStateOf("") }
+private fun FeedCommentField(
+    text: String,
+    onText: (String) -> Unit,
+    takeFocus: Boolean,
+    onSend: suspend (String) -> Boolean,
+    onClose: () -> Unit,
+) {
     var sending by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     val focus = remember { FocusRequester() }
-    LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
+    LaunchedEffect(takeFocus) { if (takeFocus) runCatching { focus.requestFocus() } }
     // Focus once given, then lost with nothing written (a tap elsewhere): the field goes away.
     var hadFocus by remember { mutableStateOf(false) }
     val send = {
@@ -489,14 +512,14 @@ private fun FeedCommentField(onSend: suspend (String) -> Boolean, onClose: () ->
         if (trimmed.isNotEmpty() && !sending) {
             sending = true
             scope.launch {
-                if (onSend(trimmed)) text = ""
+                onSend(trimmed)
                 sending = false
             }
         }
     }
     OutlinedTextField(
         value = text,
-        onValueChange = { if (it.length <= FEED_COMMENT_MAX) text = it },
+        onValueChange = { if (it.length <= FEED_COMMENT_MAX) onText(it) },
         placeholder = { Text(stringResource(R.string.feed_social_field)) },
         keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Send),
         keyboardActions = androidx.compose.foundation.text.KeyboardActions(onSend = { send() }),

@@ -1,5 +1,11 @@
 package fr.familia.app.feature.feed
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
@@ -96,5 +102,37 @@ class BirthdayWishTest {
         compose.onNodeWithText("Lui souhaiter").assertDoesNotExist()
         assertTrue(card.key.startsWith("birthday:a:"))
         assertEquals(40, card.pinRank)
+    }
+
+    @Test
+    fun `what is written stays when the tile leaves the screen and comes back, an unused field closes`() {
+        val request = FeedWriteRequest()
+        var shown by mutableStateOf(true)
+        compose.setContent {
+            FamiliaTheme {
+                val kept = rememberSaveableStateHolder()
+                if (shown) {
+                    kept.SaveableStateProvider("tile") {
+                        FeedSocialBar(FeedSocial("t1"), FeedSocialEnv(Threads, Comments(), me, false), onOpen = null, writeRequest = request)
+                    }
+                }
+            }
+        }
+        fun away() {
+            shown = false
+            compose.waitForIdle()
+            shown = true
+            compose.waitForIdle()
+        }
+        request.pending = true
+        compose.waitForIdle()
+        away()
+        compose.onNode(hasSetTextAction()).assertDoesNotExist()
+
+        request.pending = true
+        compose.waitForIdle()
+        compose.onNode(hasSetTextAction()).performTextInput("Bon anniversaire")
+        away()
+        compose.onNodeWithText("Bon anniversaire").assertIsDisplayed()
     }
 }
