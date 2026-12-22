@@ -2,6 +2,9 @@ package fr.familia.app.feature.trips.place
 
 import fr.familia.app.core.ui.UnsavedWork
 import fr.familia.app.core.ui.FamConfirmDialog
+import fr.familia.app.core.ui.form.oneLineField
+import fr.familia.app.core.ui.form.oneLineFieldAction
+import fr.familia.app.core.ui.form.oneLineFieldMaxLines
 import fr.familia.app.core.ui.formatTime
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
@@ -397,9 +400,10 @@ private fun FormContent(
                     value = form.name,
                     onValueChange = { value -> onChange { it.copy(name = value) } },
                     isError = PlaceFormError.NameMissing in errors || PlaceFormError.NameTooLong in errors,
-                    singleLine = true,
+                    singleLine = oneLineField(),
+                    maxLines = oneLineFieldMaxLines(),
                     shape = FamRadius.SmallShape,
-                    keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
+                    keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = oneLineFieldAction()),
                     modifier = Modifier.fillMaxWidth().semantics { contentDescription = label },
                 )
                 val nameError = errorMessage(errors, PlaceFormError.NameMissing, PlaceFormError.NameTooLong)

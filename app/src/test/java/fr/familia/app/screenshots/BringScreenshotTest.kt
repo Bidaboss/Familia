@@ -15,6 +15,7 @@ import fr.familia.app.feature.events.bring.BringAccess
 import fr.familia.app.feature.events.bring.previewBring
 import fr.familia.app.feature.events.bring.previewBringMembers
 import fr.familia.app.feature.events.detail.EventDetailScreen
+import fr.familia.app.feature.events.detail.EventSectionTile
 import fr.familia.app.feature.events.detail.previewEventDetail
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -31,10 +32,10 @@ class BringScreenshotTest {
     private val event: @Composable () -> Unit = {
         Surface {
             EventDetailScreen(previewEventDetail(), { _, _ -> }, {}, {}, {}) {
-                BringContent(
+                EventSectionTile { BringContent(
                     previewBring(), previewBringMembers().getValue("me"), BringAccess.Open, isOrganizer = true, careChildren = emptyList(),
                     { _, _, _, _ -> true }, { _, _ -> }, {}, { _, _ -> }, { _, _ -> }, {}, {}, recipePicker = { _, _ -> }, onOpenRecipe = {},
-                )
+                ) }
             }
         }
     }
@@ -46,10 +47,10 @@ class BringScreenshotTest {
                 val state = previewBring().let { base ->
                     base.copy(rows = base.rows.filter { !it.isMine && it.item.id != "b3" }, outIds = setOf("lou"))
                 }
-                BringContent(
+                EventSectionTile { BringContent(
                     state, previewBringMembers().getValue("me"), BringAccess.Open, isOrganizer = false, careChildren = emptyList(),
                     { _, _, _, _ -> true }, { _, _ -> }, {}, { _, _ -> }, { _, _ -> }, {}, {}, onSetOut = {},
-                )
+                ) }
             }
         }
     }
@@ -76,17 +77,21 @@ class BringScreenshotTest {
     @Config(fontScale = 1.3f)
     fun bringFontScale130() = capture("evenement_apporte_police_130", content = event)
 
+    @Test
+    @Config(qualifiers = "w320dp-h640dp-xhdpi", fontScale = 1.3f)
+    fun bringNarrow() = capture("evenement_apporte_320dp_police_130", content = event)
+
     @get:Rule
     val compose = createComposeRule()
 
     /**
-     * AUDIT-27 (PLA-22, 18/12): the section is under the fold of the event. Captured without scrolling,
-     * these captures showed only the top of the event, the same for « À apporter » and the album: the
-     * page is scrolled to « À apporter » first.
+     * The section is under the fold of the event: the page is scrolled to its last lines, so the lines
+     * and their buttons show. Scrolled to its title only, the title was at the bottom of the screen and
+     * the two states gave the same picture (PLA-109, AUDIT-36).
      */
     private fun capture(name: String, darkTheme: Boolean = false, content: @Composable () -> Unit) {
         compose.setContent { FamiliaTheme(darkTheme = darkTheme) { content() } }
-        compose.onAllNodesWithText("À apporter").onFirst().performScrollTo()
+        compose.onAllNodesWithText("Je rajoute…").onFirst().performScrollTo()
         compose.waitForIdle()
         compose.onRoot().captureRoboImage("build/outputs/roborazzi/$name.png")
     }

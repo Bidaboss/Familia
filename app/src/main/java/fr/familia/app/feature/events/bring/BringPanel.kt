@@ -64,6 +64,8 @@ import fr.familia.app.core.ui.FamButton
 import fr.familia.app.core.ui.FamButtonKind
 import fr.familia.app.core.ui.MemberAvatar
 import fr.familia.app.core.ui.form.RsvpChoices
+import fr.familia.app.core.ui.form.oneLineField
+import fr.familia.app.core.ui.form.oneLineFieldMaxLines
 import fr.familia.app.core.ui.isLargeText
 import kotlinx.coroutines.delay
 
@@ -490,7 +492,8 @@ private fun BringAddForm(isOrganizer: Boolean, enabled: Boolean, onAdd: (String,
             placeholder = { Text(stringResource(R.string.bring_add_hint)) },
             isError = tooLong,
             supportingText = { Text(stringResource(R.string.bring_too_long)) },
-            singleLine = true,
+            singleLine = oneLineField(),
+            maxLines = oneLineFieldMaxLines(),
             keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Done),
             keyboardActions = KeyboardActions(onDone = { add() }),
             modifier = Modifier.fillMaxWidth(),

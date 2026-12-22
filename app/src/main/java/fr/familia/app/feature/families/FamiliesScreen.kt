@@ -56,6 +56,9 @@ import fr.familia.app.core.ui.FamiliaFab
 import fr.familia.app.core.ui.FamiliaFabDefaults
 import fr.familia.app.core.ui.GlassPage
 import fr.familia.app.core.ui.creamGlass
+import fr.familia.app.core.ui.form.oneLineField
+import fr.familia.app.core.ui.form.oneLineFieldAction
+import fr.familia.app.core.ui.form.oneLineFieldMaxLines
 import fr.familia.app.core.ui.memberColorName
 
 /**
@@ -270,16 +273,18 @@ private fun FamilyDialog(
                     value = name,
                     onValueChange = { name = it.take(NAME_MAX) },
                     label = { Text(stringResource(R.string.families_name)) },
-                    singleLine = true,
-                    keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words),
+                    singleLine = oneLineField(),
+                    maxLines = oneLineFieldMaxLines(),
+                    keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = oneLineFieldAction()),
                 )
                 if (householdName != null) {
                     OutlinedTextField(
                         value = household,
                         onValueChange = { household = it.take(NAME_MAX) },
                         label = { Text(stringResource(R.string.families_first_household)) },
-                        singleLine = true,
-                        keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words),
+                        singleLine = oneLineField(),
+                        maxLines = oneLineFieldMaxLines(),
+                        keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = oneLineFieldAction()),
                     )
                 }
                 Text(stringResource(R.string.families_color), style = MaterialTheme.typography.labelLarge)

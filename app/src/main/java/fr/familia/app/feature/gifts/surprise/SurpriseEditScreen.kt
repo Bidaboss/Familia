@@ -73,6 +73,9 @@ import fr.familia.app.core.ui.form.FormDeleteButton
 import fr.familia.app.core.ui.form.FormHint
 import fr.familia.app.core.ui.form.FormTile
 import fr.familia.app.core.ui.form.StickyActionBar
+import fr.familia.app.core.ui.form.oneLineField
+import fr.familia.app.core.ui.form.oneLineFieldAction
+import fr.familia.app.core.ui.form.oneLineFieldMaxLines
 import fr.familia.app.feature.gifts.giftAccent
 import fr.familia.app.feature.help.HelpButton
 import fr.familia.app.feature.help.ScreenHelp
@@ -191,9 +194,10 @@ private fun FormContent(
                 } else {
                     null
                 },
-                singleLine = true,
+                singleLine = oneLineField(),
+                maxLines = oneLineFieldMaxLines(),
                 shape = FamRadius.CardShape,
-                keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
+                keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = oneLineFieldAction()),
                 modifier = Modifier.fillMaxWidth(),
             )
         }

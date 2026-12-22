@@ -1,5 +1,7 @@
 package fr.familia.app.feature.photothrow
 
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import android.content.Context
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -404,11 +406,14 @@ internal fun AskSheet(title: String, body: String, onAllow: () -> Unit, onNotNow
             .safeDrawingPadding()
             .padding(horizontal = 24.dp, vertical = 20.dp),
     ) {
-        Text("🎩✨", style = MaterialTheme.typography.displaySmall, modifier = Modifier.clearAndSetSemantics { })
-        Spacer(Modifier.height(8.dp))
-        Text(title, color = Fam.Ink, fontSize = FamSize.Heading, fontWeight = FontWeight.ExtraBold, modifier = Modifier.semantics { heading() })
-        Spacer(Modifier.height(8.dp))
-        Text(body, color = Fam.Ink, fontSize = FamSize.Body)
+        // The words scroll, the two answers stay on screen: at 200 %, « Pas maintenant » was out of reach (GAZ-101, AUDIT-36).
+        Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) {
+            Text("🎩✨", style = MaterialTheme.typography.displaySmall, modifier = Modifier.clearAndSetSemantics { })
+            Spacer(Modifier.height(8.dp))
+            Text(title, color = Fam.Ink, fontSize = FamSize.Heading, fontWeight = FontWeight.ExtraBold, modifier = Modifier.semantics { heading() })
+            Spacer(Modifier.height(8.dp))
+            Text(body, color = Fam.Ink, fontSize = FamSize.Body)
+        }
         Spacer(Modifier.height(20.dp))
         FamButton(stringResource(R.string.photo_throw_allow), onClick = onAllow, modifier = Modifier.fillMaxWidth())
         Spacer(Modifier.height(12.dp))

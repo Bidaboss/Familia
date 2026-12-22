@@ -1,6 +1,9 @@
 package fr.familia.app.feature.trips.step
 
 import fr.familia.app.core.ui.UnsavedWork
+import fr.familia.app.core.ui.form.oneLineField
+import fr.familia.app.core.ui.form.oneLineFieldAction
+import fr.familia.app.core.ui.form.oneLineFieldMaxLines
 import fr.familia.app.core.ui.isLargeText
 import fr.familia.app.core.ui.FamConfirmDialog
 import androidx.activity.compose.BackHandler
@@ -319,11 +322,12 @@ private fun PlaceField(label: String, example: String, value: String, onValue: (
         value = value,
         onValueChange = onValue,
         isError = isError,
-        singleLine = true,
+        singleLine = oneLineField(),
+        maxLines = oneLineFieldMaxLines(),
         placeholder = { Text(example) },
         shape = FamRadius.SmallShape,
         colors = tripFieldColors(),
-        keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words),
+        keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = oneLineFieldAction()),
         modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp).semantics { contentDescription = label },
     )
 }

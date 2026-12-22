@@ -57,6 +57,8 @@ import fr.familia.app.core.theme.FamiliaClay
 import fr.familia.app.core.ui.ClayCard
 import fr.familia.app.core.ui.form.PeopleRow
 import fr.familia.app.core.ui.form.PersonChoice
+import fr.familia.app.core.ui.form.oneLineField
+import fr.familia.app.core.ui.form.oneLineFieldMaxLines
 import fr.familia.app.feature.trips.TripPageCard
 import fr.familia.app.feature.trips.TripPageCheck
 import fr.familia.app.feature.trips.TripPageLink
@@ -328,7 +330,8 @@ private fun ItemDialog(
                     onValueChange = { label = it.take(ITEM_LABEL_MAX) },
                     label = { Text(stringResource(R.string.trip_checklist_label)) },
                     supportingText = { Text(stringResource(R.string.trip_checklist_label_hint)) },
-                    singleLine = true,
+                    singleLine = oneLineField(),
+                    maxLines = oneLineFieldMaxLines(),
                     keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Done),
                     modifier = Modifier.fillMaxWidth(),
                 )

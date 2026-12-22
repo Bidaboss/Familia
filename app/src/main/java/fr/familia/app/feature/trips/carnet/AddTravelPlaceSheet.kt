@@ -72,6 +72,8 @@ import fr.familia.app.R
 import fr.familia.app.core.model.TravelPlaceProblem
 import fr.familia.app.core.model.travelPlaceProblem
 import fr.familia.app.core.place.Place
+import fr.familia.app.core.ui.form.oneLineField
+import fr.familia.app.core.ui.form.oneLineFieldMaxLines
 import fr.familia.app.feature.trips.TripDateButton
 import fr.familia.app.feature.trips.edit.DestinationSearch
 import java.time.LocalDate
@@ -155,7 +157,8 @@ fun AddTravelPlaceSheet(
             OutlinedTextField(
                 value = name,
                 onValueChange = { name = it.take(TravelPlace.MAX_NAME) },
-                singleLine = true,
+                singleLine = oneLineField(),
+                maxLines = oneLineFieldMaxLines(),
                 placeholder = { Text(stringResource(R.string.carnet_add_name_hint)) },
                 shape = FamRadius.CardShape,
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = ImeAction.Next),
@@ -405,7 +408,8 @@ private fun StopCard(
             OutlinedTextField(
                 value = stop.label,
                 onValueChange = { stop.label = it.take(TravelPlace.MAX_NAME) },
-                singleLine = true,
+                singleLine = oneLineField(),
+                maxLines = oneLineFieldMaxLines(),
                 label = { Text(stringResource(R.string.carnet_add_stop_name)) },
                 shape = FamRadius.CardShape,
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = ImeAction.Done),

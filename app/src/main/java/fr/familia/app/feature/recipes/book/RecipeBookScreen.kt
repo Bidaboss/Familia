@@ -1,6 +1,7 @@
 package fr.familia.app.feature.recipes.book
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.text.KeyboardOptions
 import fr.familia.app.core.ui.elidedStringResource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -34,6 +35,9 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import fr.familia.app.R
+import fr.familia.app.core.ui.form.oneLineField
+import fr.familia.app.core.ui.form.oneLineFieldAction
+import fr.familia.app.core.ui.form.oneLineFieldMaxLines
 import fr.familia.app.feature.recipes.look
 import fr.familia.app.core.album.AlbumPhoto
 import fr.familia.app.core.print.printFailedText
@@ -118,7 +122,9 @@ private fun Choosing(state: RecipeBookUiState.Choosing, actions: RecipeBookActio
                 value = state.title,
                 onValueChange = actions.onTitle,
                 isError = state.title.isBlank(),
-                singleLine = true,
+                keyboardOptions = KeyboardOptions(imeAction = oneLineFieldAction()),
+                singleLine = oneLineField(),
+                maxLines = oneLineFieldMaxLines(),
                 shape = RoundedCornerShape(16.dp),
                 modifier = Modifier.fillMaxWidth().semantics { contentDescription = label },
             )

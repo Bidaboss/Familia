@@ -62,6 +62,8 @@ import fr.familia.app.core.ui.FormSubmitButton
 import fr.familia.app.core.ui.GlassButton
 import fr.familia.app.core.ui.GlassColors
 import fr.familia.app.core.ui.GlassInk
+import fr.familia.app.core.ui.form.oneLineField
+import fr.familia.app.core.ui.form.oneLineFieldMaxLines
 import fr.familia.app.feature.month.monthName
 import java.time.YearMonth
 import java.util.Locale
@@ -151,7 +153,8 @@ fun MovePhotosSheet(
                                     value = newTitle,
                                     onValueChange = { newTitle = it.take(ALBUM_TITLE_MAX) },
                                     label = { Text(stringResource(R.string.album_name)) },
-                                    singleLine = true,
+                                    singleLine = oneLineField(),
+                                    maxLines = oneLineFieldMaxLines(),
                                     keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Done),
                                     modifier = Modifier.fillMaxWidth(),
                                 )
@@ -264,7 +267,8 @@ fun AlbumNameDialog(title: String, initial: String, confirm: String, onDismiss: 
                 value = name,
                 onValueChange = { name = it.take(ALBUM_TITLE_MAX) },
                 label = { Text(stringResource(R.string.album_name)) },
-                singleLine = true,
+                singleLine = oneLineField(),
+                maxLines = oneLineFieldMaxLines(),
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Done),
                 modifier = Modifier.fillMaxWidth(),
             )

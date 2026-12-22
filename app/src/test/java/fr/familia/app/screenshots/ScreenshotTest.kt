@@ -3,6 +3,7 @@ package fr.familia.app.screenshots
 import fr.familia.app.core.model.GenealogyTree
 import fr.familia.app.core.model.Kin
 import fr.familia.app.core.model.KinLink
+import fr.familia.app.feature.genealogy.GenealogyContent
 import fr.familia.app.feature.genealogy.GenealogyScreen
 import fr.familia.app.feature.genealogy.GenealogyUiState
 import fr.familia.app.feature.genealogy.PersonCard
@@ -33,6 +34,7 @@ import fr.familia.app.feature.events.detail.EventDetailScreen
 import fr.familia.app.feature.events.detail.previewEventDetail
 import fr.familia.app.core.model.Member
 import fr.familia.app.core.model.MemberProfile
+import fr.familia.app.feature.members.FamilyTab
 import fr.familia.app.feature.members.MembersScreen
 import fr.familia.app.feature.settings.NotificationSettingsScreen
 import fr.familia.app.feature.export.ExportScreen
@@ -111,8 +113,6 @@ import fr.familia.app.feature.goodnews.edit.GoodNewsFormError
 import fr.familia.app.feature.goodnews.edit.previewGoodNewsEdit
 import fr.familia.app.feature.goodnews.feed.GoodNewsFeedScreen
 import fr.familia.app.feature.goodnews.feed.GoodNewsFeedUiState
-import fr.familia.app.feature.goodnews.home.GoodNewsHomeContent
-import fr.familia.app.feature.goodnews.home.GoodNewsHomeUiState
 import fr.familia.app.feature.goodnews.previewGoodNewsItems
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -157,7 +157,7 @@ class ScreenshotTest {
     @Test
     @Config(fontScale = 1.3f)
     fun membersFontScale130() = capture("famille_police_130") {
-        Surface { MembersScreen(MembersUiState.Success(previewGroups(), "a"), onRetry = {}, today = PREVIEW_TODAY) }
+        Surface { RealMembers() }
     }
 
     @Test
@@ -187,13 +187,13 @@ class ScreenshotTest {
 
     @Test
     fun membersLight() = capture("famille_clair") {
-        Surface { MembersScreen(MembersUiState.Success(previewGroups(), "a"), onRetry = {}, today = PREVIEW_TODAY) }
+        Surface { RealMembers() }
     }
 
     @Test
     @Config(qualifiers = "+night")
     fun membersDark() = capture("famille_sombre", darkTheme = true) {
-        Surface { MembersScreen(MembersUiState.Success(previewGroups(), "a"), onRetry = {}, today = PREVIEW_TODAY) }
+        Surface { RealMembers() }
     }
 
     @Test
@@ -229,11 +229,41 @@ class ScreenshotTest {
                     MembersUiState.Success(previewGroups(), "a"),
                     onRetry = {},
                     tree = {},
+                    onOpenProfile = {},
                     today = PREVIEW_TODAY,
                 )
             }
         }
     }
+
+    /** The list as a member sees it (FAM-109): the tabs Foyers | Arbre, « Gérer » for the admin, rows that open. */
+    @Composable
+    private fun RealMembers(tab: FamilyTab = FamilyTab.Households) {
+        MembersScreen(
+            MembersUiState.Success(previewGroups(), "a", isOwner = true),
+            onRetry = {},
+            onOpenProfile = {},
+            tree = { GenealogyContent(previewGenealogy(), {}, null, null, treeOfLife = true, inFamilyTab = true) },
+            onManage = {},
+            today = PREVIEW_TODAY,
+            initialTab = tab,
+        )
+    }
+
+    @Test
+    fun membersTreeTab() = capture("famille_onglet_arbre") { Surface { RealMembers(FamilyTab.Tree) } }
+
+    @Test
+    @Config(qualifiers = "w320dp-h640dp-xhdpi", fontScale = 1.3f)
+    fun membersNarrow() = capture("famille_320dp_police_130") { Surface { RealMembers() } }
+
+    @Test
+    @Config(qualifiers = "w320dp-h640dp-xhdpi", fontScale = 1.3f)
+    fun giftsNarrow() = capture("cadeaux_320dp_police_130") { Surface { GiftsScreen(previewGifts(), {}, {}) } }
+
+    @Test
+    @Config(qualifiers = "w320dp-h640dp-xhdpi", fontScale = 1.3f)
+    fun planningNarrow() = capture("planning_320dp_police_130", content = planning)
 
     @Test
     fun signInLight() = capture("connexion_clair") { Surface { SignInScreen(SessionUiState.SignedOut(), {}, {}) } }
@@ -253,7 +283,7 @@ class ScreenshotTest {
     @Test
     @Config(fontScale = 2f)
     fun membersFontScale200() = capture("famille_police_200") {
-        Surface { MembersScreen(MembersUiState.Success(previewGroups(), "a"), onRetry = {}, today = PREVIEW_TODAY) }
+        Surface { RealMembers() }
     }
 
     @Test
@@ -736,17 +766,6 @@ class ScreenshotTest {
     @Config(fontScale = 2f)
     fun goodNewsEditFontScale200() = capture("bonnes_nouvelles_publier_police_200") {
         GoodNewsEditScreen(previewGoodNewsEdit(setOf(GoodNewsFormError.NoPhoto)), {}, {}, {}, {}, {}, {}, {}, {})
-    }
-
-    @Test
-    fun goodNewsHomeCardLight() = capture("bonnes_nouvelles_accueil_clair") {
-        Surface { GoodNewsHomeContent(GoodNewsHomeUiState.Ready(previewGoodNewsItems(), goodNewsNow), {}, {}, {}) }
-    }
-
-    @Test
-    @Config(qualifiers = "+night")
-    fun goodNewsHomeCardEmptyDark() = capture("bonnes_nouvelles_accueil_vide_sombre", darkTheme = true) {
-        Surface { GoodNewsHomeContent(GoodNewsHomeUiState.Ready(emptyList(), goodNewsNow), {}, {}, {}) }
     }
 
     /** The yellow dot on my photo and the first line of my account (maquette mise-a-jour v2, B and B bis). */

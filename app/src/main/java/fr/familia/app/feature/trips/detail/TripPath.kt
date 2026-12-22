@@ -1,5 +1,6 @@
 package fr.familia.app.feature.trips.detail
 
+import androidx.compose.ui.geometry.Rect
 import fr.familia.app.core.theme.FamSize
 import fr.familia.app.core.theme.inRunningFont
 import androidx.compose.foundation.Canvas
@@ -75,9 +76,11 @@ fun TripPathIllustration(
         val measure = PathMeasure().apply { setPath(road, false) }
         val count = shown.count()
         var chosenAt: Offset? = null
+        val stops = mutableListOf<Offset>()
         shown.forEachIndexed { position, dayIndex ->
             val fraction = if (count == 1) 0.5f else position.toFloat() / (count - 1)
             val at = measure.getPosition(measure.length * fraction)
+            stops += at
             val day = days[dayIndex]
             val look = when {
                 day == chosen -> StopLook.Chosen
@@ -88,7 +91,7 @@ fun TripPathIllustration(
             drawStop(at, look, "${dayIndex + 1}", measurer, numberStyle)
         }
         val at = chosenAt
-        if (label != null && at != null) drawLabel(at, label, measurer, labelStyle)
+        if (label != null && at != null) drawLabel(at, stops, label, measurer, labelStyle)
     }
 }
 
@@ -117,17 +120,54 @@ private fun DrawScope.drawStop(at: Offset, look: StopLook, number: String, measu
     drawText(text, topLeft = Offset(at.x - text.size.width / 2f, at.y - text.size.height / 2f))
 }
 
-/** A black pill beside the chosen stop, on its right when it fits, else on its left. */
-private fun DrawScope.drawLabel(at: Offset, label: String, measurer: androidx.compose.ui.text.TextMeasurer, style: TextStyle) {
+/**
+ * A black pill beside the chosen stop: on its right when it fits, else on its left, else under or over
+ * it, on 2 lines at most; never on a stop (VOA-103, AUDIT-36: at 200 % it hid the stop of the day).
+ */
+private fun DrawScope.drawLabel(at: Offset, stops: List<Offset>, label: String, measurer: androidx.compose.ui.text.TextMeasurer, style: TextStyle) {
     val pad = 12.dp.toPx()
     val gap = 30.dp.toPx()
-    val room = (size.width - 2 * pad - gap - 16.dp.toPx()).toInt().coerceAtLeast(1)
-    val text = measurer.measure(label, style, overflow = TextOverflow.Ellipsis, maxLines = 1, constraints = androidx.compose.ui.unit.Constraints(maxWidth = room))
-    val width = text.size.width + 2 * pad
-    val height = 32.dp.toPx().coerceAtLeast(text.size.height + 8.dp.toPx())
-    val right = at.x + gap
-    val left = if (right + width <= size.width - 8.dp.toPx()) right else (at.x - gap - width).coerceAtLeast(8.dp.toPx())
-    val top = at.y - height / 2f
-    drawRoundRect(TripPathColors.Ink, Offset(left, top), Size(width, height), CornerRadius(height / 2f))
-    drawText(text, topLeft = Offset(left + pad, top + (height - text.size.height) / 2f))
+    val edge = 8.dp.toPx()
+    val round = 24.dp.toPx()
+    fun measured(room: Float, lines: Int) = measurer.measure(
+        label, style, overflow = TextOverflow.Ellipsis, maxLines = lines,
+        constraints = androidx.compose.ui.unit.Constraints(maxWidth = (room - 2 * pad).toInt().coerceAtLeast(1)),
+    )
+    fun boxOf(text: androidx.compose.ui.text.TextLayoutResult) =
+        Size(text.size.width + 2 * pad, 32.dp.toPx().coerceAtLeast(text.size.height + 8.dp.toPx()))
+    val across = size.width
+    val toRight = across - edge - (at.x + gap)
+    val toLeft = at.x - gap - edge
+    val places = buildList {
+        for (lines in 1..2) {
+            measured(toRight, lines).let { add(it to Offset(at.x + gap, at.y - boxOf(it).height / 2f)) }
+            measured(toLeft, lines).let { add(it to Offset(at.x - gap - boxOf(it).width, at.y - boxOf(it).height / 2f)) }
+        }
+        // Under or over the stop, wide then narrower: the next stops stay free.
+        for (share in listOf(1f, 0.7f, 0.55f)) {
+            val text = measured((across - 2 * edge) * share, 2)
+            val box = boxOf(text)
+            val left = (at.x - box.width / 2f).coerceIn(edge, (across - edge - box.width).coerceAtLeast(edge))
+            add(text to Offset(left, at.y + round + 4.dp.toPx()))
+            add(text to Offset(left, at.y - round - 4.dp.toPx() - box.height))
+        }
+    }
+    // The first place where the whole label shows, inside the drawing and off every stop.
+    val (text, topLeft) = places.minBy { (text, corner) ->
+        labelFaults(Rect(corner, boxOf(text)), stops, round, size, cut = text.hasVisualOverflow)
+    }
+    val box = boxOf(text)
+    drawRoundRect(TripPathColors.Ink, topLeft, box, CornerRadius(minOf(box.height / 2f, 18.dp.toPx())))
+    drawText(text, topLeft = Offset(topLeft.x + pad, topLeft.y + (box.height - text.size.height) / 2f))
+}
+
+/** How bad a place is for the label: out of the drawing first, then on a stop, then its words cut. 0: good. */
+internal fun labelFaults(box: Rect, stops: List<Offset>, round: Float, canvas: Size, cut: Boolean): Int {
+    val outside = box.left < 0f || box.top < 0f || box.right > canvas.width || box.bottom > canvas.height
+    val covered = stops.count { stop ->
+        val dx = stop.x - stop.x.coerceIn(box.left, box.right)
+        val dy = stop.y - stop.y.coerceIn(box.top, box.bottom)
+        dx * dx + dy * dy < round * round
+    }
+    return (if (outside) 100 else 0) + covered * 10 + (if (cut) 1 else 0)
 }

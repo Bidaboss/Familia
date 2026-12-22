@@ -1,5 +1,7 @@
 package fr.familia.app.core.navigation
 
+import androidx.compose.ui.platform.LocalDensity
+import fr.familia.app.core.ui.isLargeText
 import androidx.compose.ui.draw.alpha
 import fr.familia.app.core.mention.LocalMentionFamily
 import fr.familia.app.core.mention.LocalOpenMember
@@ -1029,7 +1031,7 @@ private const val TAB_TITLE_SCALE = 26f / 22f
 /** Title bar of a tab, with its « ? » where the spec has one. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun TabTopBar(
+internal fun TabTopBar(
     tab: TopLevelDestination,
     member: Member,
     scrollBehavior: TopAppBarScrollBehavior? = null,
@@ -1045,7 +1047,11 @@ private fun TabTopBar(
     // On a photo the bar stays see-through while scrolling (the cream flat used to hide the photo):
     // a light dark fade under it keeps the white title readable.
     val overPhoto = onPhoto
+    val base = MaterialTheme.typography.titleLarge
+    // In large text « Bonjour Camille » takes two lines: the bar grows with them, the name was cut (AUDIT-36).
+    val twoLines = with(LocalDensity.current) { (base.fontSize * TAB_TITLE_SCALE).toDp() * (base.lineHeight.value / base.fontSize.value) * 2 }
     TopAppBar(
+        expandedHeight = if (greeting != null && isLargeText()) twoLines.coerceAtLeast(TopAppBarDefaults.TopAppBarExpandedHeight) else TopAppBarDefaults.TopAppBarExpandedHeight,
         scrollBehavior = scrollBehavior,
         modifier = if (onPhoto) {
             Modifier.drawBehind {
@@ -1070,7 +1076,6 @@ private fun TabTopBar(
         ),
         title = {
             // 26 sp for the titles of the 5 tabs (DESIGN-11), scaled like titleLarge for a wide font.
-            val base = MaterialTheme.typography.titleLarge
             Row(verticalAlignment = Alignment.CenterVertically) {
                 // The olive tree mascot before « Bonjour Camille » (DESIGN-58): colored fruits, decorative.
                 if (greeting != null) {

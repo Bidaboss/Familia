@@ -135,6 +135,22 @@ class DesignLocksTest {
         )
     }
 
+    /**
+     * AUDIT-36 (TRA-103): a field of words on one line hides what was typed in large text. It takes
+     * oneLineField() and oneLineFieldMaxLines(); numbers, years and searches keep `singleLine = true`.
+     */
+    @Test
+    fun `no new field stays on one line in large text`() {
+        val found = sources().flatMap { file ->
+            file.readLines().mapIndexedNotNull { i, line -> if ("singleLine = true" in line && !line.trimStart().startsWith("*")) "${file.path()}:${i + 1}" else null }
+        }.toList()
+        assertTrue(
+            "${found.size} champs « singleLine = true » (plafond $SINGLE_LINE_CEILING). " +
+                "Pour un champ de texte, utilise oneLineField() : ${found.joinToString()}",
+            found.size <= SINGLE_LINE_CEILING,
+        )
+    }
+
     @Test
     fun `the reader of buttons sees a pair in weight, not the one in SideBySide`() {
         assertTrue(weightedButtons("Row { GlassButton(a, onClick = b, modifier = Modifier.weight(1f)) }") == listOf(1))
@@ -182,6 +198,9 @@ class DesignLocksTest {
 
         /** 16 on 18/12, 0 since the PR Voyages of AUDIT-25. */
         const val THRESHOLD_CEILING = 0
+
+        /** The numbers, years, searches, sizes and durations left on 22/12. */
+        const val SINGLE_LINE_CEILING = 26
 
         private val buttonCall = Regex("""\b((?:[A-Z]\w*)?Button)\(""")
 

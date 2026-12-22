@@ -1,6 +1,9 @@
 package fr.familia.app.feature.trips.edit
 
 import fr.familia.app.core.ui.UnsavedWork
+import fr.familia.app.core.ui.form.oneLineField
+import fr.familia.app.core.ui.form.oneLineFieldAction
+import fr.familia.app.core.ui.form.oneLineFieldMaxLines
 import fr.familia.app.core.ui.isLargeText
 import fr.familia.app.core.ui.FamConfirmDialog
 import androidx.activity.compose.BackHandler
@@ -208,9 +211,10 @@ private fun FormContent(
                 value = form.title,
                 onValueChange = { value -> onChange { it.copy(title = value) } },
                 isError = TripFormError.TitleMissing in errors || TripFormError.TitleTooLong in errors,
-                singleLine = true,
+                singleLine = oneLineField(),
+                maxLines = oneLineFieldMaxLines(),
                 shape = FamRadius.SmallShape,
-                keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
+                keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = oneLineFieldAction()),
                 modifier = Modifier.fillMaxWidth().semantics { contentDescription = titleLabel },
             )
             val titleError = errorMessage(errors, TripFormError.TitleMissing, TripFormError.TitleTooLong)
@@ -237,9 +241,10 @@ private fun FormContent(
                 OutlinedTextField(
                     value = form.shipName,
                     onValueChange = { value -> onChange { it.copy(shipName = value.take(fr.familia.app.core.model.MAX_SHIP_NAME)) } },
-                    singleLine = true,
+                    singleLine = oneLineField(),
+                    maxLines = oneLineFieldMaxLines(),
                     shape = FamRadius.SmallShape,
-                    keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words),
+                    keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = oneLineFieldAction()),
                     modifier = Modifier.fillMaxWidth().semantics { contentDescription = shipLabel },
                 )
             }

@@ -1,5 +1,9 @@
 package fr.familia.app.feature.home
 
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.unit.Dp
 import androidx.compose.foundation.Image
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.LocalDensity
@@ -61,7 +65,7 @@ import java.time.LocalDate
 import java.util.Locale
 
 /** The cream of the date under the greeting (A1: rgb(255,243,226)). */
-private val DateCream = Color(0xFFFFF3E2)
+internal val DateCream = Color(0xFFFFF3E2)
 
 /**
  * The top of the Accueil on its photo (récit 113, règle 2, fiche A1 §1.1): the olive tree of the app
@@ -83,7 +87,7 @@ fun PhotoHomeHeader(
         // The avatar at the top right, as high as on the other screens of the app (retour du 26/11),
         // « Bonjour » and the date under it, then the banner across the whole width.
         Column(modifier.fillMaxWidth()) {
-            Box(Modifier.fillMaxWidth()) {
+            Box(Modifier.fillMaxWidth().greetingShade(top = 48.dp)) {
                 Box(Modifier.align(Alignment.TopEnd).padding(top = 8.dp)) { avatar() }
                 GreetingRow(firstName, today, familySwitch, Modifier.padding(top = 48.dp, end = 56.dp))
             }
@@ -92,7 +96,7 @@ fun PhotoHomeHeader(
         return
     }
     Row(
-        modifier.fillMaxWidth().padding(top = 18.dp),
+        modifier.fillMaxWidth().greetingShade(top = 18.dp).padding(top = 18.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
@@ -100,6 +104,35 @@ fun PhotoHomeHeader(
         avatar()
     }
 }
+
+/**
+ * A soft dark band behind the greeting and the date (ACC-101, AUDIT-36): on a pale sky the cream date
+ * was at 2:1. It follows the height of the text ([top]: where it starts), fades above and under it, and
+ * stops short of the status bar, whose icons are dark. None on the paper of Manga (ink text).
+ */
+@Composable
+private fun Modifier.greetingShade(top: Dp): Modifier {
+    if (LocalPhotoInk.current != null) return this
+    return drawBehind {
+        val fade = 18.dp.toPx()
+        val from = top.toPx() - fade
+        val height = size.height + fade - from
+        val brush = Brush.verticalGradient(
+            0f to Color.Transparent,
+            fade / height to GREETING_SHADE,
+            1f - fade / height to GREETING_SHADE,
+            1f to Color.Transparent,
+            startY = from,
+            endY = from + height,
+        )
+        // Across the screen, over the margins of the page.
+        val beside = 48.dp.toPx()
+        drawRect(brush, Offset(-beside, from), Size(size.width + 2 * beside, height))
+    }
+}
+
+/** On a white photo, the cream date keeps 4.5:1 on it (ShadeContrastTest). */
+internal val GREETING_SHADE = Fam.PhotoShade.copy(alpha = 0.57f)
 
 /** The olive tree, « Bonjour Camille 👋 » and the date. */
 @Composable

@@ -1,5 +1,7 @@
 package fr.familia.app.feature.trips.detail
 
+import androidx.compose.foundation.layout.sizeIn
+import fr.familia.app.core.ui.usefulTextMaxLines
 import fr.familia.app.core.ui.KeptWords
 import fr.familia.app.core.ui.WordsBeside
 import androidx.compose.ui.text.style.LineBreak
@@ -487,7 +489,7 @@ private fun DestinationRow(
                     chosen = rememberShownCover(actions.stepCovers[row.step.id]),
                 )
                 Box(
-                    Modifier.align(Alignment.BottomEnd).size(24.dp).clip(CircleShape).background(Deep).border(2.dp, Color.White, CircleShape),
+                    Modifier.align(Alignment.BottomEnd).sizeIn(minWidth = 24.dp, minHeight = 24.dp).clip(CircleShape).background(Deep).border(2.dp, Color.White, CircleShape).padding(horizontal = 4.dp),
                     contentAlignment = Alignment.Center,
                 ) {
                     Text(row.number.toString(), color = Color.White, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelMedium.copy(fontSize = FamSize.Note))
@@ -508,7 +510,8 @@ private fun DestinationRow(
                     style = MaterialTheme.typography.labelMedium.copy(fontSize = FamSize.Note, textDecoration = TextDecoration.Underline),
                     fontWeight = FontWeight.Bold,
                     color = InkSoft,
-                    maxLines = 1,
+                    // The day of leaving was cut from 130 % (VOA-104, AUDIT-36).
+                    maxLines = usefulTextMaxLines(),
                     overflow = TextOverflow.Ellipsis,
                 )
                 if (!expanded) {

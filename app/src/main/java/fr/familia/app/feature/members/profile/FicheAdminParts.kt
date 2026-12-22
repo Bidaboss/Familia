@@ -27,6 +27,9 @@ import fr.familia.app.core.ui.HouseholdMemberPicker
 import fr.familia.app.core.ui.form.ChoiceTile
 import fr.familia.app.core.ui.form.ChoiceTiles
 import fr.familia.app.core.ui.form.FormDeleteButton
+import fr.familia.app.core.ui.form.oneLineField
+import fr.familia.app.core.ui.form.oneLineFieldAction
+import fr.familia.app.core.ui.form.oneLineFieldMaxLines
 import fr.familia.app.core.ui.pickGroups
 import fr.familia.app.feature.members.MembersViewModel
 import fr.familia.app.feature.members.edit.FormError
@@ -62,8 +65,9 @@ internal fun ProfileEdit(edit: FicheEdit, onDraft: (FicheDraft) -> Unit) {
                     label = { Text(stringResource(R.string.member_email)) },
                     isError = FormError.EmailInvalid in errors || FormError.EmailTaken in errors,
                     supportingText = errorText(errors, FormError.EmailInvalid, FormError.EmailTaken) ?: help,
-                    singleLine = true,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
+                    singleLine = oneLineField(),
+                    maxLines = oneLineFieldMaxLines(),
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email, imeAction = oneLineFieldAction()),
                     modifier = Modifier.fillMaxWidth(),
                 )
             }
@@ -118,8 +122,9 @@ internal fun HouseholdEdit(edit: FicheEdit, onDraft: (FicheDraft) -> Unit, onAdd
                     value = name,
                     onValueChange = { name = it.take(MembersViewModel.MAX_HOUSEHOLD_NAME) },
                     label = { Text(stringResource(R.string.member_household_name)) },
-                    singleLine = true,
-                    keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words),
+                    singleLine = oneLineField(),
+                    maxLines = oneLineFieldMaxLines(),
+                    keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = oneLineFieldAction()),
                 )
             },
         )

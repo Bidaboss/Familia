@@ -1,5 +1,8 @@
 package fr.familia.app.feature.feed
 
+import fr.familia.app.core.theme.Fam
+import fr.familia.app.core.ui.isLargeText
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -397,28 +400,43 @@ private fun StoryCover(shown: StoryShown, member: (String) -> Member?, onOpen: (
     }
     val element = shown.elements.getOrNull(at.coerceIn(0, maxOf(0, count - 1)))
     val open = stringResource(R.string.story_card_open)
+    val large = isLargeText()
     Box(modifier.background(Color(0xFF1B1B1B)).clickable(role = Role.Button, onClickLabel = open, onClick = onOpen)) {
         Crossfade(targetState = element, label = "cover") { shownElement ->
             if (shownElement != null) {
                 StorageImage(shownElement.imagePath, contentDescription = null, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
             }
         }
-        // AUDIT-29 (VOB-07): the shade starts higher and ends darker, so that the white caption reads on a light photo (2,2:1 before).
-        Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0.30f to Color.Transparent, 1f to Color.Black.copy(alpha = 0.82f))))
         fr.familia.app.feature.trips.story.StoryBars(count, at, 1f, Modifier.padding(10.dp))
         if (element is StoryElement.Video) {
-            Text("▶", color = Color.White, fontSize = 28.sp, modifier = Modifier.align(Alignment.Center).clearAndSetSemantics { })
+            // In large text the words take the middle: ▶ goes to the top (VOB-109).
+            Text(
+                "▶",
+                color = Color.White,
+                fontSize = 28.sp,
+                modifier = if (large) Modifier.align(Alignment.TopEnd).padding(top = 20.dp, end = 12.dp).clearAndSetSemantics { } else Modifier.align(Alignment.Center).clearAndSetSemantics { },
+            )
         }
-        Column(Modifier.align(Alignment.BottomStart).padding(12.dp)) {
+        Column(
+            Modifier
+                .align(Alignment.BottomStart)
+                .fillMaxWidth()
+                // VOB-07 (AUDIT-36): the shade is behind the words, whatever their height, with a fade above them.
+                .drawBehind {
+                    val fade = (32.dp.toPx() / size.height).coerceAtMost(1f)
+                    drawRect(Brush.verticalGradient(0f to Color.Transparent, fade to Fam.PhotoShade.copy(alpha = 0.6f), 1f to Fam.PhotoShade.copy(alpha = 0.82f)))
+                }
+                .padding(start = 12.dp, end = 12.dp, top = 36.dp, bottom = 12.dp),
+        ) {
             if (shown.caption.isNotBlank()) {
-                Text(shown.caption, color = Color.White, fontSize = FamSize.Note, lineHeight = 18.sp, fontWeight = FontWeight.ExtraBold, maxLines = 3, overflow = TextOverflow.Ellipsis)
+                Text(shown.caption, color = Color.White, fontSize = FamSize.Note, lineHeight = 18.sp, fontWeight = FontWeight.ExtraBold, maxLines = if (large) 2 else 3, overflow = TextOverflow.Ellipsis)
                 Spacer(Modifier.height(4.dp))
             }
             if (element != null) {
                 val name = member(element.authorId)?.firstName ?: element.authorName
                 val time = element.takenAt?.let { formatTime(it.atZone(FAMILY_ZONE).toLocalTime()) }
                 Text(
-                    listOfNotNull(name, time, open).joinToString(" · "),
+                    listOfNotNull(name, time, open.takeUnless { large }).joinToString(" · "),
                     color = Color.White.copy(alpha = 0.9f),
                     fontSize = FamSize.Note,
                     fontWeight = FontWeight.Bold,

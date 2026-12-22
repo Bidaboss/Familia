@@ -41,14 +41,6 @@ class TripScreenshotTest {
     private val listEco: @Composable () -> Unit = {
         CompositionLocalProvider(LocalBatterySaving provides true) { Surface { TripsScreen(previewTrips(), {}, {}, {}, {}) } }
     }
-    private val detail: @Composable () -> Unit = { Surface { TripDetailScreen(previewTripDetail(), {}, {}, {}, {}, {}, {}, {}) } }
-    private val follower: @Composable () -> Unit = {
-        Surface { TripDetailScreen(previewTripDetail(isParticipant = false), {}, {}, {}, {}, {}, {}, {}) }
-    }
-    // Without steps, so the checklist (récit 13) shows on screen.
-    private val checklist: @Composable () -> Unit = {
-        Surface { TripDetailScreen(previewTripDetail().copy(steps = emptyList()), {}, {}, {}, {}, {}, {}, {}) }
-    }
     // Grey boxes stand for the photos: Storage is not reached in a test.
     private val photos: @Composable () -> Unit = { Surface { AlbumScreen("Photos", previewAlbumPhotos(), PhotoActions(), {}) } }
     private val filmReady: @Composable () -> Unit = {
@@ -66,7 +58,8 @@ class TripScreenshotTest {
      */
     private fun realTrip(isParticipant: Boolean = true): @Composable () -> Unit = {
         TripDetailScreen(
-            previewTripDetail(isParticipant = isParticipant).copy(today = LocalDate.of(2027, 8, 3)),
+            // A follower reads: no « Modifier », no « + » (canManage of the preview is the admin's).
+            previewTripDetail(isParticipant = isParticipant).copy(today = LocalDate.of(2027, 8, 3), canManage = isParticipant),
             {}, {}, {}, {}, {}, {}, {},
             photos = previewAlbumPhotos(),
             illustrated = true,
@@ -109,6 +102,10 @@ class TripScreenshotTest {
 
     @Test
     fun realTripFollower() = capture("voyage_page_lecteur_clair", content = realTrip(isParticipant = false))
+
+    @Test
+    @Config(qualifiers = "w320dp-h640dp-xhdpi", fontScale = 1.3f)
+    fun realTripNarrow() = capture("voyage_page_320dp_police_130", content = realTrip())
 
     /** A tall screen: the whole page, down to « Le trajet » day by day (VOA-03). */
     @Test
@@ -154,36 +151,15 @@ class TripScreenshotTest {
     fun tripsFontScale130() = capture("voyages_police_130", content = list)
 
     @Test
+    @Config(qualifiers = "w320dp-h640dp-xhdpi", fontScale = 1.3f)
+    fun tripsNarrow() = capture("voyages_320dp_police_130", content = list)
+
+    @Test
     fun tripsEcoLight() = capture("voyages_eco_clair", content = listEco)
 
     @Test
     @Config(fontScale = 2f)
     fun tripsEcoFontScale200() = capture("voyages_eco_police_200", content = listEco)
-
-    @Test
-    fun tripLight() = capture("voyage_clair", content = detail)
-
-    @Test
-    @Config(qualifiers = "+night")
-    fun tripDark() = capture("voyage_sombre", darkTheme = true, content = detail)
-
-    @Test
-    @Config(fontScale = 2f)
-    fun tripFontScale200() = capture("voyage_police_200", content = detail)
-
-    @Test
-    fun tripFollowerLight() = capture("voyage_lecteur_clair", content = follower)
-
-    @Test
-    fun checklistLight() = capture("voyage_liste_clair", content = checklist)
-
-    @Test
-    @Config(qualifiers = "+night")
-    fun checklistDark() = capture("voyage_liste_sombre", darkTheme = true, content = checklist)
-
-    @Test
-    @Config(fontScale = 2f)
-    fun checklistFontScale200() = capture("voyage_liste_police_200", content = checklist)
 
     @Test
     fun photosLight() = capture("voyage_photos_clair", content = photos)

@@ -58,6 +58,9 @@ import fr.familia.app.core.ui.form.FormDeleteButton
 import fr.familia.app.core.ui.form.FormHint
 import fr.familia.app.core.ui.form.FormOutlineButton
 import fr.familia.app.core.ui.form.StickyActionBar
+import fr.familia.app.core.ui.form.oneLineField
+import fr.familia.app.core.ui.form.oneLineFieldAction
+import fr.familia.app.core.ui.form.oneLineFieldMaxLines
 import fr.familia.app.core.ui.form.scrollToFirstError
 import fr.familia.app.core.model.WhoIsItAnswer
 import fr.familia.app.core.model.WhoIsItGuess
@@ -128,8 +131,9 @@ private fun GuessForm(state: WhoIsItPostUiState.Ready, actions: WhoIsItActions) 
         value = state.who,
         onValueChange = actions.onWho,
         label = { Text(stringResource(R.string.who_is_it_guess_who)) },
-        singleLine = true,
-        keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words),
+        singleLine = oneLineField(),
+        maxLines = oneLineFieldMaxLines(),
+        keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = oneLineFieldAction()),
         enabled = !state.sending,
         modifier = Modifier.fillMaxWidth(),
     )
@@ -571,8 +575,9 @@ fun WhoIsItEditScreen(
                     onValueChange = actions.onWho,
                     label = { Text(stringResource(R.string.who_is_it_answer_who)) },
                     isError = WhoIsItFormError.WhoMissing in state.errors,
-                    singleLine = true,
-                    keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words),
+                    singleLine = oneLineField(),
+                    maxLines = oneLineFieldMaxLines(),
+                    keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = oneLineFieldAction()),
                     enabled = !state.sending,
                     modifier = Modifier.fillMaxWidth(),
                 )

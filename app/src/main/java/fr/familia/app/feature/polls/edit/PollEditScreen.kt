@@ -1,5 +1,9 @@
 package fr.familia.app.feature.polls.edit
 
+import fr.familia.app.core.ui.form.oneLineField
+import fr.familia.app.core.ui.form.oneLineFieldAction
+import fr.familia.app.core.ui.form.oneLineFieldMaxLines
+import fr.familia.app.core.ui.isLargeText
 import fr.familia.app.core.ui.UnsavedWork
 import fr.familia.app.core.ui.FamConfirmDialog
 import androidx.activity.compose.BackHandler
@@ -247,7 +251,12 @@ private fun FormContent(
         } else {
             GlassSection(stringResource(R.string.poll_kind)) {
                 val pair = listOf(Poll.Kind.Date, Poll.Kind.Choice).filter { it in state.kinds }
-                if (pair.isNotEmpty()) {
+                if (pair.isNotEmpty() && isLargeText()) {
+                    // Each on the whole width, like « Demander un coup de main » (PLA-113, AUDIT-36).
+                    pair.forEach { kind ->
+                        KindTile(kind, selected = form.kind == kind, modifier = Modifier.fillMaxWidth()) { onChange { it.copy(kind = kind) } }
+                    }
+                } else if (pair.isNotEmpty()) {
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
                         pair.forEach { kind ->
                             KindTile(kind, selected = form.kind == kind, modifier = Modifier.weight(1f).fillMaxHeight()) { onChange { it.copy(kind = kind) } }
@@ -711,8 +720,9 @@ private fun ChoicesSection(
                 },
                 label = { Text(label) },
                 isError = text.trim().length > Poll.MAX_OPTION,
-                singleLine = true,
-                keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
+                singleLine = oneLineField(),
+                maxLines = oneLineFieldMaxLines(),
+                keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = oneLineFieldAction()),
                 modifier = Modifier.weight(1f),
             )
             if (form.canRemoveOption) {

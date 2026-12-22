@@ -62,6 +62,9 @@ object Fam {
     /** The tab that is on, the badge of news. Never text. */
     val Highlight = Color(0xFFF2C14E)
 
+    /** The shade laid on a photo, more or less see-through, so that a light text on it is readable. */
+    val PhotoShade = Color(0xFF000000)
+
     /** A separator, the border of a calm button. Never text. */
     val Line = Color(0xFFF0E2D2)
 

@@ -1,5 +1,9 @@
 package fr.familia.app.feature.recipes
 
+import androidx.compose.foundation.border
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.runtime.LaunchedEffect
+import fr.familia.app.core.theme.Fam
 import androidx.compose.foundation.background
 import fr.familia.app.core.theme.inRunningFont
 import fr.familia.app.core.ui.elidedStringResource
@@ -332,7 +336,19 @@ private fun CategoryPills(
     onCategory: (RecipeCategory?) -> Unit,
     onFavorites: (Boolean) -> Unit,
 ) {
-    LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp), contentPadding = PaddingValues(vertical = 2.dp)) {
+    // The pill chosen is always on screen, also when it was chosen before (FAM-06, AUDIT-36).
+    val list = rememberLazyListState()
+    val at = when {
+        favorites -> categories.size + 1
+        chosen != null -> categories.indexOf(chosen) + 1
+        else -> 0
+    }
+    LaunchedEffect(at) {
+        val shown = list.layoutInfo.visibleItemsInfo.firstOrNull { it.index == at }
+        val whole = shown != null && shown.offset >= 0 && shown.offset + shown.size <= list.layoutInfo.viewportEndOffset
+        if (!whole) list.animateScrollToItem(at)
+    }
+    LazyRow(state = list, horizontalArrangement = Arrangement.spacedBy(6.dp), contentPadding = PaddingValues(vertical = 2.dp)) {
         item(key = "all") { Pill(stringResource(R.string.recipes_all), chosen == null && !favorites) { onCategory(null) } }
         items(categories, key = { it.key }) { category ->
             Pill(stringResource(category.pillRes), chosen == category) { onCategory(if (chosen == category) null else category) }
@@ -361,6 +377,8 @@ private fun Pill(text: String, on: Boolean, onClick: () -> Unit) {
                 .heightIn(min = 44.dp)
                 .clip(RoundedCornerShape(22.dp))
                 .background(if (on) GlassColors.Brown else GlassColors.Cream.copy(alpha = 0.94f))
+                // On the cream page the pill had no edge at all (1,01:1).
+                .then(if (on) Modifier else Modifier.border(1.5.dp, Fam.Edge, RoundedCornerShape(22.dp)))
                 .padding(horizontal = 14.dp),
             contentAlignment = Alignment.Center,
         ) {

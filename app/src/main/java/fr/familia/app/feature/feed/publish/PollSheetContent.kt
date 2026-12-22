@@ -71,6 +71,9 @@ import fr.familia.app.core.theme.inRunningFont
 import fr.familia.app.core.ui.EmptyState
 import fr.familia.app.core.ui.SkeletonList
 import fr.familia.app.core.ui.form.FormHint
+import fr.familia.app.core.ui.form.oneLineField
+import fr.familia.app.core.ui.form.oneLineFieldAction
+import fr.familia.app.core.ui.form.oneLineFieldMaxLines
 import fr.familia.app.feature.polls.closingDayLabel
 import fr.familia.app.feature.polls.edit.AskShortcut
 import fr.familia.app.feature.polls.edit.AskedSection
@@ -357,9 +360,10 @@ private fun ChoiceLine(index: Int, text: String, canRemove: Boolean, onChange: (
             value = text,
             onValueChange = { value -> onChange { f -> f.copy(choices = f.choices.mapIndexed { i, c -> if (i == index) value else c }) } },
             textStyle = style,
-            singleLine = true,
+            singleLine = oneLineField(),
+            maxLines = oneLineFieldMaxLines(),
             cursorBrush = SolidColor(Fam.BandTerracotta),
-            keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
+            keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = oneLineFieldAction()),
             modifier = Modifier.weight(1f).padding(horizontal = 12.dp, vertical = 14.dp).semantics { contentDescription = label },
             decorationBox = { inner ->
                 Box {

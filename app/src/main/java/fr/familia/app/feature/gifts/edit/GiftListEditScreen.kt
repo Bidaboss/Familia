@@ -71,6 +71,9 @@ import fr.familia.app.core.ui.form.FormDeleteButton
 import fr.familia.app.core.ui.form.FormHint
 import fr.familia.app.core.ui.form.FormTile
 import fr.familia.app.core.ui.form.StickyActionBar
+import fr.familia.app.core.ui.form.oneLineField
+import fr.familia.app.core.ui.form.oneLineFieldAction
+import fr.familia.app.core.ui.form.oneLineFieldMaxLines
 import fr.familia.app.core.ui.form.scrollToFirstError
 import fr.familia.app.feature.gifts.giftAccent
 import fr.familia.app.feature.gifts.occasionLabel
@@ -179,9 +182,10 @@ private fun FormContent(
                 placeholder = { Text(stringResource(R.string.gift_list_field_title_hint)) },
                 isError = GiftListFormError.TitleMissing in state.errors || GiftListFormError.TitleTooLong in state.errors,
                 supportingText = titleError(state.errors),
-                singleLine = true,
+                singleLine = oneLineField(),
+                maxLines = oneLineFieldMaxLines(),
                 shape = FamRadius.CardShape,
-                keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
+                keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = oneLineFieldAction()),
                 modifier = Modifier.fillMaxWidth(),
             )
         }

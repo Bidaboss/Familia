@@ -63,6 +63,9 @@ import fr.familia.app.core.ui.FamiliaPreviews
 import fr.familia.app.core.ui.GlassPage
 import fr.familia.app.core.ui.MemberAvatar
 import fr.familia.app.core.ui.SkeletonList
+import fr.familia.app.core.ui.form.oneLineField
+import fr.familia.app.core.ui.form.oneLineFieldAction
+import fr.familia.app.core.ui.form.oneLineFieldMaxLines
 import fr.familia.app.core.ui.rememberFabScroll
 import fr.familia.app.feature.defis.admin.DefiListSection
 import fr.familia.app.feature.help.HelpButton
@@ -504,8 +507,9 @@ private fun NewHouseholdDialog(onConfirm: (String) -> Unit, onDismiss: () -> Uni
                 value = name,
                 onValueChange = { name = it.take(MAX_HOUSEHOLD_NAME) },
                 label = { Text(stringResource(R.string.member_household_name)) },
-                singleLine = true,
-                keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words),
+                singleLine = oneLineField(),
+                maxLines = oneLineFieldMaxLines(),
+                keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = oneLineFieldAction()),
             )
         },
     )

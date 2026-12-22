@@ -63,6 +63,14 @@ class RecipeScreenshotTest {
     fun recipesFontScale200() = capture("recettes_police_200", content = list)
 
     @Test
+    @Config(fontScale = 1.3f)
+    fun recipesFontScale130() = capture("recettes_police_130", content = list)
+
+    @Test
+    @Config(qualifiers = "w320dp-h640dp-xhdpi", fontScale = 1.3f)
+    fun recipesNarrow() = capture("recettes_320dp_police_130", content = list)
+
+    @Test
     fun recipesFiltered() = capture("recettes_filtres_clair", content = filtered)
 
     @Test

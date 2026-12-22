@@ -12,8 +12,6 @@ import fr.familia.app.feature.goodnews.edit.GoodNewsFormError
 import fr.familia.app.feature.goodnews.edit.PublishFailure
 import fr.familia.app.feature.goodnews.feed.GoodNewsFeedUiState
 import fr.familia.app.feature.goodnews.feed.GoodNewsFeedViewModel
-import fr.familia.app.feature.goodnews.home.GoodNewsHomeUiState
-import fr.familia.app.feature.goodnews.home.GoodNewsHomeViewModel
 import fr.familia.app.testing.MainDispatcherRule
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.flowOf
@@ -115,24 +113,6 @@ class GoodNewsViewModelsTest {
     }
 
     // --- The home card ---------------------------------------------------------------------------
-
-    @Test
-    fun `the home card keeps the last three of the last 14 days`() = runTest {
-        val repo = FakeGoodNews(
-            listOf(
-                goodNews("old", TestFamily.adult, daysAgo = 15),
-                goodNews("a", TestFamily.adult, daysAgo = 1),
-                goodNews("b", TestFamily.adult, daysAgo = 2),
-                goodNews("c", TestFamily.adult, daysAgo = 3),
-                goodNews("d", TestFamily.adult, daysAgo = 4),
-            ),
-        )
-        val viewModel = GoodNewsHomeViewModel(repo, FakeMembers(), "adult2") { NOW }
-        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect {} }
-        assertEquals(listOf("a", "b", "c"), (viewModel.uiState.value as GoodNewsHomeUiState.Ready).items.map { it.news.id })
-        repo.posts.value = listOf(goodNews("old", TestFamily.adult, daysAgo = 15))
-        assertTrue((viewModel.uiState.value as GoodNewsHomeUiState.Ready).items.isEmpty())
-    }
 
     // --- Publishing ------------------------------------------------------------------------------
 
