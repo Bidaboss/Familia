@@ -1625,7 +1625,7 @@
     <string name="goodnews_missing_body">Elle a été retirée, ou elle n’est pas encore arrivée sur ce téléphone.</string>
     <string name="goodnews_text_field">Ton actualité</string>
     <string name="goodnews_text_hint">Raconte en quelques mots</string>
-    <string name="goodnews_text_count">%1$d sur %2$d caractères</string>
+    <string name="goodnews_text_count">%1$d / %2$d</string>
     <string name="goodnews_error_text_missing">Écris quelques mots</string>
     <string name="goodnews_error_text_too_long">%1$d caractères au plus</string>
     <string name="goodnews_photos">Photos (1 à 3)</string>
@@ -3025,7 +3025,7 @@
     <string name="theme_toothless">Krokmou</string>
     <string name="theme_greeting_dbz">Salut %1$s !</string>
     <string name="theme_greeting_manga">Yosh, %1$s !</string>
-    <string name="theme_greeting_toothless">Bonsoir %1$s</string>
+    <string name="theme_greeting_toothless">Salut %1$s</string>
     <string name="theme_calm_dbz">Ton vœu est exaucé : rien à faire.</string>
     <string name="theme_calm_manga">Rien à faire. Kakashi en profite pour lire.</string>
     <string name="theme_calm_toothless">Krokmou fait la sieste : rien à faire.</string>
@@ -4487,11 +4487,6 @@
         <item quantity="many">%1$d nouvelles photos</item>
         <item quantity="other">%1$d nouvelles photos</item>
     </plurals>
-    <plurals name="gazette_album_added">
-        <item quantity="one">%1$d photo ajoutée</item>
-        <item quantity="many">%1$d photos ajoutées</item>
-        <item quantity="other">%1$d photos ajoutées</item>
-    </plurals>
     <plurals name="gazette_band_album_one">
         <item quantity="one">a ajouté %1$d photo à l’album</item>
         <item quantity="many">a ajouté %1$d photos à l’album</item>
@@ -4807,7 +4802,14 @@
     <string name="this_day_license">Licence %1$s</string>
     <string name="this_day_commons">Wikimedia Commons</string>
     <string name="this_day_events">📜 Ce jour-là</string>
-    <string name="this_day_events_count">📜 Ce jour-là · %1$d</string>
+    <plurals name="this_day_events_count">
+        <item quantity="one">📜 Ce jour-là · %1$d date</item>
+        <item quantity="many">📜 Ce jour-là · %1$d dates</item>
+        <item quantity="other">📜 Ce jour-là · %1$d dates</item>
+    </plurals>
+    <string name="this_day_slow">L’image arrive…</string>
+    <string name="feed_empty_publish">Publier un mot</string>
+    <string name="home_banner_open_event">Voir l’événement</string>
     <string name="this_day_events_source">Source : Wikipédia en français</string>
     <string name="this_day_folded">replié</string>
     <string name="this_day_unfolded">déplié</string>

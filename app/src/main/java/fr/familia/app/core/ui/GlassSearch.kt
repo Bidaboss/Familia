@@ -72,21 +72,25 @@ import fr.familia.app.core.theme.Fam
 import fr.familia.app.core.theme.FamPastels
 import fr.familia.app.core.theme.FamRadius
 import fr.familia.app.core.theme.LocalPhotoTheme
-import fr.familia.app.core.theme.PhotoTitleShadow
 import java.time.LocalDate
 import java.time.YearMonth
 import java.util.Locale
 
-/** A heading between the cards (« Novembre 2026 », « Pour commencer »): white and shadowed on the photo, as the title; the usual ink on a plain theme. */
+/**
+ * A heading between the cards (« Novembre 2026 », « Pour commencer »): on a small cream glass over a
+ * photo, as in « Capsules » (white letters on the light parts of Lac read at 2:1); the usual ink on a
+ * plain theme.
+ */
 @Composable
 fun PhotoHeading(text: String, modifier: Modifier = Modifier) {
     val onPhoto = LocalPhotoTheme.current != null
+    val glass = if (onPhoto) Modifier.creamGlass(16.dp).padding(horizontal = 14.dp, vertical = 6.dp) else Modifier.padding(start = 4.dp)
     Text(
         text,
-        color = if (onPhoto) Color.White else MaterialTheme.colorScheme.onBackground,
+        color = if (onPhoto) GlassColors.Brown else MaterialTheme.colorScheme.onBackground,
         fontWeight = FontWeight.ExtraBold,
-        style = MaterialTheme.typography.titleLarge.copy(shadow = if (onPhoto) PhotoTitleShadow else null),
-        modifier = modifier.padding(top = 8.dp, start = 4.dp).semantics { heading() },
+        style = MaterialTheme.typography.titleLarge,
+        modifier = modifier.padding(top = 8.dp).then(glass).semantics { heading() },
     )
 }
 

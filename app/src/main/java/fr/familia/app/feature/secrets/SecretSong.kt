@@ -2,6 +2,8 @@ package fr.familia.app.feature.secrets
 
 import android.content.Context
 import android.media.AudioAttributes
+import android.media.AudioFocusRequest
+import android.media.AudioManager
 import android.media.MediaPlayer
 import android.net.Uri
 import android.provider.OpenableColumns
@@ -10,22 +12,11 @@ import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.ui.draw.drawWithContent
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.drawscope.scale
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.text.drawText
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.rememberTextMeasurer
-import androidx.compose.ui.unit.dp
-import fr.familia.app.core.theme.Fam
-import fr.familia.app.core.ui.animationsOff
-import androidx.compose.foundation.gestures.awaitEachGesture
-import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -37,25 +28,36 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.input.pointer.AwaitPointerEventScope
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.text.drawText
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.unit.dp
 import androidx.core.content.edit
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import com.google.firebase.storage.FirebaseStorage
 import com.google.firebase.storage.StorageException
 import com.google.firebase.storage.StorageMetadata
+import fr.familia.app.core.theme.Fam
+import fr.familia.app.core.ui.animationsOff
+import java.io.File
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.withContext
-import java.io.File
 
 /** The song chosen by the admin, as the admin page shows it. */
 data class SecretSongInfo(val name: String?, val sizeBytes: Long)
@@ -133,20 +135,29 @@ class SecretSongStore(context: Context) {
     }
 }
 
+private val SONG_AUDIO: AudioAttributes =
+    AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build()
+
 /** Plays the kept song once, to its end, and keeps the screen on while it plays. */
 @Stable
-private class SecretSongPlayer {
+private class SecretSongPlayer(context: Context) {
     var playing by mutableStateOf(false)
         private set
     private var player: MediaPlayer? = null
+    private val audio = context.applicationContext.getSystemService(Context.AUDIO_SERVICE) as? AudioManager
+
+    // The music of another app pauses, and a call stops the song (ACC-111).
+    private val focus = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT)
+        .setAudioAttributes(SONG_AUDIO)
+        .setOnAudioFocusChangeListener { change -> if (change < 0) stop() }
+        .build()
 
     fun play(file: File) {
         stop()
+        if (audio?.requestAudioFocus(focus) == AudioManager.AUDIOFOCUS_REQUEST_FAILED) return
         player = runCatching {
             MediaPlayer().apply {
-                setAudioAttributes(
-                    AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build(),
-                )
+                setAudioAttributes(SONG_AUDIO)
                 setDataSource(file.absolutePath)
                 setOnCompletionListener { stop() }
                 prepare()
@@ -154,10 +165,12 @@ private class SecretSongPlayer {
             }
         }.getOrNull()
         playing = player != null
+        if (player == null) audio?.abandonAudioFocusRequest(focus)
     }
 
     fun stop() {
         player?.let { runCatching { it.stop() }; it.release() }
+        if (player != null) audio?.abandonAudioFocusRequest(focus)
         player = null
         playing = false
     }
@@ -174,7 +187,7 @@ private class SecretSongPlayer {
 fun Modifier.secretSongHold(enabled: Boolean): Modifier {
     val context = LocalContext.current
     val store = remember(context) { SecretSongStore(context) }
-    val player = remember { SecretSongPlayer() }
+    val player = remember(context) { SecretSongPlayer(context) }
     val scope = rememberCoroutineScope()
     val windowInfo = LocalWindowInfo.current
     val view = LocalView.current

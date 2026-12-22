@@ -188,7 +188,7 @@ fun BringPanel(
         val rest = ordered.size - shown.size
         if (rest > 0 && onMore != null) {
             Text(
-                pluralStringResource(R.plurals.bring_more, rest, rest) + " ›",
+                pluralStringResource(R.plurals.bring_more, rest, rest) + "⌄",
                 color = Fam.Accent,
                 fontSize = FamSize.Text,
                 fontWeight = FontWeight.Bold,

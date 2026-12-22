@@ -290,14 +290,13 @@ private fun RowScope.FootButton(
     val pressed by interaction.collectIsPressedAsState()
     // The long press of J'aime, the only one of the foot.
     val chooseLabel = stringResource(R.string.feed_social_choose)
-    val colors = footColors(done, pressed && enabled, ink)
+    val colors = footColors(done, pressed && enabled, if (enabled) ink else ink.copy(alpha = DISABLED_INK))
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.Center,
         modifier = Modifier
             .weight(1f)
             .heightIn(min = FootButtonHeight)
-            .alpha(if (enabled) 1f else DISABLED_ALPHA)
             .clip(FootShape)
             .background(colors.fill)
             .border(FootEdge, colors.edge, FootShape)
@@ -324,8 +323,8 @@ private fun RowScope.FootButton(
     ) { content(colors.text) }
 }
 
-/** « Voir comme » and the closed comments: 45 % (rule « lecture seule »). */
-private const val DISABLED_ALPHA = 0.45f
+/** « Voir comme » and the closed comments: a lighter ink, still read (GAZ-124: 45 % gave 2,6:1). */
+private const val DISABLED_INK = 0.75f
 
 @Composable
 private fun RowScope.LikeButton(state: FootState, iconsOnly: Boolean, ink: Color, onReact: (String?) -> Unit) {

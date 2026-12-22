@@ -106,7 +106,7 @@ fun FamAnswerSegment(
     val density = LocalDensity.current
     val haptic = LocalHapticFeedback.current
     val wordStyle = AnswerWordStyle
-    BoxWithConstraints(modifier.fillMaxWidth().alpha(if (enabled) 1f else 0.45f)) {
+    BoxWithConstraints(modifier.fillMaxWidth()) {
         val room = with(density) { answerPartRoom(maxWidth, words.size).toPx() }
         val stacked = remember(words, room, density.fontScale, wordStyle) {
             words.any { measurer.measure(it, wordStyle, softWrap = false, maxLines = 1).size.width > room }
@@ -133,7 +133,7 @@ fun FamAnswerSegment(
                             .then(if (on) Modifier else Modifier.border(TrackEdge, Fam.AnswerEdge, TrackShape))
                             .part(index, on, enabled, labels[index]) { choose(index) }
                             .padding(horizontal = 12.dp, vertical = 8.dp),
-                    ) { Word(word, on) }
+                    ) { Word(word, on, faded = !enabled && !on) }
                 }
             }
             return@BoxWithConstraints
@@ -177,7 +177,7 @@ fun FamAnswerSegment(
                             .clip(PartShape)
                             .background(fill)
                             .padding(horizontal = PartPadding, vertical = 4.dp),
-                    ) { Word(word, on) }
+                    ) { Word(word, on, faded = !enabled && !on) }
                 }
             }
         }
@@ -193,8 +193,9 @@ private fun animatedFill(on: Boolean, track: Boolean = false): Color {
 }
 
 @Composable
-private fun Word(word: String, on: Boolean) {
-    Text(word, style = AnswerWordStyle, color = if (on) Color.White else Fam.AnswerChosen, maxLines = 2)
+private fun Word(word: String, on: Boolean, faded: Boolean) {
+    // Closed: what I answered stays dark, only the others fade (GAZ-130).
+    Text(word, modifier = Modifier.alpha(if (faded) 0.6f else 1f), style = AnswerWordStyle, color = if (on) Color.White else Fam.AnswerChosen, maxLines = 2)
 }
 
 /** One radio button of the group, with its place « 1 sur 3 ». The Material ripple comes with it. */

@@ -97,7 +97,7 @@ class ThisDayTest {
         compose.onNodeWithText("L’image du jour").assertIsDisplayed()
         compose.onNodeWithText("Photo\u00A0: Jean Exemple · CC BY-SA 4.0 · Wikimedia Commons").assertIsDisplayed()
         compose.onNodeWithText("Sacre à Notre-Dame.").assertDoesNotExist()
-        compose.onNodeWithText("📜 Ce jour-là · 3").performClick()
+        compose.onNodeWithText("📜 Ce jour-là · 3\u00A0dates").performClick()
         compose.onNodeWithText("Sacre à Notre-Dame.").assertIsDisplayed()
         compose.onNodeWithText("Source\u00A0: Wikipédia en français").assertIsDisplayed()
     }
@@ -123,7 +123,7 @@ class ThisDayTest {
             FamiliaTheme { Surface { ThisDayTicket(day.copy(events = emptyList()), false, onEvents = {}, onImage = {}) } }
         }
         compose.onNodeWithText("Un lac de montagne au lever du soleil.").assertIsDisplayed()
-        compose.onNodeWithText("📜 Ce jour-là · 0").assertDoesNotExist()
+        compose.onNodeWithText("📜 Ce jour-là · 0\u00A0date").assertDoesNotExist()
     }
 
     @Test
