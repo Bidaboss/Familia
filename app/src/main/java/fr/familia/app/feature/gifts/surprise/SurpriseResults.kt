@@ -168,7 +168,7 @@ private fun ResultTile(state: SurpriseUiState.Ready, row: ResultRow, actions: Su
     val p = row.proposal
     val wish = p.kind == ProposalKind.Wish
     Surface(
-        color = if (wish) WishPink else Fam.OnDark,
+        color = if (wish) WishPink else Fam.Surface,
         contentColor = Ink,
         shape = FamRadius.CardShape,
         border = if (wish) BorderStroke(1.dp, WishEdge) else null,

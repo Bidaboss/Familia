@@ -254,7 +254,20 @@ fun searchWords(text: String): String {
  * number, not by distance, so it may miss some of the near ones.
  */
 fun mergeFound(near: List<FoundPlace>, wide: List<FoundPlace>): List<FoundPlace> =
-    (near + wide).distinctBy { it.name.lowercase() }.sortedBy { it.meters }.take(PLACE_SEARCH_MAX)
+    nearestOfEach(near + wide)
+
+/** Within this distance, two places of the same name are the same one, drawn twice on the map. */
+private const val SAME_PLACE_METERS = 300
+
+/** Nearest first, each place once. Two places of the same name far apart (a chain, two « Le Port ») both stay. */
+private fun nearestOfEach(places: List<FoundPlace>): List<FoundPlace> {
+    val kept = mutableListOf<FoundPlace>()
+    places.sortedBy { it.meters }.forEach { place ->
+        val known = kept.any { it.name.equals(place.name, ignoreCase = true) && distanceMeters(it.lat, it.lng, place.lat, place.lng) <= SAME_PLACE_METERS }
+        if (!known) kept += place
+    }
+    return kept.take(PLACE_SEARCH_MAX)
+}
 
 /** Reads an Overpass answer: named places, nearest first, at most [PLACE_SEARCH_MAX]; null when it is not readable. */
 fun parseFoundPlaces(json: String, lat: Double, lng: Double, kind: TripPlaceKind): List<FoundPlace>? = runCatching {
@@ -271,7 +284,7 @@ fun parseFoundPlaces(json: String, lat: Double, lng: Double, kind: TripPlaceKind
         val address = listOfNotNull(street, tag("addr:city")).joinToString(", ").ifEmpty { null }
         val key = listOf("tourism", "amenity", "historic", "natural", "leisure").firstNotNullOfOrNull { tag(it) }
         FoundPlace(name.take(120), foundGenre(key, kind), address?.take(200), pointLat, pointLng, distanceMeters(lat, lng, pointLat, pointLng))
-    }.distinctBy { it.name.lowercase() }.sortedBy { it.meters }.take(PLACE_SEARCH_MAX)
+    }.let(::nearestOfEach)
 }.getOrNull()
 
 /** The kind of a found place in French, from its OpenStreetMap tag. */

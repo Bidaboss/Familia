@@ -80,13 +80,12 @@ internal fun ThemeGallery(current: ThemeChoice, today: LocalDate, startOpen: Boo
     var open by rememberSaveable { mutableStateOf(startOpen) }
     if (!open) {
         val few = fewThemes(current, if (isLargeText()) 4 else GALLERY_COLUMNS)
-        val others = ThemeChoice.photos.size + ThemeChoice.specials.size - few.size
         Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 ThumbRows(few, columns, current, today, onChoose)
             }
             FamButton(
-                stringResource(R.string.appearance_more_themes, others),
+                stringResource(R.string.appearance_more_themes),
                 onClick = { open = true },
                 kind = FamButtonKind.Secondary,
                 icon = Icons.Outlined.ExpandMore,

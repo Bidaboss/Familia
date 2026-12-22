@@ -359,7 +359,7 @@ internal fun Foldable(text: String, open: Boolean, onToggle: () -> Unit) {
 private fun ProposalTile(row: ProposalRow, by: String?, members: Int, onRate: (ProposalRow, Int) -> Unit) {
     val wish = row.proposal.kind == ProposalKind.Wish
     Surface(
-        color = if (wish) WishPink else Fam.OnDark,
+        color = if (wish) WishPink else Fam.Surface,
         contentColor = Ink,
         shape = FamRadius.CardShape,
         border = if (wish) androidx.compose.foundation.BorderStroke(1.dp, WishEdge) else null,
