@@ -95,10 +95,9 @@ class StoryShareContent(
 @Composable
 fun StoryShareSheet(content: StoryShareContent, state: StoryShareUiState, viewModel: StoryShareViewModel, onPublish: () -> Unit, onDismiss: () -> Unit) {
     // VOB-107 (AUDIT-35): a word written, a photo taken out or a video added, the ✕ and Retour ask first.
-    val dirty = state.caption.isNotBlank() || state.unticked.isNotEmpty() || state.videos.isNotEmpty()
     val guard = rememberLeaveGuard(
-        dirty = dirty && !state.publishing,
-        onLeave = { viewModel.reset(); onDismiss() },
+        dirty = state.dirty,
+        onLeave = { viewModel.abandon(); onDismiss() },
         title = stringResource(R.string.story_discard_title),
         body = null,
         handleBack = false,

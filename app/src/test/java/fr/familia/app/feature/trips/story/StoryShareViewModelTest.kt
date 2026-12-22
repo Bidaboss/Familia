@@ -11,9 +11,11 @@ import fr.familia.app.core.video.PreparedVideo
 import fr.familia.app.core.video.VideoPublisher
 import fr.familia.app.core.video.VideoTooLongException
 import fr.familia.app.testing.MainDispatcherRule
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -27,10 +29,11 @@ class StoryShareViewModelTest {
     private val lou = Member("lou", "Lou", null, null, "h1", MemberProfile.Adult, false, emptyList(), "uid-lou")
     private val day = LocalDate.of(2027, 7, 12)
 
-    private class FakeStories(var answer: StoryShare = StoryShare.Created, var fails: Boolean = false) : TripStoryRepository {
+    private class FakeStories(var answer: StoryShare = StoryShare.Created, var fails: Boolean = false, val gate: CompletableDeferred<Unit>? = null) : TripStoryRepository {
         val shared = mutableListOf<Triple<String, List<String>, List<StoryVideo>>>()
         override fun observe(tripId: String): Flow<List<TripStory>> = flowOf(emptyList())
         override suspend fun share(tripId: String, me: Member, day: LocalDate, caption: String, photoIds: List<String>, videos: List<StoryVideo>): StoryShare {
+            gate?.await()
             if (fails) error("offline")
             shared += Triple(caption, photoIds, videos)
             return answer
@@ -40,9 +43,10 @@ class StoryShareViewModelTest {
         override suspend fun delete(tripId: String, day: LocalDate) = Unit
     }
 
-    private class FakeVideos(var tooLong: Boolean = false) : VideoPublisher {
+    private class FakeVideos(var tooLong: Boolean = false, val gate: CompletableDeferred<Unit>? = null) : VideoPublisher {
         val sent = mutableListOf<Pair<String, String>>()
         override suspend fun prepare(source: String, onProgress: (Float) -> Unit): PreparedVideo {
+            gate?.await()
             if (tooLong) throw VideoTooLongException(120_000)
             return PreparedVideo("$source.mp4", "$source-thumb.jpg", 18_200)
         }
@@ -90,6 +94,40 @@ class StoryShareViewModelTest {
         assertEquals(StoryShareProblem.Failed, model.uiState.value.problem)
         assertTrue(videos.sent.isEmpty())
         assertNull(model.uiState.value.done)
+    }
+
+    @Test
+    fun `left while it is being sent, a failure keeps the word and the choice, and nothing goes twice`() {
+        val gate = CompletableDeferred<Unit>()
+        val stories = FakeStories(fails = true, gate = gate)
+        val model = StoryShareViewModel(stories, null, "t1", lou)
+        model.setCaption("Le lac")
+        model.toggle("lou_2")
+        assertTrue(model.uiState.value.dirty)
+        model.share(day, listOf("lou_1", "lou_2"), null)
+        assertFalse(model.uiState.value.dirty)
+
+        model.abandon()
+        assertTrue(model.uiState.value.publishing)
+
+        gate.complete(Unit)
+        val after = model.uiState.value
+        assertEquals(StoryShareProblem.Failed, after.problem)
+        assertEquals("Le lac", after.caption)
+        assertEquals(setOf("lou_2"), after.unticked)
+        assertTrue(after.dirty)
+    }
+
+    @Test
+    fun `left while a video is being reduced, it does not come back into the next story`() {
+        val gate = CompletableDeferred<Unit>()
+        val model = StoryShareViewModel(FakeStories(), FakeVideos(gate = gate), "t1", lou)
+        model.addVideo("content://v")
+        assertTrue(model.uiState.value.dirty)
+
+        model.abandon()
+        gate.complete(Unit)
+        assertEquals(StoryShareUiState(), model.uiState.value)
     }
 
     @Test
