@@ -3567,7 +3567,7 @@ Avec le compte d'un membre de deux familles, puis avec celui d'un membre d'une s
 
 1. Membre d'une seule famille. **Attendu :** l'Accueil et le menu du compte n'ont pas changé.
 2. Membre de deux familles, première ouverture. **Attendu :** une bulle « Tu as deux familles » sous l'arbre. « J'ai compris » la ferme ; elle ne revient pas à l'ouverture suivante.
-3. Toucher l'arbre. **Attendu :** l'autre famille s'ouvre, et « Famille … est ouverte · Revenir » reste environ 6 secondes au-dessus de « ＋ Publier ». TalkBack le dit, et laisse plus de temps.
+3. Toucher l'arbre. **Attendu :** l'autre famille s'ouvre, et « Famille … est ouverte · Revenir » reste environ 3 secondes au-dessus de « ＋ Publier », et ne revient pas quand on quitte l'Accueil puis qu'on y retourne. TalkBack le dit, et laisse plus de temps.
 4. Toucher « Revenir ». **Attendu :** la famille d'avant revient.
 5. Toucher sa photo, en haut à droite. **Attendu :** « Mes familles » sous « Ma fiche », « ✓ Ouverte » sur celle qui est ouverte ; toucher l'autre l'ouvre.
 6. Texte du téléphone au plus grand. **Attendu :** « Bonjour » commence sous la photo du compte, rien n'est coupé.

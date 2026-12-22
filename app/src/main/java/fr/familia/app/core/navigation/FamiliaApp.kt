@@ -1016,17 +1016,17 @@ fun FamiliaApp(
                 }
             }
             }
-            // « Famille Martin est ouverte · Revenir », above « ＋ Publier », after a change of family (AUDIT-39).
-            if (currentDestination.isOn(TopLevelDestination.Home) && !detailOpen) {
-                familySwitch?.let { switch ->
-                    FamilyOpenedMessage(
-                        switch,
-                        Modifier
-                            .align(Alignment.BottomCenter)
-                            .padding(innerPadding)
-                            .padding(start = 12.dp, end = 12.dp, bottom = if (isLargeText()) 104.dp else 84.dp),
-                    )
-                }
+            // « Famille Martin est ouverte · Revenir », above « ＋ Publier », once after a change of family (AUDIT-39):
+            // always called, never under an `if` on the page, or it would forget that it was told.
+            familySwitch?.let { switch ->
+                FamilyOpenedMessage(
+                    switch,
+                    Modifier
+                        .align(Alignment.BottomCenter)
+                        .padding(innerPadding)
+                        .padding(start = 12.dp, end = 12.dp, bottom = if (isLargeText()) 104.dp else 84.dp),
+                    onHome = currentDestination.isOn(TopLevelDestination.Home) && !detailOpen,
+                )
             }
             // Tout Familia over the tab, stopping at the bar; the round rising above the bar hides the end of
             // the sheet, which it leaves empty (feuille v2, 19/12).
