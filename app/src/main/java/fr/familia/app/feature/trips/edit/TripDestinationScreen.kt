@@ -80,6 +80,7 @@ import fr.familia.app.core.ui.FamTextButton
 import fr.familia.app.feature.help.HelpButton
 import fr.familia.app.feature.help.ScreenHelp
 import fr.familia.app.feature.trips.detail.TripPathColors
+import fr.familia.app.feature.trips.list.GlobeCredit
 import fr.familia.app.feature.trips.list.GlobeFlight
 import fr.familia.app.feature.trips.list.GlobeMarker
 import fr.familia.app.feature.trips.list.TripsGlobe
@@ -141,6 +142,7 @@ fun TripDestinationScreen(
                     .height(maxHeight - lowered + 28.dp)
                     .clearAndSetSemantics { },
             )
+            if (!full) GlobeCredit(Modifier.align(Alignment.BottomStart).padding(start = 16.dp, end = 16.dp, bottom = sheetHeight + 8.dp))
         }
         Column(
             Modifier

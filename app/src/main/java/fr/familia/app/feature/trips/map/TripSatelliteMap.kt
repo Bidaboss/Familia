@@ -733,14 +733,14 @@ private const val ESRI_TILES = "https://services.arcgisonline.com/ArcGIS/rest/se
 
 /**
  * Puts Esri imagery in the place of the Mapbox raster layer of the style (whatever its id) and hides that one, so Mapbox no
- * longer asks for its tiles. Says in the journal which layers the style has, for « Plantages ».
+ * longer asks for its tiles. Shared by the map of a trip and the globe of the list. Says in the journal which layers the style has, for « Plantages ».
  */
-private fun putEsriImagery(style: Style) {
+internal fun putEsriImagery(style: Style) {
     val layers = style.styleLayers
     val rasters = layers.filter { it.type == "raster" && it.id != "esri-imagery-layer" }
     MapJournal.note("couches du style : ${layers.size}, raster : ${rasters.joinToString(",") { it.id }.take(40).ifEmpty { "aucune" }}")
-    if (!style.styleSourceExists("esri-imagery")) {
-        style.addSource(rasterSource("esri-imagery") {
+    if (!style.styleSourceExists(ESRI_SOURCE)) {
+        style.addSource(rasterSource(ESRI_SOURCE) {
             tiles(listOf(ESRI_TILES))
             tileSize(256L)
             maxzoom(19L)
@@ -748,7 +748,7 @@ private fun putEsriImagery(style: Style) {
         })
     }
     if (!style.styleLayerExists("esri-imagery-layer")) {
-        val layer = rasterLayer("esri-imagery-layer", "esri-imagery") {}
+        val layer = rasterLayer("esri-imagery-layer", ESRI_SOURCE) {}
         val anchor = rasters.firstOrNull()
         when {
             anchor != null -> style.addLayerAbove(layer, anchor.id)

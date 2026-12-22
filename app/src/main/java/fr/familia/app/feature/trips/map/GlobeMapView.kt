@@ -12,6 +12,7 @@ import com.mapbox.common.MapboxOptions
 import com.mapbox.geojson.LineString
 import com.mapbox.geojson.Point
 import com.mapbox.maps.CameraOptions
+import com.mapbox.maps.MapInitOptions
 import com.mapbox.maps.MapView
 import com.mapbox.maps.Style
 import com.mapbox.maps.extension.style.layers.addLayer
@@ -54,12 +55,14 @@ fun GlobeMapView(
         factory = {
             runCatching {
                 MapboxOptions.accessToken = token
-                MapView(context).also { view ->
+                MapView(context, MapInitOptions(context, styleUri = null)).also { view ->
                     view.mapboxMap.setCamera(command.target.toOptions())
                     // E-49: the classic Satellite, with the imagery in its own colours, as the globe of the list.
                     view.mapboxMap.loadStyle(GlobeLook.LIST_DEFAULT.styleUri) { style ->
                         runCatching {
                             configureSatelliteGlobe(style, GlobeLook.LIST_DEFAULT)
+                            // The images of Esri, as the globe of the list; refused, those of the style stay.
+                            runCatching { putEsriImagery(style) }.onFailure { android.util.Log.w("GlobeMapView", "Esri imagery refused", it) }
                             style.addSource(geoJsonSource(TRAIL_ALL) { geometry(trail(points, points.size - 1)) })
                             style.addSource(geoJsonSource(TRAIL_DONE) { geometry(trail(points, 0)) })
                             style.addSource(geoJsonSource(STEPS) { featureCollection(com.mapbox.geojson.FeatureCollection.fromFeatures(points.map { com.mapbox.geojson.Feature.fromGeometry(it.toPoint()) })) })

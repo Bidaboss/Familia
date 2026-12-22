@@ -39,6 +39,7 @@ import fr.familia.app.core.ui.FamiliaTopBar
 import fr.familia.app.core.ui.LoadingState
 import fr.familia.app.core.ui.SideBySide
 import fr.familia.app.core.ui.frenchDate
+import fr.familia.app.feature.trips.list.GlobeCredit
 import fr.familia.app.feature.trips.detail.TripDetailUiState
 import fr.familia.app.feature.trips.detail.TripDetailViewModel
 import fr.familia.app.feature.trips.detail.TripPathColors
@@ -134,40 +135,44 @@ private fun GlobeContent(points: List<GeoPoint>, labels: List<Pair<String, Strin
             onFailed = { GlobeHealth.markFailed(context); onBack() },
             modifier = Modifier.fillMaxSize(),
         )
-        Column(
-            Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(12.dp).background(Fam.Surface, FamRadius.LargeShape).padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
-            val index = engine.currentIndex
-            when (state.phase) {
-                FlightPhase.Overview -> {
-                    Text(stringResource(R.string.globe_help), style = MaterialTheme.typography.bodyLarge, color = TripPathColors.Ink)
-                    Button(onClick = { act { start() } }, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp), colors = ButtonDefaults.buttonColors(containerColor = TripPathColors.Ink)) {
-                        Text(stringResource(R.string.globe_launch))
-                    }
-                    OutlinedButton(onClick = onBack, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) { Text(stringResource(R.string.globe_direct)) }
-                }
-                FlightPhase.Done -> {
-                    Text(stringResource(R.string.globe_done), style = MaterialTheme.typography.bodyLarge, color = TripPathColors.Ink)
-                    Button(onClick = { act { reset() } }, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp), colors = ButtonDefaults.buttonColors(containerColor = TripPathColors.Ink)) {
-                        Text(stringResource(R.string.globe_replay))
-                    }
-                    OutlinedButton(onClick = onBack, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) { Text(stringResource(R.string.globe_see_map)) }
-                }
-                else -> {
-                    labels.getOrNull(index)?.let { (place, date) ->
-                        Text(stringResource(R.string.globe_step, index + 1, labels.size), style = MaterialTheme.typography.labelLarge, color = TripPathColors.InkSoft)
-                        Text(place, style = MaterialTheme.typography.titleLarge, color = TripPathColors.Ink)
-                        Text(date, style = MaterialTheme.typography.bodyLarge, color = TripPathColors.Ink)
-                    }
-                    SideBySide { item ->
-                        OutlinedButton(onClick = { act { previous() } }, modifier = item.heightIn(min = 56.dp)) { Text(stringResource(R.string.globe_previous)) }
-                        OutlinedButton(onClick = { act { if (state.playing) pause() else resume() } }, modifier = item.heightIn(min = 56.dp)) {
-                            Text(stringResource(if (state.playing) R.string.globe_pause else R.string.globe_resume))
+        Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            // The card covers the credit of the map: ours lies just above it.
+            GlobeCredit(Modifier.padding(horizontal = 4.dp))
+            Column(
+                Modifier.fillMaxWidth().background(Fam.Surface, FamRadius.LargeShape).padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                val index = engine.currentIndex
+                when (state.phase) {
+                    FlightPhase.Overview -> {
+                        Text(stringResource(R.string.globe_help), style = MaterialTheme.typography.bodyLarge, color = TripPathColors.Ink)
+                        Button(onClick = { act { start() } }, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp), colors = ButtonDefaults.buttonColors(containerColor = TripPathColors.Ink)) {
+                            Text(stringResource(R.string.globe_launch))
                         }
-                        OutlinedButton(onClick = { act { next() } }, modifier = item.heightIn(min = 56.dp)) { Text(stringResource(R.string.globe_next)) }
+                        OutlinedButton(onClick = onBack, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) { Text(stringResource(R.string.globe_direct)) }
                     }
-                    OutlinedButton(onClick = { act { skip() } }, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) { Text(stringResource(R.string.globe_see_map)) }
+                    FlightPhase.Done -> {
+                        Text(stringResource(R.string.globe_done), style = MaterialTheme.typography.bodyLarge, color = TripPathColors.Ink)
+                        Button(onClick = { act { reset() } }, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp), colors = ButtonDefaults.buttonColors(containerColor = TripPathColors.Ink)) {
+                            Text(stringResource(R.string.globe_replay))
+                        }
+                        OutlinedButton(onClick = onBack, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) { Text(stringResource(R.string.globe_see_map)) }
+                    }
+                    else -> {
+                        labels.getOrNull(index)?.let { (place, date) ->
+                            Text(stringResource(R.string.globe_step, index + 1, labels.size), style = MaterialTheme.typography.labelLarge, color = TripPathColors.InkSoft)
+                            Text(place, style = MaterialTheme.typography.titleLarge, color = TripPathColors.Ink)
+                            Text(date, style = MaterialTheme.typography.bodyLarge, color = TripPathColors.Ink)
+                        }
+                        SideBySide { item ->
+                            OutlinedButton(onClick = { act { previous() } }, modifier = item.heightIn(min = 56.dp)) { Text(stringResource(R.string.globe_previous)) }
+                            OutlinedButton(onClick = { act { if (state.playing) pause() else resume() } }, modifier = item.heightIn(min = 56.dp)) {
+                                Text(stringResource(if (state.playing) R.string.globe_pause else R.string.globe_resume))
+                            }
+                            OutlinedButton(onClick = { act { next() } }, modifier = item.heightIn(min = 56.dp)) { Text(stringResource(R.string.globe_next)) }
+                        }
+                        OutlinedButton(onClick = { act { skip() } }, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) { Text(stringResource(R.string.globe_see_map)) }
+                    }
                 }
             }
         }
