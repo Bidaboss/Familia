@@ -51,6 +51,7 @@
     <string name="tale_show_authors">👀 Montrer tous les auteurs</string>
     <string name="tale_hide_authors">👀 Cacher les auteurs</string>
     <string name="tale_read_all">Lire toute l’histoire (%1$d phrases) ›</string>
+    <string name="tale_read_with_end">Lire l’histoire et sa fin ›</string>
     <string name="tale_read_all_short">Lire toute l’histoire ›</string>
     <string name="tale_authors_shown">tous les auteurs sont visibles</string>
     <string name="tale_authors_hidden">les auteurs sont cachés</string>

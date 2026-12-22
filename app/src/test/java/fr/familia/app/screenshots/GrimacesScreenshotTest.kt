@@ -21,6 +21,7 @@ import fr.familia.app.core.theme.PaperTheme
 import fr.familia.app.feature.feed.publish.GrimaceActions
 import fr.familia.app.feature.feed.publish.GrimaceEditor
 import fr.familia.app.feature.feed.publish.GrimaceEditorScreen
+import fr.familia.app.feature.feed.publish.KeepGrimacesQuestion
 import fr.familia.app.feature.feed.publish.PhotoGrimaces
 import fr.familia.app.feature.feed.publish.PostEditScreen
 import fr.familia.app.feature.feed.publish.PostEditUiState
@@ -165,6 +166,9 @@ class GrimacesScreenshotTest {
         val s = state(dressed)
         GrimaceEditorScreen(s, s.grimaceEditor!!, actions)
     }
+
+    @Test
+    fun keepQuestion() = captureWindowLooks("grimaces_garder_question") { KeepGrimacesQuestion({}, {}, {}) }
 
     private fun capture(name: String, content: @Composable () -> Unit) {
         captureRoboImage("build/outputs/roborazzi/$name.png") {

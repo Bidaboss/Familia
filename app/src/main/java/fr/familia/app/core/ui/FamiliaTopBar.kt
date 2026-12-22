@@ -68,10 +68,12 @@ fun FamiliaTopBar(
     scrolled: Boolean = false,
     containerColor: Color = Color.Transparent,
     contentColor: Color = Color.Unspecified,
+    /** The title under the bar whatever the size of the text, when the actions leave it no room on a narrow phone. */
+    titleBelow: Boolean = false,
 ) {
     val card = LocalClayColors.current.card
     val content = if (contentColor == Color.Unspecified) LocalContentColor.current else contentColor
-    val large = isLargeText()
+    val large = isLargeText() || titleBelow
     val titleBox: @Composable (Modifier) -> Unit = { boxModifier ->
         Box(boxModifier.semantics(mergeDescendants = true) { heading() }) {
             CompositionLocalProvider(LocalContentColor provides content, LocalDensity provides cappedTitleDensity()) {

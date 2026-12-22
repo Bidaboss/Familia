@@ -33,6 +33,7 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
@@ -48,27 +49,27 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import fr.familia.app.R
-import fr.familia.app.core.theme.inTitleFont
-import fr.familia.app.core.ui.FamButton
-import fr.familia.app.core.ui.FamButtonKind
 import fr.familia.app.core.model.Member
 import fr.familia.app.core.model.MemberProfile
 import fr.familia.app.core.model.Tale
 import fr.familia.app.core.model.TaleLine
 import fr.familia.app.core.model.TaleMine
 import fr.familia.app.core.model.TaleStatus
-import fr.familia.app.core.model.taleVoicesLeft
 import fr.familia.app.core.model.ageOn
+import fr.familia.app.core.model.taleVoicesLeft
 import fr.familia.app.core.model.taleWait
 import fr.familia.app.core.theme.Fam
 import fr.familia.app.core.theme.FamSize
+import fr.familia.app.core.theme.inTitleFont
+import fr.familia.app.core.ui.FamButton
+import fr.familia.app.core.ui.FamButtonKind
 import fr.familia.app.core.ui.frenchDate
 import fr.familia.app.core.ui.isVeryLargeText
 import fr.familia.app.feature.feed.BandShadow
@@ -80,7 +81,6 @@ import fr.familia.app.feature.feed.LocalGazettePalette
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
-import androidx.compose.ui.graphics.vector.ImageVector
 import java.util.Locale
 
 /*
@@ -612,7 +612,8 @@ fun TaleRevealedBody(
     // Nothing is kept: the tile comes back closed at the next opening.
     var opened by remember(tale.id) { mutableStateOf(openedAtFirst) }
     var all by rememberSaveable(tale.id) { mutableStateOf(false) }
-    // With its « Fin », the gazette keeps 3 sentences so that the end shows without scrolling (maquette L).
+    // The « Fin » waits for the whole story (GAZ-114): in the gazette it would be read before the middle.
+    val endWaits = !inDetail && tale.end != null && onReadAll != null
     val limit = shownMax ?: if (isVeryLargeText() || tale.end != null) TALE_TILE_LINES_HUGE else TALE_TILE_LINES
     val shown = if (inDetail) tale.lines else tale.lines.take(limit)
     Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 8.dp)) {
@@ -643,11 +644,11 @@ fun TaleRevealedBody(
                 onHide = onHide?.takeIf { inDetail && !line.hidden }?.let { hide -> { hide(index) } },
             )
         }
-        if (!inDetail && tale.lines.size > shown.size && onReadAll != null) {
-            TaleLink(readAllLabel ?: if (isVeryLargeText()) stringResource(R.string.tale_read_all_short) else stringResource(R.string.tale_read_all, tale.lines.size), null, onReadAll)
+        if (!inDetail && (tale.lines.size > shown.size || endWaits) && onReadAll != null) {
+            TaleLink(readAllLabel ?: if (endWaits) stringResource(R.string.tale_read_with_end) else if (isVeryLargeText()) stringResource(R.string.tale_read_all_short) else stringResource(R.string.tale_read_all, tale.lines.size), null, onReadAll)
         }
-        // The end chosen by the family, last of the story (maquette L; in the detail, after every sentence).
-        tale.end?.let { end ->
+        // The end chosen by the family, last of the story, after every sentence.
+        tale.end?.takeIf { !endWaits }?.let { end ->
             TaleChosenEnd(end, tale, members, today, open = all || TALE_END_OPEN in opened) {
                 opened = if (TALE_END_OPEN in opened) opened - TALE_END_OPEN else opened + TALE_END_OPEN
             }
@@ -656,7 +657,7 @@ fun TaleRevealedBody(
             TaleLink(stringResource(if (all) R.string.tale_hide_authors else R.string.tale_show_authors), all) { all = !all; if (!all) opened = emptySet() }
         }
     }
-    if (tale.otherEnds.isNotEmpty()) {
+    if (tale.otherEnds.isNotEmpty() && !endWaits) {
         TaleOtherEnds(tale, members, today, all, opened) { index -> opened = if (index in opened) opened - index else opened + index }
     }
 }
