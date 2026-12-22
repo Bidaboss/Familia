@@ -47,6 +47,9 @@ fun FamiliesRoute(container: AppContainer?, currentMember: Member, onBack: () ->
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
     var message by remember { mutableStateOf<String?>(null) }
+    val failedTitle = stringResource(R.string.action_failed_title)
+    val doneTitle = stringResource(R.string.action_done_title)
+    val knowTitle = stringResource(R.string.good_to_know_title)
     val failed = stringResource(R.string.families_failed)
     val createdText = stringResource(R.string.families_created, "%s")
     val deletedText = stringResource(R.string.families_deleted, "%s")
@@ -114,6 +117,11 @@ fun FamiliesRoute(container: AppContainer?, currentMember: Member, onBack: () ->
             }
         },
         message = message,
+        messageTitle = when (message) {
+            failed -> failedTitle
+            notEmptyText, alreadyText -> knowTitle
+            else -> doneTitle
+        },
         onMessageShown = { message = null },
     )
     adding?.let { to ->

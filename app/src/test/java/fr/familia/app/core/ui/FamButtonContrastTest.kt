@@ -21,5 +21,8 @@ class FamButtonContrastTest {
         assertReadable("secondaire", Fam.Ink, Fam.Surface)
         assertReadable("secondaire voyage", Fam.TripNavy, Fam.Surface)
         assertReadable("supprimer", Fam.Danger, Fam.Surface)
+        assertReadable("éteint sans fond", Fam.InkSoft, Fam.Cream)
+        assertReadable("lien", FamButtonTone.Family.strong, Fam.Cream)
+        assertReadable("lien voyage", FamButtonTone.Trip.strong, Fam.TripSky)
     }
 }

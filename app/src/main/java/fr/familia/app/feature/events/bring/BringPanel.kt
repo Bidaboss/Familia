@@ -1,5 +1,7 @@
 package fr.familia.app.feature.events.bring
 
+import fr.familia.app.core.ui.FamChoiceRow
+import fr.familia.app.core.ui.FamChoiceDialog
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -21,8 +23,6 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -53,7 +53,6 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import fr.familia.app.R
-import fr.familia.app.core.ui.FamDialogButton
 import fr.familia.app.core.model.BringItem
 import fr.familia.app.core.model.Member
 import fr.familia.app.core.model.RsvpStatus
@@ -223,34 +222,19 @@ fun BringPanel(
     val asked = forWho
     if (asked != null) {
         val (itemId, join) = asked
-        AlertDialog(
-            onDismissRequest = { forWho = null },
-            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-            title = { Text(stringResource(R.string.bring_for_who)) },
-            text = {
-                Column {
-                    (listOf(me) + careChildren).forEach { who ->
-                        Text(
-                            if (who.id == me.id) stringResource(R.string.bring_for_me) else who.firstName,
-                            fontSize = FamSize.Body,
-                            fontWeight = FontWeight.Bold,
-                            color = Fam.Ink,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .heightIn(min = 56.dp)
-                                .clickable(role = Role.Button) {
-                                    if (join) actions.join(itemId, who.id) else actions.take(itemId, who.id)
-                                    if (who.id == me.id) justTook = itemId
-                                    forWho = null
-                                }
-                                .padding(vertical = 16.dp),
-                        )
-                    }
-                }
-            },
-            confirmButton = {},
-            dismissButton = { FamDialogButton(stringResource(R.string.action_cancel), { forWho = null }) },
-        )
+        FamChoiceDialog(stringResource(R.string.bring_for_who), onDismiss = { forWho = null }) {
+            (listOf(me) + careChildren).forEach { who ->
+                FamChoiceRow(
+                    if (who.id == me.id) stringResource(R.string.bring_for_me) else who.firstName,
+                    onClick = {
+                        if (join) actions.join(itemId, who.id) else actions.take(itemId, who.id)
+                        if (who.id == me.id) justTook = itemId
+                        forWho = null
+                    },
+                    lead = { MemberAvatar(who, size = 40.dp) },
+                )
+            }
+        }
     }
 }
 

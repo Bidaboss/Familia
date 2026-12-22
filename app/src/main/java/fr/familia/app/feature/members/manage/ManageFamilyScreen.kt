@@ -1,5 +1,7 @@
 package fr.familia.app.feature.members.manage
 
+import fr.familia.app.core.ui.FamChoiceRow
+import fr.familia.app.core.ui.FamChoiceDialog
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -22,13 +24,11 @@ import androidx.compose.material.icons.outlined.Groups
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.PersonAdd
 import androidx.compose.material.icons.outlined.PersonOff
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -241,7 +241,6 @@ private fun InvitationRow(member: Member, onRemind: () -> Unit, onAddEmail: () -
             GlassButton(
                 stringResource(R.string.manage_invitation_remind),
                 onClick = onRemind,
-                strong = true,
                 modifier = Modifier.semantics { this.contentDescription = label },
             )
         }
@@ -278,43 +277,19 @@ private fun ActionRow(icon: ImageVector, title: String, body: String, danger: Bo
 /** One member to pick, ranked by household (règle des listes de membres, 17/11). */
 @Composable
 private fun PickMemberDialog(title: String, groups: List<HouseholdGroup>, onPick: (String) -> Unit, onDismiss: () -> Unit) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(title) },
-        text = {
-            LazyColumn {
-                groups.forEach { group ->
-                    item(key = "h-${group.household?.id ?: "other"}") {
-                        Text(
-                            group.household?.name ?: stringResource(R.string.members_other_household),
-                            style = MaterialTheme.typography.titleSmall,
-                            color = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.padding(top = 12.dp, bottom = 4.dp).semantics { heading() },
-                        )
-                    }
-                    group.members.forEach { member ->
-                        item(key = "m-${member.id}") {
-                            Row(
-                                Modifier
-                                    .fillMaxWidth()
-                                    .clickable(role = Role.Button, onClick = { onPick(member.id) })
-                                    .heightIn(min = 56.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                            ) {
-                                MemberAvatar(member, size = 36.dp)
-                                Spacer(Modifier.width(12.dp))
-                                Text(member.firstName, style = MaterialTheme.typography.bodyLarge)
-                            }
-                        }
-                    }
-                }
+    FamChoiceDialog(title, onDismiss) {
+        groups.forEach { group ->
+            Text(
+                group.household?.name ?: stringResource(R.string.members_other_household),
+                style = MaterialTheme.typography.titleSmall,
+                color = Fam.Accent,
+                modifier = Modifier.padding(top = 4.dp).semantics { heading() },
+            )
+            group.members.forEach { member ->
+                FamChoiceRow(member.firstName, { onPick(member.id) }, lead = { MemberAvatar(member, size = 40.dp) })
             }
-        },
-        confirmButton = {},
-        dismissButton = {
-            TextButton(onClick = onDismiss, modifier = Modifier.heightIn(min = 56.dp)) { Text(stringResource(R.string.action_cancel)) }
-        },
-    )
+        }
+    }
 }
 
 @FamiliaPreviews

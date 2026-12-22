@@ -1,5 +1,8 @@
 package fr.familia.app.feature.trips
 
+import fr.familia.app.core.ui.FamButtonTone
+import fr.familia.app.core.ui.LocalFamTone
+import androidx.compose.runtime.CompositionLocalProvider
 import fr.familia.app.core.ui.form.endingOneLineField
 import fr.familia.app.core.ui.form.oneLineFieldMaxLines
 import fr.familia.app.core.ui.form.oneLineField
@@ -29,7 +32,6 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -82,7 +84,7 @@ internal fun TripPage(
     onSubtitle: (() -> Unit)? = null,
     subtitleLabel: String? = null,
     content: @Composable BoxScope.() -> Unit,
-) {
+) = CompositionLocalProvider(LocalFamTone provides FamButtonTone.Trip) {
     Scaffold(
         containerColor = TripPathColors.Sky,
         contentColor = TripPathColors.Ink,
@@ -116,9 +118,7 @@ internal fun TripPage(
         },
         bottomBar = {
             if (action != null) {
-                MaterialTheme(colorScheme = MaterialTheme.colorScheme.copy(inverseSurface = TripPathColors.Ink, inverseOnSurface = Color.White)) {
-                    StickyActionBar(text = action.text, onClick = action.onClick, enabled = action.enabled, busy = action.busy)
-                }
+                StickyActionBar(text = action.text, onClick = action.onClick, enabled = action.enabled, busy = action.busy)
             }
         },
     ) { padding ->

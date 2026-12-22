@@ -1,5 +1,6 @@
 package fr.familia.app.feature.polls.edit
 
+import fr.familia.app.core.ui.FamTimePickerDialog
 import androidx.compose.foundation.background
 import fr.familia.app.core.ui.elidedStringResource
 import androidx.compose.foundation.layout.Arrangement
@@ -10,7 +11,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -18,9 +18,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TimePicker
 import androidx.compose.material3.rememberDatePickerState
-import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -161,23 +159,17 @@ internal fun HelpSections(
     val which = timePicker
     if (which != null) {
         val initial = (if (which == "start") help.start else help.end ?: help.start?.plusHours(2)) ?: LocalTime.of(18, 0)
-        val pickerState = rememberTimePickerState(initialHour = initial.hour, initialMinute = initial.minute, is24Hour = true)
-        AlertDialog(
-            onDismissRequest = { timePicker = null },
-            text = { TimePicker(state = pickerState) },
-            confirmButton = {
-                TextButton(onClick = {
-                    val time = LocalTime.of(pickerState.hour, pickerState.minute)
-                    set { if (which == "start") it.copy(start = time) else it.copy(end = time) }
-                    timePicker = null
-                }, modifier = Modifier.heightIn(min = 56.dp)) { Text(stringResource(R.string.action_choose)) }
+        FamTimePickerDialog(
+            initial = initial,
+            onPick = { time ->
+                set { if (which == "start") it.copy(start = time) else it.copy(end = time) }
+                timePicker = null
             },
-            dismissButton = {
-                // « Sans heure »: no start means no end either.
-                TextButton(onClick = {
-                    set { if (which == "start") it.copy(start = null, end = null) else it.copy(end = null) }
-                    timePicker = null
-                }, modifier = Modifier.heightIn(min = 56.dp)) { Text(stringResource(R.string.event_no_time)) }
+            onDismiss = { timePicker = null },
+            // « Sans heure »: no start means no end either.
+            onNone = {
+                set { if (which == "start") it.copy(start = null, end = null) else it.copy(end = null) }
+                timePicker = null
             },
         )
     }

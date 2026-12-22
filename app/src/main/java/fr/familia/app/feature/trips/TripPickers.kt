@@ -1,20 +1,18 @@
 package fr.familia.app.feature.trips
 
+import fr.familia.app.core.ui.FamTimePickerDialog
 import fr.familia.app.core.ui.FamDialogButton
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TimePicker
 import androidx.compose.material3.rememberDatePickerState
-import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -56,7 +54,7 @@ fun TripDateButton(date: LocalDate?, placeholder: String, onPick: (LocalDate) ->
                 FamDialogButton(stringResource(R.string.action_choose), onClick = {
                     pickerState.selectedDateMillis?.let { onPick(it.toUtcDate()) }
                     open = false
-                }, strong = true)
+                })
             },
             dismissButton = { FamDialogButton(stringResource(R.string.action_cancel), onClick = { open = false }) },
         ) { DatePicker(state = pickerState) }
@@ -80,17 +78,10 @@ fun TripTimeButton(time: LocalTime?, placeholder: String, onPick: (LocalTime?) -
     }
     if (open) {
         val initial = time ?: LocalTime.of(12, 0)
-        val pickerState = rememberTimePickerState(initialHour = initial.hour, initialMinute = initial.minute, is24Hour = true)
-        AlertDialog(
-            onDismissRequest = { open = false },
-            text = { TimePicker(state = pickerState) },
-            confirmButton = {
-                FamDialogButton(stringResource(R.string.action_choose), onClick = {
-                    onPick(LocalTime.of(pickerState.hour, pickerState.minute))
-                    open = false
-                }, strong = true)
-            },
-            dismissButton = { FamDialogButton(stringResource(R.string.action_cancel), onClick = { open = false }) },
+        FamTimePickerDialog(
+            initial = initial,
+            onPick = { time -> onPick(time); open = false },
+            onDismiss = { open = false },
         )
     }
 }

@@ -1,5 +1,6 @@
 package fr.familia.app.feature.polls.detail
 
+import fr.familia.app.core.ui.FamInfoDialog
 import androidx.compose.foundation.text.KeyboardOptions
 import fr.familia.app.core.ui.form.oneLineField
 import fr.familia.app.core.ui.form.onOneLine
@@ -10,7 +11,6 @@ import fr.familia.app.core.ui.rememberLeaveGuard
 import fr.familia.app.core.ui.FamConfirmDialog
 import fr.familia.app.core.ui.formatTime
 import fr.familia.app.core.ui.elidedStringResource
-import fr.familia.app.core.ui.FamDialogButton
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -33,7 +33,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.Poll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -178,11 +177,7 @@ fun PollDetailScreen(
         }
     }
     if ((state as? PollDetailUiState.Success)?.error != null) {
-        AlertDialog(
-            onDismissRequest = onDismissError,
-            text = { Text(stringResource(R.string.poll_action_failed)) },
-            confirmButton = { FamDialogButton(stringResource(R.string.action_close), onClick = onDismissError, strong = true) },
-        )
+        FamInfoDialog(stringResource(R.string.action_failed_title), stringResource(R.string.poll_action_failed), onDismiss = onDismissError)
     }
 }
 

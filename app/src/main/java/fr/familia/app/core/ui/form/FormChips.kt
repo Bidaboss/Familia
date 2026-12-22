@@ -150,7 +150,7 @@ fun DayChips(
                 FamDialogButton(stringResource(R.string.action_choose), onClick = {
                     pickerState.selectedDateMillis?.let { millis -> onPick(Instant.ofEpochMilli(millis).atZone(ZoneOffset.UTC).toLocalDate()) }
                     calendar = false
-                }, strong = true)
+                })
             },
             dismissButton = { FamDialogButton(stringResource(R.string.action_cancel), onClick = { calendar = false }) },
         ) { DatePicker(state = pickerState) }

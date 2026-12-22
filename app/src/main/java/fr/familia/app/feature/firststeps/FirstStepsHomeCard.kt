@@ -1,8 +1,6 @@
 package fr.familia.app.feature.firststeps
 
-import fr.familia.app.core.ui.FamDialogButton
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Text
+import fr.familia.app.core.ui.FamInfoDialog
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -56,11 +54,7 @@ private fun rememberFirstStepsHome(container: AppContainer?, currentMember: Memb
         )
     }
     if (photoFailed) {
-        AlertDialog(
-            onDismissRequest = viewModel::photoFailureShown,
-            text = { Text(stringResource(R.string.first_steps_photo_failed)) },
-            confirmButton = { FamDialogButton(stringResource(R.string.action_close), onClick = viewModel::photoFailureShown, strong = true) },
-        )
+        FamInfoDialog(stringResource(R.string.action_failed_title), stringResource(R.string.first_steps_photo_failed), onDismiss = viewModel::photoFailureShown)
     }
     // Null when there is nothing to show, so the Accueil keeps no empty block.
     val shown = card ?: return null

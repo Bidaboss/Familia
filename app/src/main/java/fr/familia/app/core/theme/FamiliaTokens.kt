@@ -220,7 +220,10 @@ object FamRadius {
     val CardShape = RoundedCornerShape(Card)
     val LargeShape = RoundedCornerShape(Large)
 
-    /** Buttons of 56 dp, rounds, badges, avatars, the tab that is on. */
+    /** The buttons: round ends at 56 dp, and corners that never cut a text on 2 lines (AUDIT-32). */
+    val ButtonShape = RoundedCornerShape(28.dp)
+
+    /** Rounds, badges, avatars, the tab that is on. */
     val Circle = CircleShape
 }
 

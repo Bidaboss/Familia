@@ -57,7 +57,6 @@ class SaisiesScreenshotTest {
             dismiss = "Continuer",
             danger = true,
             confirmEnabled = true,
-            filled = false,
             content = null,
         )
     }
