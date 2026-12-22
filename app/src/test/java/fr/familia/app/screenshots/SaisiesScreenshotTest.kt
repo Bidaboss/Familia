@@ -4,9 +4,6 @@ import android.os.Looper
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.unit.Density
 import com.github.takahirom.roborazzi.captureRoboImage
 import com.github.takahirom.roborazzi.captureScreenRoboImage
 import fr.familia.app.core.theme.FamiliaTheme
@@ -78,22 +75,24 @@ class SaisiesScreenshotTest {
     fun feedbackSent200() = capture("idee_souci_envoye_police_200", sent)
 
     @Test
-    fun leaveQuestion() = window("abandonner_saisie_clair", 1f)
+    fun leaveQuestion() = window("abandonner_saisie_clair")
 
     @Test
-    fun leaveQuestion130() = window("abandonner_saisie_police_130", 1.3f)
+    @Config(fontScale = 1.3f)
+    fun leaveQuestion130() = window("abandonner_saisie_police_130")
 
     @Test
-    fun leaveQuestion200() = window("abandonner_saisie_police_200", 2f)
+    @Config(fontScale = 2f)
+    fun leaveQuestion200() = window("abandonner_saisie_police_200")
 
-    /** A window is its own screen: captured with the whole screen (see TaleConfirmScreenshotTest). */
-    private fun window(name: String, scale: Float) {
+    /**
+     * A window is its own screen: captured with the whole screen (see TaleConfirmScreenshotTest). It
+     * takes its text size from the phone, not from a LocalDensity given around it.
+     */
+    private fun window(name: String) {
         val activity = Robolectric.buildActivity(ComponentActivity::class.java).setup().get()
         activity.setContent {
-            FamiliaTheme(darkTheme = false) {
-                val density = LocalDensity.current
-                CompositionLocalProvider(LocalDensity provides Density(density.density, scale)) { question() }
-            }
+            FamiliaTheme(darkTheme = false) { question() }
         }
         shadowOf(Looper.getMainLooper()).idle()
         captureScreenRoboImage("build/outputs/roborazzi/$name.png")
