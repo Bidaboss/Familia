@@ -1,5 +1,7 @@
 package fr.familia.app.feature.trips.trace
 
+import fr.familia.app.core.ui.VERY_LARGE_TEXT_SCALE
+import androidx.compose.ui.platform.LocalDensity
 import fr.familia.app.core.ui.FamConfirmDialog
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -386,12 +388,27 @@ private fun DarkButton(label: String, onClick: () -> Unit, modifier: Modifier = 
 /** « 14,2 km parcourus », « 9 h 12 → 18 h 40 de trace », « 4 étapes ». */
 @Composable
 private fun Figures(summary: TraceSummary) {
+    val km = "${DayTrace.kmLabel(summary.km)} km".unbroken()
+    // The line may break after the arrow, never inside an hour (« 18 h » / « 40 »).
+    val hours = "${DayTrace.timeLabel(summary.start.minute).unbroken()}\u00A0→ ${DayTrace.timeLabel(summary.end.minute).unbroken()}"
+    val steps = pluralStringResource(R.plurals.trace_figure_steps, summary.steps.size)
+    if (LocalDensity.current.fontScale >= VERY_LARGE_TEXT_SCALE) {
+        // Very large text: one figure a line, or « parcourus » breaks in two (VOY-3).
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Figure(km, stringResource(R.string.trace_figure_km), Modifier.fillMaxWidth())
+            Figure(hours, stringResource(R.string.trace_figure_hours), Modifier.fillMaxWidth())
+            Figure("${summary.steps.size}", steps, Modifier.fillMaxWidth())
+        }
+        return
+    }
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        Figure("${DayTrace.kmLabel(summary.km)} km", stringResource(R.string.trace_figure_km), Modifier.weight(1f))
-        Figure("${DayTrace.timeLabel(summary.start.minute)} → ${DayTrace.timeLabel(summary.end.minute)}", stringResource(R.string.trace_figure_hours), Modifier.weight(1.2f))
-        Figure("${summary.steps.size}", pluralStringResource(R.plurals.trace_figure_steps, summary.steps.size), Modifier.weight(1f))
+        Figure(km, stringResource(R.string.trace_figure_km), Modifier.weight(1f))
+        Figure(hours, stringResource(R.string.trace_figure_hours), Modifier.weight(1.2f))
+        Figure("${summary.steps.size}", steps, Modifier.weight(1f))
     }
 }
+
+private fun String.unbroken(): String = replace(' ', '\u00A0')
 
 @Composable
 private fun Figure(value: String, label: String, modifier: Modifier) {

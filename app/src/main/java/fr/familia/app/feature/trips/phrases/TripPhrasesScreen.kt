@@ -1,5 +1,6 @@
 package fr.familia.app.feature.trips.phrases
 
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -207,7 +208,9 @@ internal fun PhraseRow(phrase: Phrase, language: PhraseLanguage, speaker: Speake
         horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         Column(Modifier.weight(1f)) {
-            Text(phrase.local, fontSize = FamSize.Text, fontWeight = FontWeight.Bold)
+            // The font of the app has only four Greek letters (Δ, Σ, μ, π): a Greek phrase takes the one of the phone, whole.
+            val font = if (language == PhraseLanguage.Greek) FontFamily.SansSerif else null
+            Text(phrase.local, fontFamily = font, fontSize = FamSize.Text, fontWeight = FontWeight.Bold)
             Text(
                 buildAnnotatedString {
                     append(phrase.french)

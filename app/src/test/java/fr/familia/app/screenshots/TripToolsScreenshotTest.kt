@@ -10,6 +10,8 @@ import com.github.takahirom.roborazzi.captureRoboImage
 import fr.familia.app.core.data.TripDocument
 import fr.familia.app.core.data.TripDocumentKind
 import fr.familia.app.core.data.TripDocumentType
+import fr.familia.app.core.model.Member
+import fr.familia.app.core.model.MemberProfile
 import fr.familia.app.core.model.PackingLine
 import fr.familia.app.core.model.TripPlaceKind
 import fr.familia.app.core.money.Currencies
@@ -98,10 +100,14 @@ class TripToolsScreenshotTest {
             onDelete = {},
             onDismissProblem = {},
             onBack = {},
+            people = listOf(traveller("a", "Camille"), traveller("b", "Inès")),
             meId = "a",
             onShare = {},
         )
     }
+
+    private fun traveller(id: String, firstName: String) =
+        Member(id, firstName, null, LocalDate.of(1990, 5, 1), "h1", MemberProfile.Adult, isAdmin = false, parentIds = emptyList(), uid = null)
 
     private val someDocuments = documents(
         listOf(
