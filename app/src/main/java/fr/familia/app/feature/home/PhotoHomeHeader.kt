@@ -1,25 +1,9 @@
 package fr.familia.app.feature.home
 
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.unit.Dp
-import androidx.compose.foundation.Image
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.platform.LocalDensity
 import android.os.SystemClock
-import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.runtime.remember
-import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.layout.boundsInRoot
-import androidx.compose.ui.layout.onGloballyPositioned
-import fr.familia.app.feature.secrets.LocalSecretStage
-import fr.familia.app.feature.secrets.SecretShow
-import fr.familia.app.feature.secrets.TapCounter
-import fr.familia.app.core.ui.elidedStringResource
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -36,10 +20,25 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -48,8 +47,11 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.zIndex
 import fr.familia.app.R
 import fr.familia.app.core.theme.Fam
 import fr.familia.app.core.theme.FamRadius
@@ -59,8 +61,13 @@ import fr.familia.app.core.theme.LocalSpecialLook
 import fr.familia.app.core.theme.PhotoTitleShadow
 import fr.familia.app.core.theme.photoCard
 import fr.familia.app.core.ui.frenchDate
+import fr.familia.app.core.ui.isLargeText
+import fr.familia.app.feature.families.FamilyHintBubble
 import fr.familia.app.feature.families.FamilySwitch
-import fr.familia.app.feature.families.familyColor
+import fr.familia.app.feature.families.FamilyTreeSwitch
+import fr.familia.app.feature.secrets.LocalSecretStage
+import fr.familia.app.feature.secrets.SecretShow
+import fr.familia.app.feature.secrets.TapCounter
 import java.time.LocalDate
 import java.util.Locale
 
@@ -86,10 +93,14 @@ fun PhotoHomeHeader(
     if (summary != null) {
         // The avatar at the top right, as high as on the other screens of the app (retour du 26/11),
         // « Bonjour » and the date under it, then the banner across the whole width.
-        Column(modifier.fillMaxWidth()) {
-            Box(Modifier.fillMaxWidth().greetingShade(top = 48.dp)) {
+        // Several families, in large text: « Bonjour » starts under the avatar and keeps the whole width (FAM-28).
+        val under = familySwitch != null && isLargeText()
+        val top = if (under) 60.dp else 48.dp
+        // The bubble of the first time lies over what follows.
+        Column(modifier.fillMaxWidth().zIndex(1f)) {
+            Box(Modifier.fillMaxWidth().zIndex(1f).greetingShade(top)) {
                 Box(Modifier.align(Alignment.TopEnd).padding(top = 8.dp)) { avatar() }
-                GreetingRow(firstName, today, familySwitch, Modifier.padding(top = 48.dp, end = 56.dp))
+                GreetingRow(firstName, today, familySwitch, Modifier.padding(top = top, end = if (under) 0.dp else 56.dp))
             }
             summary()
         }
@@ -148,7 +159,7 @@ private fun GreetingRow(firstName: String, today: LocalDate, familySwitch: Famil
 
 @Composable
 private fun RowScope.GreetingRowContent(firstName: String, today: LocalDate, familySwitch: FamilySwitch?) {
-    if (familySwitch == null) HomeLogo() else FamilyTreeSwitch(familySwitch)
+    if (familySwitch == null) HomeLogo() else FamilyTree(familySwitch)
     Column(Modifier.weight(1f)) {
         Greeting(firstName)
         // « Famille Martin » under « Bonjour » (DESIGN-1 B), only for a member of several families. A plain line:
@@ -173,41 +184,36 @@ private fun RowScope.GreetingRowContent(firstName: String, today: LocalDate, fam
     }
 }
 
+/** The width in dp of the bubble of the first time, on a phone wide enough. */
+private const val HINT_WIDTH = 330
+
+/** The tree that opens the next family, and the first time its bubble, over the page without moving it. */
+@Composable
+private fun FamilyTree(switch: FamilySwitch) {
+    var hint by rememberSaveable(switch.current.id) { mutableStateOf(switch.firstTime) }
+    val width = minOf(HINT_WIDTH, LocalConfiguration.current.screenWidthDp - 40).dp
+    // Over the greeting and the date beside it, which are drawn after.
+    Box(Modifier.zIndex(1f)) {
+        FamilyTreeSwitch(switch, onTouched = { hint = false }) { HomeLogo() }
+        if (hint) {
+            FamilyHintBubble(
+                switch.families.size,
+                onDismiss = { hint = false },
+                modifier = Modifier.layout { measurable, _ ->
+                    val bubble = measurable.measure(Constraints(maxWidth = width.roundToPx()))
+                    layout(0, 0) { bubble.place(0, 62.dp.roundToPx()) }
+                },
+            )
+        }
+    }
+}
+
 /** The olive tree of the app in its red ring. */
 @Composable
 private fun HomeLogo() {
     Box(Modifier.size(48.dp).clip(CircleShape).background(colorResource(R.color.ic_launcher_background))) {
         // The foreground is drawn on the 108 grid: its middle 72 is what the launcher shows.
         Image(painterResource(R.drawable.ic_launcher_foreground), contentDescription = null, modifier = Modifier.requiredSize(72.dp).align(Alignment.Center))
-    }
-}
-
-/**
- * Plusieurs familles (DESIGN-1 B): the tree in a ring of the color of the family open, with a dot of
- * the color of the next one hung on it; a touch opens the next family at once (no sheet, l'admin
- * 06/12 0 h 29).
- */
-@Composable
-private fun FamilyTreeSwitch(switch: FamilySwitch) {
-    val label = elidedStringResource(R.string.families_switch, switch.next.name)
-    Box(
-        Modifier
-            .size(56.dp)
-            .clip(CircleShape)
-            .clickable(role = Role.Button, onClick = switch.onSwitch)
-            .semantics { contentDescription = label },
-    ) {
-        Box(Modifier.size(52.dp).align(Alignment.Center).border(3.dp, familyColor(switch.current.colorIndex), CircleShape).padding(2.dp)) {
-            HomeLogo()
-        }
-        Box(
-            Modifier
-                .size(18.dp)
-                .align(Alignment.BottomEnd)
-                .clip(CircleShape)
-                .background(familyColor(switch.next.colorIndex))
-                .border(2.dp, Fam.OnDark, CircleShape),
-        )
     }
 }
 

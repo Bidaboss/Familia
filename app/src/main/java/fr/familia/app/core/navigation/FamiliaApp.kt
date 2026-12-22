@@ -1,6 +1,5 @@
 package fr.familia.app.core.navigation
 
-import fr.familia.app.core.theme.Fam
 import androidx.compose.animation.AnimatedContentTransitionScope
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.EnterTransition
@@ -95,6 +94,7 @@ import fr.familia.app.core.photo.LocalPhotoStorage
 import fr.familia.app.core.power.LocalBatterySaving
 import fr.familia.app.core.power.watchBatterySaving
 import fr.familia.app.core.share.shareApp
+import fr.familia.app.core.theme.Fam
 import fr.familia.app.core.theme.FamiliaClay
 import fr.familia.app.core.theme.FamiliaTheme
 import fr.familia.app.core.theme.FamiliaThemeId
@@ -128,9 +128,9 @@ import fr.familia.app.core.welcome.OpeningStyle
 import fr.familia.app.core.welcome.WelcomeHost
 import fr.familia.app.core.welcome.WelcomePreferences
 import fr.familia.app.core.welcome.welcomeFruits
-import fr.familia.app.core.whatsnew.WhatsNewDestination
 import fr.familia.app.core.whatsnew.OpeningSheet
 import fr.familia.app.core.whatsnew.OpeningSheetTurn
+import fr.familia.app.core.whatsnew.WhatsNewDestination
 import fr.familia.app.core.whatsnew.WhatsNewHost
 import fr.familia.app.core.whatsnew.WhatsNewRoute
 import fr.familia.app.core.whatsnew.WhatsNewTarget
@@ -150,6 +150,7 @@ import fr.familia.app.feature.discover.Discover
 import fr.familia.app.feature.discover.LocalDiscoverOrder
 import fr.familia.app.feature.events.answerableMembers
 import fr.familia.app.feature.events.eventsGraph
+import fr.familia.app.feature.families.FamilyOpenedMessage
 import fr.familia.app.feature.families.rememberFamilySwitch
 import fr.familia.app.feature.feed.FeedDetailOpen
 import fr.familia.app.feature.feed.FeedOpenRequest
@@ -773,6 +774,7 @@ fun FamiliaApp(
                     onOpenCalendarFeed = if (!inViewAs) ({ navController.navigate(CalendarFeedDestination) }) else null,
                 ),
                 onDismiss = { accountOpen = false },
+                familySwitch = familySwitch,
             )
         }
         // Récit 113: with a photo theme, the Accueil lies on its photo, under the status bar too, and
@@ -1013,6 +1015,18 @@ fun FamiliaApp(
                 TapGuardWhileNavigating(navController)
                 }
             }
+            }
+            // « Famille Martin est ouverte · Revenir », above « ＋ Publier », after a change of family (AUDIT-39).
+            if (currentDestination.isOn(TopLevelDestination.Home) && !detailOpen) {
+                familySwitch?.let { switch ->
+                    FamilyOpenedMessage(
+                        switch,
+                        Modifier
+                            .align(Alignment.BottomCenter)
+                            .padding(innerPadding)
+                            .padding(start = 12.dp, end = 12.dp, bottom = if (isLargeText()) 104.dp else 84.dp),
+                    )
+                }
             }
             // Tout Familia over the tab, stopping at the bar; the round rising above the bar hides the end of
             // the sheet, which it leaves empty (feuille v2, 19/12).
