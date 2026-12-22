@@ -1,11 +1,13 @@
 package fr.familia.app.screenshots
 
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onRoot
 import com.github.takahirom.roborazzi.captureRoboImage
 import fr.familia.app.core.model.Member
 import fr.familia.app.core.model.MemberProfile
 import fr.familia.app.core.navigation.FamiliaApp
+import fr.familia.app.core.photo.LocalOnline
 import fr.familia.app.core.theme.FamiliaTheme
 import fr.familia.app.core.welcome.OpeningStyle
 import fr.familia.app.core.welcome.WelcomePreferences
@@ -42,12 +44,20 @@ class HorsLigneScreenshotTest {
     @Config(fontScale = 2f)
     fun offlineFontScale200() = capture("hors_ligne_police_200")
 
-    private fun capture(name: String) {
+    /** What the phone shows without network: the screens know it too, and say « Pas de réseau » (TRA). */
+    @Test
+    fun noNetwork() = capture("hors_ligne_sans_reseau", online = false)
+
+    @Test
+    @Config(fontScale = 2f)
+    fun noNetworkFontScale200() = capture("hors_ligne_sans_reseau_police_200", online = false)
+
+    private fun capture(name: String, online: Boolean = true) {
         val context = RuntimeEnvironment.getApplication()
         OnboardingPreferences(context).markSeen()
         WelcomePreferences(context).style = OpeningStyle.None
         compose.mainClock.autoAdvance = false
-        compose.setContent { FamiliaTheme { FamiliaApp(container = null, currentMember = member, isOffline = true) } }
+        compose.setContent { FamiliaTheme { CompositionLocalProvider(LocalOnline provides online) { FamiliaApp(container = null, currentMember = member, isOffline = true) } } }
         compose.mainClock.advanceTimeBy(1_000)
         compose.onRoot().captureRoboImage("build/outputs/roborazzi/$name.png")
     }

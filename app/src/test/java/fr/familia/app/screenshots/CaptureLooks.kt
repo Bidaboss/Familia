@@ -16,6 +16,7 @@ import com.github.takahirom.roborazzi.captureRoboImage
 import com.github.takahirom.roborazzi.captureScreenRoboImage
 import fr.familia.app.core.data.AppContainer
 import fr.familia.app.core.model.Family
+import fr.familia.app.core.theme.BodyFont
 import fr.familia.app.core.theme.FamiliaTheme
 import fr.familia.app.core.theme.FamiliaThemeId
 import fr.familia.app.feature.events.FakeMembers
@@ -51,10 +52,11 @@ internal fun captureLooks(
     height: Int = 780,
     looks: List<Look> = Look.entries,
     theme: FamiliaThemeId = FamiliaThemeId.Classic,
+    bodyFont: BodyFont = BodyFont.Normal,
     content: @Composable () -> Unit,
 ) = looks.forEach { look ->
     look.apply(height)
-    captureRoboImage(file(name, look)) { FamiliaTheme(darkTheme = false, theme = theme, seeds = true) { content() } }
+    captureRoboImage(file(name, look)) { FamiliaTheme(darkTheme = false, theme = theme, bodyFont = bodyFont, seeds = true) { content() } }
 }
 
 /**
