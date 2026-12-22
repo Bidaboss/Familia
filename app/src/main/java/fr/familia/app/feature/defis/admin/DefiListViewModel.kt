@@ -1,12 +1,18 @@
 package fr.familia.app.feature.defis.admin
 
+import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import fr.familia.app.R
 import fr.familia.app.core.data.DefiRepository
 import fr.familia.app.core.model.DefiDraft
 import fr.familia.app.core.model.DefiItem
 import fr.familia.app.core.model.DefiSections
+import java.time.YearMonth
+import java.time.ZoneId
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -15,10 +21,9 @@ import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import java.time.YearMonth
-import java.time.ZoneId
 
 sealed interface DefiListUiState {
     data object Loading : DefiListUiState
@@ -43,6 +48,11 @@ class DefiListViewModel(
     /** A write was refused or failed: the screen says « Pas enregistré ». */
     val failed: StateFlow<Boolean> = _failed.asStateFlow()
 
+    private val _said = Channel<Int>(Channel.BUFFERED)
+
+    /** What was just written, to say once (CAD-12). */
+    val said: Flow<Int> = _said.receiveAsFlow()
+
     val uiState: StateFlow<DefiListUiState> =
         if (repository == null) {
             flowOf<DefiListUiState>(DefiListUiState.Unavailable).stateIn(viewModelScope, SharingStarted.Eagerly, DefiListUiState.Unavailable)
@@ -64,11 +74,14 @@ class DefiListViewModel(
         _failed.value = false
     }
 
-    private fun write(block: suspend (DefiRepository) -> Unit) {
+    /** Writes [block]; once done, says [done] and takes away the message of a failure before. */
+    private fun write(@StringRes done: Int? = null, block: suspend (DefiRepository) -> Unit) {
         val repo = repository ?: return
         viewModelScope.launch {
             try {
                 block(repo)
+                _failed.value = false
+                if (done != null) _said.send(done)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -91,10 +104,10 @@ class DefiListViewModel(
             )
         }
         val last = sections()?.upcoming?.maxOfOrNull { it.first.rank } ?: -1
-        write { repo -> if (id == null) repo.add(clean, last + 1) else repo.update(id, clean) }
+        write(R.string.defis_admin_saved) { repo -> if (id == null) repo.add(clean, last + 1) else repo.update(id, clean) }
     }
 
-    fun delete(id: String) = write { it.delete(id) }
+    fun delete(id: String) = write(R.string.defis_admin_deleted) { it.delete(id) }
 
     /** Moves the waiting défi [id] up (-1) or down (+1), as the buttons Monter and Descendre. */
     fun move(id: String, delta: Int) {
@@ -119,6 +132,6 @@ class DefiListViewModel(
         val start = (s.upcoming.maxOfOrNull { it.first.rank } ?: -1) + 1
         val ids = s.done.reversed().map { it.id }
         if (ids.isEmpty()) return
-        write { repo -> repo.putBack(ids.withIndex().associate { (i, id) -> id to start + i }) }
+        write(R.string.defis_admin_back) { repo -> repo.putBack(ids.withIndex().associate { (i, id) -> id to start + i }) }
     }
 }

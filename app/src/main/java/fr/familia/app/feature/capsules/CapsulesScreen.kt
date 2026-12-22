@@ -1,8 +1,6 @@
 package fr.familia.app.feature.capsules
 
 import androidx.annotation.StringRes
-import fr.familia.app.core.ui.ErrorState
-import fr.familia.app.core.ui.elidedStringResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -15,10 +13,12 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -44,6 +44,7 @@ import fr.familia.app.core.model.Capsule
 import fr.familia.app.core.theme.FamSize
 import fr.familia.app.core.theme.FamiliaTheme
 import fr.familia.app.core.ui.ClaySpacing
+import fr.familia.app.core.ui.ErrorState
 import fr.familia.app.core.ui.FamiliaFab
 import fr.familia.app.core.ui.FamiliaFabDefaults
 import fr.familia.app.core.ui.FamiliaPreviews
@@ -52,7 +53,9 @@ import fr.familia.app.core.ui.GlassInk
 import fr.familia.app.core.ui.GlassPage
 import fr.familia.app.core.ui.LoadingState
 import fr.familia.app.core.ui.creamGlass
+import fr.familia.app.core.ui.elidedStringResource
 import fr.familia.app.core.ui.frenchDate
+import fr.familia.app.core.ui.isLargeText
 import fr.familia.app.core.ui.rememberFabScroll
 import fr.familia.app.feature.help.HelpButton
 import fr.familia.app.feature.help.ScreenHelp
@@ -147,13 +150,14 @@ private fun Section(
 }
 
 /**
- * The title of a section on a small cream glass: white letters straight on the photo were not
+ * The title of a section on a band of cream glass, as wide as its cards so that it does not look like
+ * a filter to touch (CAD-36): white letters straight on the photo were not
  * readable on the light themes (Lac, 2.3:1).
  */
 @Composable
 private fun SectionTitle(text: String, hint: String?) {
     GlassInk {
-        Column(Modifier.padding(top = 10.dp).creamGlass(16.dp).padding(horizontal = 14.dp, vertical = 8.dp)) {
+        Column(Modifier.padding(top = 10.dp).fillMaxWidth().creamGlass(16.dp).padding(horizontal = 14.dp, vertical = 8.dp)) {
             Text(text, color = GlassColors.Brown, fontWeight = FontWeight.ExtraBold, fontSize = FamSize.Body, modifier = Modifier.semantics { heading() })
             if (hint != null) Text(hint, color = GlassColors.Soft, fontWeight = FontWeight.Bold, fontSize = FamSize.Note)
         }
@@ -203,6 +207,7 @@ private fun EmptyCapsules() {
 private fun CapsuleListCard(row: CapsuleRow, look: CapsuleLook, today: LocalDate, onClick: (() -> Unit)?) {
     val capsule = row.capsule
     val title = if (row.isMine) capsule.text.lineSequence().first().ifBlank { capsuleHeadline(row) } else capsuleHeadline(row)
+    val large = isLargeText()
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -220,20 +225,27 @@ private fun CapsuleListCard(row: CapsuleRow, look: CapsuleLook, today: LocalDate
             .padding(horizontal = 14.dp, vertical = 12.dp),
     ) {
         GlassInk {
-            Box(
-                contentAlignment = Alignment.Center,
-                modifier = Modifier.size(48.dp).clip(RoundedCornerShape(14.dp)).background(look.round).clearAndSetSemantics {},
-            ) { Text(look.emoji, fontSize = FamSize.Large) }
+            // In large text the round goes above the words, which take the whole width (CAD-105).
+            if (!large) CapsuleRound(look)
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                if (large) CapsuleRound(look)
                 Text(title, fontWeight = FontWeight.ExtraBold, fontSize = FamSize.Lead, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 Text(capsuleListLine(row, today), color = GlassColors.Soft, fontWeight = FontWeight.Bold, fontSize = FamSize.Note)
                 if (look == CapsuleLook.ToRead) {
                     Text(stringResource(R.string.capsule_new), color = GlassColors.Warning, fontWeight = FontWeight.ExtraBold, fontSize = FamSize.Note)
                 }
             }
-            Text("›", fontSize = FamSize.Heading, color = GlassColors.Soft, modifier = Modifier.clearAndSetSemantics {})
+            if (!large) Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, contentDescription = null, tint = GlassColors.Soft)
         }
     }
+}
+
+@Composable
+private fun CapsuleRound(look: CapsuleLook) {
+    Box(
+        contentAlignment = Alignment.Center,
+        modifier = Modifier.size(48.dp).clip(RoundedCornerShape(14.dp)).background(look.round).clearAndSetSemantics {},
+    ) { Text(look.emoji, fontSize = FamSize.Large) }
 }
 
 /** « Ouverte aujourd'hui · pour toi », « S'ouvre le 19 juillet 2033 · pour Lou ». */

@@ -35,7 +35,9 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -53,9 +55,11 @@ import fr.familia.app.core.model.DefiSections
 import fr.familia.app.core.model.defiLabel
 import fr.familia.app.core.theme.Fam
 import fr.familia.app.core.theme.FamSize
+import fr.familia.app.core.ui.AppMessages
 import fr.familia.app.core.ui.ClaySpacing
 import fr.familia.app.core.ui.FamButton
 import fr.familia.app.core.ui.FamButtonKind
+import fr.familia.app.core.ui.FamTextButton
 import fr.familia.app.core.ui.FormSubmitButton
 import fr.familia.app.core.ui.GlassInk
 import fr.familia.app.core.ui.SectionLabel
@@ -81,6 +85,8 @@ fun DefiListSection(modifier: Modifier = Modifier) {
     )
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val failed by viewModel.failed.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+    LaunchedEffect(viewModel) { viewModel.said.collect { AppMessages.say(context, it) } }
     DefiListContent(
         state = state,
         failed = failed,
@@ -188,11 +194,11 @@ private fun Lists(sections: DefiSections, failed: Boolean, actions: DefiListActi
     ) {
         FormSubmitButton(text = "＋ " + stringResource(R.string.defis_admin_new), onClick = onNew, modifier = Modifier.fillMaxWidth())
         if (failed) {
-            LaunchedEffect(Unit) {
-                kotlinx.coroutines.delay(8_000)
-                actions.onDismissFailure()
+            // It stays until it is closed or a change goes through (CAD-45): 8 seconds were easy to miss.
+            Column(Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite }) {
+                Banner(stringResource(R.string.defis_admin_failed))
+                FamTextButton(stringResource(R.string.defis_admin_close), onClick = actions.onDismissFailure, modifier = Modifier.align(Alignment.End))
             }
-            Banner(stringResource(R.string.defis_admin_failed))
         }
         if (sections.isExhausted) {
             val from = sections.current?.proposedMonth?.plusMonths(1) ?: YearMonth.now()

@@ -155,7 +155,9 @@ private fun Photos(item: GoodNewsItem, full: Boolean) {
             val paths = news.photoIds.map(news::photoPath)
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 news.photoIds.forEachIndexed { index, id ->
-                    StorageImage(news.photoPath(id), description, Modifier.fillMaxWidth().aspectRatio(4f / 3f).clip(shape).opensFullScreen(fullScreen, paths, index))
+                    // « Photo 1 sur 3, partagée par … » (CAD-109).
+                    val spoken = if (paths.size == 1) description else stringResource(R.string.goodnews_photo_number_of, index + 1, paths.size, whoLabel(item))
+                    StorageImage(news.photoPath(id), spoken, Modifier.fillMaxWidth().aspectRatio(4f / 3f).clip(shape).opensFullScreen(fullScreen, paths, index))
                 }
             }
         }

@@ -11,13 +11,15 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import fr.familia.app.FamiliaApplication
+import fr.familia.app.R
 import fr.familia.app.core.data.AppContainer
 import fr.familia.app.core.data.CapsuleReadMarks
 import fr.familia.app.core.data.PrefsCapsuleReadMarks
 import fr.familia.app.core.model.Member
+import fr.familia.app.core.photo.backgroundPhotoSender
+import fr.familia.app.core.ui.AppMessages
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.serialization.Serializable
-import fr.familia.app.core.photo.backgroundPhotoSender
 
 /*
  * La capsule temporelle (PRD, récit 39): a message sealed until a day, for chosen members. The
@@ -55,7 +57,13 @@ fun CapsuleDetailRoute(container: AppContainer?, currentMember: Member, capsuleI
         },
     )
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    LaunchedEffect(state) { if (state == CapsuleDetailUiState.Removed) onBack() }
+    val app = LocalContext.current
+    LaunchedEffect(state) {
+        if (state == CapsuleDetailUiState.Removed) {
+            AppMessages.say(app, R.string.capsule_removed)
+            onBack()
+        }
+    }
     CapsuleDetailScreen(state, viewModel::remove, onBack, onOpenEnvelope = viewModel::openEnvelope, onRetry = viewModel::retry)
 }
 
@@ -88,7 +96,12 @@ fun CapsuleEditRoute(container: AppContainer?, currentMember: Member, onSealed: 
         },
     )
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    LaunchedEffect(state) { (state as? CapsuleEditUiState.Done)?.let { onSealed(it.capsuleId) } }
+    LaunchedEffect(state) {
+        (state as? CapsuleEditUiState.Done)?.let {
+            AppMessages.say(context, R.string.capsule_sealed_done)
+            onSealed(it.capsuleId)
+        }
+    }
     val actions = CapsuleEditActions(
         onText = viewModel::setText,
         onToggleRecipient = viewModel::toggleRecipient,

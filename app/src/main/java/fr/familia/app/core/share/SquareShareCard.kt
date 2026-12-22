@@ -57,7 +57,8 @@ data class SquareCard(
     val tag: String,
     val icon: String?,
     val body: String?,
-    val button: String,
+    /** What to do with the message; null when there is nothing to do but follow its link (CAD-47). */
+    val button: String?,
     val look: SquareLook,
     val bodyLines: Int = 3,
     /** The title on the image when it differs from the one of the message (« Une bonne nouvelle de … »). */
@@ -121,7 +122,7 @@ internal fun drawSquareShareCard(context: Context, content: ShareContent, card: 
     val label = squarePaint(nunito, 13f, INK)
     val pillHeight = squareLineHeight(label) + 8f * 2
     val pillBottom = 340f - FOOT_BOTTOM
-    squarePill(canvas, card.button, label, left = SIDE, top = pillBottom - pillHeight, padX = 15f, padY = 8f, fill = CREAM)
+    if (card.button != null) squarePill(canvas, card.button, label, left = SIDE, top = pillBottom - pillHeight, padX = 15f, padY = 8f, fill = CREAM)
     val logo = squarePaint(fraunces, 22f, WHITE).apply { textAlign = Paint.Align.RIGHT }
     val centre = pillBottom - pillHeight / 2
     canvas.drawText(
@@ -172,8 +173,9 @@ private fun drawInviteCard(context: Context, content: ShareContent, card: Square
     // The button, centred at the bottom.
     val label = squarePaint(nunito, 13f, WHITE)
     val pillHeight = squareLineHeight(label) + 8f * 2
-    val pillWidth = 15f * 2 + label.measureText(card.button)
-    squarePill(canvas, card.button, label, left = 170f - pillWidth / 2, top = 340f - FOOT_BOTTOM - pillHeight, padX = 15f, padY = 8f, fill = INVITE_RUST)
+    val button = card.button.orEmpty()
+    val pillWidth = 15f * 2 + label.measureText(button)
+    squarePill(canvas, button, label, left = 170f - pillWidth / 2, top = 340f - FOOT_BOTTOM - pillHeight, padX = 15f, padY = 8f, fill = INVITE_RUST)
 
     // The texts, centred, ending 70 above the bottom.
     val width = (340f - 2 * SIDE).toInt()
