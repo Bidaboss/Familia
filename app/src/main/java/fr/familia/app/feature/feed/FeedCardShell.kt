@@ -164,7 +164,7 @@ private fun PlainOrGlassCard(
         Column(
             Modifier
                 .clip(shape)
-                .then(if (onOpen != null) Modifier.clickable(onClick = onOpen) else Modifier)
+                .then(if (onOpen != null) Modifier.clickable(onClickLabel = stringResource(R.string.feed_card_open), onClick = onOpen) else Modifier)
                 .padding(start = CARD_SIDE, end = CARD_SIDE, top = top, bottom = 4.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
@@ -262,7 +262,7 @@ private fun GlassCard(
                 modifier
                     .fillMaxWidth()
                     .photoCard(GLASS_CORNER)
-                    .then(if (onOpen != null) Modifier.clickable(onClick = onOpen) else Modifier)
+                    .then(if (onOpen != null) Modifier.clickable(onClickLabel = stringResource(R.string.feed_card_open), onClick = onOpen) else Modifier)
                     // The prototype (.fcard): 10 dp at the top (16 under a label), 14 on the sides, 4 at the bottom.
                     .padding(start = CARD_SIDE, end = CARD_SIDE, top = top, bottom = 4.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -315,7 +315,7 @@ private fun CreamCard(
                     .background(cream.background)
                     .border(1.dp, Color.White.copy(alpha = 0.5f), shape)
                     .drawBehind { drawRect(cream.strip, size = Size(CREAM_STRIP.toPx(), size.height)) }
-                    .then(if (onOpen != null) Modifier.clickable(onClick = onOpen) else Modifier)
+                    .then(if (onOpen != null) Modifier.clickable(onClickLabel = stringResource(R.string.feed_card_open), onClick = onOpen) else Modifier)
                     .padding(start = CREAM_STRIP + CARD_SIDE, end = CARD_SIDE, top = 12.dp, bottom = 4.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {

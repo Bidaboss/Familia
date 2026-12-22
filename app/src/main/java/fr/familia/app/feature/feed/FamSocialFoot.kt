@@ -279,6 +279,8 @@ private fun RowScope.FootButton(
 ) {
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
+    // The long press of J'aime, the only one of the foot.
+    val chooseLabel = stringResource(R.string.feed_social_choose)
     val colors = footColors(done, pressed && enabled, ink)
     Row(
         verticalAlignment = Alignment.CenterVertically,
@@ -295,8 +297,10 @@ private fun RowScope.FootButton(
                     Modifier.combinedClickable(
                         interactionSource = interaction,
                         indication = ripple(),
-                        onClick = onClick,
+                        role = Role.Button,
+                        onLongClickLabel = if (onLongClick != null) chooseLabel else null,
                         onLongClick = onLongClick,
+                        onClick = onClick,
                     )
                 } else {
                     Modifier

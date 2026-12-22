@@ -345,7 +345,7 @@ fun FeedSocialBar(
                 modifier = Modifier
                     .fillMaxWidth()
                     .heightIn(min = 56.dp)
-                    .then(if (openComments != null) Modifier.combinedClickable(onClick = openComments) else Modifier)
+                    .then(if (openComments != null) Modifier.combinedClickable(onClickLabel = stringResource(R.string.feed_comments_open), onClick = openComments) else Modifier)
                     .padding(horizontal = 16.dp, vertical = 8.dp),
             ) {
                 androidx.compose.runtime.CompositionLocalProvider(androidx.compose.material3.LocalContentColor provides palette.commentText) {
@@ -415,8 +415,10 @@ private fun DetailLikeButton(mine: String?, readOnly: Boolean, onReact: (String?
                         Modifier
                     } else {
                         Modifier.combinedClickable(
-                            onClick = { onReact(if (mine == null) GazetteReactions.first() else null) },
+                            role = Role.Button,
+                            onLongClickLabel = chooseLabel,
                             onLongClick = { choosing = true },
+                            onClick = { onReact(if (mine == null) GazetteReactions.first() else null) },
                         )
                     },
                 )

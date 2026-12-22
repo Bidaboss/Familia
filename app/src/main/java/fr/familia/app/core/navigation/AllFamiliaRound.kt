@@ -85,7 +85,7 @@ fun AllFamiliaRound(
                 .padding(5.dp)
                 .clip(CircleShape)
                 .background(dark)
-                .clickable(onClick = onClick),
+                .clickable(role = Role.Button, onClick = onClick),
             contentAlignment = Alignment.Center,
         ) {
             Crossfade(targetState = open, animationSpec = tween(ICON_MS), label = "allRound") { shown ->

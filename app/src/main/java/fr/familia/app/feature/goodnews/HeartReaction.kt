@@ -194,7 +194,7 @@ private fun ReactionHintBubble(onTap: () -> Unit) {
         color = MaterialTheme.colorScheme.inverseSurface,
         contentColor = MaterialTheme.colorScheme.inverseOnSurface,
         shadowElevation = 6.dp,
-        modifier = Modifier.widthIn(max = 280.dp).clickable(onClick = onTap),
+        modifier = Modifier.widthIn(max = 280.dp).clickable(role = Role.Button, onClick = onTap),
     ) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(stringResource(R.string.goodnews_reaction_hint), style = MaterialTheme.typography.bodyMedium)
