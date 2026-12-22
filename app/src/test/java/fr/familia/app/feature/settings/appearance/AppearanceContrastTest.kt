@@ -58,7 +58,7 @@ class AppearanceContrastTest {
     @Test
     fun `choosing a photo turns « Contraste fort » off`() {
         show(highContrast = true)
-        compose.onNodeWithText("Voir les 11 autres thèmes").performClick()
+        compose.onNodeWithText("Voir les 11\u00A0autres thèmes").performClick()
         compose.onNodeWithText(LAKE, useUnmergedTree = true).performClick()
         assertEquals(listOf<ThemeChoice>(ThemeChoice.Photo(FamiliaThemeId.Lake)), chosen)
         assertEquals(listOf(false), contrast)
@@ -67,7 +67,7 @@ class AppearanceContrastTest {
     @Test
     fun `without « Contraste fort », choosing a photo leaves it alone`() {
         show(highContrast = false)
-        compose.onNodeWithText("Voir les 11 autres thèmes").performClick()
+        compose.onNodeWithText("Voir les 11\u00A0autres thèmes").performClick()
         compose.onNodeWithText(LAKE, useUnmergedTree = true).performClick()
         assertEquals(listOf<ThemeChoice>(ThemeChoice.Photo(FamiliaThemeId.Lake)), chosen)
         assertEquals(emptyList<Boolean>(), contrast)
@@ -86,7 +86,7 @@ class AppearanceContrastTest {
     @Test
     fun `« Voir moins de thèmes » folds the gallery again`() {
         show(highContrast = false)
-        compose.onNodeWithText("Voir les 11 autres thèmes").performClick()
+        compose.onNodeWithText("Voir les 11\u00A0autres thèmes").performClick()
         compose.onAllNodesWithText("Thèmes spéciaux").assertCountEquals(1)
         compose.onNodeWithText("Voir moins de thèmes").performClick()
         compose.onAllNodesWithText("Thèmes spéciaux").assertCountEquals(0)

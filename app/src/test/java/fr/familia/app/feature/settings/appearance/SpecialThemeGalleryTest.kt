@@ -41,7 +41,7 @@ class SpecialThemeGalleryTest {
     fun `Animaux opens its four animals, an animal is kept as the theme`() {
         var current: ThemeChoice by mutableStateOf(ThemeChoice.Season)
         compose.setContent { FamiliaTheme { Surface { ThemeGallery(current, today) { current = it } } } }
-        compose.onNodeWithText("Voir les 11 autres thèmes").performClick()
+        compose.onNodeWithText("Voir les 11\u00A0autres thèmes").performClick()
         compose.onNodeWithText("Thèmes spéciaux").assertExists()
         listOf("Dragon Ball Z", "Manga", "Krokmou", "Piraterie").forEach { compose.onNodeWithText(it).assertExists() }
         compose.onAllNodesWithText("Loutre").assertCountEqualsZero()
