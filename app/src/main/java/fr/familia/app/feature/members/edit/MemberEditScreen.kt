@@ -94,6 +94,7 @@ import fr.familia.app.core.ui.form.onOneLine
 import fr.familia.app.core.ui.form.oneLineFieldAction
 import fr.familia.app.core.ui.form.oneLineFieldMaxLines
 import fr.familia.app.core.ui.form.scrollToFirstError
+import fr.familia.app.core.ui.isLargeText
 import fr.familia.app.core.ui.memberColorName
 import fr.familia.app.core.ui.pickGroups
 import fr.familia.app.feature.help.HelpButton
@@ -422,39 +423,62 @@ private fun HouseholdSection(
     }
 }
 
+/** « Changer », in the field of the birth date. */
+@Composable
+private fun ChangeLabel() = Text(
+    stringResource(R.string.member_birth_date_change),
+    color = Fam.Accent,
+    fontWeight = FontWeight.ExtraBold,
+    fontSize = FamSize.Note,
+)
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun BirthDateField(date: LocalDate?, inFuture: Boolean, today: LocalDate, onPick: (LocalDate?) -> Unit) {
     var pickerOpen by rememberSaveable { mutableStateOf(false) }
     // Its label above, like the other fields; a tap on the box opens the calendar.
     FormLabel(stringResource(R.string.member_birth_date))
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    // In large text, « Changer » goes under the date and « Effacer » under the field: the date keeps its words whole.
+    val large = isLargeText()
+    val shown = date?.format(dateFormatter) ?: stringResource(R.string.member_birth_date_none)
+    val field: @Composable (Modifier) -> Unit = { modifier ->
         Surface(
             onClick = { pickerOpen = true },
             shape = FamRadius.SmallShape,
             color = Fam.Surface,
             border = BorderStroke(1.5.dp, if (inFuture) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.outline),
-            modifier = Modifier.weight(1f).heightIn(min = 56.dp),
+            modifier = modifier.heightIn(min = 56.dp),
         ) {
             // A white field of 12 dp, the date and « Changer » at its end (AUDIT-12, maquette Membre).
-            Row(Modifier.padding(horizontal = 14.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    date?.format(dateFormatter) ?: stringResource(R.string.member_birth_date_none),
-                    style = MaterialTheme.typography.titleMedium,
-                    modifier = Modifier.weight(1f),
-                )
-                Text(
-                    stringResource(R.string.member_birth_date_change),
-                    color = Fam.Accent,
-                    fontWeight = FontWeight.ExtraBold,
-                    fontSize = FamSize.Note,
-                )
+            if (large) {
+                Column(Modifier.padding(horizontal = 14.dp, vertical = 8.dp)) {
+                    Text(shown, style = MaterialTheme.typography.titleMedium)
+                    ChangeLabel()
+                }
+            } else {
+                Row(Modifier.padding(horizontal = 14.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text(shown, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                    ChangeLabel()
+                }
             }
         }
+    }
+    val clear: @Composable () -> Unit = {
         if (date != null) {
             TextButton(onClick = { onPick(null) }, modifier = Modifier.heightIn(min = 56.dp)) {
                 Text(stringResource(R.string.action_clear))
             }
+        }
+    }
+    if (large) {
+        Column {
+            field(Modifier.fillMaxWidth())
+            clear()
+        }
+    } else {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            field(Modifier.weight(1f))
+            clear()
         }
     }
     if (inFuture) errorText(setOf(FormError.BirthDateInFuture), FormError.BirthDateInFuture)?.invoke()

@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -38,6 +39,16 @@ fun isVeryLargeText(): Boolean = LocalDensity.current.fontScale >= VERY_LARGE_TE
 /** True when the phone shows large text, so narrow columns would cut words in the middle. */
 @Composable
 fun isLargeText(): Boolean = LocalDensity.current.fontScale >= LARGE_TEXT_SCALE
+
+/** Under this width in dp, a phone is a small one: 320 dp, or a larger one with « Taille d'affichage » up. */
+private val SMALL_PHONE_WIDTH = 350
+
+/**
+ * True when a name and a pill or a button do not fit on one line: large text, or a small phone. What
+ * is beside the name then goes under it, or the name is written letter by letter (DEV-2, 22/12).
+ */
+@Composable
+fun isTightLine(): Boolean = isLargeText() || LocalConfiguration.current.screenWidthDp < SMALL_PHONE_WIDTH
 
 /**
  * Buttons that share a line, each with the same width; with large text, one per line on the whole

@@ -65,7 +65,7 @@ import fr.familia.app.core.ui.MemberAvatar
 import fr.familia.app.core.ui.SectionLabel
 import fr.familia.app.core.ui.WordsBeside
 import fr.familia.app.core.ui.elidedStringResource
-import fr.familia.app.core.ui.isLargeText
+import fr.familia.app.core.ui.isTightLine
 import fr.familia.app.core.ui.memberColor
 import fr.familia.app.feature.families.FamilyMark
 import java.time.LocalDate
@@ -365,10 +365,10 @@ private fun SoonRow(state: GiftsUiState.Success, birthday: Birthday, onOpenList:
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            if (!isLargeText()) DaysPill(inDays(state.today, birthday.date), Modifier.widthIn(max = 120.dp))
+            if (!isTightLine()) DaysPill(inDays(state.today, birthday.date), Modifier.widthIn(max = 120.dp))
         }
-        // In large text « dans 7 jours » goes under the words instead of squeezing them (AUDIT-25, CAD-06).
-        if (isLargeText()) DaysPill(inDays(state.today, birthday.date), Modifier.padding(start = 60.dp, top = 6.dp))
+        // On a tight line « dans 7 jours » goes under the words instead of squeezing them (AUDIT-25, CAD-06).
+        if (isTightLine()) DaysPill(inDays(state.today, birthday.date), Modifier.padding(start = 60.dp, top = 6.dp))
     }
 }
 
@@ -395,6 +395,7 @@ private fun DaysPill(text: String, modifier: Modifier = Modifier) {
 private fun PersonRow(state: GiftsUiState.Success, section: GiftPersonSection, fresh: Int, onOpenList: (String) -> Unit) {
     val member = section.member
     val count = section.wishes?.let { state.wishPreviews[it.id]?.count } ?: 0
+    val tight = isTightLine()
     EdgedCard(memberColor(member), onClick = { onOpenList(wishesFor(state, member.id)) }, onClickLabel = elidedStringResource(R.string.gifts_v2_open_wishes, member.firstName)) {
         Row(Modifier.heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             MemberAvatar(member, size = 48.dp)
@@ -407,17 +408,22 @@ private fun PersonRow(state: GiftsUiState.Success, section: GiftPersonSection, f
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            if (fresh > 0) {
-                Surface(shape = FamRadius.Circle, color = MaterialTheme.colorScheme.inverseSurface, contentColor = MaterialTheme.colorScheme.inverseOnSurface) {
-                    Text(
-                        pluralStringResource(R.plurals.gifts_new_wishes, fresh, fresh),
-                        style = MaterialTheme.typography.labelLarge,
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
-                    )
-                }
-            }
+            if (fresh > 0 && !tight) FreshPill(fresh)
             Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, contentDescription = null)
         }
+        if (fresh > 0 && tight) FreshPill(fresh, Modifier.padding(start = 60.dp))
+    }
+}
+
+/** « 2 nouvelles »: at the end of the line, or under the name when the line is tight. */
+@Composable
+private fun FreshPill(fresh: Int, modifier: Modifier = Modifier) {
+    Surface(modifier, shape = FamRadius.Circle, color = MaterialTheme.colorScheme.inverseSurface, contentColor = MaterialTheme.colorScheme.inverseOnSurface) {
+        Text(
+            pluralStringResource(R.plurals.gifts_new_wishes, fresh, fresh),
+            style = MaterialTheme.typography.labelLarge,
+            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+        )
     }
 }
 
