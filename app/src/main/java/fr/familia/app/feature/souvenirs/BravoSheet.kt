@@ -55,7 +55,6 @@ internal fun BravoContent(kind: SouvenirKind, souvenir: Souvenir, onShow: () -> 
         )
         val large = isLargeText()
         SouvenirMedal(kind, souvenir.earnedAt, size = if (large) 112.dp else 160.dp, maxWidth = if (large) 480.dp else 192.dp)
-        Text(stringResource(kind.title), style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center)
         Text(
             stringResource(if (souvenir.shown) R.string.souvenir_bravo_shown else R.string.souvenir_bravo_private),
             style = MaterialTheme.typography.bodyLarge,

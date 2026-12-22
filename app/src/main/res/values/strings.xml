@@ -1066,7 +1066,7 @@
         <item quantity="other">%1$d envies : %2$s</item>
     </plurals>
     <string name="gifts_wishes_empty">Encore vide : touche pour ajouter une envie</string>
-    <string name="gifts_birthday_of">Anniversaire de %1$s</string>
+    <string name="gifts_birthday_on">Anniversaire le %1$s</string>
     <string name="gifts_prepare_surprise">Préparer une surprise</string>
     <string name="gifts_surprise_prepared">Une surprise est déjà en préparation</string>
     <string name="gifts_preparing_for">Pour %1$s</string>
@@ -1301,6 +1301,10 @@
     <string name="notebook_status_wrapped">Emballé</string>
     <string name="notebook_status_given">Offert</string>
     <string name="notebook_status_title">Où en est ce cadeau ?</string>
+    <string name="notebook_open_status">Dire où en est ce cadeau</string>
+    <string name="notebook_saved">C’est noté</string>
+    <string name="notebook_budget_saved">Budget enregistré</string>
+    <string name="notebook_budget_removed">Budget retiré</string>
     <string name="notebook_open_list">Voir la liste</string>
     <string name="notebook_gift_line">%1$s, %2$s</string>
     <string name="notebook_add_idea">Ajouter une idée</string>
@@ -1367,7 +1371,8 @@
     <string name="gift_list_surprise_hint">%1$s ne verra jamais cette liste avant le lendemain de l’occasion.</string>
     <string name="gift_list_field_viewers">Qui la voit</string>
     <string name="gift_list_add_household">+ %1$s</string>
-    <string name="gift_list_viewers_none">Personne</string>
+    <string name="gift_list_viewers_all">Tout cocher</string>
+    <string name="gift_list_viewers_none">Tout décocher</string>
     <string name="gift_list_delete">Supprimer la liste</string>
     <string name="gift_list_delete_title">Supprimer « %1$s » ?</string>
     <string name="gift_list_delete_body">Ses articles et ses réservations seront supprimés aussi.</string>
@@ -1437,6 +1442,7 @@
     <string name="goodnews_posted_edited">%1$s · modifiée</string>
     <string name="goodnews_author_for">%1$s, pour %2$s</string>
     <string name="goodnews_with">Avec %1$s</string>
+    <string name="goodnews_photo_number_of">Photo %1$d sur %2$d, partagée par %3$s</string>
     <string name="goodnews_photo_of">Photo partagée par %1$s</string>
     <string name="goodnews_menu">Plus d’actions</string>
     <string name="goodnews_edit">Modifier</string>
@@ -2525,7 +2531,6 @@
     <string name="share_wishes_tag">🎁 Cadeaux</string>
     <string name="share_wishes_card_title">Les envies de %1$s</string>
     <string name="share_wishes_card_line">Sa liste est dans Familia</string>
-    <string name="share_wishes_button">Voir la liste</string>
     <string name="share_wishes_text">Les envies de %1$s sont dans Familia. Pour réserver, c’est ici :</string>
     <string name="help_topic_view_as_title">Si tu as besoin d’aide</string>
     <string name="help_topic_view_as_body">• L’admin principal peut voir l’appli comme toi, pour t’aider\n• Il ne modifie rien\n• Il ne voit jamais ton carnet de cadeaux</string>
@@ -3609,7 +3614,7 @@
     <string name="capsules_opened">Déjà ouvertes</string>
     <string name="capsules_to_read">À lire</string>
     <string name="capsules_sealed">Mes capsules scellées</string>
-    <string name="capsules_sealed_hint">🔏 Scellées : toi seul peux les lire jusqu’à leur jour.</string>
+    <string name="capsules_sealed_hint">Toi seul peux les lire jusqu’à leur jour.</string>
     <string name="capsules_empty_title">Écris à la famille de demain</string>
     <string name="capsules_empty_body">Un mot pour un anniversaire, des souhaits pour dans dix ans… Touche « Nouvelle capsule » : elle restera scellée jusqu’au jour que tu choisis.</string>
     <string name="capsules_error_title">Les capsules ne s’affichent pas</string>
@@ -3623,9 +3628,9 @@
     <string name="capsule_for_you">pour toi</string>
     <string name="capsule_for_lower">pour %1$s</string>
     <string name="capsule_new">✨ Nouvelle</string>
-    <string name="capsule_sealed_until">🔏 Scellée jusqu’au %1$s</string>
+    <string name="capsule_sealed_until">Scellée jusqu’au %1$s</string>
     <string name="capsule_for_from_you">Pour %1$s · de toi</string>
-    <string name="capsule_your_message">✍️ Ton message</string>
+    <string name="capsule_your_message">Ton message</string>
     <string name="capsule_envelope_title">Une capsule pour toi</string>
     <string name="capsule_envelope_from">De %1$s · écrite le %2$s</string>
     <string name="capsule_envelope_open">Ouvrir la capsule</string>
@@ -3719,14 +3724,16 @@
     <string name="capsule_edit_failed">La capsule n’a pas été scellée. Vérifie ta connexion, puis réessaie.</string>
     <string name="capsule_edit_sending_photo">Envoi de la photo %1$d sur %2$d…</string>
     <string name="capsule_edit_sealing">Scellement de la capsule…</string>
-    <string name="capsule_edit_seal">🔏 Sceller la capsule</string>
+    <string name="capsule_edit_seal">Sceller la capsule</string>
+    <string name="capsule_sealed_done">Capsule scellée</string>
+    <string name="capsule_removed">Capsule supprimée</string>
     <string name="capsule_edit_step">Étape %1$d sur 2</string>
-    <string name="capsule_edit_message_title">✍️ Ton message</string>
+    <string name="capsule_edit_message_title">Ton message</string>
     <string name="capsule_edit_next">Suivant : le jour</string>
-    <string name="capsule_shortcut_christmas">🎄 Noël prochain</string>
+    <string name="capsule_shortcut_christmas">Noël prochain</string>
     <string name="capsule_shortcut_one_year">Dans 1 an</string>
     <string name="capsule_shortcut_five_years">Dans 5 ans</string>
-    <string name="capsule_shortcut_pick">🗓️ Choisir un jour</string>
+    <string name="capsule_shortcut_pick">Choisir un jour</string>
     <plurals name="capsule_years">
         <item quantity="one">%1$d an</item>
         <item quantity="many">%1$d ans</item>
@@ -3740,7 +3747,7 @@
     <string name="capsule_remaining_one">Elle s’ouvrira dans %1$s.</string>
     <string name="capsule_remaining_two">Elle s’ouvrira dans %1$s et %2$s.</string>
     <string name="capsule_seal_confirm_title">Sceller pour le %1$s ?</string>
-    <string name="capsule_seal_confirm">🔏 Sceller</string>
+    <string name="capsule_seal_confirm">Sceller</string>
     <!-- Administration : capsules d'un membre retiré (PRD rév. 184) -->
     <string name="capsule_leftovers_title">Capsules d’anciens membres</string>
     <string name="capsule_leftovers_help">Elles s’ouvriront à leur date pour leurs destinataires. Tu ne peux pas les lire, mais tu peux les supprimer.</string>
@@ -4754,6 +4761,7 @@
     <string name="wish_form_photo_remove">Retirer</string>
     <string name="wish_form_name">Nom de l’envie</string>
     <string name="wish_form_name_hint">Par exemple : un pull</string>
+    <string name="gift_item_price_hint">Ex. : 25</string>
     <string name="wish_form_price">Prix (facultatif)</string>
     <string name="wish_form_bought">J’ai déjà acheté ce cadeau</string>
     <string name="wish_form_bought_sub">Je souhaite une participation de la famille</string>

@@ -11,6 +11,9 @@ import fr.familia.app.core.model.Member
 import fr.familia.app.core.model.caresFor
 import fr.familia.app.core.model.nextBirthday
 import fr.familia.app.core.ui.UndoQueue
+import java.time.Duration
+import java.time.Instant
+import java.time.LocalDate
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -22,9 +25,6 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import java.time.Duration
-import java.time.Instant
-import java.time.LocalDate
 
 /**
  * The cards of vœux on a member's page (récit 36, avis EXPERT n° 11): those of their last birthday,
@@ -58,6 +58,24 @@ object BirthdayWishes {
         newsCreatedAt != null && newsCreatedAt.isAfter(now.minus(Duration.ofHours(24)))
 }
 
+/**
+ * The cards begun and not sent, kept while the app runs (CAD-104): leaving the page of the person
+ * no longer loses the words. By author too: another account of the phone never sees them.
+ */
+class WishDrafts {
+    private val texts = mutableMapOf<String, String>()
+
+    operator fun get(key: String): String? = texts[key]
+
+    operator fun set(key: String, text: String?) {
+        if (text.isNullOrBlank()) texts.remove(key) else texts[key] = text
+    }
+
+    companion object {
+        val Shared = WishDrafts()
+    }
+}
+
 class BirthdayCardsViewModel(
     private val cards: BirthdayCardRepository?,
     goodNews: GoodNewsRepository?,
@@ -69,6 +87,7 @@ class BirthdayCardsViewModel(
     /** The year of the birthday shown; the last one when null (on the member's page). */
     birthdayYear: Int? = null,
     private val writeTimeoutMillis: Long = WRITE_WAIT_MILLIS,
+    private val drafts: WishDrafts = WishDrafts.Shared,
     /** Last, so the tests can give it as a trailing lambda. */
     private val clock: () -> Instant = Instant::now,
 ) : ViewModel() {
@@ -102,6 +121,15 @@ class BirthdayCardsViewModel(
         BirthdayCardsState(cards = l, canWrite = o, mine = l.firstOrNull { it.authorId == me.id }, saving = s, failed = f, canLike = canLike, likeFailed = lf)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), BirthdayCardsState())
 
+    private val draftKey = "${me.id}>${person.id}>$year"
+
+    /** The words begun and not sent; null when there is nothing more than my card. */
+    var draft: String?
+        get() = drafts[draftKey]
+        set(value) {
+            drafts[draftKey] = value?.takeIf { it.trim() != uiState.value.mine?.text }
+        }
+
     /** Sends my card, or changes it. */
     fun send(text: String) {
         val repo = cards ?: return
@@ -111,7 +139,7 @@ class BirthdayCardsViewModel(
         if (!state.canWrite || word.isEmpty() || word.length > BirthdayCard.TEXT_MAX || state.saving) return
         // Sent again while its removal waits: the card stays and is changed.
         val kept = undoQueue.undo(me.id)
-        write { repo.save(BirthdayCard(person.id, me.id, me.firstName, word, y), isNew = state.mine == null && !kept) }
+        write(done = { drafts[draftKey] = null }) { repo.save(BirthdayCard(person.id, me.id, me.firstName, word, y), isNew = state.mine == null && !kept) }
     }
 
     fun remove() {
@@ -148,14 +176,14 @@ class BirthdayCardsViewModel(
         }
     }
 
-    private fun write(block: suspend () -> Unit) {
+    private fun write(done: () -> Unit = {}, block: suspend () -> Unit) {
         saving.value = true
         failed.value = false
         viewModelScope.launch {
             // Offline the card waits for the network and shows at once: « Envoyer » comes back after
             // a few seconds rather than staying « en cours » until the network returns.
             val ok = writeOrQueue(viewModelScope, writeTimeoutMillis, onLateFailure = { failed.value = true }) { block() }
-            if (!ok) failed.value = true
+            if (ok) done() else failed.value = true
             saving.value = false
         }
     }

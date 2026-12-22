@@ -276,7 +276,7 @@ private fun FormContent(
             WhiteField(
                 value = form.price,
                 onValue = { value -> onChange { it.copy(price = value) } },
-                placeholder = "—",
+                placeholder = stringResource(R.string.gift_item_price_hint),
                 error = errorText(errors, GiftItemFormError.BadPrice),
                 keyboard = KeyboardType.Decimal,
                 suffix = "€",

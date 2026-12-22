@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
@@ -63,6 +62,7 @@ import fr.familia.app.core.ui.FamiliaPreviews
 import fr.familia.app.core.ui.FamiliaTopBar
 import fr.familia.app.core.ui.HouseholdMemberPicker
 import fr.familia.app.core.ui.PickGroup
+import fr.familia.app.core.ui.SideBySide
 import fr.familia.app.core.ui.SkeletonList
 import fr.familia.app.core.ui.UnsavedWork
 import fr.familia.app.core.ui.form.ChipGroup
@@ -250,15 +250,18 @@ private fun Viewers(state: GiftListEditUiState.Editing, onChange: ((GiftListForm
     // The beneficiary of a surprise list is never offered.
     val candidates = state.members.filter { !surprise || it.id != beneficiaryId }
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        // Two shortcuts over the boxes, not two choices (CAD-20).
+        SideBySide { item ->
             FamButton(
-                stringResource(R.string.event_for_family),
+                stringResource(R.string.gift_list_viewers_all),
                 onClick = { onChange { form -> form.copy(viewerIds = candidates.map { it.id }.toSet()) } },
+                modifier = item,
                 kind = FamButtonKind.Secondary,
             )
             FamButton(
                 stringResource(R.string.gift_list_viewers_none),
                 onClick = { onChange { form -> form.copy(viewerIds = emptySet()) } },
+                modifier = item,
                 kind = FamButtonKind.Secondary,
             )
         }

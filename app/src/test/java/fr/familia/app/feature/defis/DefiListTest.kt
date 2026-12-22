@@ -1,5 +1,6 @@
 package fr.familia.app.feature.defis
 
+import fr.familia.app.R
 import fr.familia.app.core.data.DefiRepository
 import fr.familia.app.core.model.DefiColor
 import fr.familia.app.core.model.DefiDraft
@@ -138,6 +139,22 @@ class DefiListTest {
         assertTrue(vm.failed.value)
         vm.dismissFailure()
         assertFalse(vm.failed.value)
+    }
+
+    @Test
+    fun `a write that goes through is said, and takes away the failure before`() = runTest {
+        val repo = FakeDefis(emptyList()).apply { fail = true }
+        val vm = DefiListViewModel(repo) { december }
+        ready(vm)
+        val said = mutableListOf<Int>()
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.said.collect { said += it } }
+        val draft = DefiDraft(title = "Crêpes", button = "Go")
+        vm.save(null, draft)
+        assertEquals(emptyList<Int>(), said)
+        repo.fail = false
+        vm.save(null, draft)
+        assertFalse(vm.failed.value)
+        assertEquals(listOf(R.string.defis_admin_saved), said)
     }
 
     @Test

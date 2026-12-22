@@ -2,6 +2,7 @@ package fr.familia.app.feature.gifts.notebook
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import fr.familia.app.R
 import fr.familia.app.core.data.GiftRepository
 import fr.familia.app.core.data.NotebookRepository
 import fr.familia.app.core.data.currentDayFlow
@@ -13,8 +14,10 @@ import fr.familia.app.core.model.NotebookOccasion
 import fr.familia.app.core.model.NotebookSource
 import fr.familia.app.core.model.committed
 import fr.familia.app.core.model.notebookBudgetId
+import java.time.LocalDate
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -23,10 +26,10 @@ import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
-import java.time.LocalDate
 
 /** The gifts for one person, at one occasion. */
 data class NotebookPerson(
@@ -94,6 +97,10 @@ class NotebookViewModel(
     private val chosen = MutableStateFlow(Pick())
     private val failed = MutableStateFlow(false)
     private val reload = MutableStateFlow(0)
+    private val _said = Channel<Int>(Channel.BUFFERED)
+
+    /** What was just written, to say once (CAD-12): the sheet or the window that asked is closed. */
+    val said: Flow<Int> = _said.receiveAsFlow()
 
     val uiState: StateFlow<NotebookUiState> = reload
         .flatMapLatest {
@@ -153,6 +160,7 @@ class NotebookViewModel(
                 false
             }
             failed.value = !ok
+            if (ok) _said.send(R.string.notebook_saved)
         }
     }
 
@@ -172,6 +180,7 @@ class NotebookViewModel(
                 false
             }
             failed.value = !ok
+            if (ok) _said.send(if (amount == null) R.string.notebook_budget_removed else R.string.notebook_budget_saved)
         }
     }
 
@@ -192,6 +201,7 @@ class NotebookViewModel(
                 false
             }
             failed.value = !ok
+            if (ok) _said.send(if (amount == null) R.string.notebook_budget_removed else R.string.notebook_budget_saved)
         }
     }
 

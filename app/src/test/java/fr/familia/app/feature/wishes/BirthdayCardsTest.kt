@@ -104,6 +104,23 @@ class BirthdayCardsTest {
     }
 
     @Test
+    fun `a card begun is found again on the way back, and forgotten once sent`() = runTest {
+        val cards = Cards()
+        val drafts = WishDrafts()
+        fun page(me: Member) = BirthdayCardsViewModel(cards, News(now.minusSeconds(7200)), me, camille, today, drafts = drafts, clock = { now })
+            .also { vm -> backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.uiState.collect {} } }
+        page(ines).draft = "Bon anni"
+        val back = page(ines)
+        assertEquals("Bon anni", back.draft)
+        assertNull("never shown to another account", page(member("noe")).draft)
+        back.send("Bon anniversaire !")
+        assertNull(back.draft)
+        // The words of my card are not a draft.
+        back.draft = "Bon anniversaire !"
+        assertNull(back.draft)
+    }
+
+    @Test
     fun `offline the card shows at once, Envoyer comes back, and a refusal later is said`() = runTest {
         val cards = Cards().apply { server = CompletableDeferred() }
         val vm = BirthdayCardsViewModel(cards, News(now.minusSeconds(7200)), ines, camille, today, clock = { now })

@@ -36,6 +36,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -143,11 +144,15 @@ internal fun MyWishDetail(
                 }
             }
             Surface(shape = FamRadius.CardShape, color = WishLook.InfoYellow, contentColor = WishLook.Ink, modifier = Modifier.fillMaxWidth()) {
-                Text("👪 " + stringResource(R.string.wish_detail_family_sees), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(16.dp))
+                Row(Modifier.padding(16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("👪", style = MaterialTheme.typography.bodyLarge, modifier = Modifier.clearAndSetSemantics {})
+                    Text(stringResource(R.string.wish_detail_family_sees), style = MaterialTheme.typography.bodyLarge)
+                }
             }
             FamButton(
-                "✏️ " + stringResource(R.string.wish_detail_edit),
+                stringResource(R.string.wish_detail_edit),
                 onClick = onEdit,
+                leading = "✏️",
                 modifier = Modifier.fillMaxWidth(),
             )
             FamButton(
@@ -218,7 +223,7 @@ private fun LinkCard(url: String) {
                 Text(
                     if (host != null) stringResource(R.string.wish_detail_link, host) else stringResource(R.string.gift_item_open_link),
                     style = MaterialTheme.typography.titleMedium,
-                    maxLines = 1,
+                    maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
                 Text(stringResource(R.string.wish_detail_link_mine), style = MaterialTheme.typography.bodyMedium, color = WishLook.Muted)

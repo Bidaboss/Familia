@@ -1,16 +1,9 @@
 package fr.familia.app.core.share
 
-import fr.familia.app.core.data.familyToday
-import fr.familia.app.core.ui.elide
-import fr.familia.app.core.model.Trip
-import fr.familia.app.core.model.TripKind
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
-import fr.familia.app.core.photo.PhotoStorage
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
-import fr.familia.app.core.model.GoodNews
+import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material3.Icon
@@ -19,16 +12,23 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.compose.foundation.layout.size
 import fr.familia.app.R
+import fr.familia.app.core.data.familyToday
 import fr.familia.app.core.model.Birthday
 import fr.familia.app.core.model.Event
+import fr.familia.app.core.model.GoodNews
 import fr.familia.app.core.model.Poll
+import fr.familia.app.core.model.Trip
+import fr.familia.app.core.model.TripKind
+import fr.familia.app.core.photo.PhotoStorage
 import fr.familia.app.core.ui.AppMessages
+import fr.familia.app.core.ui.elide
 import fr.familia.app.core.ui.formatDay
 import fr.familia.app.core.ui.formatTime
 import java.time.LocalDate
 import java.util.Locale
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 /*
  * What each item says once shared (PRD, récit 31). Nothing hidden goes out: no « qui vient », no
@@ -159,7 +159,7 @@ fun wishesShare(context: Context, listId: String, beneficiaryName: String): Shar
         tag = context.getString(R.string.share_wishes_tag),
         icon = "🎁",
         body = context.getString(R.string.share_wishes_card_line),
-        button = context.getString(R.string.share_wishes_button),
+        button = null,
         look = WishesLook,
         title = elide(context.getString(R.string.share_wishes_card_title, beneficiaryName)),
     )

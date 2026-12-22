@@ -51,6 +51,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -61,6 +62,7 @@ import coil.compose.AsyncImage
 import fr.familia.app.R
 import fr.familia.app.core.model.Capsule
 import fr.familia.app.core.photo.keepPhotoAccess
+import fr.familia.app.core.theme.FamSize
 import fr.familia.app.core.theme.FamiliaTheme
 import fr.familia.app.core.ui.ClaySpacing
 import fr.familia.app.core.ui.ErrorState
@@ -77,6 +79,8 @@ import fr.familia.app.core.ui.GlassPage
 import fr.familia.app.core.ui.GlassSection
 import fr.familia.app.core.ui.LoadingState
 import fr.familia.app.core.ui.PickGroup
+import fr.familia.app.core.ui.Picto
+import fr.familia.app.core.ui.PictoText
 import fr.familia.app.core.ui.UnsavedWork
 import fr.familia.app.core.ui.creamGlass
 import fr.familia.app.core.ui.form.FormHint
@@ -162,6 +166,7 @@ fun CapsuleEditScreen(state: CapsuleEditUiState, actions: CapsuleEditActions, on
                     onClick = if (onDay) actions.onAskSeal else actions.onNext,
                     enabled = !editing.isSaving,
                     busy = editing.isSaving,
+                    leading = if (onDay) "🔏" else null,
                 )
             }
         },
@@ -293,6 +298,7 @@ private fun DayStep(state: CapsuleEditUiState.Editing, actions: CapsuleEditActio
                 onClick = { actions.onShortcut(shortcut) },
                 enabled = enabled,
                 selected = day == shortcutDay,
+                lead = if (shortcut == CapsuleShortcut.NextChristmas) ({ ChoiceSign("🎄") }) else null,
             )
         }
         OpenDayButton(day, first, last, enabled, chosen = day != null && day !in shortcuts.values, onPick = actions.onOpenAt)
@@ -347,7 +353,7 @@ internal fun SealChoices(day: LocalDate, actions: CapsuleEditActions) {
                 modifier = Modifier.semantics { heading() },
             )
             Text(stringResource(R.string.capsule_edit_sealed_note), style = MaterialTheme.typography.bodyLarge, color = GlassColors.Soft)
-            GlassButton(stringResource(R.string.capsule_seal_confirm), onClick = actions.onSeal, strong = true, modifier = Modifier.fillMaxWidth())
+            FamButton(stringResource(R.string.capsule_seal_confirm), onClick = actions.onSeal, modifier = Modifier.fillMaxWidth(), leading = "🔏")
             GlassButton(stringResource(R.string.action_cancel), onClick = actions.onCancelSeal, modifier = Modifier.fillMaxWidth())
         }
     }
@@ -422,12 +428,16 @@ private fun Photos(state: CapsuleEditUiState.Editing, actions: CapsuleEditAction
     }
 }
 
+/** The sign before a choice of the day: seen, never read out (CAD-46). */
+@Composable
+private fun ChoiceSign(emoji: String) = PictoText(emoji, Modifier.clearAndSetSemantics {}, fontSize = FamSize.Lead)
+
 /** « 🗓️ Choisir un jour »: a calendar where only the days the rules accept can be picked. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun OpenDayButton(day: LocalDate?, first: LocalDate, last: LocalDate, enabled: Boolean, chosen: Boolean, onPick: (LocalDate) -> Unit) {
     var open by rememberSaveable { mutableStateOf(false) }
-    FamChoiceRow(stringResource(R.string.capsule_shortcut_pick), onClick = { open = true }, enabled = enabled, selected = chosen)
+    FamChoiceRow(stringResource(R.string.capsule_shortcut_pick), onClick = { open = true }, enabled = enabled, selected = chosen, lead = { ChoiceSign(Picto.Calendar.emoji) })
     if (open) {
         val firstMillis = first.toUtcMillis()
         val lastMillis = last.toUtcMillis()

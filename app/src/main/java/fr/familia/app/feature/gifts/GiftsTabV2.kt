@@ -65,6 +65,7 @@ import fr.familia.app.core.ui.MemberAvatar
 import fr.familia.app.core.ui.SectionLabel
 import fr.familia.app.core.ui.WordsBeside
 import fr.familia.app.core.ui.elidedStringResource
+import fr.familia.app.core.ui.frenchDate
 import fr.familia.app.core.ui.isTightLine
 import fr.familia.app.core.ui.memberColor
 import fr.familia.app.feature.families.FamilyMark
@@ -122,8 +123,10 @@ internal fun LazyListScope.giftsV2Content(state: GiftsUiState.Success, actions: 
     val others = state.sections.filter { !it.isMe }
     if (others.isNotEmpty()) {
         item(key = "family-title") { Title(stringResource(R.string.gifts_v2_family)) }
-        householdBlocks(others, mine?.member?.householdId).forEach { block ->
-            item(key = "household-${block.key}-label") {
+        val blocks = householdBlocks(others, mine?.member?.householdId)
+        blocks.forEach { block ->
+            // « Autres » alone is opposed to nothing (CAD-110).
+            if (block.name != null || blocks.size > 1) item(key = "household-${block.key}-label") {
                 val label = block.name ?: stringResource(R.string.members_other_household)
                 if (LocalPhotoTheme.current != null) SectionLabel(label, color = PhotoSectionText) else SectionLabel(label)
             }
@@ -360,7 +363,7 @@ private fun SoonRow(state: GiftsUiState.Success, birthday: Birthday, onOpenList:
                 Text(name, style = MaterialTheme.typography.titleMedium)
                 state.sections.firstOrNull { it.member.id == member.id }?.family?.let { FamilyMark(it) }
                 Text(
-                    elidedStringResource(R.string.gifts_birthday_of, name),
+                    stringResource(R.string.gifts_birthday_on, frenchDate(birthday.date, "d MMM")),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

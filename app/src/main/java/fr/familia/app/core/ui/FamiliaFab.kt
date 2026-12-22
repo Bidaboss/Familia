@@ -1,8 +1,8 @@
 package fr.familia.app.core.ui
 
 import androidx.compose.foundation.border
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.FloatingActionButtonDefaults
@@ -133,6 +133,7 @@ fun FormSubmitButton(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     busy: Boolean = false,
+    leading: String? = null,
 ) {
-    FamButton(text, onClick, modifier.fillMaxWidth(), enabled = enabled, busy = busy)
+    FamButton(text, onClick, modifier.fillMaxWidth(), enabled = enabled, busy = busy, leading = leading)
 }

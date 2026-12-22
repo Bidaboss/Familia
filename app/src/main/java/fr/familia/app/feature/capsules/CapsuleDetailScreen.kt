@@ -44,6 +44,7 @@ import fr.familia.app.core.model.Capsule
 import fr.familia.app.core.photo.StorageImage
 import fr.familia.app.core.photo.opensFullScreen
 import fr.familia.app.core.photo.rememberFullScreenPhotos
+import fr.familia.app.core.theme.FamRadius
 import fr.familia.app.core.theme.FamiliaTheme
 import fr.familia.app.core.ui.ClaySpacing
 import fr.familia.app.core.ui.EmptyState
@@ -209,8 +210,8 @@ private fun Opened(row: CapsuleRow, today: LocalDate) {
             lineHeight = 26.sp,
             modifier = Modifier
                 .fillMaxWidth()
-                .shadow(3.dp, RoundedCornerShape(6.dp))
-                .clip(RoundedCornerShape(6.dp))
+                .shadow(3.dp, FamRadius.SmallShape)
+                .clip(FamRadius.SmallShape)
                 .background(PaperSheet)
                 .padding(horizontal = 20.dp, vertical = 22.dp),
         )

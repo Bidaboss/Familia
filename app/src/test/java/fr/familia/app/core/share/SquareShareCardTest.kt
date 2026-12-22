@@ -5,6 +5,7 @@ import android.graphics.Bitmap
 import fr.familia.app.core.model.Poll
 import java.io.File
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -90,7 +91,7 @@ class SquareShareCardTest {
         assertEquals("🎁 Cadeaux", card.tag)
         assertEquals("Les envies de Gaspard", card.title)
         assertEquals("Sa liste est dans Familia", card.body)
-        assertEquals("Voir la liste", card.button)
+        assertNull("a button in a picture answers to nothing", card.button)
         assertTrue(content.lines.isEmpty())
         assertEquals("https://familia-93286.web.app/o/list/wishes-m1", content.link)
         save("envies", content)

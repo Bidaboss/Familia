@@ -178,7 +178,8 @@ private fun RowScope.FamButtonLabel(text: String, busy: Boolean, leading: String
         fontWeight = FontWeight.SemiBold,
         fontSize = FamSize.Body,
         textAlign = textAlign,
-        modifier = Modifier.weight(1f, fill = false),
+        // TalkBack says the words, not the name of the sign before them (CAD-46).
+        modifier = Modifier.weight(1f, fill = false).then(if (leading != null) Modifier.semantics { contentDescription = text } else Modifier),
     )
 }
 

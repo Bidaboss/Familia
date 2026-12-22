@@ -77,7 +77,7 @@ fun BirthdayCardsSection(container: AppContainer?, currentMember: Member, person
         viewModel.removeLater()
         AppMessages.say(removed, undo) { if (!viewModel.undoRemove()) AppMessages.say(tooLate) }
     }
-    BirthdayCardsContent(state, person.firstName, viewModel::send, onRemove, viewModel::toggleLike)
+    BirthdayCardsContent(state, person.firstName, viewModel::send, onRemove, viewModel::toggleLike, draft = viewModel.draft, onDraft = { viewModel.draft = it })
 }
 
 @Composable
@@ -88,11 +88,14 @@ fun BirthdayCardsContent(
     onRemove: () -> Unit,
     /** « J'aime » on a card (récit 149), for the person or who looks after a child. */
     onLike: (BirthdayCard) -> Unit = {},
+    /** What was begun and not sent, last time (CAD-104). */
+    draft: String? = null,
+    onDraft: (String) -> Unit = {},
 ) {
     if (state.isEmpty) return
     // One tile, like the sections of the redone screens (refonte globale, lot 2).
     FormTile(Icons.Outlined.Cake, stringResource(R.string.wishes_title), accent = giftAccent()) {
-        if (state.canWrite) Composer(state, firstName, onSend, onRemove)
+        if (state.canWrite) Composer(state, firstName, onSend, onRemove, draft, onDraft)
         state.cards.forEach { WishCard(it, onLike = if (state.canLike) ({ onLike(it) }) else null) }
         if (state.likeFailed) {
             Text(stringResource(R.string.wishes_like_failed), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
@@ -151,15 +154,20 @@ private fun WishHeart(card: BirthdayCard, onLike: (() -> Unit)?) {
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun Composer(state: BirthdayCardsState, firstName: String, onSend: (String) -> Unit, onRemove: () -> Unit) {
-    var text by rememberSaveable { mutableStateOf("") }
-    // My card already sent: its text, to change it.
-    LaunchedEffect(state.mine?.text) { state.mine?.let { text = it.text } }
+private fun Composer(state: BirthdayCardsState, firstName: String, onSend: (String) -> Unit, onRemove: () -> Unit, draft: String?, onDraft: (String) -> Unit) {
+    var text by rememberSaveable { mutableStateOf(draft.orEmpty()) }
+    // My card already sent: its text, to change it, unless I had begun to.
+    LaunchedEffect(state.mine?.text) { state.mine?.let { if (draft == null) text = it.text } }
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(stringResource(R.string.wishes_write, firstName), style = MaterialTheme.typography.titleMedium)
         OutlinedTextField(
             value = text,
-            onValueChange = { if (it.length <= BirthdayCard.TEXT_MAX) text = it },
+            onValueChange = {
+                if (it.length <= BirthdayCard.TEXT_MAX) {
+                    text = it
+                    onDraft(it)
+                }
+            },
             shape = RoundedCornerShape(16.dp),
             modifier = Modifier.fillMaxWidth(),
             label = { Text(stringResource(R.string.wishes_field)) },
@@ -171,11 +179,14 @@ private fun Composer(state: BirthdayCardsState, firstName: String, onSend: (Stri
         // FlowRow: at 200 % the two buttons go one under the other instead of squeezing, the main one first.
         FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             // Dark like the main action of the redone screens.
-            FamButton(
-                stringResource(if (state.mine == null) R.string.wishes_send else R.string.wishes_change),
-                onClick = { onSend(text) },
-                enabled = text.isNotBlank() && !state.saving && text.trim() != state.mine?.text,
-            )
+            // My card is sent and unchanged: nothing to press rather than a grey button (CAD-22).
+            if (text.trim() != state.mine?.text) {
+                FamButton(
+                    stringResource(if (state.mine == null) R.string.wishes_send else R.string.wishes_change),
+                    onClick = { onSend(text) },
+                    enabled = text.isNotBlank() && !state.saving,
+                )
+            }
             // After the main action (CAD-22): at 200 % it no longer comes first.
             if (state.mine != null) {
                 FamTextButton(stringResource(R.string.wishes_remove), onClick = onRemove, enabled = !state.saving)

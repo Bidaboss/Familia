@@ -15,6 +15,10 @@
     <string name="defis_admin_empty_title">La liste est vide</string>
     <string name="defis_admin_empty_text">Ajoute un défi, ou remets d’anciens défis dans la liste.</string>
     <string name="defis_admin_put_back">Remettre les défis déjà proposés</string>
+    <string name="defis_admin_close">Fermer</string>
+    <string name="defis_admin_saved">Défi enregistré</string>
+    <string name="defis_admin_deleted">Défi supprimé</string>
+    <string name="defis_admin_back">Défis remis dans la liste</string>
     <string name="defis_admin_failed">Pas enregistré. Vérifie la connexion et réessaie.</string>
     <string name="defis_admin_loading">Chargement des défis…</string>
     <string name="defis_admin_unavailable">La liste des défis n’est pas disponible pour le moment.</string>

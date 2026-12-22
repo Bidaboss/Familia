@@ -1,7 +1,9 @@
 package fr.familia.app.feature.gifts.notebook
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
@@ -10,6 +12,7 @@ import fr.familia.app.core.data.AppContainer
 import fr.familia.app.core.model.Member
 import fr.familia.app.core.model.MemberProfile
 import fr.familia.app.core.model.NotebookOccasion
+import fr.familia.app.core.ui.AppMessages
 
 /** Connects « Mes cadeaux à offrir » to its ViewModel. */
 @Composable
@@ -37,6 +40,8 @@ fun NotebookRoute(
         },
     )
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+    LaunchedEffect(viewModel) { viewModel.said.collect { AppMessages.say(context, it) } }
     NotebookScreen(
         state = state,
         actions = NotebookActions(

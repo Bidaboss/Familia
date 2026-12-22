@@ -1,40 +1,12 @@
 package fr.familia.app.feature.feed
 
-import androidx.compose.ui.text.style.TextOverflow
-import fr.familia.app.core.ui.isLargeText
-import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.draw.rotate
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.ColorFilter
-import androidx.compose.ui.graphics.ColorMatrix
-import androidx.compose.ui.graphics.Shadow
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -43,6 +15,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -51,11 +24,8 @@ import fr.familia.app.core.data.DefiRepository
 import fr.familia.app.core.model.Member
 import fr.familia.app.core.model.MonthDefi
 import fr.familia.app.core.model.defiMembers
-import fr.familia.app.core.theme.Fam
-import fr.familia.app.core.theme.FamRadius
 import fr.familia.app.core.theme.FamSize
-import fr.familia.app.core.ui.KinAvatar
-import fr.familia.app.core.ui.LocalMemberPhotos
+import fr.familia.app.core.ui.isLargeText
 import java.time.Instant
 import java.time.LocalDate
 import java.time.YearMonth
@@ -123,7 +93,7 @@ fun ofMonthName(month: YearMonth): String {
  * The « ticket » v2 (spec-tuiles-gazette-v2 §4, §5, §9): the blue light band « Défi du mois », the
  * month in yellow and the emoji of the défi; the cream body with its title in serif, its sentence,
  * the blue bar of who took part and « 3 / 9 ont participé · encore 21 jours »; the foot
- * « ✅ Je relève le défi › ». Stateless.
+ * « Je relève le défi › ». Stateless.
  */
 @Composable
 fun DefiTicket(
@@ -141,7 +111,7 @@ fun DefiTicket(
         label = if (defi.isNew(today)) stringResource(R.string.defi_card_new_label) else gazetteMonthLabel(defi.month),
         emoji = defi.draft.emoji,
         band = GazetteBand.Auto,
-        action = onShare?.let { "✅ $action" },
+        action = onShare?.let { action },
         onAction = onShare,
         onOpen = onOpen,
         modifier = modifier,
