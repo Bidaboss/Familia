@@ -1,6 +1,5 @@
 package fr.familia.app.feature.update
 
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
@@ -10,6 +9,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -23,6 +23,7 @@ import fr.familia.app.core.data.AppConfig
 import fr.familia.app.core.model.Family
 import fr.familia.app.core.model.Member
 import fr.familia.app.core.ui.AppMessages
+import fr.familia.app.core.whatsnew.TellShown
 import fr.familia.app.core.whatsnew.WhatsNew
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -126,6 +127,9 @@ fun BoxScope.UpdateOffers(
     onTab: Boolean,
     me: Member,
     openedAt: Long,
+    /** « Quoi de neuf » is already up: the pop-up waits its turn (ACC-23). */
+    waiting: Boolean = false,
+    onShown: (Boolean) -> Unit = {},
 ) {
     val updateContext = LocalContext.current
     val updatePrefs = remember(updateContext) { UpdatePreferences(updateContext) }
@@ -135,10 +139,11 @@ fun BoxScope.UpdateOffers(
 
     val sheetUpdate = update?.takeIf {
         // Silent way: no pop-up before; « C'est à jour » and its news come after (Quoi de neuf).
-        !silentNow && !updater.silent &&
+        !waiting && !silentNow && !updater.silent &&
             onTab && shouldShowUpdateSheet(it, updateSheetSeen, updateFirstShownAt, updateReminded, openedAt)
     }
     if (sheetUpdate != null) {
+        TellShown(onShown)
         val seen = {
             updatePrefs.noteShown(sheetUpdate.versionName, openedAt)
             updateSheetSeen = updatePrefs.sheetSeen

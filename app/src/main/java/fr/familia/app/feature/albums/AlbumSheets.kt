@@ -90,6 +90,8 @@ fun MovePhotosSheet(
     month: YearMonth,
     onDismiss: () -> Unit,
     onMove: (MoveChoice) -> Unit,
+    /** The albums could not be read: said in the list, with « Réessayer » (REG-120). */
+    onRetry: (() -> Unit)? = null,
 ) {
     val sheet = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     var query by rememberSaveable { mutableStateOf("") }
@@ -124,7 +126,14 @@ fun MovePhotosSheet(
                             )
                         }
                     }
-                    if (shown.isEmpty()) {
+                    if (onRetry != null) {
+                        item(key = "failed") {
+                            Column(Modifier.padding(vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Text(stringResource(R.string.album_move_failed), style = MaterialTheme.typography.bodyLarge)
+                                FamButton(stringResource(R.string.action_retry), onRetry, Modifier.fillMaxWidth(), kind = FamButtonKind.Secondary)
+                            }
+                        }
+                    } else if (shown.isEmpty()) {
                         item(key = "none") {
                             Text(stringResource(R.string.albums_search_none), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(vertical = 16.dp))
                         }

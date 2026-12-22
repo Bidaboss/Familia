@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -39,6 +40,7 @@ import fr.familia.app.core.model.Family
 import fr.familia.app.core.model.Member
 import fr.familia.app.core.model.custodyChildren
 import fr.familia.app.core.text.frenchAt
+import fr.familia.app.core.theme.FamRadius
 import fr.familia.app.core.ui.ClayCardTitle
 import fr.familia.app.core.ui.ClaySpacing
 import fr.familia.app.core.ui.FamButton
@@ -135,6 +137,8 @@ internal fun CustodyAdminSection(
             value = url,
             onValueChange = { url = it.onOneLine().take(URL_MAX) },
             placeholder = { Text(URL_HINT) },
+            shape = FamRadius.SmallShape,
+            colors = fieldColors(),
             singleLine = oneLineField(),
             maxLines = oneLineFieldMaxLines(),
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = oneLineFieldAction()),
@@ -217,16 +221,26 @@ internal fun CustodyAdminSection(
 
 @Composable
 private fun Field(value: String, onChange: (String) -> Unit, label: Int) {
+    // White and rounded with its label above, like the other forms (REG-122).
+    val text = stringResource(label)
+    FormLabel(text, Modifier.clearAndSetSemantics { })
     OutlinedTextField(
         value = value,
         onValueChange = { onChange(it.onOneLine()) },
-        label = { Text(stringResource(label)) },
+        shape = FamRadius.SmallShape,
+        colors = fieldColors(),
         singleLine = oneLineField(),
         maxLines = oneLineFieldMaxLines(),
         keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = oneLineFieldAction()),
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth().semantics { contentDescription = text },
     )
 }
+
+@Composable
+private fun fieldColors() = OutlinedTextFieldDefaults.colors(
+    focusedContainerColor = MaterialTheme.colorScheme.surface,
+    unfocusedContainerColor = MaterialTheme.colorScheme.surface,
+)
 
 /** « ✓ Lu aujourd'hui à 7 h 02 · 14 jours de garde trouvés », or the error in red. */
 @Composable

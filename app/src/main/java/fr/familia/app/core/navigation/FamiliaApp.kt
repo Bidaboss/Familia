@@ -374,9 +374,13 @@ fun FamiliaApp(
     if (requiredUpdateShown(appConfig, update, updater, liveFamily, currentMember.id)) return
     // The owner of the family (admin principal), for what only they may do.
     val isOwner = liveFamily?.ownerId?.let { it == currentMember.id } == true
+    // One sheet at a time at the opening: the new version, or what is new (ACC-23).
+    var newsShown by remember { mutableStateOf(false) }
+    var offerShown by remember { mutableStateOf(false) }
     WhatsNewHost(
         appConfig, currentMember, BuildConfig.VERSION_CODE.toLong(), freshInstall,
         owner = liveFamily?.let { isOwner }, onOpen = navController::openWhatsNew,
+        waiting = offerShown, onShown = { newsShown = it },
     )
 
     // « Partager » to Familia (récits 8 bis and 50): « Ajouter à mes envies » in the share menu
@@ -1000,7 +1004,10 @@ fun FamiliaApp(
                 }
                 }
                 // The pop-up of a new version and the banner of a downloaded one (feature/update).
-                UpdateOffers(appConfig, update, updater, silentNow, onTab, currentMember, openedAt)
+                UpdateOffers(
+                    appConfig, update, updater, silentNow, onTab, currentMember, openedAt,
+                    waiting = newsShown, onShown = { offerShown = it },
+                )
                 TapGuardWhileNavigating(navController)
                 }
             }

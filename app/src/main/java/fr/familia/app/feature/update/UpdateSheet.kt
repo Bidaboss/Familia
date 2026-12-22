@@ -1,7 +1,5 @@
 package fr.familia.app.feature.update
 
-import fr.familia.app.core.ui.FamTextButton
-import fr.familia.app.core.ui.FamButton
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -19,8 +17,12 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.ExpandLess
+import androidx.compose.material.icons.outlined.ExpandMore
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Surface
@@ -40,6 +42,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -49,7 +52,8 @@ import fr.familia.app.core.theme.Fam
 import fr.familia.app.core.theme.FamSize
 import fr.familia.app.core.theme.FamiliaTheme
 import fr.familia.app.core.theme.titleFontFamily
-import fr.familia.app.core.ui.FamiliaFabDefaults
+import fr.familia.app.core.ui.FamButton
+import fr.familia.app.core.ui.FamTextButton
 import fr.familia.app.core.ui.FamiliaPreviews
 import fr.familia.app.core.ui.ModuleEmoji
 import fr.familia.app.core.welcome.OLIVE_RING_RADIUS
@@ -147,12 +151,15 @@ internal fun UpdateSheetContent(
     }
 }
 
-/** « ✨ Voir ce qui change › », or « Masquer ˄ » once open: 56 dp, the whole pill is the target. */
+/** « Voir ce qui change », or « Masquer » once open, with its arrow: 56 dp, the whole pill is the target. */
 @Composable
 private fun ChangesToggle(open: Boolean, onToggle: () -> Unit) {
     val shape = RoundedCornerShape(16.dp)
-    Box(
-        contentAlignment = Alignment.Center,
+    val state = stringResource(if (open) R.string.home_banner_unfolded else R.string.home_banner_folded)
+    val ink = if (open) HIDE_INK else LINK_BLUE
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
+        verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
             .fillMaxWidth()
             .heightIn(min = 56.dp)
@@ -160,15 +167,18 @@ private fun ChangesToggle(open: Boolean, onToggle: () -> Unit) {
             .background(if (open) HIDE_BACKGROUND else LINK_BACKGROUND)
             .border(BorderStroke(1.5.dp, if (open) HIDE_BORDER else LINK_BORDER), shape)
             .clickable(role = Role.Button, onClick = onToggle)
+            .semantics { stateDescription = state }
             .padding(horizontal = 12.dp, vertical = 8.dp),
     ) {
         Text(
             stringResource(if (open) R.string.update_sheet_hide_changes else R.string.update_sheet_see_changes),
-            color = if (open) HIDE_INK else LINK_BLUE,
+            color = ink,
             fontWeight = FontWeight.ExtraBold,
             fontSize = FamSize.Text,
             textAlign = TextAlign.Center,
+            modifier = Modifier.weight(1f, fill = false),
         )
+        Icon(if (open) Icons.Outlined.ExpandLess else Icons.Outlined.ExpandMore, contentDescription = null, tint = ink, modifier = Modifier.size(20.dp))
     }
 }
 

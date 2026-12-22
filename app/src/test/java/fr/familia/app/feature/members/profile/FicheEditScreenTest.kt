@@ -80,10 +80,10 @@ class FicheEditScreenTest {
     fun `the same page with its fields open, the first name and birth date locked`() {
         show(FicheEdit(draft(), changed = false, phoneValid = true))
         assertEquals(1, count("Modifier la fiche"))
-        assertEquals(1, count("Seul l’administrateur peut changer le prénom."))
-        assertEquals(1, count("Seul l’administrateur peut changer la date de naissance."))
+        assertEquals(1, count("Seul l’admin principal peut changer le prénom."))
+        assertEquals(1, count("Seul l’admin principal peut changer la date de naissance."))
         assertEquals(1, count("4 mai 1990"))
-        assertEquals(1, count("Seul l’administrateur peut changer l’adresse du foyer."))
+        assertEquals(1, count("Seul l’admin principal peut changer l’adresse du foyer."))
         // Nor « Renommer le foyer » nor « Changer » while « Modifier » is open.
         assertEquals(0, count("Renommer le foyer"))
         assertEquals(0, count("Dis aux autres ce que tu fais"))
@@ -151,7 +151,7 @@ class FicheEditScreenTest {
         assertEquals(1, count("Profil"))
         assertEquals(1, count("Foyer et parents"))
         assertEquals(1, count("Retirer Kid1 de Familia"))
-        assertEquals(0, count("Seul l’administrateur peut changer le prénom."))
+        assertEquals(0, count("Seul l’admin principal peut changer le prénom."))
     }
 
     @Test
@@ -159,7 +159,7 @@ class FicheEditScreenTest {
         val form = fr.familia.app.feature.members.edit.MemberForm.from(TestFamily.admin)
         val admin = FicheAdmin(TestFamily.family.households, listOf(TestFamily.adult), emptySet(), isSelf = true, soleParentOf = emptyList())
         show(FicheEdit(FicheDraft("", "", MemberCard("admin1"), form = form), changed = false, phoneValid = true, admin = admin), member = TestFamily.admin)
-        assertEquals(1, count("Tu es l’administrateur principal\u00A0: tu ne peux pas être retiré."))
+        assertEquals(1, count("Tu es l’admin principal\u00A0: tu ne peux pas être retiré."))
         assertEquals(0, count("Retirer Admin1"))
     }
 }

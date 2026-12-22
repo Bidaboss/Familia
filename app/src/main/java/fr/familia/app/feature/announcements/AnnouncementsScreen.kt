@@ -1,14 +1,5 @@
 package fr.familia.app.feature.announcements
 
-import fr.familia.app.core.ui.FamConfirmDialog
-import androidx.compose.material.icons.outlined.Groups
-import androidx.compose.material.icons.outlined.NotificationsActive
-import fr.familia.app.core.theme.dayHeaderTextStyle
-import fr.familia.app.core.ui.GlassCard
-import fr.familia.app.core.ui.GlassEmptyState
-import fr.familia.app.core.ui.GlassPage
-import fr.familia.app.core.ui.form.FormTile
-import fr.familia.app.core.ui.form.StickyActionBar
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -28,6 +19,8 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Campaign
+import androidx.compose.material.icons.outlined.Groups
+import androidx.compose.material.icons.outlined.NotificationsActive
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -63,11 +56,19 @@ import fr.familia.app.core.model.MemberProfile
 import fr.familia.app.core.model.canSendAnnouncement
 import fr.familia.app.core.model.leavesAtEight
 import fr.familia.app.core.theme.FamiliaTheme
+import fr.familia.app.core.theme.dayHeaderTextStyle
 import fr.familia.app.core.ui.ClaySpacing
+import fr.familia.app.core.ui.FamConfirmDialog
+import fr.familia.app.core.ui.GlassCard
+import fr.familia.app.core.ui.GlassEmptyState
+import fr.familia.app.core.ui.GlassPage
 import fr.familia.app.core.ui.HouseholdMemberPicker
 import fr.familia.app.core.ui.LoadingState
-import fr.familia.app.core.ui.form.oneLineField
+import fr.familia.app.core.ui.PhotoHeading
+import fr.familia.app.core.ui.form.FormTile
+import fr.familia.app.core.ui.form.StickyActionBar
 import fr.familia.app.core.ui.form.onOneLine
+import fr.familia.app.core.ui.form.oneLineField
 import fr.familia.app.core.ui.form.oneLineFieldMaxLines
 import fr.familia.app.core.ui.frenchDateTime
 import fr.familia.app.core.ui.pickGroups
@@ -178,7 +179,7 @@ fun AnnouncementsScreen(
                     NotificationPreview(title, text)
                 }
             }
-            item(key = "sent-title") { GlassCard { Heading(R.string.announcements_sent_title) } }
+            item(key = "sent-title") { PhotoHeading(stringResource(R.string.announcements_sent_title)) }
             when {
                 sent == null -> item(key = "sent-loading") { LoadingState() }
                 sent.isEmpty() -> item(key = "sent-empty") {

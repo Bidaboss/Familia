@@ -68,6 +68,7 @@ import fr.familia.app.core.album.AlbumKind
 import fr.familia.app.core.album.IndexedAlbum
 import fr.familia.app.core.album.IndexedPhoto
 import fr.familia.app.core.album.PhotoSource
+import fr.familia.app.core.data.Reloads
 import fr.familia.app.core.model.Member
 import fr.familia.app.core.photo.StorageImage
 import fr.familia.app.core.theme.Fam
@@ -105,6 +106,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -180,10 +182,16 @@ class AlbumGridViewModel(
     /** What the screen tells once a write is done: « 3 photos déplacées vers … · Annuler », a failure. */
     val messages: Flow<AlbumGridEvent> = events.receiveAsFlow()
 
-    /** Every album I see, for « Déplacer N photos ». */
-    val albums: StateFlow<List<IndexedAlbum>> = (
-        index?.observeAlbums(memberId)?.catch { e -> if (e is CancellationException) throw e else emit(emptyList()) } ?: flowOf(emptyList())
-        ).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+    private val albumReloads = Reloads()
+
+    /** Every album I see, for « Déplacer N photos »; null when they could not be read (REG-120). */
+    val albums: StateFlow<List<IndexedAlbum>?> = albumReloads.states<List<IndexedAlbum>?>(emptyList()) {
+        index?.observeAlbums(memberId)?.map<List<IndexedAlbum>, List<IndexedAlbum>?> { it }
+            ?.catch { e -> if (e is CancellationException) throw e else emit(null) }
+            ?: flowOf(emptyList())
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    fun retryAlbums() = albumReloads.again()
 
     /**
      * Moves [photos] to [choice] in one write, making the album first when it is a new one;
@@ -330,6 +338,8 @@ data class AlbumGridActions(
     /** Albums a photo may go to, for « Déplacer N photos ». */
     val targets: List<IndexedAlbum> = emptyList(),
     val recent: List<String> = emptyList(),
+    /** The albums could not be read: « Réessayer » in the sheet; null when they were. */
+    val onRetryTargets: (() -> Unit)? = null,
     val today: LocalDate = LocalDate.now(),
     val onMove: (List<IndexedPhoto>, MoveChoice, String) -> Unit = { _, _, _ -> },
     val onDelete: (List<IndexedPhoto>) -> Unit = {},
@@ -580,6 +590,7 @@ fun AlbumGridScreen(
             count = photos.size,
             targets = actions.targets,
             recent = actions.recent,
+            onRetry = actions.onRetryTargets,
             month = momentsMonth(photos.firstOrNull(), actions.today),
             onDismiss = { moving = null },
             onMove = { choice ->

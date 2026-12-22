@@ -9,6 +9,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import fr.familia.app.core.data.AppContainer
+import fr.familia.app.core.data.Reloads
 import fr.familia.app.core.family.allFamiliesCrashes
 import fr.familia.app.core.model.crashGroups
 import kotlinx.coroutines.CancellationException
@@ -26,11 +27,14 @@ data object CrashesDestination
 fun CrashesRoute(container: AppContainer?, onBack: () -> Unit) {
     // Plusieurs familles (l'admin, 20/12): every family's crashes in one list.
     val repository = remember(container) { container?.allFamiliesCrashes() }
+    val reloads = remember(repository) { Reloads() }
     val states = remember(repository) {
-        repository?.observeAll()
-            ?.map<_, CrashesState> { CrashesState.Ready(crashGroups(it)) }
-            ?.catch { emit(CrashesState.Error) }
-            ?: flowOf(CrashesState.Error)
+        reloads.states<CrashesState>(CrashesState.Loading) {
+            repository?.observeAll()
+                ?.map<_, CrashesState> { CrashesState.Ready(crashGroups(it)) }
+                ?.catch { emit(CrashesState.Error) }
+                ?: flowOf(CrashesState.Error)
+        }
     }
     val state by states.collectAsStateWithLifecycle(initialValue = CrashesState.Loading)
     val scope = rememberCoroutineScope()
@@ -38,6 +42,7 @@ fun CrashesRoute(container: AppContainer?, onBack: () -> Unit) {
     CrashesScreen(
         state = state,
         onBack = onBack,
+        onRetry = reloads::again,
         onSettle = { signature ->
             scope.launch {
                 try {

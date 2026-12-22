@@ -47,6 +47,7 @@ import fr.familia.app.core.ui.GlassCard
 import fr.familia.app.core.ui.GlassPage
 import fr.familia.app.core.ui.LoadingState
 import fr.familia.app.core.ui.MemberAvatar
+import fr.familia.app.core.ui.PhotoHeading
 import fr.familia.app.feature.help.HelpButton
 import fr.familia.app.feature.help.ScreenHelp
 import java.time.LocalDate
@@ -101,7 +102,7 @@ private fun ReadyContent(state: UsageUiState.Ready, onRetry: () -> Unit, today: 
             item(key = "family") { FamilyCard(family, state.familyNames) }
             item(key = "health") { HealthCard(family.health, all) }
             if (family.reads.total > 0) item(key = "reads") { ReadsCard(family.reads, all) }
-            item(key = "people-title") { GlassCard { SectionTitle(stringResource(R.string.usage_people_title)) } }
+            item(key = "people-title") { PhotoHeading(stringResource(R.string.usage_people_title)) }
         }
         if (state.people.isEmpty()) {
             item(key = "empty") {
@@ -133,7 +134,7 @@ private fun FamilyCard(family: FamilyUsage, familyNames: List<String>) {
                 )
             }
             Text(
-                stringResource(R.string.usage_active, family.active7, family.active30, family.withApp),
+                pluralStringResource(R.plurals.usage_active, family.active7, family.active7, family.withApp, family.active30),
                 style = MaterialTheme.typography.bodyLarge,
             )
             Text(stringResource(R.string.usage_opens_title), style = MaterialTheme.typography.titleMedium)
@@ -177,6 +178,13 @@ private fun OpensChart(opens: List<Pair<LocalDate, Int>>) {
                 size = Size(slot - gap, h),
                 cornerRadius = radius,
             )
+        }
+    }
+    // The first and the last day under the bars, so that the drawing can be read (REG-21).
+    if (opens.size > 1) {
+        Row(Modifier.fillMaxWidth().clearAndSetSemantics { }) {
+            Text(shortDate(opens.first().first), Modifier.weight(1f), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(shortDate(opens.last().first), Modifier.weight(1f), textAlign = TextAlign.End, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
     Text(description, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -231,7 +239,12 @@ private fun ReadsCard(reads: ReadsReport, all: Boolean) {
             Text(stringResource(if (all) R.string.usage_reads_total_all else R.string.usage_reads_total, reads.total), style = MaterialTheme.typography.bodyLarge)
             reads.perDay.forEach { (day, count) -> CountLine(shortDate(day), count) }
             Text(stringResource(R.string.usage_reads_screens), style = MaterialTheme.typography.titleMedium)
-            reads.screens.forEach { (screen, count) -> CountLine(screen.removeSuffix("Destination"), count) }
+            // The parts of the app by their name, never the name of a route in the code (REG-21).
+            reads.screens
+                .groupBy({ UsageScreen.forRoute(it.first) ?: UsageScreen.Other }, { it.second })
+                .map { (screen, counts) -> screen to counts.sum() }
+                .sortedByDescending { it.second }
+                .forEach { (screen, count) -> CountLine(stringResource(screen.labelRes), count) }
             Text(stringResource(R.string.usage_reads_sources), style = MaterialTheme.typography.titleMedium)
             reads.sources.forEach { (source, count) -> CountLine(source, count) }
         }

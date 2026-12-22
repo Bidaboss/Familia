@@ -1,9 +1,5 @@
 package fr.familia.app.feature.crashes
 
-import fr.familia.app.core.ui.FamTextButton
-import fr.familia.app.core.ui.FamInfoDialog
-import fr.familia.app.core.ui.frenchDateTime
-import fr.familia.app.core.ui.FamConfirmDialog
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -40,13 +36,18 @@ import fr.familia.app.core.model.CrashGroup
 import fr.familia.app.core.model.CrashReport
 import fr.familia.app.core.model.crashGroups
 import fr.familia.app.core.theme.FamiliaTheme
+import fr.familia.app.core.ui.ErrorState
+import fr.familia.app.core.ui.FamConfirmDialog
+import fr.familia.app.core.ui.FamInfoDialog
+import fr.familia.app.core.ui.FamTextButton
 import fr.familia.app.core.ui.GlassButton
 import fr.familia.app.core.ui.GlassCard
 import fr.familia.app.core.ui.GlassColors
 import fr.familia.app.core.ui.GlassEmptyState
 import fr.familia.app.core.ui.GlassPage
-import java.time.Instant
 import fr.familia.app.core.ui.LoadingState
+import fr.familia.app.core.ui.frenchDateTime
+import java.time.Instant
 
 /** What the screen shows: the kinds of crash, the one that crashed last first. */
 sealed interface CrashesState {
@@ -66,6 +67,7 @@ fun CrashesScreen(
     state: CrashesState,
     onBack: () -> Unit,
     onSettle: (String) -> Unit,
+    onRetry: () -> Unit = {},
     /** « Faire un essai »: closes the app on purpose, to see a report arrive at the next launch. */
     onTestCrash: (() -> Unit)? = null,
     actionFailed: Boolean = false,
@@ -79,11 +81,7 @@ fun CrashesScreen(
         Box(Modifier.padding(padding).fillMaxSize()) {
             when (state) {
                 CrashesState.Loading -> LoadingState(Modifier.align(Alignment.Center))
-                CrashesState.Error -> GlassEmptyState(
-                    icon = Icons.Outlined.BugReport,
-                    title = stringResource(R.string.crashes_error_title),
-                    body = stringResource(R.string.crashes_error_body),
-                )
+                CrashesState.Error -> ErrorState(onRetry = onRetry, title = stringResource(R.string.crashes_error_title))
                 is CrashesState.Ready -> if (state.groups.isEmpty()) {
                     Column(Modifier.fillMaxSize()) {
                         Box(Modifier.weight(1f)) {

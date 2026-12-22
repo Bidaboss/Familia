@@ -5,14 +5,14 @@ import fr.familia.app.core.data.ExportOfflineException
 import fr.familia.app.core.data.ExportRepository
 import fr.familia.app.core.data.FamilyData
 import fr.familia.app.testing.MainDispatcherRule
+import java.io.IOException
+import java.time.Instant
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
-import java.io.IOException
-import java.time.Instant
 
 private class FakeExport(private val failure: Exception? = null) : ExportRepository {
     var loads = 0
@@ -44,7 +44,7 @@ class ExportViewModelTest {
         assertEquals(listOf("admin"), repo.askedFor)
         var written = ""
         vm.save { written = it }
-        assertEquals(ExportUiState.Done, vm.uiState.value)
+        assertEquals(ExportUiState.Done("familia-sauvegarde-2026-11-14.json"), vm.uiState.value)
         assertTrue(written.contains("\"Foyer\""))
     }
 
@@ -98,7 +98,7 @@ class ExportViewModelTest {
         assertEquals(ExportUiState.Picking, vm.uiState.value)
         var written = ""
         vm.save { written = it }
-        assertEquals(ExportUiState.Done, vm.uiState.value)
+        assertEquals(ExportUiState.Done("familia-sauvegarde-2026-11-14.json"), vm.uiState.value)
         assertTrue(written.isNotEmpty())
     }
 }

@@ -627,7 +627,7 @@ class ScreenshotTest {
     }
 
     @Test
-    fun exportLight() = capture("sauvegarde_clair") { Surface { ExportScreen(ExportUiState.Done, onExport = {}, onBack = {}) } }
+    fun exportLight() = capture("sauvegarde_clair") { Surface { ExportScreen(ExportUiState.Done("familia-2026-11-30.json"), onExport = {}, onBack = {}) } }
 
     @Test
     @Config(qualifiers = "+night")

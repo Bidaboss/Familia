@@ -2,7 +2,6 @@ package fr.familia.app.feature.settings.appearance
 
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
-import fr.familia.app.core.ui.elidedStringResource
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -53,6 +52,7 @@ import fr.familia.app.core.theme.ThemeChoice
 import fr.familia.app.core.theme.ThemePhotoImage
 import fr.familia.app.core.theme.ThemePhotos
 import fr.familia.app.core.theme.specialLook
+import fr.familia.app.core.ui.elidedStringResource
 import fr.familia.app.core.ui.isLargeText
 import java.time.LocalDate
 
@@ -105,7 +105,8 @@ private fun ThumbRows(
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
             row.forEach { choice ->
                 val asAnimals = animalsAsOne && (choice as? ThemeChoice.Photo)?.theme?.isAnimal == true
-                ThemeThumb(choice, choice == current, today, { onChoose(choice) }, Modifier.weight(1f), asAnimals)
+                // The animal chosen is ticked in its own row only: one tick on the whole page (REG-116).
+                ThemeThumb(choice, choice == current && !asAnimals, today, { onChoose(choice) }, Modifier.weight(1f), asAnimals)
             }
             repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }
         }

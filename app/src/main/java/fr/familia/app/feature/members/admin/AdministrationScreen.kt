@@ -1,9 +1,5 @@
 package fr.familia.app.feature.members.admin
 
-import fr.familia.app.core.ui.FamChoiceRow
-import fr.familia.app.core.ui.FamChoiceDialog
-import fr.familia.app.core.ui.FamInfoDialog
-import fr.familia.app.core.ui.FamConfirmDialog
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -46,7 +42,6 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import fr.familia.app.R
-import fr.familia.app.core.ui.LocalIsOwner
 import fr.familia.app.core.model.CapsuleLeftover
 import fr.familia.app.core.model.Household
 import fr.familia.app.core.model.Member
@@ -55,14 +50,19 @@ import fr.familia.app.core.theme.FamiliaTheme
 import fr.familia.app.core.ui.ClaySpacing
 import fr.familia.app.core.ui.EmptyState
 import fr.familia.app.core.ui.ErrorState
+import fr.familia.app.core.ui.FamChoiceDialog
+import fr.familia.app.core.ui.FamChoiceRow
+import fr.familia.app.core.ui.FamConfirmDialog
+import fr.familia.app.core.ui.FamInfoDialog
 import fr.familia.app.core.ui.FamiliaFab
 import fr.familia.app.core.ui.FamiliaFabDefaults
 import fr.familia.app.core.ui.FamiliaPreviews
 import fr.familia.app.core.ui.GlassPage
+import fr.familia.app.core.ui.LocalIsOwner
 import fr.familia.app.core.ui.MemberAvatar
 import fr.familia.app.core.ui.SkeletonList
-import fr.familia.app.core.ui.form.oneLineField
 import fr.familia.app.core.ui.form.onOneLine
+import fr.familia.app.core.ui.form.oneLineField
 import fr.familia.app.core.ui.form.oneLineFieldAction
 import fr.familia.app.core.ui.form.oneLineFieldMaxLines
 import fr.familia.app.core.ui.rememberFabScroll
@@ -312,6 +312,13 @@ private fun FamilyPage(
     var renaming by rememberSaveable { mutableStateOf<String?>(null) }
     var deleting by rememberSaveable { mutableStateOf<String?>(null) }
     AdminBlock(stringResource(R.string.administration_chefs_title)) {
+        // What a switch gives, said once above them all (REG-24).
+        Text(
+            stringResource(R.string.administration_chefs_help),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+        )
         state.adults.forEachIndexed { i, row ->
             if (i > 0) AdminDivider()
             AdultSwitchRow(row, onSetChef)
@@ -439,12 +446,16 @@ private fun AdultSwitchRow(row: AdultRow, onSetChef: (Member, Boolean) -> Unit) 
             Text(
                 when {
                     row.isOwner -> stringResource(R.string.administration_owner_row)
-                    else -> row.householdName ?: stringResource(R.string.members_other_household)
+                    else -> stringResource(
+                        if (member.isAdmin) R.string.administration_chef_yes else R.string.administration_chef_no,
+                        row.householdName ?: stringResource(R.string.members_other_household),
+                    )
                 },
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
+        if (!row.isOwner) Spacer(Modifier.width(12.dp))
         if (!row.isOwner) Switch(checked = member.isAdmin, onCheckedChange = null)
     }
 }

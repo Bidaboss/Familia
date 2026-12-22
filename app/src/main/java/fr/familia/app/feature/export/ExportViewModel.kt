@@ -1,16 +1,16 @@
 package fr.familia.app.feature.export
 
 import androidx.lifecycle.ViewModel
-import fr.familia.app.core.data.FAMILY_ZONE
 import androidx.lifecycle.viewModelScope
 import fr.familia.app.core.data.ExportOfflineException
 import fr.familia.app.core.data.ExportRepository
+import fr.familia.app.core.data.FAMILY_ZONE
+import java.time.Instant
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
-import java.time.Instant
 
 sealed interface ExportUiState {
     data object Idle : ExportUiState
@@ -24,7 +24,8 @@ sealed interface ExportUiState {
     /** The file picker is open. Kept apart so that a recreated screen does not open it twice. */
     data object Picking : ExportUiState
 
-    data object Done : ExportUiState
+    /** The file [fileName] is written where the admin chose. */
+    data class Done(val fileName: String) : ExportUiState
 
     /** The server could not be reached: no backup at all rather than an incomplete one. */
     data object Offline : ExportUiState
@@ -48,6 +49,7 @@ class ExportViewModel(
     val uiState: StateFlow<ExportUiState> = _uiState.asStateFlow()
 
     private var json: String? = null
+    private var fileName = ""
 
     fun prepare() {
         val repo = export ?: return
@@ -58,7 +60,8 @@ class ExportViewModel(
             _uiState.value = try {
                 val at = now()
                 json = familyExportJson(repo.loadFamilyData(memberId), at, appVersion)
-                ExportUiState.AwaitingDestination(exportFileName(at.atZone(FAMILY_ZONE).toLocalDate()))
+                fileName = exportFileName(at.atZone(FAMILY_ZONE).toLocalDate())
+                ExportUiState.AwaitingDestination(fileName)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: ExportOfflineException) {
@@ -77,7 +80,7 @@ class ExportViewModel(
             _uiState.value = try {
                 write(text)
                 json = null
-                ExportUiState.Done
+                ExportUiState.Done(fileName)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {

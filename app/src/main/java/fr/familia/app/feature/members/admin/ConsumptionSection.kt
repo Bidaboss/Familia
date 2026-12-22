@@ -2,23 +2,36 @@ package fr.familia.app.feature.members.admin
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.ErrorOutline
+import androidx.compose.material.icons.outlined.ExpandLess
+import androidx.compose.material.icons.outlined.ExpandMore
+import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
 import fr.familia.app.R
 import fr.familia.app.core.model.Consumption
-import fr.familia.app.core.ui.ClayCardTitle
+import fr.familia.app.core.theme.FamSize
 import fr.familia.app.core.ui.ClaySpacing
+import fr.familia.app.core.ui.FamTextButton
 import fr.familia.app.core.ui.frenchDate
 import java.text.NumberFormat
 import java.time.LocalDate
@@ -36,7 +49,6 @@ internal fun ConsumptionSection(card: ConsumptionCard, modifier: Modifier = Modi
         modifier.fillMaxWidth().padding(horizontal = ClaySpacing.screen, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        ClayCardTitle(stringResource(R.string.consumption_title), style = MaterialTheme.typography.titleMedium)
         when (card) {
             ConsumptionCard.Waiting -> Text(stringResource(R.string.consumption_waiting), style = MaterialTheme.typography.bodyMedium)
             is ConsumptionCard.Ready -> ReadyConsumption(card.consumption)
@@ -54,20 +66,33 @@ private fun ReadyConsumption(consumption: Consumption) {
     )
     if (consumption.failed) {
         Text(stringResource(R.string.consumption_failed), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
-        // What Google answered, as it came: the admin principal can tell the cause (role, API, request).
-        consumption.errorDetail?.let {
-            Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
+        TechnicalDetail(consumption.errorDetail)
         return
     }
-    consumption.gauges.forEach { GaugeLine(it) }
     val cost = euros(consumption.monthCost)
     Text(
         stringResource(R.string.consumption_cost, cost),
         style = MaterialTheme.typography.titleSmall,
         color = if (consumption.costNear) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
     )
+    consumption.gauges.forEach { GaugeLine(it) }
     Text(stringResource(R.string.consumption_cost_help), style = MaterialTheme.typography.bodySmall)
+}
+
+/** The role to check, then what Google answered as it came: folded, for the day someone repairs it (REG-20). */
+@Composable
+private fun TechnicalDetail(answer: String?) {
+    var open by rememberSaveable { mutableStateOf(false) }
+    val state = stringResource(if (open) R.string.home_banner_unfolded else R.string.home_banner_folded)
+    FamTextButton(
+        stringResource(R.string.consumption_failed_detail),
+        onClick = { open = !open },
+        modifier = Modifier.semantics { stateDescription = state },
+        icon = if (open) Icons.Outlined.ExpandLess else Icons.Outlined.ExpandMore,
+    )
+    if (!open) return
+    Text(stringResource(R.string.consumption_failed_role), style = MaterialTheme.typography.bodyMedium)
+    if (answer != null) Text(answer, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
 }
 
 @Composable
@@ -90,16 +115,20 @@ private fun GaugeLine(gauge: Consumption.Gauge) {
     }
     val percent = (gauge.share * 100).roundToInt()
     val color = if (gauge.near) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary
-    val cost = gauge.cost?.let { stringResource(R.string.consumption_line_cost, euros(it)) }
-    val spoken = stringResource(R.string.consumption_gauge_description, label, figures, percent) + cost?.let { ", $it" }.orEmpty()
+    val near = if (gauge.near) stringResource(R.string.consumption_near, percent) else null
+    val spoken = stringResource(R.string.consumption_gauge_description, label, figures, percent) + near?.let { ". $it" }.orEmpty()
     Column(
         verticalArrangement = Arrangement.spacedBy(4.dp),
         modifier = Modifier.clearAndSetSemantics { contentDescription = spoken },
     ) {
         Text("$label · $figures", style = MaterialTheme.typography.bodyMedium)
         LinearProgressIndicator(progress = { gauge.share }, color = color, modifier = Modifier.fillMaxWidth())
-        if (cost != null) {
-            Text(cost, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        // Written too, never told by the red alone (REG-19).
+        if (near != null) {
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Outlined.ErrorOutline, contentDescription = null, tint = color, modifier = Modifier.size(20.dp))
+                Text(near, style = MaterialTheme.typography.bodyMedium, fontSize = FamSize.Note, color = color)
+            }
         }
     }
 }

@@ -17,6 +17,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -44,7 +45,10 @@ fun OfflineBanner(modifier: Modifier = Modifier) {
         ) {
             Icon(Icons.Outlined.CloudOff, contentDescription = null) // The text says it.
             Spacer(Modifier.width(12.dp))
-            Text(stringResource(if (NothingToRead.shown) R.string.offline_banner_nothing else R.string.offline_banner), style = MaterialTheme.typography.bodyMedium)
+            val whole = stringResource(if (NothingToRead.shown) R.string.offline_banner_nothing else R.string.offline_banner)
+            // In very large text the sentence took a quarter of the screen: the short one shows, the whole one is read (REG-124).
+            val shown = if (isVeryLargeText()) stringResource(if (NothingToRead.shown) R.string.offline_banner_nothing_short else R.string.offline_banner_short) else whole
+            Text(shown, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.semantics { contentDescription = whole })
         }
     }
 }
