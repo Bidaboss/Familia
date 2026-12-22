@@ -1,8 +1,9 @@
 package fr.familia.app.core.navigation
 
-import fr.familia.app.core.theme.Fam
 import androidx.annotation.StringRes
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -14,14 +15,17 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
@@ -43,6 +47,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -64,15 +69,20 @@ import fr.familia.app.core.photo.GalleryCopies
 import fr.familia.app.core.photo.GalleryCopySettings
 import fr.familia.app.core.photo.canCopyToGallery
 import fr.familia.app.core.share.canShareApp
+import fr.familia.app.core.theme.Fam
+import fr.familia.app.core.theme.FamRadius
 import fr.familia.app.core.theme.FamSize
 import fr.familia.app.core.ui.GlassColors
 import fr.familia.app.core.ui.GlassInk
 import fr.familia.app.core.ui.MemberAvatar
 import fr.familia.app.core.ui.ModuleEmoji
 import fr.familia.app.core.ui.SectionLabel
+import fr.familia.app.core.ui.isVeryLargeText
 import fr.familia.app.core.viewas.LocalViewAs
 import fr.familia.app.core.whatsnew.WhatsNew
 import fr.familia.app.core.whatsnew.WhatsNewPreferences
+import fr.familia.app.feature.families.FamilySwitch
+import fr.familia.app.feature.families.familyColor
 import fr.familia.app.feature.update.AccountUpdateRow
 import fr.familia.app.feature.update.LocalInAppUpdater
 import fr.familia.app.feature.update.LocalUpdateOffer
@@ -160,6 +170,8 @@ fun AccountSheet(
     actions: AccountActions,
     onDismiss: () -> Unit,
     whatsNewIsNew: Boolean = rememberWhatsNewBadge(container, member),
+    /** « Mes familles » under my card, for a member of several (AUDIT-39); null for one family. */
+    familySwitch: FamilySwitch? = null,
 ) {
     val familyFlow = remember(container) { container?.memberRepository?.observeFamily()?.catch { } ?: flowOf(null) }
     val family by familyFlow.collectAsStateWithLifecycle(initialValue = null)
@@ -214,6 +226,7 @@ fun AccountSheet(
                     )
                 }
                 MeCard(member, actions.onOpenProfile?.let { go(it) })
+                familySwitch?.let { switch -> FamiliesGroup(switch, onOpen = { id -> go { switch.onOpen(id) }() }) }
 
                 // Mon espace: what is set for me on this phone.
                 val calendarFeed = actions.onOpenCalendarFeed
@@ -344,6 +357,62 @@ private fun AccountGroup(@StringRes titleRes: Int?, items: List<AccountItem>) {
             if (index > 0) HorizontalDivider(Modifier.padding(horizontal = 4.dp), thickness = 1.dp, color = RowLine)
             AccountRow(item.emoji, item.labelRes, item.onClick, item.badge, item.checked, item.subRes)
         }
+    }
+}
+
+/** « Mes familles »: one line per family, « ✓ Ouverte » on the one open; a touch opens another. */
+@Composable
+private fun FamiliesGroup(switch: FamilySwitch, onOpen: (String) -> Unit) {
+    SectionLabel(stringResource(R.string.families_mine), Modifier.padding(start = 8.dp, top = 14.dp, bottom = 6.dp), color = GroupLabel)
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .clip(FamRadius.CardShape)
+            .background(Fam.Surface)
+            .padding(horizontal = 6.dp, vertical = 2.dp),
+    ) {
+        switch.families.forEachIndexed { index, family ->
+            if (index > 0) HorizontalDivider(Modifier.padding(horizontal = 4.dp), thickness = 1.dp, color = RowLine)
+            val open = family.id == switch.current.id
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(FamRadius.CardShape)
+                    .then(if (open) Modifier else Modifier.clickable(role = Role.Button, onClickLabel = stringResource(R.string.families_open_action)) { onOpen(family.id) })
+                    .semantics(mergeDescendants = true) { }
+                    .heightIn(min = 56.dp)
+                    .padding(horizontal = 8.dp, vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Box(Modifier.size(34.dp).border(2.5.dp, familyColor(family.colorIndex), CircleShape).padding(2.dp).clip(CircleShape)) {
+                    Image(painterResource(R.drawable.ic_launcher_foreground), contentDescription = null, modifier = Modifier.requiredSize(44.dp).align(Alignment.Center))
+                }
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(
+                        family.name.ifBlank { stringResource(R.string.families_unnamed) },
+                        fontWeight = FontWeight.Bold,
+                        fontSize = FamSize.Body,
+                    )
+                    // Under the name in very large text: beside it, « Famille » was cut in the middle.
+                    if (open && isVeryLargeText()) OpenFamilyPill()
+                }
+                if (!open) Chevron() else if (!isVeryLargeText()) OpenFamilyPill()
+            }
+        }
+    }
+}
+
+/** « ✓ Ouverte », on the family whose gazette is open. */
+@Composable
+private fun OpenFamilyPill() {
+    Row(
+        Modifier.clip(FamRadius.Circle).background(Fam.SuccessPale).padding(horizontal = 10.dp, vertical = 5.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        Icon(Icons.Filled.Check, contentDescription = null, tint = Fam.Success, modifier = Modifier.size(16.dp))
+        Text(stringResource(R.string.families_open), color = Fam.Success, fontWeight = FontWeight.ExtraBold, fontSize = FamSize.Note)
     }
 }
 

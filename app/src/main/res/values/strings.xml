@@ -253,6 +253,16 @@
     <string name="families_title">Familles</string>
     <string name="families_switch">Ouvrir la gazette de %1$s</string>
     <string name="families_open">Ouverte</string>
+    <string name="families_hint_title">Tu as %1$d familles</string>
+    <string name="families_hint_two">Touche l’arbre pour passer de l’une à l’autre.</string>
+    <string name="families_hint_more">Touche l’arbre pour passer à la suivante.</string>
+    <string name="families_hint_ok">J’ai compris</string>
+    <string name="families_hint_two_title">Tu as deux familles</string>
+    <string name="families_opened">%1$s est ouverte</string>
+    <string name="families_opened_unnamed">L’autre famille est ouverte</string>
+    <string name="families_back">Revenir</string>
+    <string name="families_mine">Mes familles</string>
+    <string name="families_unnamed">Famille sans nom</string>
     <string name="families_new">Nouvelle famille</string>
     <string name="families_name">Nom de la famille</string>
     <string name="families_color">Couleur</string>

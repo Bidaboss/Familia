@@ -1,5 +1,8 @@
 package fr.familia.app.screenshots
 
+import fr.familia.app.feature.families.FamilyOpenedMessage
+import fr.familia.app.feature.families.FamilySwitch
+import fr.familia.app.core.family.FamilyCard
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -114,7 +117,7 @@ class AccueilEtatsScreenshotTest {
 
     /** The Accueil on the photo of a theme, as HomeRoute builds it. */
     @Composable
-    private fun Home(theme: FamiliaThemeId, open: Boolean = false, travel: MyDayLine? = null, first: MyDayLine? = null) {
+    private fun Home(theme: FamiliaThemeId, open: Boolean = false, travel: MyDayLine? = null, first: MyDayLine? = null, families: FamilySwitch? = null) {
         val scroll = remember { PhotoScroll() }
         val ink = accueilInk()
         Box(Modifier.fillMaxSize()) {
@@ -125,7 +128,7 @@ class AccueilEtatsScreenshotTest {
                     feed = { banner, pill ->
                         HomeGazette(
                             feed,
-                            { summary -> PhotoHomeHeader(firstName = adult.firstName, today = today, avatar = { Avatar() }, summary = summary) },
+                            { summary -> PhotoHomeHeader(firstName = adult.firstName, today = today, avatar = { Avatar() }, summary = summary, familySwitch = families) },
                             banner, onPublish = {}, pinned = pill,
                         )
                     },
@@ -136,6 +139,7 @@ class AccueilEtatsScreenshotTest {
                     firstStepsLine = first,
                 )
             }
+            families?.let { FamilyOpenedMessage(it, Modifier.align(Alignment.BottomCenter).padding(start = 12.dp, end = 12.dp, bottom = 84.dp)) }
         }
     }
 
@@ -149,13 +153,38 @@ class AccueilEtatsScreenshotTest {
     private fun home(name: String, theme: FamiliaThemeId, looks: List<Look>, open: Boolean = false) =
         captureLooks(name, looks = looks, theme = theme) { Home(theme, open) }
 
+    // Several families (AUDIT-39, FAM-28).
+    private val martin = FamilyCard("racine", "Famille Martin", 3)
+    private val bernard = FamilyCard("f2", "Famille Bernard", 9)
+    private val petit = FamilyCard("f3", "Famille Petit", 6)
+
     @Test
-    fun smallPhone() = home("accueil_etat_lac", FamiliaThemeId.Lake, listOf(Look.Narrow))
+    fun twoFamilies() = captureLooks("accueil_deux_familles") {
+        Home(FamiliaThemeId.Alps, families = FamilySwitch(martin, listOf(martin, bernard)) {})
+    }
+
+    @Test
+    fun twoFamiliesFirstTime() = captureLooks("accueil_deux_familles_premiere_fois") {
+        Home(FamiliaThemeId.Alps, families = FamilySwitch(martin, listOf(martin, bernard), firstTime = true) {})
+    }
+
+    @Test
+    fun threeFamiliesFirstTime() = captureLooks("accueil_trois_familles_premiere_fois") {
+        Home(FamiliaThemeId.Alps, families = FamilySwitch(bernard, listOf(martin, bernard, petit), firstTime = true) {})
+    }
+
+    @Test
+    fun familyOpened() = captureLooks("accueil_famille_ouverte") {
+        Home(FamiliaThemeId.Alps, families = FamilySwitch(bernard, listOf(martin, bernard), left = martin) {})
+    }
+
+    @Test
+    fun smallPhone() = home("accueil_etat_lac", FamiliaThemeId.Alps, listOf(Look.Narrow))
 
     @Test
     @Config(qualifiers = "w840dp-h1100dp-xhdpi")
     fun tablet() = captureRoboImage("build/outputs/roborazzi/accueil_etat_lac_tablette.png") {
-        FamiliaTheme(theme = FamiliaThemeId.Lake, seeds = true) { Home(FamiliaThemeId.Lake) }
+        FamiliaTheme(theme = FamiliaThemeId.Alps, seeds = true) { Home(FamiliaThemeId.Lake) }
     }
 
     @Test
@@ -174,26 +203,26 @@ class AccueilEtatsScreenshotTest {
     ).forEach { (name, theme) -> home("accueil_etat_${name}_deplie", theme, listOf(Look.Normal), open = true) }
 
     @Test
-    fun travelling() = captureLooks("accueil_etat_en_voyage", theme = FamiliaThemeId.Lake) {
-        Home(FamiliaThemeId.Lake, open = true, travel = travelLine(null, NowTravelling("t1", "Corse", listOf("Inès"), withMe = true, day = 3), {}, {}))
+    fun travelling() = captureLooks("accueil_etat_en_voyage", theme = FamiliaThemeId.Alps) {
+        Home(FamiliaThemeId.Alps, open = true, travel = travelLine(null, NowTravelling("t1", "Corse", listOf("Inès"), withMe = true, day = 3), {}, {}))
     }
 
     @Test
-    fun firstStepsToDo() = captureLooks("accueil_etat_premiers_pas", theme = FamiliaThemeId.Lake) {
+    fun firstStepsToDo() = captureLooks("accueil_etat_premiers_pas", theme = FamiliaThemeId.Alps) {
         val lines = listOf(FirstStepLine(FirstStep.Photo, done = true), FirstStepLine(FirstStep.Tastes, done = false), FirstStepLine(FirstStep.Reaction, done = false))
-        Home(FamiliaThemeId.Lake, open = true, first = firstStepsLine(FirstStepsCard.Steps(lines), onStep = {}, onDismiss = {}))
+        Home(FamiliaThemeId.Alps, open = true, first = firstStepsLine(FirstStepsCard.Steps(lines), onStep = {}, onDismiss = {}))
     }
 
     @Test
-    fun firstStepsDone() = captureLooks("accueil_etat_premiers_pas_bravo", theme = FamiliaThemeId.Lake) {
-        Home(FamiliaThemeId.Lake, open = true, first = firstStepsLine(FirstStepsCard.Bravo, onStep = {}, onDismiss = {}))
+    fun firstStepsDone() = captureLooks("accueil_etat_premiers_pas_bravo", theme = FamiliaThemeId.Alps) {
+        Home(FamiliaThemeId.Alps, open = true, first = firstStepsLine(FirstStepsCard.Bravo, onStep = {}, onDismiss = {}))
     }
 
     /** « À la une · 1 à répondre », stuck at the top once the banner is out of the screen. */
     @Test
-    fun pillOnThePhoto() = captureLooks("accueil_etat_pastille", height = 160, theme = FamiliaThemeId.Lake) {
+    fun pillOnThePhoto() = captureLooks("accueil_etat_pastille", height = 160, theme = FamiliaThemeId.Alps) {
         Box(Modifier.fillMaxSize()) {
-            PhotoBackdrop(FamiliaThemeId.Lake, remember { PhotoScroll() }, veil = true)
+            PhotoBackdrop(FamiliaThemeId.Alps, remember { PhotoScroll() }, veil = true)
             MyDayPill(1, onClick = {}, Modifier.align(Alignment.Center))
         }
     }
@@ -201,11 +230,11 @@ class AccueilEtatsScreenshotTest {
     /** The surprises where they play: do they hide « À la une » or « ＋ Publier »? */
     @Test
     fun surprisesOverTheAccueil() {
-        fun over(name: String, show: SecretShow, progress: Float) = captureLooks(name, looks = listOf(Look.Normal), theme = FamiliaThemeId.Lake) {
+        fun over(name: String, show: SecretShow, progress: Float) = captureLooks(name, looks = listOf(Look.Normal), theme = FamiliaThemeId.Alps) {
             val context = LocalContext.current
             val santa = remember { LottieCompositionFactory.fromRawResSync(context, R.raw.secret_santa_unicorn).value }
             Box(Modifier.fillMaxSize()) {
-                Home(FamiliaThemeId.Lake)
+                Home(FamiliaThemeId.Alps)
                 SecretFrame(show, progress, still = false, logo = Offset(140f, 300f), santa = santa)
             }
         }
@@ -217,9 +246,9 @@ class AccueilEtatsScreenshotTest {
 
     /** « Installer », just above the tabs, with « ＋ Publier » behind (ACC-08). */
     @Test
-    fun updateReadyBanner() = captureLooks("accueil_etat_bandeau_installer", theme = FamiliaThemeId.Lake) {
+    fun updateReadyBanner() = captureLooks("accueil_etat_bandeau_installer", theme = FamiliaThemeId.Alps) {
         Box(Modifier.fillMaxSize()) {
-            Home(FamiliaThemeId.Lake)
+            Home(FamiliaThemeId.Alps)
             UpdateReadyBanner(onInstall = {}, Modifier.align(Alignment.BottomCenter).padding(12.dp))
         }
     }

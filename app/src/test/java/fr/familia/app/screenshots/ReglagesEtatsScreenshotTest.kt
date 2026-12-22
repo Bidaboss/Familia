@@ -1,5 +1,7 @@
 package fr.familia.app.screenshots
 
+import fr.familia.app.feature.families.FamilySwitch
+import fr.familia.app.core.family.FamilyCard
 import android.content.Context
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
@@ -252,7 +254,7 @@ class ReglagesEtatsScreenshotTest {
 
     // Menu du compte.
 
-    private fun account(name: String, offer: AppUpdate?) = captureWindowLooks(name, 1000) {
+    private fun account(name: String, offer: AppUpdate?, families: FamilySwitch? = null) = captureWindowLooks(name, 1000) {
         val scope = rememberCoroutineScope()
         val updater = InAppUpdater(ApplicationProvider.getApplicationContext(), scope)
         CompositionLocalProvider(LocalUpdateOffer provides offer, LocalInAppUpdater provides updater) {
@@ -262,8 +264,16 @@ class ReglagesEtatsScreenshotTest {
                 actions = AccountActions({}, {}, {}, {}, {}, {}, null, null, null, {}),
                 onDismiss = {},
                 whatsNewIsNew = true,
+                familySwitch = families,
             )
         }
+    }
+
+    /** « Mes familles » under my card, for a member of several (AUDIT-39). */
+    @Test
+    fun accountMenuOfTwoFamilies() {
+        val martin = FamilyCard("racine", "Famille Martin", 3)
+        account("compte_mes_familles", null, FamilySwitch(martin, listOf(martin, FamilyCard("f2", "Famille Bernard", 9))) {})
     }
 
     @Test
