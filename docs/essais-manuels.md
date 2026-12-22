@@ -171,8 +171,8 @@ La photo vient d'Unsplash la première fois (il faut Internet), puis elle reste 
 
 ## Réglages > Thème : galerie, étendue de la photo, crédits (récit 113, PR 3)
 
-1. Touche ton avatar puis Apparence. **Attendu :** « Étendue de la photo » (Tout l'écran choisi), puis une galerie de 3 colonnes, « Selon la saison » d'abord, puis les 8 thèmes ; la vignette choisie a un liseré de sa couleur et une coche ronde ; sous chaque vignette, son nom et une pastille de couleur.
-2. Touche une autre vignette. **Attendu :** la coche passe dessus, « Photo actuelle : … » change, et l'accueil prend le nouveau thème au retour.
+1. Touche ton avatar puis Apparence. **Attendu :** « Mieux lire » en premier (« Contraste fort », puis la police du texte), puis « Thème » : « Étendue de la photo » (Tout l'écran choisi) et 3 thèmes, celui choisi en premier. « Voir les 11 autres thèmes » ouvre toute la galerie en 3 colonnes, « Voir moins de thèmes » la replie ; la vignette choisie a un liseré de sa couleur et une coche ronde ; sous chaque vignette, son nom et une pastille de couleur.
+2. Touche une autre vignette. **Attendu :** la coche passe dessus, et l'accueil prend le nouveau thème au retour.
 3. Choisis « Le haut seulement » et reviens à l'accueil. **Attendu :** la photo ne couvre que le haut et se fond dans le crème ; les cartes sont blanches et les titres de section bruns. Reviens sur « Tout l'écran » : la photo couvre de nouveau tout l'écran.
 4. Ouvre « Crédits des photos ». **Attendu :** une ligne par photo, « Photo de … sur Unsplash · Licence Unsplash » ; un appui ouvre la page de la photo dans le navigateur. Ferme-le : il se replie.
 5. Active Contraste fort, puis éteins le module « Thèmes au choix » dans Administration. **Attendu :** le Contraste fort reste appliqué.
@@ -182,12 +182,12 @@ La photo vient d'Unsplash la première fois (il faut Internet), puis elle reste 
 1. Dans Administration > Modules, allume « Thèmes au choix ». Dans l'onglet Famille, **attendu :** une ligne « Apparence » apparaît sous les réglages.
 2. Ouvre « Apparence ». **Attendu :** « Selon la saison » d'abord, coché, avec « En ce moment : » et le thème de la saison (Automne fin novembre), puis Mer de nuages, Alpes, Coucher de soleil, Noël, Automne, Lac de montagne, Lavande, Côte sauvage, chacun avec ses deux pastilles de couleur. Plus d'Argile, Olivier, Espagne, Hiver ni Nuit.
 3. Touche « Lac de montagne ». **Attendu :** l'appli change tout de suite : fond crème, boutons pleins, titres et en-têtes de jour dans le bleu-vert foncé du thème, pastille de l'onglet actif bleu-vert pâle. Les cartes restent blanches, avec les coins et le relief d'Argile. Les couleurs des types et des membres ne changent jamais. (La photo de fond viendra avec la nouvelle page d'accueil.)
-4. Sous les thèmes, allume « Contraste fort ». **Attendu :** fond blanc uni, bords noirs aux cartes, quel que soit le thème choisi. Éteins-le : le thème choisi revient.
+4. Dans « Mieux lire », en haut, allume « Contraste fort ». **Attendu :** fond blanc uni, bords noirs aux cartes, quel que soit le thème choisi ; sous « Photo et couleurs », une phrase dit que la photo est cachée. Éteins-le : le thème choisi revient.
 5. Ferme complètement l'appli et rouvre-la. **Attendu :** le thème et « Contraste fort » sont gardés. Sur un autre téléphone, c'est « Selon la saison ».
 6. Un téléphone qui était sur un ancien thème de couleur, après la mise à jour. **Attendu :** pas de plantage ; il passe en « Selon la saison ». S'il était sur « Contraste fort », il le garde, allumé à part.
 7. Passe le téléphone en mode sombre. **Attendu :** les thèmes photo ne changent pas (DESIGN-160).
 8. Sous les thèmes, « Police des titres » : Ronde, Élégante, Sobre, chaque nom écrit dans sa police. Touche « Élégante ». **Attendu :** les titres des écrans, des cartes et des jours changent tout de suite ; le reste du texte ne bouge pas.
-9. « Police du texte » : Normale, Très lisible. Touche « Très lisible ». **Attendu :** tout le texte courant (phrases, boutons, champs, onglets) passe dans une police aux lettres bien distinctes (I, l et 1 ; O et 0), à la même taille. Les titres gardent leur police.
+9. Dans « Mieux lire », « Police du texte » : Normale, Très lisible. Touche « Très lisible ». **Attendu :** tout le texte courant (phrases, boutons, champs, onglets) passe dans une police aux lettres bien distinctes (I, l et 1 ; O et 0), à la même taille. Les titres gardent leur police.
 10. Ferme et rouvre l'appli. **Attendu :** les deux polices choisies sont gardées.
 11. En police à 130 %, puis à 200 %, avec Lac de montagne, Élégante et Très lisible, puis avec Coucher de soleil. **Attendu :** les titres passent à la ligne, mais rien n'est coupé.
 12. Éteins le module. **Attendu :** l'appli revient à Argile avec ses polices d'origine (Ronde et Normale), et la ligne « Apparence » disparaît. Les choix restent gardés pour quand le module sera rallumé.
@@ -195,7 +195,7 @@ La photo vient d'Unsplash la première fois (il faut Internet), puis elle reste 
 ### Icône de l'appli
 
 1. Installe la nouvelle version par-dessus l'ancienne. **Attendu :** l'appli s'ouvre depuis la liste des applis avec l'olivier. Si l'icône de l'écran d'accueil a disparu, ajoute-la de nouveau, une seule fois.
-2. Dans « Apparence », tout en bas, touche « Terre ». **Attendu :** le message « L'icône change dans quelques secondes… » apparaît, et l'appli reste ouverte. Va dans la liste des applis. **Attendu :** une seule Familia, avec l'arbre sur fond terracotta.
+2. Dans « Apparence », touche « Terre ». **Attendu :** la question « Changer l'icône de l'appli ? » ; « Annuler » ne change rien. Recommence et touche « Changer l'icône » : l'appli reste ouverte. Va dans la liste des applis. **Attendu :** une seule Familia, avec l'arbre sur fond terracotta.
 3. Ouvre Familia depuis cette nouvelle icône, puis touche une notification. **Attendu :** les deux ouvrent l'appli normalement.
 4. Reviens dans « Apparence ». **Attendu :** « Terre » est cochée. Choisis « Or », puis « Olivier ». **Attendu :** à chaque fois, une seule icône dans la liste des applis.
 5. Avec un fond d'écran d'Android 13 ou plus et les « icônes à thème » activées, **attendu :** l'arbre prend la couleur du téléphone, quelle que soit l'icône choisie.

@@ -212,6 +212,12 @@ class ReglagesEtatsScreenshotTest {
         AppearanceScreen(ThemeChoice.Season, {}, {}, today = today, highContrast = true, titleFont = TitleFont.Elegant, bodyFont = BodyFont.Legible)
     }
 
+    /** As it opens: the gallery folded, nothing changed yet (AUDIT-39). */
+    @Test
+    fun appearanceAtFirst() = captureLooks("apparence_mieux_lire", 2600) {
+        AppearanceScreen(ThemeChoice.Season, {}, {}, today = today)
+    }
+
     // « Une idée ? Un souci ? », retours et plantages.
 
     private fun form(name: String, state: FeedbackFormState) = captureLooks(name) {

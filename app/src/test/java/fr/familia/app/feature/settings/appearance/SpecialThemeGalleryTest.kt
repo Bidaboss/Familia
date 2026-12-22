@@ -41,6 +41,7 @@ class SpecialThemeGalleryTest {
     fun `Animaux opens its four animals, an animal is kept as the theme`() {
         var current: ThemeChoice by mutableStateOf(ThemeChoice.Season)
         compose.setContent { FamiliaTheme { Surface { ThemeGallery(current, today) { current = it } } } }
+        compose.onNodeWithText("Voir les 11\u00A0autres thèmes").performClick()
         compose.onNodeWithText("Thèmes spéciaux").assertExists()
         listOf("Dragon Ball Z", "Manga", "Krokmou", "Piraterie").forEach { compose.onNodeWithText(it).assertExists() }
         compose.onAllNodesWithText("Loutre").assertCountEqualsZero()
@@ -60,7 +61,7 @@ class SpecialThemeGalleryTest {
     fun capture() {
         captureRoboImage("build/outputs/roborazzi/apparence_themes_speciaux.png") {
             FamiliaTheme {
-                Surface { ThemeGallery(ThemeChoice.Photo(FamiliaThemeId.AnimalRedPanda), today) {} }
+                Surface { ThemeGallery(ThemeChoice.Photo(FamiliaThemeId.AnimalRedPanda), today, startOpen = true) {} }
             }
         }
     }
@@ -70,7 +71,7 @@ class SpecialThemeGalleryTest {
     fun captureFontScale200() {
         captureRoboImage("build/outputs/roborazzi/apparence_themes_speciaux_police_200.png") {
             FamiliaTheme {
-                Surface { ThemeGallery(ThemeChoice.Photo(FamiliaThemeId.Pirate), today) {} }
+                Surface { ThemeGallery(ThemeChoice.Photo(FamiliaThemeId.Pirate), today, startOpen = true) {} }
             }
         }
     }
