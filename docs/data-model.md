@@ -967,6 +967,8 @@ Droits : seul un membre de `readerIds` lit le voyage, et l'admin principal (pour
 
 Droits : les lecteurs du voyage lisent ses étapes. Chaque participant les ajoute, les modifie et les supprime, et l'admin principal peut en supprimer une. « Bien arrivé » est signé du membre qui le touche, à l'heure du serveur, et efface `remindAt`. Un participant peut l'annuler. Aucune position n'est enregistrée : les règles refusent tout champ en plus.
 
+**Rappel du départ** (récit 112, AUDIT-31 ; `firebase/functions/src/departures.ts`) : un vol, un train, un bus ou un bateau est rappelé aux participants qui ont l'appli, la veille dès 19 h et le jour même 3 h avant (à la demi-heure d'avant, jamais avant 6 h, 7 h sans heure de départ ; rien le matin si le départ est avant 9 h), à l'heure du lieu de départ. « Demain, retour : vol AF 1235 à 18 h 05 » : le numéro est lu dans `note`, « retour » vient du dernier jour du voyage ou de la ville du premier départ. Canal `trips`, réglage « Voyages » respecté, jamais retenu la nuit ni par le plafond de 3 par heure. `data` porte `tripId` et `stepId` : l'appli ouvre le trajet par-dessus le voyage. Une seule fois par étape et par rappel (`remindersSent/depart_{eve|morning}_{tripId}_{stepId}`).
+
 ### `trips/{tripId}/items/{itemId}`
 
 La liste « À prévoir » du voyage (récit 13) : ce qu'il faut apporter ou réserver, et qui s'en occupe.

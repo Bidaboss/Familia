@@ -44,12 +44,14 @@ class FamiliaMessagingService : FirebaseMessagingService() {
         val eventId = message.data[EXTRA_EVENT_ID]
         val listId = message.data[EXTRA_LIST_ID]
         val tripId = message.data[EXTRA_TRIP_ID]
+        val stepId = message.data[EXTRA_STEP_ID]
         val open = Intent(this, MainActivity::class.java)
             .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP)
             .apply {
                 eventId?.let { putExtra(EXTRA_EVENT_ID, it) }
                 listId?.let { putExtra(EXTRA_LIST_ID, it) }
                 tripId?.let { putExtra(EXTRA_TRIP_ID, it) }
+                stepId?.let { putExtra(EXTRA_STEP_ID, it) }
                 message.data[EXTRA_TRIP_FAMILY_ID]?.let { putExtra(EXTRA_TRIP_FAMILY_ID, it) }
             }
         // Coups de main: the request to open, when the notification is about one.
@@ -101,7 +103,7 @@ class FamiliaMessagingService : FirebaseMessagingService() {
         message.data[EXTRA_FAMILY_ID]?.let { open.putExtra(EXTRA_FAMILY_ID, it) }
         val pending = PendingIntent.getActivity(
             this,
-            (eventId ?: listId ?: helpRequestId ?: tripId ?: goodNewsId ?: weeklyQuestionId ?: souvenirKey ?: pollId ?: joinMeId ?: capsuleId ?: recapWeek ?: birthdayOf ?: welcomeOf ?: feedback ?: goodDeals ?: lendItemId ?: announcementId ?: gazetteThreadId).hashCode(),
+            (eventId ?: listId ?: helpRequestId ?: stepId ?: tripId ?: goodNewsId ?: weeklyQuestionId ?: souvenirKey ?: pollId ?: joinMeId ?: capsuleId ?: recapWeek ?: birthdayOf ?: welcomeOf ?: feedback ?: goodDeals ?: lendItemId ?: announcementId ?: gazetteThreadId).hashCode(),
             open,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
@@ -203,6 +205,8 @@ class FamiliaMessagingService : FirebaseMessagingService() {
         const val EXTRA_GOOD_NEWS_ID = "goodNewsId"
         /** The trip of a « bien arrivé » or of its reminder (V3). */
         const val EXTRA_TRIP_ID = "tripId"
+        /** With the trip, the transport of a « rappel du départ » (AUDIT-31), same key as functions/src/index.ts. */
+        const val EXTRA_STEP_ID = "stepId"
         /** Voyage partagé (DEV-9): the family of the trip, for a follower from another family. */
         const val EXTRA_TRIP_FAMILY_ID = "tripFamilyId"
         /** Récit 151: « Voir le tracé » of the trace of that day (« yyyy-MM-dd »), from this phone only. */

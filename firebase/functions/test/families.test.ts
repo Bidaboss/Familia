@@ -53,12 +53,12 @@ describe('another family is never touched, against the emulator', () => {
   test('departures: only the trips of the family of today', async () => {
     await db.doc(`${OTHER}/trips/t9`).set({ title: 'Ailleurs', participantIds: ['camille'], readerIds: ['camille'] });
     await db.doc(`${OTHER}/trips/t9/steps/s1`).set({ type: 'flight', place: 'Oslo', departDate: '2027-07-10', departTime: '10:15' });
-    await sendDepartureReminders(db, send, new Date('2027-07-09T16:00:00Z')); // 18 h the day before
+    await sendDepartureReminders(db, send, new Date('2027-07-09T17:00:00Z')); // 19 h the day before
     assert.deepEqual(bodies, []);
     // The same trip at the root is reminded: the filter only keeps the other family out.
     await db.doc('trips/t1').set({ title: 'Corse', participantIds: ['camille'], readerIds: ['camille'] });
     await db.doc('trips/t1/steps/s1').set({ type: 'flight', place: 'Ajaccio', departDate: '2027-07-10', departTime: '10:15' });
-    await sendDepartureReminders(db, send, new Date('2027-07-09T16:30:00Z'));
+    await sendDepartureReminders(db, send, new Date('2027-07-09T17:30:00Z'));
     assert.equal(bodies.length, 1);
     assert.match(bodies[0], /Ajaccio/);
   });

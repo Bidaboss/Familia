@@ -1,13 +1,13 @@
-// « Rappel du départ » (récit 112, règle 46): for a flight, a train, a bus or a boat (récit 125), the participants with
-// the app are reminded the day before from 18 h in Paris, and on the morning of the day from 7 h.
-// The morning one is skipped when the departure is before 9 h (the evening one was enough, nobody is
-// woken up) or already past. Sent by arrivalReminder, every 30 minutes: no new task. remindersSent
-// keeps what went out, once per step and per kind. deliver() applies the settings of each one, the
-// quiet hours and the cap of notices per hour.
+// « Rappel du départ » (récit 112, règle 46; AUDIT-31): for a flight, a train, a bus or a boat (récit 125), the
+// participants with the app are reminded the day before from 19 h, and on the day 3 h before the departure, never
+// before 6 h. The morning one is skipped when the departure is before 9 h (the evening one was enough,
+// nobody is woken up) or already past. Sent by arrivalReminder, every 30 minutes: no new task. remindersSent
+// keeps what went out, once per step and per kind. deliver() applies the settings of each one, but
+// neither the night (« demain » said at 8 h the next day would be wrong) nor the cap of notices per hour.
 //
 // The hours are read where the step leaves (audit 21/12, F12): departTime is the local time of the
 // place of departure, which is the place of the step before (its lat/lng, found by the phone). A
-// return flight from Montréal at 10 h rings at 7 h and 18 h in Montréal, not at 1 h. Without a
+// return flight from Montréal at 10 h rings at 19 h and 7 h in Montréal, not at 1 h. Without a
 // step before with a position (the first step leaves from home), Paris, as before.
 import tzLookup from '@photostructure/tz-lookup';
 import type { Firestore, QueryDocumentSnapshot } from 'firebase-admin/firestore';
@@ -20,10 +20,14 @@ import { inRootFamily } from './families';
 
 /** The steps that leave: a flight, a train, a bus or a boat (récit 125). */
 export const DEPARTURE_TYPES = ['flight', 'train', 'bus', 'boat'] as const;
-/** From this hour in Paris, the day before. */
-export const EVE_HOUR = 18;
-/** From this hour in Paris, on the day. */
-export const MORNING_HOUR = 7;
+/** From this hour where the step leaves, the day before. */
+export const EVE_HOUR = 19;
+/** Never before this hour where the step leaves, on the day. */
+export const MORNING_HOUR = 6;
+/** On the day, this many hours before the departure. */
+export const MORNING_LEAD_HOURS = 3;
+/** On the day, when the step has no time of departure. */
+export const MORNING_NO_TIME = '07:00';
 /** A departure before this time has only the reminder of the day before. */
 export const MORNING_EARLIEST = '09:00';
 
@@ -36,6 +40,7 @@ export interface DepartureStep {
   departTime: string | null;
   lat?: number | null;
   lng?: number | null;
+  note?: string | null;
 }
 
 export const HOME_ZONE = 'Europe/Paris';
@@ -63,29 +68,98 @@ export function departureZone<T extends DepartureStep>(steps: T[], step: T): str
   return before ? zoneAt(before.lat, before.lng) : HOME_ZONE;
 }
 
-const WORDS: Record<string, string> = { flight: 'Vol', train: 'Train', bus: 'Bus', boat: 'Bateau' };
+/** The two towns of a transport, « Nantes → Lisbonne » (StepForm.kt, routeParts); one town alone is where it goes. */
+function townsOf(place: string): { from: string | null; to: string } {
+  const [from, to] = place.split(/\s*(?:→|->)\s*/, 2);
+  return to ? { from, to } : { from: null, to: from };
+}
 
-/** « Corse : départ demain », « Vol pour Ajaccio à 8 h 15. » */
-export function departureNotice(tripId: string, trip: Pick<TripData, 'title'>, step: DepartureStep, kind: DepartureKind): Notice {
-  const when = kind === 'eve' ? 'demain' : "aujourd'hui";
+const sameTown = (a: string, b: string) => a.trim().localeCompare(b.trim(), 'fr', { sensitivity: 'base' }) === 0;
+
+const leaves = (type: string) => (DEPARTURE_TYPES as readonly string[]).includes(type);
+
+/**
+ * Whether [step] goes home: no destination comes after it, and it leaves on the last day of the trip,
+ * or arrives in the town the first transport left with no other transport after it.
+ */
+export function isReturn<T extends DepartureStep>(trip: { startDate?: string; endDate?: string }, steps: T[], step: T): boolean {
+  const key = (s: DepartureStep) => `${s.departDate} ${s.departTime ?? '99:99'}`;
+  const after = steps.filter((s) => s !== step && key(s) > key(step));
+  if (after.some((s) => s.type === 'lodging')) return false;
+  if (trip.startDate && trip.endDate && trip.endDate > trip.startDate && step.departDate >= trip.endDate) return true;
+  const moves = steps.filter((s) => leaves(s.type) || s.type === 'car').sort((a, b) => key(a).localeCompare(key(b)));
+  const home = moves.length > 0 && moves[0] !== step ? townsOf(moves[0].place).from : null;
+  if (!home || !sameTown(home, townsOf(step.place).to)) return false;
+  return !after.some((s) => moves.includes(s));
+}
+
+/** Two capitals before a number that are no airline: « LE 10 juillet », « CB 1234 ». */
+const NOT_AIRLINES = new Set(['LE', 'DU', 'AU', 'ET', 'EN', 'DE', 'LA', 'CB']);
+
+/** An airline and its number; one with a digit (U2, 3O) asks for 3 digits: « A320 » is a plane. */
+const FLIGHT = '(?:([A-Z]{2}) ?(\\d{2,4})|([A-Z]\\d|\\d[A-Z]) ?(\\d{3,4}))\\b';
+
+/** What a number may be instead: a booking, never to be shown on a lock screen, or a place in the airport or on board. */
+const OTHER_NUMBER = /r[ée]serv|r[ée]sa\b|dossier|r[ée]f\b|r[ée]f[ée]rence|booking|pnr|code|billet|terminal|porte|gate|si[èe]ge|place|voiture|quai/i;
+
+/** Whether the words of [note] just before [index], since the last comma or line, are about something else. */
+const aboutOther = (note: string, index: number) => OTHER_NUMBER.test(note.slice(0, index).split(/[,;\n]/).at(-1) ?? '');
+
+/**
+ * The number of a flight, a train or a bus in the note of [step] (« numéro de train, de vol… », no
+ * field of its own): « AF 1234 », « 6201 ». The one after « vol » first. Null when none is sure: a
+ * booking, a seat, a price, an hour or a plane is never said as a number.
+ */
+export function departureNumber(step: Pick<DepartureStep, 'type' | 'note'>): string | null {
+  const note = step.note ?? '';
+  if (step.type === 'flight') {
+    const named = [...note.matchAll(new RegExp(`\\b(?:[Vv]ol|VOL|[Ff]light)[: ]*(?:n°\\s?)?${FLIGHT}`, 'g'))];
+    const alone = [...note.matchAll(new RegExp(`\\b${FLIGHT}`, 'g'))].filter((m) => !aboutOther(note, m.index));
+    const found = [...named, ...alone].find((m) => !NOT_AIRLINES.has(m[1] ?? m[3]));
+    return found ? `${found[1] ?? found[3]} ${found[2] ?? found[4]}` : null;
+  }
+  const words = { train: 'train|tgv|inoui|ouigo|ter|intercités|eurostar|ice', bus: 'bus|flixbus|blablacar' }[step.type];
+  if (!words) return null;
+  const found = note.match(new RegExp(`\\b(?:(?:${words})[: ]+)+(?:n°\\s?|numéro )?(\\d{3,5})\\b(?!\\s*(?:€|eur|km|min))`, 'i'));
+  return found && !aboutOther(note, found.index ?? 0) ? found[1] : null;
+}
+
+const WORDS: Record<string, string> = { flight: 'vol', train: 'train', bus: 'bus', boat: 'bateau' };
+
+/** « Demain : vol AF 1234 à 7 h 10 », « Nantes → Lisbonne · Portugal »; [back]: « Demain, retour : … ». A tap opens the step. */
+export function departureNotice(tripId: string, trip: Pick<TripData, 'title'>, stepId: string, step: DepartureStep, kind: DepartureKind, back: boolean): Notice {
+  const when = `${kind === 'eve' ? 'Demain' : 'Aujourd’hui'}${back ? ', retour' : ''}`;
+  const what = [WORDS[step.type] ?? 'départ', departureNumber(step)].filter(Boolean).join(' ');
   const at = step.departTime ? ` à ${formatTime(step.departTime)}` : '';
   return {
     channel: 'trips',
-    title: `${trip.title} : départ ${when}`,
-    body: `${WORDS[step.type] ?? 'Départ'} pour ${step.place}${at}.`,
+    title: `${when}\u00a0: ${what}${at}`,
+    body: `${step.place} · ${trip.title}`,
     tripId,
+    stepId,
+    // Not `direct`, which would also ring for who turned the trips off.
+    awake: true,
+    uncapped: true,
   };
 }
 
+/** When the morning reminder of a departure at [departTime] goes out: 3 h before, at the run of :00 or :30 just before. */
+function morningTime(departTime: string | null): string {
+  if (departTime == null) return MORNING_NO_TIME;
+  const [h, m] = departTime.split(':').map(Number);
+  const hour = Math.max(h - MORNING_LEAD_HOURS, 0);
+  return `${String(hour).padStart(2, '0')}:${m < 30 ? '00' : '30'}`;
+}
+
 /**
- * Whether [step] has a reminder of [kind] due at [hhmm] (local time where it leaves, « 07:30 »): a flight, a train
- * or a bus, and for the morning one, a departure from 9 h that has not left yet.
+ * Whether [step] has a reminder of [kind] due at [hhmm] (local time where it leaves, « 07:30 »): a flight, a train,
+ * a bus or a boat, and for the morning one, a departure from 9 h, less than 3 h away, that has not left yet.
  */
 export function departureDue(step: DepartureStep, kind: DepartureKind, hhmm: string): boolean {
-  if (!(DEPARTURE_TYPES as readonly string[]).includes(step.type)) return false;
+  if (!leaves(step.type)) return false;
   if (kind === 'eve') return true;
-  if (step.departTime == null) return true;
-  return step.departTime >= MORNING_EARLIEST && step.departTime > hhmm;
+  if (hhmm < morningTime(step.departTime)) return false;
+  return step.departTime == null || (step.departTime >= MORNING_EARLIEST && step.departTime > hhmm);
 }
 
 /** The kind of reminder to look for at [now] in [zone], with the day of the departures: none outside the hours. */
@@ -112,7 +186,7 @@ export async function sendDepartureReminders(db: Firestore, send: AnySender<Noti
     // Only the steps of a trip: another collection called « steps » would never be touched.
     if (!tripRef || tripRef.parent.id !== 'trips' || !inRootFamily(stepDoc.ref)) continue;
     const step = stepDoc.data() as DepartureStep;
-    if (!(DEPARTURE_TYPES as readonly string[]).includes(step.type)) continue;
+    if (!leaves(step.type)) continue;
     if (!tripSteps.has(tripRef.path)) {
       tripSteps.set(tripRef.path, tripRef.collection('steps').get().then((all) => all.docs.map(asStep)));
     }
@@ -123,7 +197,7 @@ export async function sendDepartureReminders(db: Firestore, send: AnySender<Noti
       if (step.departDate !== day || !departureDue(step, kind, hhmm)) continue;
       const tripDoc = await tripRef.get();
       if (!tripDoc.exists) continue;
-      const trip = tripDoc.data() as TripData;
+      const trip = tripDoc.data() as TripData & { startDate?: string; endDate?: string };
       members ??= await loadMembers(db);
       const recipients = withApp(members, trip.participantIds ?? [], null);
       if (recipients.length === 0) continue;
@@ -134,9 +208,8 @@ export async function sendDepartureReminders(db: Firestore, send: AnySender<Noti
       } catch {
         continue; // Already sent by an earlier run.
       }
-      const notice = departureNotice(tripRef.id, trip, step, kind);
-      // Abroad, 18 h or 7 h there can be the night in Paris: it must not wait for 8 h in Paris.
-      sent += await deliver(db, send, recipients, zone === HOME_ZONE ? notice : { ...notice, awake: true }, now);
+      const notice = departureNotice(tripRef.id, trip, stepDoc.id, step, kind, isReturn(trip, all, self));
+      sent += await deliver(db, send, recipients, notice, now);
     }
   }
   return sent;

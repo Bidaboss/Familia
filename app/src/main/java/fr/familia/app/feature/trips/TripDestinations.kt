@@ -13,10 +13,11 @@ data object TripsDestination
 
 /**
  * One trip: its steps and « bien arrivé ». [open]: the part to show first, the name of a
- * TripPart (« Étapes » or « À prévoir » from the list, récit 80); null: the top.
+ * TripPart (« Étapes » or « À prévoir » from the list, récit 80); null: the top. [readStep]: the
+ * transport to read over the trip, from its « rappel du départ » (AUDIT-31).
  */
 @Serializable
-data class TripDetailDestination(val tripId: String, val open: String? = null)
+data class TripDetailDestination(val tripId: String, val open: String? = null, val readStep: String? = null)
 
 /** Trip form: a new trip when [tripId] is null. */
 @Serializable

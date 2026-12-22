@@ -11,8 +11,11 @@ sealed interface DeepLink {
     data class GiftList(val id: String) : DeepLink
     data class HelpRequest(val id: String) : DeepLink
     data class GoodNews(val id: String) : DeepLink
-    /** [traceDay]: « Voir le tracé » of that day (récit 151), over the trip. */
-    data class Trip(val id: String, val traceDay: String? = null) : DeepLink
+    /**
+     * [traceDay]: « Voir le tracé » of that day (récit 151), over the trip. [stepId]: the transport of a
+     * « rappel du départ » (AUDIT-31), shown over the trip.
+     */
+    data class Trip(val id: String, val traceDay: String? = null, val stepId: String? = null) : DeepLink
     /** Voyage partagé (DEV-9): a trip of another family that the member follows. */
     data class GuestTrip(val familyId: String, val id: String) : DeepLink
     data class WeeklyQuestion(val id: String) : DeepLink
@@ -49,7 +52,7 @@ fun deepLinks(extra: (String) -> String?, action: String?, scheme: String?, host
     extra(FamiliaMessagingService.EXTRA_GOOD_NEWS_ID)?.let { add(DeepLink.GoodNews(it)) }
     extra(FamiliaMessagingService.EXTRA_TRIP_ID)?.let { id ->
         val family = extra(FamiliaMessagingService.EXTRA_TRIP_FAMILY_ID)
-        add(if (family != null) DeepLink.GuestTrip(family, id) else DeepLink.Trip(id, extra(FamiliaMessagingService.EXTRA_TRACE_DAY)))
+        add(if (family != null) DeepLink.GuestTrip(family, id) else DeepLink.Trip(id, extra(FamiliaMessagingService.EXTRA_TRACE_DAY), extra(FamiliaMessagingService.EXTRA_STEP_ID)))
     }
     extra(FamiliaMessagingService.EXTRA_WEEKLY_QUESTION_ID)?.let { add(DeepLink.WeeklyQuestion(it)) }
     if (extra(FamiliaMessagingService.EXTRA_SOUVENIR_KEY) != null) add(DeepLink.Souvenir)

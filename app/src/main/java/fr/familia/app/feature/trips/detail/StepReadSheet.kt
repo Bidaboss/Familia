@@ -36,6 +36,7 @@ import java.util.Locale
  * AUDIT-30 (VOA-04): a transport read by who follows the trip without going, instead of its form
  * (which said « Cette étape n'est plus disponible »): its kind, its way, the departure and the
  * arrival with their hours, and its note (the flight number, the seat…). Nothing to change here.
+ * AUDIT-31: also what a « rappel du départ » opens, for who goes.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

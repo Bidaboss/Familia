@@ -69,6 +69,7 @@ fun NavGraphBuilder.tripsGraph(
             currentMember = currentMember,
             tripId = tripId,
             openAt = entry.toRoute<TripDetailDestination>().open?.let { name -> TripPart.entries.firstOrNull { it.name == name } },
+            readStepAtOpen = entry.toRoute<TripDetailDestination>().readStep,
             onEditTrip = { navController.navigate(TripEditDestination(tripId)) },
             onAddStep = { navController.navigate(TripStepEditDestination(tripId)) },
             onEditStep = { stepId -> navController.navigate(TripStepEditDestination(tripId, stepId)) },
