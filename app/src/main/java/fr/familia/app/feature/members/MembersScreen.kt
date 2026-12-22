@@ -115,7 +115,7 @@ fun MembersScreen(
     when (state) {
         MembersUiState.Loading ->
             SkeletonList(modifier.fillMaxSize().padding(horizontal = ClaySpacing.screen, vertical = 16.dp))
-        MembersUiState.Error -> ErrorState(onRetry = onRetry, modifier = modifier)
+        MembersUiState.Error -> ErrorState(onRetry = onRetry, modifier = modifier, title = stringResource(R.string.members_error_title))
         is MembersUiState.Success -> Column(modifier.fillMaxSize()) {
             FamilyCount(state.groups, onManage = onManage?.takeIf { state.isOwner })
             val showTree = tree != null && tab == FamilyTab.Tree

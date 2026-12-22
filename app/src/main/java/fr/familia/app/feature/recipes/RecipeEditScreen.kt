@@ -3,6 +3,7 @@ package fr.familia.app.feature.recipes
 import fr.familia.app.core.ui.form.endingOneLineField
 import fr.familia.app.core.ui.form.oneLineFieldMaxLines
 import fr.familia.app.core.ui.form.oneLineField
+import fr.familia.app.core.ui.form.onOneLine
 import fr.familia.app.core.ui.UnsavedWork
 import fr.familia.app.core.ui.FamConfirmDialog
 import fr.familia.app.core.ui.FormSubmitButton
@@ -572,7 +573,7 @@ private fun Field(
         if (showLabel) FormLabel(label)
         OutlinedTextField(
             value = value,
-            onValueChange = onValue,
+            onValueChange = { onValue(if (singleLine) it.onOneLine() else it) },
             isError = error != null,
             singleLine = singleLine && oneLineField(keyboard.keyboardType),
             minLines = if (singleLine) 1 else 4,

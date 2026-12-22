@@ -13,11 +13,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleStartEffect
 import fr.familia.app.BuildConfig
 import fr.familia.app.R
 import fr.familia.app.core.data.AppConfig
+import fr.familia.app.core.model.Family
 import fr.familia.app.core.model.Member
 import fr.familia.app.core.ui.AppMessages
 import fr.familia.app.core.whatsnew.WhatsNew
@@ -93,12 +95,16 @@ fun SilentUpdateDoneMessage(onWhatsNew: () -> Unit) {
  * Returns true when the required screen is shown, and the app must show nothing more.
  */
 @Composable
-fun requiredUpdateShown(appConfig: AppConfig?, update: AppUpdate?, updater: InAppUpdater): Boolean {
+fun requiredUpdateShown(appConfig: AppConfig?, update: AppUpdate?, updater: InAppUpdater, family: Family?, meId: String): Boolean {
     if (!updateRequired(appConfig, BuildConfig.VERSION_CODE)) return false
     UpdateRequiredScreen(
         installedVersionName = BuildConfig.VERSION_NAME,
         minVersionName = appConfig?.minVersionName?.takeIf { it.isNotBlank() } ?: appConfig?.minVersionCode.toString(),
         onUpdate = { update?.let(updater::start) },
+        helpName = when (val ownerId = family?.ownerId) {
+            meId -> null
+            else -> family?.members?.firstOrNull { it.id == ownerId }?.firstName ?: stringResource(R.string.update_required_help_admin)
+        },
     )
     return true
 }

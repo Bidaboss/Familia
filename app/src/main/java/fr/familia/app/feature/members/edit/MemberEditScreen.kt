@@ -90,6 +90,7 @@ import fr.familia.app.core.ui.form.FormLabel
 import fr.familia.app.core.ui.form.FormTile
 import fr.familia.app.core.ui.form.StickyActionBar
 import fr.familia.app.core.ui.form.oneLineField
+import fr.familia.app.core.ui.form.onOneLine
 import fr.familia.app.core.ui.form.oneLineFieldAction
 import fr.familia.app.core.ui.form.oneLineFieldMaxLines
 import fr.familia.app.core.ui.form.scrollToFirstError
@@ -205,7 +206,7 @@ private fun MemberFormContent(
             FormLabel(stringResource(R.string.member_first_name))
             OutlinedTextField(
                 value = form.firstName,
-                onValueChange = { value -> onChange { it.copy(firstName = value) } },
+                onValueChange = { value -> onChange { it.copy(firstName = value.onOneLine()) } },
                 shape = FamRadius.SmallShape,
                 isError = FormError.FirstNameMissing in errors || FormError.FirstNameTooLong in errors,
                 supportingText = errorText(errors, FormError.FirstNameMissing, FormError.FirstNameTooLong),
@@ -230,7 +231,7 @@ private fun MemberFormContent(
                 FormLabel(stringResource(R.string.member_email))
                 OutlinedTextField(
                     value = form.email,
-                    onValueChange = { value -> onChange { it.copy(email = value) } },
+                    onValueChange = { value -> onChange { it.copy(email = value.onOneLine()) } },
                     shape = FamRadius.SmallShape,
                     isError = FormError.EmailInvalid in errors || FormError.EmailTaken in errors,
                     supportingText = errorText(errors, FormError.EmailInvalid, FormError.EmailTaken)
@@ -410,7 +411,7 @@ private fun HouseholdSection(
             content = {
                 OutlinedTextField(
                     value = name,
-                    onValueChange = { name = it.take(MAX_FIRST_NAME) },
+                    onValueChange = { name = it.onOneLine().take(MAX_FIRST_NAME) },
                     label = { Text(stringResource(R.string.member_household_name)) },
                     singleLine = oneLineField(),
                     maxLines = oneLineFieldMaxLines(),

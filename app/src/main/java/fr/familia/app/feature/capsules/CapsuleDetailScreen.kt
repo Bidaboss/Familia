@@ -1,5 +1,6 @@
 package fr.familia.app.feature.capsules
 
+import fr.familia.app.core.ui.ErrorState
 import fr.familia.app.core.ui.FamConfirmDialog
 import fr.familia.app.core.ui.elidedStringResource
 import androidx.compose.foundation.background
@@ -75,6 +76,7 @@ fun CapsuleDetailScreen(
     /** « Ouvrir la capsule », on the envelope. */
     onOpenEnvelope: () -> Unit = {},
     today: LocalDate = familyToday(),
+    onRetry: () -> Unit = {},
 ) {
     GlassPage(
         title = stringResource(R.string.capsule_title),
@@ -84,6 +86,11 @@ fun CapsuleDetailScreen(
         Box(Modifier.padding(padding).fillMaxSize()) {
             when (state) {
                 CapsuleDetailUiState.Loading, CapsuleDetailUiState.Removed -> LoadingState(Modifier.align(Alignment.Center))
+                CapsuleDetailUiState.Error -> ErrorState(
+                    onRetry = onRetry,
+                    modifier = Modifier.padding(ClaySpacing.screen).creamGlass(),
+                    title = stringResource(R.string.capsule_error_title),
+                )
                 CapsuleDetailUiState.Missing -> GlassInk {
                     EmptyState(
                         icon = Icons.Outlined.HourglassEmpty,

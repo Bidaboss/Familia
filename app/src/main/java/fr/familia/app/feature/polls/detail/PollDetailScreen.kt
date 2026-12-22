@@ -2,6 +2,7 @@ package fr.familia.app.feature.polls.detail
 
 import androidx.compose.foundation.text.KeyboardOptions
 import fr.familia.app.core.ui.form.oneLineField
+import fr.familia.app.core.ui.form.onOneLine
 import fr.familia.app.core.ui.form.oneLineFieldAction
 import fr.familia.app.core.ui.form.oneLineFieldMaxLines
 import fr.familia.app.core.ui.isLargeText
@@ -159,7 +160,7 @@ fun PollDetailScreen(
         Box(Modifier.padding(padding).fillMaxSize()) {
             when (state) {
                 PollDetailUiState.Loading -> SkeletonList(Modifier.fillMaxSize().padding(horizontal = ClaySpacing.screen, vertical = 16.dp), count = 3)
-                PollDetailUiState.Error -> ErrorState(onRetry = onRetry)
+                PollDetailUiState.Error -> ErrorState(onRetry = onRetry, title = stringResource(R.string.poll_error_title))
                 PollDetailUiState.Missing -> GlassInk {
                     EmptyState(
                         icon = Icons.Outlined.Poll,
@@ -300,7 +301,7 @@ private fun Content(
                     Text(stringResource(R.string.poll_choose_body))
                     OutlinedTextField(
                         value = title,
-                        onValueChange = { title = it.take(PollDetailViewModel.EVENT_TITLE_MAX) },
+                        onValueChange = { title = it.onOneLine().take(PollDetailViewModel.EVENT_TITLE_MAX) },
                         label = { Text(stringResource(R.string.poll_choose_event_title)) },
                         keyboardOptions = KeyboardOptions(imeAction = oneLineFieldAction()),
                         singleLine = oneLineField(),

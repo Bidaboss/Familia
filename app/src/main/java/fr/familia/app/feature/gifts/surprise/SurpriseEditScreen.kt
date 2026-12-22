@@ -74,6 +74,7 @@ import fr.familia.app.core.ui.form.FormHint
 import fr.familia.app.core.ui.form.FormTile
 import fr.familia.app.core.ui.form.StickyActionBar
 import fr.familia.app.core.ui.form.oneLineField
+import fr.familia.app.core.ui.form.onOneLine
 import fr.familia.app.core.ui.form.oneLineFieldAction
 import fr.familia.app.core.ui.form.oneLineFieldMaxLines
 import fr.familia.app.feature.gifts.giftAccent
@@ -186,7 +187,7 @@ private fun FormContent(
         FormTile(Icons.Outlined.Edit, stringResource(R.string.surprise_field_title), accent = accent) {
             OutlinedTextField(
                 value = form.title,
-                onValueChange = { value -> onChange { it.copy(title = value) } },
+                onValueChange = { value -> onChange { it.copy(title = value.onOneLine()) } },
                 placeholder = { Text(suggested, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 isError = SurpriseFormError.TitleTooLong in state.errors,
                 supportingText = if (SurpriseFormError.TitleTooLong in state.errors) {

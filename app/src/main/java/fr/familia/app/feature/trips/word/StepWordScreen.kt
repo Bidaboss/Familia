@@ -151,7 +151,7 @@ fun StepWordScreen(
         when (state) {
             StepWordUiState.Loading -> SkeletonList(Modifier.padding(16.dp))
             StepWordUiState.Missing -> EmptyState(Icons.Outlined.CardTravel, stringResource(R.string.trip_missing_title), stringResource(R.string.trip_missing_body))
-            StepWordUiState.Error -> ErrorState(onRetry = actions.onRetry)
+            StepWordUiState.Error -> ErrorState(onRetry = actions.onRetry, title = stringResource(R.string.step_error_title))
             is StepWordUiState.Ready -> WordContent(state, actions, comments, onSite)
         }
     }

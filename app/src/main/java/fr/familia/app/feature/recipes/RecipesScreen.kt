@@ -6,6 +6,7 @@ import androidx.compose.runtime.LaunchedEffect
 import fr.familia.app.core.theme.Fam
 import androidx.compose.foundation.background
 import fr.familia.app.core.theme.inRunningFont
+import fr.familia.app.core.ui.ErrorState
 import fr.familia.app.core.ui.elidedStringResource
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -35,7 +36,6 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Close
-import androidx.compose.material.icons.outlined.Restaurant
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -85,7 +85,6 @@ import fr.familia.app.core.theme.FamSize
 import fr.familia.app.core.theme.FamiliaTheme
 import fr.familia.app.core.theme.PhotoTitleShadow
 import fr.familia.app.core.theme.LocalPhotoTheme
-import fr.familia.app.core.ui.EmptyState
 import fr.familia.app.core.ui.FamiliaFab
 import fr.familia.app.core.ui.FamiliaFabDefaults
 import fr.familia.app.core.ui.FamiliaPreviews
@@ -129,6 +128,7 @@ fun RecipesScreen(
     onClear: () -> Unit = {},
     /** The first photo of the dish, for its card; none shows the emoji of its type. */
     photoOf: (recipeId: String) -> Flow<AlbumPhoto?> = { flowOf(null) },
+    onRetry: () -> Unit = {},
 ) {
     val ready = state as? RecipesUiState.Ready
     val member = ready?.memberName
@@ -142,14 +142,11 @@ fun RecipesScreen(
         Box(Modifier.padding(padding).fillMaxSize()) {
             when (state) {
                 RecipesUiState.Loading -> LoadingState(Modifier.align(Alignment.Center))
-                RecipesUiState.Failed -> GlassInk {
-                    EmptyState(
-                        icon = Icons.Outlined.Restaurant,
-                        title = stringResource(R.string.recipes_error_title),
-                        body = stringResource(R.string.recipes_error_body),
-                        modifier = Modifier.padding(16.dp).creamGlass(),
-                    )
-                }
+                RecipesUiState.Failed -> ErrorState(
+                    onRetry = onRetry,
+                    modifier = Modifier.padding(16.dp).creamGlass(),
+                    title = stringResource(R.string.recipes_error_title),
+                )
                 is RecipesUiState.Ready -> if (state.total == 0 && !state.isMemberList) {
                     EmptyBook(Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
                 } else {

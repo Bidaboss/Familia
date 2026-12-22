@@ -18,9 +18,15 @@ import fr.familia.app.core.ui.ErrorState
 import fr.familia.app.core.ui.SkeletonFeed
 import fr.familia.app.core.ui.SkeletonGrid
 import fr.familia.app.core.ui.SkeletonList
+import fr.familia.app.feature.capsules.CapsulesScreen
+import fr.familia.app.feature.capsules.CapsulesUiState
 import fr.familia.app.feature.feed.FeedPartialBand
 import fr.familia.app.feature.trips.detail.TripDetailUiState
 import fr.familia.app.feature.trips.detail.TripNotLoaded
+import fr.familia.app.feature.update.UpdateRequiredScreen
+import fr.familia.app.feature.whoisit.WhoIsItActions
+import fr.familia.app.feature.whoisit.WhoIsItPostScreen
+import fr.familia.app.feature.whoisit.WhoIsItPostUiState
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -87,6 +93,41 @@ class LoadingErrorScreenshotTest {
 
     @Test
     fun errorOffline() = capture("erreur_hors_reseau", online = false) { ErrorState(onRetry = {}) }
+
+    @Test
+    @Config(fontScale = 1.3f)
+    fun errorOfflineFontScale130() = capture("erreur_hors_reseau_police_130", online = false) { ErrorState(onRetry = {}) }
+
+    @Test
+    @Config(fontScale = 2f)
+    fun errorOfflineFontScale200() = capture("erreur_hors_reseau_police_200", online = false) { ErrorState(onRetry = {}) }
+
+    @Test
+    fun capsulesError() = capture("capsules_erreur") { CapsulesScreen(CapsulesUiState.Failed, {}) }
+
+    @Test
+    @Config(fontScale = 1.3f)
+    fun capsulesErrorFontScale130() = capture("capsules_erreur_police_130") { CapsulesScreen(CapsulesUiState.Failed, {}) }
+
+    @Test
+    @Config(fontScale = 2f)
+    fun capsulesErrorFontScale200() = capture("capsules_erreur_police_200") { CapsulesScreen(CapsulesUiState.Failed, {}) }
+
+    @Test
+    fun whoIsItPostError() = capture("qui_est_ce_photo_erreur") { WhoIsItPostScreen(WhoIsItPostUiState.Error, WhoIsItActions(), {}, {}) }
+
+    @Test
+    @Config(fontScale = 2f)
+    fun whoIsItPostErrorFontScale200() = capture("qui_est_ce_photo_erreur_police_200") { WhoIsItPostScreen(WhoIsItPostUiState.Error, WhoIsItActions(), {}, {}) }
+
+    @Test
+    fun updateRequiredOffline() = capture("mise_a_jour_obligatoire_hors_reseau", online = false) { UpdateRequiredScreen("1.0.3", "1.0.8", {}, helpName = "Camille") }
+
+    @Test
+    @Config(fontScale = 2f)
+    fun updateRequiredOfflineFontScale200() = capture("mise_a_jour_obligatoire_hors_reseau_police_200", online = false) {
+        UpdateRequiredScreen("1.0.3", "1.0.8", {}, helpName = "Camille")
+    }
 
     private fun capture(name: String, online: Boolean = true, content: @Composable () -> Unit) {
         captureRoboImage("build/outputs/roborazzi/$name.png") {

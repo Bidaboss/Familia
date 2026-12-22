@@ -37,3 +37,6 @@ fun oneLineField(keyboard: KeyboardType): Boolean =
 @Composable
 fun KeyboardOptions.endingOneLineField(): KeyboardOptions =
     if (imeAction == ImeAction.Unspecified || imeAction == ImeAction.Default) copy(imeAction = oneLineFieldAction()) else this
+
+/** For `onValueChange`: in large text the field has several lines, but a pasted line break stays out of a name or an address. */
+fun String.onOneLine(): String = replace('\n', ' ').replace('\r', ' ')

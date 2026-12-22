@@ -101,7 +101,7 @@ fun PollsScreen(
         Box(Modifier.padding(padding).fillMaxSize()) {
             when (state) {
                 PollsUiState.Loading -> SkeletonList(Modifier.fillMaxSize().padding(horizontal = ClaySpacing.screen, vertical = 16.dp))
-                PollsUiState.Error -> ErrorState(onRetry = onRetry)
+                PollsUiState.Error -> ErrorState(onRetry = onRetry, title = stringResource(R.string.polls_error_title))
                 is PollsUiState.Success -> PollList(state, today, onOpen, Modifier.nestedScroll(fab.connection))
             }
             if ((state as? PollsUiState.Success)?.canAsk == true) {

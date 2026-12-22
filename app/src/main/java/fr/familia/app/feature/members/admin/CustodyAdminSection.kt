@@ -2,6 +2,7 @@ package fr.familia.app.feature.members.admin
 
 import fr.familia.app.core.ui.FamConfirmDialog
 import fr.familia.app.core.ui.form.oneLineField
+import fr.familia.app.core.ui.form.onOneLine
 import fr.familia.app.core.ui.form.oneLineFieldAction
 import fr.familia.app.core.ui.form.oneLineFieldMaxLines
 import fr.familia.app.core.ui.formatTime
@@ -120,7 +121,7 @@ internal fun CustodyAdminSection(
         Text(stringResource(R.string.custody_admin_help), style = MaterialTheme.typography.bodyMedium)
         OutlinedTextField(
             value = url,
-            onValueChange = { url = it.take(URL_MAX) },
+            onValueChange = { url = it.onOneLine().take(URL_MAX) },
             label = { Text(stringResource(if (hasUrl) R.string.custody_admin_url_new else R.string.custody_admin_url)) },
             placeholder = { Text(URL_HINT) },
             singleLine = oneLineField(),
@@ -208,7 +209,7 @@ internal fun CustodyAdminSection(
 private fun Field(value: String, onChange: (String) -> Unit, label: Int) {
     OutlinedTextField(
         value = value,
-        onValueChange = onChange,
+        onValueChange = { onChange(it.onOneLine()) },
         label = { Text(stringResource(label)) },
         singleLine = oneLineField(),
         maxLines = oneLineFieldMaxLines(),

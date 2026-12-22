@@ -22,7 +22,7 @@ import fr.familia.app.core.ui.SkeletonList
 @Composable
 fun TripNotLoaded(state: TripDetailUiState, onRetry: () -> Unit, onBack: () -> Unit, modifier: Modifier = Modifier) {
     when (state) {
-        TripDetailUiState.Error -> ErrorState(onRetry = onRetry, modifier = modifier)
+        TripDetailUiState.Error -> ErrorState(onRetry = onRetry, modifier = modifier, title = stringResource(R.string.trip_error_title))
         TripDetailUiState.Missing -> EmptyState(
             icon = Icons.Outlined.CardTravel,
             title = stringResource(R.string.trip_missing_title),

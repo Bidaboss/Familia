@@ -87,6 +87,7 @@ import fr.familia.app.core.data.TripDocuments
 import fr.familia.app.core.model.Member
 import fr.familia.app.core.model.Trip
 import fr.familia.app.core.ui.form.oneLineField
+import fr.familia.app.core.ui.form.onOneLine
 import fr.familia.app.core.ui.form.oneLineFieldAction
 import fr.familia.app.core.ui.form.oneLineFieldMaxLines
 import fr.familia.app.core.viewas.LocalViewAs
@@ -547,7 +548,7 @@ private fun AddDocumentDialog(suggested: String, groups: List<PickGroup>, onConf
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(
                     value = title,
-                    onValueChange = { title = it.take(TripDocuments.TITLE_MAX) },
+                    onValueChange = { title = it.onOneLine().take(TripDocuments.TITLE_MAX) },
                     label = { Text(stringResource(R.string.documents_name)) },
                     keyboardOptions = KeyboardOptions(imeAction = oneLineFieldAction()),
                     singleLine = oneLineField(),

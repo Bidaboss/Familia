@@ -36,6 +36,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import fr.familia.app.R
 import fr.familia.app.core.ui.form.oneLineField
+import fr.familia.app.core.ui.form.onOneLine
 import fr.familia.app.core.ui.form.oneLineFieldAction
 import fr.familia.app.core.ui.form.oneLineFieldMaxLines
 import fr.familia.app.feature.recipes.look
@@ -120,7 +121,7 @@ private fun Choosing(state: RecipeBookUiState.Choosing, actions: RecipeBookActio
             FormLabel(label)
             OutlinedTextField(
                 value = state.title,
-                onValueChange = actions.onTitle,
+                onValueChange = { actions.onTitle(it.onOneLine()) },
                 isError = state.title.isBlank(),
                 keyboardOptions = KeyboardOptions(imeAction = oneLineFieldAction()),
                 singleLine = oneLineField(),

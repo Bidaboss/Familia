@@ -6,6 +6,7 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import fr.familia.app.core.data.FAMILY_ZONE
+import fr.familia.app.core.data.Reloads
 import fr.familia.app.core.data.WhoIsItRepository
 import fr.familia.app.core.model.Family
 import fr.familia.app.core.model.caresFor
@@ -77,7 +78,12 @@ data class WhoIsItPlayer(val id: String, val name: String)
 
 sealed interface WhoIsItPostUiState {
     data object Loading : WhoIsItPostUiState
+
+    /** Its document is gone: removed. */
     data object Missing : WhoIsItPostUiState
+
+    /** Not read (no network, a server error): it may well still be there (FAM-103). */
+    data object Error : WhoIsItPostUiState
 
     data class Ready(
         val post: WhoIsItPost,
@@ -158,44 +164,50 @@ class WhoIsItPostViewModel(
         .map { (post, revealed) -> (revealed || post?.authorId == memberId) to revealed }
         .distinctUntilChanged()
 
+    private val reloads = Reloads()
+
+    /** « Réessayer », or the network is back: a failed read is over, so this starts a new one. */
+    fun retry() = reloads.again()
+
     val uiState: StateFlow<WhoIsItPostUiState> = if (repo == null) {
         MutableStateFlow(WhoIsItPostUiState.Missing)
     } else {
-        combine(
-            postAndReveal,
-            readable.flatMapLatest { (answer, _) -> if (answer) repo.observeAnswer(postId) else flowOf(null) },
-            readable.flatMapLatest { (_, guesses) -> if (guesses) repo.observeGuesses(postId) else flowOf(emptyList()) },
-            combine(repo.observeMyGuess(postId, memberId).catch { emit(null) }, family.catch { emit(null) }) { mine, f -> mine to f },
-            draft,
-        ) { (post, revealed), answer, guesses, (mine, f), d ->
-            if (post == null) return@combine WhoIsItPostUiState.Missing
-            val isAuthor = post.authorId == memberId
-            val canGuess = canWrite && !isAuthor && !revealed
-            WhoIsItPostUiState.Ready(
-                post = post,
-                revealed = revealed,
-                answer = answer,
-                guesses = guesses,
-                isAuthor = isAuthor,
-                canDelete = canWrite && (isAuthor || isOwner || canCare(f, post.authorId)),
-                canGuess = canGuess,
-                myGuess = mine,
-                answered = post.guessers.map { id -> WhoIsItPlayer(id, f?.members?.firstOrNull { it.id == id }?.firstName ?: guesses.firstOrNull { it.memberId == id }?.name.orEmpty()) },
-                players = f?.members?.count { it.id != post.authorId && !it.uid.isNullOrBlank() } ?: 0,
-                canMoveReveal = canWrite && isAuthor && !revealed && post.revealAt != null,
-                editing = canGuess && (mine == null || d.editing),
-                who = d.who,
-                year = d.year,
-                yearInvalid = d.yearInvalid,
-                sending = d.sending,
-                failed = d.failed,
-            )
-        }
-            .catch { e ->
-                if (e is CancellationException) throw e
-                emit(WhoIsItPostUiState.Missing)
+        reloads.states<WhoIsItPostUiState>(WhoIsItPostUiState.Loading) {
+            combine(
+                postAndReveal,
+                readable.flatMapLatest { (answer, _) -> if (answer) repo.observeAnswer(postId) else flowOf(null) },
+                readable.flatMapLatest { (_, guesses) -> if (guesses) repo.observeGuesses(postId) else flowOf(emptyList()) },
+                combine(repo.observeMyGuess(postId, memberId).catch { emit(null) }, family.catch { emit(null) }) { mine, f -> mine to f },
+                draft,
+            ) { (post, revealed), answer, guesses, (mine, f), d ->
+                if (post == null) return@combine WhoIsItPostUiState.Missing
+                val isAuthor = post.authorId == memberId
+                val canGuess = canWrite && !isAuthor && !revealed
+                WhoIsItPostUiState.Ready(
+                    post = post,
+                    revealed = revealed,
+                    answer = answer,
+                    guesses = guesses,
+                    isAuthor = isAuthor,
+                    canDelete = canWrite && (isAuthor || isOwner || canCare(f, post.authorId)),
+                    canGuess = canGuess,
+                    myGuess = mine,
+                    answered = post.guessers.map { id -> WhoIsItPlayer(id, f?.members?.firstOrNull { it.id == id }?.firstName ?: guesses.firstOrNull { it.memberId == id }?.name.orEmpty()) },
+                    players = f?.members?.count { it.id != post.authorId && !it.uid.isNullOrBlank() } ?: 0,
+                    canMoveReveal = canWrite && isAuthor && !revealed && post.revealAt != null,
+                    editing = canGuess && (mine == null || d.editing),
+                    who = d.who,
+                    year = d.year,
+                    yearInvalid = d.yearInvalid,
+                    sending = d.sending,
+                    failed = d.failed,
+                )
             }
-            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), WhoIsItPostUiState.Loading)
+                .catch { e ->
+                    if (e is CancellationException) throw e
+                    emit(WhoIsItPostUiState.Error)
+                }
+        }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), WhoIsItPostUiState.Loading)
     }
 
     private fun canCare(family: Family?, authorId: String): Boolean {
@@ -311,12 +323,19 @@ sealed interface WhoIsItListUiState {
 }
 
 class WhoIsItListViewModel(repo: WhoIsItRepository?) : ViewModel() {
-    val uiState: StateFlow<WhoIsItListUiState> = (repo?.observeLatest(LIST) ?: flowOf(emptyList()))
-        .map<List<WhoIsItPost>, WhoIsItListUiState> { WhoIsItListUiState.Ready(it) }
-        .catch { e ->
-            if (e is CancellationException) throw e
-            emit(WhoIsItListUiState.Error)
-        }
+    private val reloads = Reloads()
+
+    /** « Réessayer », or the network is back: a failed read is over, so this starts a new one. */
+    fun retry() = reloads.again()
+
+    val uiState: StateFlow<WhoIsItListUiState> = reloads.states<WhoIsItListUiState>(WhoIsItListUiState.Loading) {
+        (repo?.observeLatest(LIST) ?: flowOf(emptyList()))
+            .map<List<WhoIsItPost>, WhoIsItListUiState> { WhoIsItListUiState.Ready(it) }
+            .catch { e ->
+                if (e is CancellationException) throw e
+                emit(WhoIsItListUiState.Error)
+            }
+    }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), WhoIsItListUiState.Loading)
 
     private companion object {

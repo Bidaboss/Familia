@@ -1,6 +1,7 @@
 package fr.familia.app.feature.joinme
 
 import fr.familia.app.core.ui.form.oneLineField
+import fr.familia.app.core.ui.form.onOneLine
 import fr.familia.app.core.ui.form.oneLineFieldAction
 import fr.familia.app.core.ui.form.oneLineFieldMaxLines
 import fr.familia.app.core.ui.rememberLeaveGuard
@@ -150,7 +151,7 @@ private fun Form(
         FormTile(Icons.Outlined.EditNote, stringResource(R.string.joinme_tile_words), tileTop(JoinMeTile.Words), accent = accent) {
             OutlinedTextField(
                 value = state.name,
-                onValueChange = onName,
+                onValueChange = { onName(it.onOneLine()) },
                 label = { Text(stringResource(R.string.joinme_name)) },
                 placeholder = { Text(stringResource(R.string.joinme_name_hint)) },
                 isError = JoinMeError.NameTooLong in state.errors,

@@ -35,6 +35,7 @@ fun ManageFamilyRoute(
         onBack = onBack,
         onAdd = { onEditMember(null) },
         onEdit = { id -> onEditMember(id) },
+        onRetry = viewModel::retry,
         onRemind = { member -> member.email?.let { runCatching { shareInvitation(context, member.firstName, it) } } },
     )
 }

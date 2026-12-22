@@ -2,6 +2,7 @@ package fr.familia.app.feature.trips.step
 
 import fr.familia.app.core.ui.UnsavedWork
 import fr.familia.app.core.ui.form.oneLineField
+import fr.familia.app.core.ui.form.onOneLine
 import fr.familia.app.core.ui.form.oneLineFieldAction
 import fr.familia.app.core.ui.form.oneLineFieldMaxLines
 import fr.familia.app.core.ui.isLargeText
@@ -320,7 +321,7 @@ private fun PlaceField(label: String, example: String, value: String, onValue: (
     FormLabel(label)
     OutlinedTextField(
         value = value,
-        onValueChange = onValue,
+        onValueChange = { onValue(it.onOneLine()) },
         isError = isError,
         singleLine = oneLineField(),
         maxLines = oneLineFieldMaxLines(),

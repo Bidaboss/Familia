@@ -40,6 +40,7 @@ import fr.familia.app.core.ui.GlassButton
 import fr.familia.app.core.ui.GlassColors
 import fr.familia.app.core.ui.GlassPage
 import fr.familia.app.core.ui.GlassSection
+import fr.familia.app.core.ui.OnNetworkBack
 import fr.familia.app.core.ui.form.StickyActionBar
 
 /**
@@ -84,8 +85,11 @@ fun UpdateCheckScreen(
                         Outcome(Icons.Outlined.SystemUpdate, GlassColors.Brown, stringResource(R.string.update_available, state.update.versionName))
                         Text(stringResource(R.string.update_help), style = MaterialTheme.typography.bodyMedium, color = GlassColors.Soft)
                     }
-                    UpdateCheckUiState.Offline ->
-                        Outcome(Icons.Outlined.CloudOff, GlassColors.Danger, stringResource(R.string.update_check_offline))
+                    UpdateCheckUiState.Offline -> {
+                        // Calm, like everywhere else without a network (REG-111), and true: it checks by itself.
+                        OnNetworkBack(onCheck)
+                        Outcome(Icons.Outlined.CloudOff, GlassColors.Soft, stringResource(R.string.update_check_offline))
+                    }
                     UpdateCheckUiState.Failed ->
                         Outcome(Icons.Outlined.ErrorOutline, GlassColors.Danger, stringResource(R.string.update_check_failed))
                 }

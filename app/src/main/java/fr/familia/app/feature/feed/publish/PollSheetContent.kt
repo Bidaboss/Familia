@@ -72,6 +72,7 @@ import fr.familia.app.core.ui.EmptyState
 import fr.familia.app.core.ui.SkeletonList
 import fr.familia.app.core.ui.form.FormHint
 import fr.familia.app.core.ui.form.oneLineField
+import fr.familia.app.core.ui.form.onOneLine
 import fr.familia.app.core.ui.form.oneLineFieldAction
 import fr.familia.app.core.ui.form.oneLineFieldMaxLines
 import fr.familia.app.feature.polls.closingDayLabel
@@ -358,7 +359,7 @@ private fun ChoiceLine(index: Int, text: String, canRemove: Boolean, onChange: (
         val style = TextStyle(fontSize = FamSize.Body, fontWeight = FontWeight.Bold, color = Fam.Ink).inRunningFont()
         BasicTextField(
             value = text,
-            onValueChange = { value -> onChange { f -> f.copy(choices = f.choices.mapIndexed { i, c -> if (i == index) value else c }) } },
+            onValueChange = { value -> onChange { f -> f.copy(choices = f.choices.mapIndexed { i, c -> if (i == index) value.onOneLine() else c }) } },
             textStyle = style,
             singleLine = oneLineField(),
             maxLines = oneLineFieldMaxLines(),

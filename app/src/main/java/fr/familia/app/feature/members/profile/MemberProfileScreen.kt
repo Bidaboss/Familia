@@ -133,7 +133,7 @@ fun MemberProfileScreen(
             Box(Modifier.padding(padding).fillMaxSize()) {
                 when (state) {
                     MemberProfileUiState.Loading -> FicheSkeleton()
-                    MemberProfileUiState.Error -> ErrorState(onRetry = onRetry)
+                    MemberProfileUiState.Error -> ErrorState(onRetry = onRetry, title = stringResource(R.string.profile_error_title))
                     MemberProfileUiState.NotFound -> EmptyState(
                         icon = Icons.Outlined.Person,
                         title = stringResource(R.string.member_not_found_title),

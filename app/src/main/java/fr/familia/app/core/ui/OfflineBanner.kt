@@ -23,7 +23,10 @@ import androidx.compose.ui.unit.dp
 import fr.familia.app.R
 import fr.familia.app.core.theme.FamiliaTheme
 
-/** Shown above every tab while the phone is offline. TalkBack announces it when it appears. */
+/**
+ * Shown above every tab while the phone is offline. TalkBack announces it when it appears. It speaks
+ * of « la dernière version » only over something to read ([NothingToRead], REG-104).
+ */
 @Composable
 fun OfflineBanner(modifier: Modifier = Modifier) {
     Surface(
@@ -41,7 +44,7 @@ fun OfflineBanner(modifier: Modifier = Modifier) {
         ) {
             Icon(Icons.Outlined.CloudOff, contentDescription = null) // The text says it.
             Spacer(Modifier.width(12.dp))
-            Text(stringResource(R.string.offline_banner), style = MaterialTheme.typography.bodyMedium)
+            Text(stringResource(if (NothingToRead.shown) R.string.offline_banner_nothing else R.string.offline_banner), style = MaterialTheme.typography.bodyMedium)
         }
     }
 }
