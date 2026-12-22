@@ -7,6 +7,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.PaddingValues
@@ -26,6 +27,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.contentDescription
@@ -136,7 +138,13 @@ fun FamTextButton(
     icon: ImageVector? = null,
     opens: Boolean = false,
 ) {
-    val ink = if (danger) Fam.Danger else tone.strong
+    // The pages of the family follow the theme: on its dark ground (kept for tests and previews), its own light accent.
+    val onDark = tone == FamButtonTone.Family && MaterialTheme.colorScheme.surface.luminance() < 0.5f
+    val ink = when {
+        danger -> Fam.Danger
+        onDark -> MaterialTheme.colorScheme.primary
+        else -> tone.strong
+    }
     TextButton(
         onClick = onClick,
         enabled = enabled && !busy,

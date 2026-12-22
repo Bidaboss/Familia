@@ -22,14 +22,13 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.material3.TextButton
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -42,9 +41,10 @@ import fr.familia.app.core.place.NearbyPlace
 import fr.familia.app.core.place.NearbyPlaces
 import fr.familia.app.core.place.distanceLabel
 import fr.familia.app.core.place.geoLink
+import fr.familia.app.core.theme.FamRadius
+import fr.familia.app.core.ui.FamTextButton
 import fr.familia.app.core.ui.form.FormHint
 import fr.familia.app.feature.trips.TripTile
-import fr.familia.app.core.theme.FamRadius
 
 /** What the tile shows for the chosen kind. */
 private sealed interface NearbyState {
@@ -100,7 +100,7 @@ fun NearbyTile(lat: Double, lng: Double, nearby: NearbyPlaces?) {
             NearbyState.Offline -> FormHint(stringResource(R.string.nearby_offline))
             NearbyState.Unavailable -> {
                 FormHint(stringResource(R.string.nearby_unavailable))
-                TextButton(onClick = { attempt++ }, modifier = Modifier.heightIn(min = 56.dp)) { Text(stringResource(R.string.action_retry)) }
+                FamTextButton(stringResource(R.string.action_retry), onClick = { attempt++ })
             }
             is NearbyState.Found -> if (current.places.isEmpty()) {
                 FormHint(stringResource(R.string.nearby_none))

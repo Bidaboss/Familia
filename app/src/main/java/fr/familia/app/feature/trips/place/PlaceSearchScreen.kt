@@ -1,7 +1,6 @@
 package fr.familia.app.feature.trips.place
 
 import androidx.activity.compose.BackHandler
-import fr.familia.app.core.ui.elidedStringResource
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
@@ -23,13 +22,11 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Add
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
@@ -56,16 +53,18 @@ import fr.familia.app.core.place.FoundPlace
 import fr.familia.app.core.place.SearchFailure
 import fr.familia.app.core.place.distanceLabel
 import fr.familia.app.core.theme.Fam
+import fr.familia.app.core.theme.FamRadius
 import fr.familia.app.core.theme.FamSize
 import fr.familia.app.core.theme.FamiliaTheme
+import fr.familia.app.core.ui.FamTextButton
 import fr.familia.app.core.ui.FamiliaPreviews
 import fr.familia.app.core.ui.animationsOff
+import fr.familia.app.core.ui.elidedStringResource
 import fr.familia.app.feature.help.ScreenHelp
 import fr.familia.app.feature.trips.TripFormScaffold
 import fr.familia.app.feature.trips.TripSearchField
 import fr.familia.app.feature.trips.detail.TripPathColors
 import fr.familia.app.feature.trips.map.LocalBackdropHeader
-import fr.familia.app.core.theme.FamRadius
 
 /**
  * The search dedicated to each kind of place (récit 103, règle 20): a field, the places found
@@ -145,11 +144,7 @@ fun PlaceSearchScreen(
                 PlaceSearchResults.NoPoint -> SkyHint(stringResource(R.string.place_search_no_point))
                 is PlaceSearchResults.Failed -> Column {
                     SkyHint(stringResource(failureText(results.cause)))
-                    TextButton(
-                        onClick = onRetry,
-                        colors = ButtonDefaults.textButtonColors(contentColor = TripPathColors.Ink),
-                        modifier = Modifier.heightIn(min = 56.dp),
-                    ) { Text(stringResource(R.string.action_retry), fontWeight = FontWeight.ExtraBold) }
+                    FamTextButton(stringResource(R.string.action_retry), onClick = onRetry)
                 }
                 is PlaceSearchResults.Found -> if (results.places.isEmpty()) {
                     SkyHint(stringResource(if (typed.isEmpty()) R.string.place_search_none_around else R.string.place_search_none))
@@ -208,11 +203,7 @@ private fun SearchWaitLine(state: PlaceSearchUiState, destination: String?, onRe
         Text(text, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold, color = TripPathColors.Ink)
         if (state.wait == SearchWait.VeryLong) {
             SkyHint(stringResource(R.string.place_search_stuck))
-            TextButton(
-                onClick = onRetry,
-                colors = ButtonDefaults.textButtonColors(contentColor = TripPathColors.Ink),
-                modifier = Modifier.heightIn(min = 56.dp),
-            ) { Text(stringResource(R.string.action_retry), fontWeight = FontWeight.ExtraBold) }
+            FamTextButton(stringResource(R.string.action_retry), onClick = onRetry)
         }
     }
 }

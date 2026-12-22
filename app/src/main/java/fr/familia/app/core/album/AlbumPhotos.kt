@@ -1,32 +1,23 @@
 package fr.familia.app.core.album
 
-import androidx.compose.runtime.getValue
-import fr.familia.app.core.ui.elidedStringResource
-import androidx.compose.runtime.setValue
-import fr.familia.app.core.ui.FamConfirmDialog
-import fr.familia.app.core.photo.ZoomablePhoto
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.safeDrawingPadding
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.IconButtonDefaults
-import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AddPhotoAlternate
@@ -35,22 +26,24 @@ import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.MoreHoriz
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -58,13 +51,19 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import fr.familia.app.R
+import fr.familia.app.core.photo.StorageImage
+import fr.familia.app.core.photo.ZoomablePhoto
+import fr.familia.app.core.photo.keepPhotoAccess
+import fr.familia.app.core.ui.FamButton
+import fr.familia.app.core.ui.FamButtonKind
+import fr.familia.app.core.ui.FamConfirmDialog
+import fr.familia.app.core.ui.FamTextButton
+import fr.familia.app.core.ui.elidedStringResource
+import fr.familia.app.core.video.VideoPlayerSheet
+import fr.familia.app.core.video.VideoThumbnail
 import fr.familia.app.feature.photothrow.ThrowButton
 import fr.familia.app.feature.photothrow.countsThrowTouches
 import fr.familia.app.feature.photothrow.rememberThrowSecret
-import fr.familia.app.core.photo.StorageImage
-import fr.familia.app.core.photo.keepPhotoAccess
-import fr.familia.app.core.video.VideoPlayerSheet
-import fr.familia.app.core.video.VideoThumbnail
 
 /** What the photo views can ask for. The defaults do nothing, for previews and screenshots. */
 data class PhotoActions(
@@ -99,9 +98,7 @@ fun AlbumPhotosSection(state: AlbumPhotosUiState, actions: PhotoActions, emptyTe
         PhotoStatus(state, actions.onDismissProblem)
         // The full grid is where the film is made, so it opens from the first photo.
         if (showSeeAll && state.items.isNotEmpty()) {
-            TextButton(onClick = actions.onSeeAll, modifier = Modifier.heightIn(min = 56.dp)) {
-                Text(pluralStringResource(R.plurals.album_photos_see_all, state.items.size, state.items.size))
-            }
+            FamTextButton(pluralStringResource(R.plurals.album_photos_see_all, state.items.size, state.items.size), onClick = actions.onSeeAll)
         }
         if (state.canAdd) AddPhotosButton(state, actions)
     }
@@ -213,9 +210,7 @@ fun PhotoStatus(state: AlbumPhotosUiState, onDismiss: () -> Unit) {
             style = MaterialTheme.typography.bodyMedium,
             modifier = Modifier.weight(1f),
         )
-        TextButton(onClick = onDismiss, modifier = Modifier.heightIn(min = 56.dp)) {
-            Text(stringResource(R.string.album_photos_ok))
-        }
+        FamTextButton(stringResource(R.string.album_photos_ok), onClick = onDismiss)
     }
 }
 
@@ -243,15 +238,14 @@ fun rememberAddPhotos(state: AlbumPhotosUiState, actions: PhotoActions): () -> U
 @Composable
 fun AddPhotosButton(state: AlbumPhotosUiState, actions: PhotoActions) {
     val pick = rememberAddPhotos(state, actions)
-    FilledTonalButton(
+    FamButton(
+        stringResource(if (state.canAddVideos) R.string.album_photos_or_videos_add else R.string.album_photos_add),
         onClick = pick,
+        modifier = Modifier.fillMaxWidth(),
         enabled = state.placesLeft > 0 || state.videoPlacesLeft > 0,
-        modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
-    ) {
-        Icon(Icons.Outlined.AddPhotoAlternate, contentDescription = null)
-        Spacer(Modifier.width(8.dp))
-        Text(stringResource(if (state.canAddVideos) R.string.album_photos_or_videos_add else R.string.album_photos_add))
-    }
+        kind = FamButtonKind.Secondary,
+        icon = Icons.Outlined.AddPhotoAlternate,
+    )
     PlacesLeftLine(state)
 }
 
@@ -300,11 +294,7 @@ fun PhotoViewer(state: AlbumPhotosUiState, startId: String, onRemove: (AlbumPhot
             Column {
                 val current = photos.getOrNull(pager.currentPage)
                 Row(Modifier.padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                    TextButton(onClick = onClose, modifier = Modifier.heightIn(min = 56.dp)) {
-                        Icon(Icons.Outlined.Close, contentDescription = null)
-                        Spacer(Modifier.width(8.dp))
-                        Text(stringResource(R.string.album_photo_close))
-                    }
+                    FamTextButton(stringResource(R.string.album_photo_close), onClick = onClose, icon = Icons.Outlined.Close)
                     Text(
                         current?.let { elidedStringResource(R.string.album_photo_by, it.authorName) }.orEmpty(),
                         style = MaterialTheme.typography.titleMedium,

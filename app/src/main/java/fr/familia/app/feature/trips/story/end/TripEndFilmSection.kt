@@ -1,7 +1,5 @@
 package fr.familia.app.feature.trips.story.end
 
-import fr.familia.app.core.ui.SideBySide
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -11,7 +9,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -20,13 +17,10 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -48,7 +42,6 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -72,21 +65,25 @@ import fr.familia.app.core.share.galleryFilmName
 import fr.familia.app.core.share.playVideo
 import fr.familia.app.core.share.playVideoUrl
 import fr.familia.app.core.share.rememberFilmDownload
+import fr.familia.app.core.theme.Fam
+import fr.familia.app.core.theme.FamRadius
 import fr.familia.app.core.theme.FamSize
+import fr.familia.app.core.ui.FamButton
+import fr.familia.app.core.ui.FamButtonKind
+import fr.familia.app.core.ui.FamTextButton
 import fr.familia.app.core.ui.MemberAvatar
+import fr.familia.app.core.ui.SideBySide
 import fr.familia.app.feature.trips.photos.FilmAiSheet
 import fr.familia.app.feature.trips.photos.TripFilmPlan
 import fr.familia.app.feature.trips.photos.rememberTripAlbum
 import fr.familia.app.feature.trips.photos.writeTitleCard
 import fr.familia.app.feature.trips.word.filmDurationText
+import java.io.File
+import java.time.LocalDate
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
-import java.io.File
-import java.time.LocalDate
-import fr.familia.app.core.theme.Fam
-import fr.familia.app.core.theme.FamRadius
 
 /**
  * La fin du voyage (récit 142, écran F des maquettes figées): « Le film du voyage » made of all the
@@ -271,9 +268,7 @@ private fun EndFilmCard(
                     style = MaterialTheme.typography.bodyMedium,
                 )
                 LinearProgressIndicator(Modifier.fillMaxWidth())
-                TextButton(onClick = { playWhenReady = false; saveWhenReady = false; onCancel() }, modifier = Modifier.heightIn(min = 56.dp)) {
-                    Text(stringResource(R.string.album_film_cancel))
-                }
+                FamTextButton(stringResource(R.string.album_film_cancel), onClick = { playWhenReady = false; saveWhenReady = false; onCancel() })
             }
         }
         // The faces of those who added to the stories, then how many they are.
@@ -291,15 +286,12 @@ private fun EndFilmCard(
             }
         }
         when {
-            canPublish -> Button(
+            canPublish -> FamButton(
+                stringResource(R.string.story_end_film_publish),
                 onClick = onPublish,
+                modifier = Modifier.fillMaxWidth().padding(top = 10.dp),
                 enabled = publishing != EndFilmPublish.Working && film != FilmState.Making,
-                shape = FamRadius.Circle,
-                colors = ButtonDefaults.buttonColors(containerColor = Ink, contentColor = Color.White),
-                modifier = Modifier.fillMaxWidth().padding(top = 10.dp).heightIn(min = 56.dp),
-            ) {
-                Text(stringResource(R.string.story_end_film_publish), fontSize = FamSize.Text, fontWeight = FontWeight.Black)
-            }
+            )
             published != null -> Text(
                 stringResource(R.string.story_end_film_published, published.authorName),
                 color = Muted,
@@ -350,15 +342,7 @@ private fun EndFilmCard(
 /** The white buttons with the sand border of the maquettes (.btnl): 48 dp seen in a touch of 56. */
 @Composable
 private fun LightButton(text: String, modifier: Modifier, onClick: () -> Unit) {
-    OutlinedButton(
-        onClick = onClick,
-        shape = FamRadius.LargeShape,
-        border = BorderStroke(1.5.dp, Sand),
-        colors = ButtonDefaults.outlinedButtonColors(containerColor = Color.White, contentColor = Ink),
-        modifier = modifier.heightIn(min = 56.dp).padding(vertical = 4.dp),
-    ) {
-        Text(text, fontSize = FamSize.Note, fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center, lineHeight = 18.sp)
-    }
+    FamButton(text, onClick = onClick, modifier = modifier.padding(vertical = 4.dp), kind = FamButtonKind.Secondary)
 }
 
 /** « 📖 Les stories »: a cover of 62 × 84 dp a day, the first day first. */

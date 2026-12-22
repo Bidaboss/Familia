@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -21,10 +22,8 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -34,11 +33,11 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -48,17 +47,19 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextDecoration
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
-import fr.familia.app.core.theme.FamSize
-import fr.familia.app.core.theme.titleFontFamily
 import fr.familia.app.R
 import fr.familia.app.core.data.familyToday
+import fr.familia.app.core.theme.Fam
+import fr.familia.app.core.theme.FamRadius
+import fr.familia.app.core.theme.FamSize
+import fr.familia.app.core.theme.titleFontFamily
 import fr.familia.app.core.ui.BackButton
+import fr.familia.app.core.ui.FamButton
+import fr.familia.app.core.ui.FamTextButton
 import fr.familia.app.feature.trips.detail.TripPathColors
 import java.time.DayOfWeek
 import java.time.LocalDate
@@ -68,8 +69,6 @@ import java.time.format.TextStyle
 import java.time.temporal.ChronoUnit
 import java.util.Locale
 import kotlinx.coroutines.delay
-import fr.familia.app.core.theme.Fam
-import fr.familia.app.core.theme.FamRadius
 
 /** The days chosen so far: the start alone after one touch, both after two. */
 data class DateRange(val start: LocalDate?, val end: LocalDate?) {
@@ -199,33 +198,25 @@ fun TripDatesScreen(
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
                     Surface(shape = CircleShape, color = Color.White, contentColor = Ink, shadowElevation = 2.dp) { BackButton(onClick = onBack) }
-                    Text(
-                        title ?: stringResource(R.string.trip_dates_title),
-                        fontFamily = titleFontFamily,
-                        fontSize = FamSize.Large,
-                        fontWeight = FontWeight.Bold,
-                        // 2 lines: beside Back and « Enregistrer » it read « Dates du vo… » at 100 % (AUDIT-25, VOA-16).
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(1f).semantics { heading() },
-                    )
+                    Spacer(Modifier.weight(1f))
                     // « Enregistrer » at the top (retour du 25/11 soir): at the bottom it went under the
                     // gesture bar on some phones, and the dates could not be saved.
                     val chosenStart = range.start
                     val chosenEnd = range.end
-                    Button(
+                    FamButton(
+                        stringResource(R.string.trip_dates_save),
                         onClick = { if (chosenStart != null && chosenEnd != null) onSave(chosenStart, chosenEnd) },
                         enabled = range.complete && !closing,
-                        shape = FamRadius.Circle,
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = Ink,
-                            contentColor = Color.White,
-                            disabledContainerColor = SaveDisabled,
-                            disabledContentColor = Color.White,
-                        ),
-                        modifier = Modifier.heightIn(min = 56.dp),
-                    ) { Text(stringResource(R.string.trip_dates_save), fontSize = FamSize.Body, fontWeight = FontWeight.ExtraBold) }
+                    )
                 }
+                // On its own line (VOA-16): beside Back and « Enregistrer » it read « Dates du vo… » at 100 %.
+                Text(
+                    title ?: stringResource(R.string.trip_dates_title),
+                    fontFamily = titleFontFamily,
+                    fontSize = FamSize.Large,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier.padding(horizontal = 20.dp).semantics { heading() },
+                )
                 // Vague 2 D: « Départ » and « Retour » as two fields on a white card, the nights always under them.
                 Column(
                     Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp)
@@ -296,14 +287,11 @@ fun TripDatesScreen(
             // The bar of the bottom (E-63): fixed above the calendar that scrolls, out of the gesture bar.
             Column(Modifier.fillMaxWidth().shadow(4.dp).background(Cream).navigationBarsPadding().padding(horizontal = 16.dp, vertical = 8.dp)) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    TextButton(
+                    FamTextButton(
+                        stringResource(R.string.trip_dates_clear),
                         onClick = { closing = false; range = DateRange(null, null) },
                         enabled = range.start != null && !fixedStart,
-                        modifier = Modifier.heightIn(min = 56.dp),
-                        colors = ButtonDefaults.textButtonColors(contentColor = Fam.Ink),
-                    ) {
-                        Text(stringResource(R.string.trip_dates_clear), fontSize = FamSize.Text, fontWeight = FontWeight.ExtraBold, textDecoration = TextDecoration.Underline)
-                    }
+                    )
                 }
             }
         }
@@ -317,6 +305,7 @@ private fun CalendarLine.key(): String = when (this) {
 
 @Composable
 private fun HeaderDay(label: String, day: LocalDate?, modifier: Modifier) {
+    // The whole date, on 2 lines when it must: « lun. 2 août 20… » was cut at 100 %.
     // A field to read (vague 2 D), not to type: the day is chosen on the calendar under it.
     Column(
         modifier
@@ -330,8 +319,6 @@ private fun HeaderDay(label: String, day: LocalDate?, modifier: Modifier) {
             day?.format(headerDate) ?: stringResource(R.string.trip_dates_none),
             fontSize = FamSize.Body,
             fontWeight = FontWeight.ExtraBold,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
         )
     }
 }

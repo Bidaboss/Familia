@@ -1,9 +1,6 @@
 package fr.familia.app.feature.trips.story
 
-import fr.familia.app.core.ui.rememberLeaveGuard
 import androidx.compose.foundation.background
-import fr.familia.app.core.theme.inRunningFont
-import fr.familia.app.core.ui.elidedStringResource
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -37,10 +34,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -51,19 +48,24 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
-import fr.familia.app.core.theme.FamSize
-import fr.familia.app.core.theme.titleFontFamily
 import fr.familia.app.R
 import fr.familia.app.core.album.AlbumPhoto
 import fr.familia.app.core.data.TripStories
 import fr.familia.app.core.photo.StorageImage
-import fr.familia.app.feature.trips.detail.TripPathColors
 import fr.familia.app.core.theme.Fam
 import fr.familia.app.core.theme.FamRadius
+import fr.familia.app.core.theme.FamSize
+import fr.familia.app.core.theme.inRunningFont
+import fr.familia.app.core.theme.titleFontFamily
+import fr.familia.app.core.ui.FamButton
+import fr.familia.app.core.ui.elidedStringResource
+import fr.familia.app.core.ui.rememberLeaveGuard
+import fr.familia.app.feature.trips.detail.TripPathColors
 
 private val Card = Color.White
 private val Label = Fam.InkSoft
@@ -141,30 +143,19 @@ fun StoryShareSheet(content: StoryShareContent, state: StoryShareUiState, viewMo
                 )
                 val busy = state.publishing || state.preparing != null || content.sending > 0
                 val enabled = count > 0 && fits && !busy
-                Box(
-                    Modifier
-                        .padding(horizontal = 14.dp, vertical = 8.dp)
-                        .fillMaxWidth()
-                        .heightIn(min = 56.dp)
-                        .clip(FamRadius.Circle)
-                        .background(Cream)
-                        .border(2.dp, TripPathColors.Ink, FamRadius.Circle)
-                        .clickable(enabled = enabled, role = Role.Button, onClick = onPublish)
-                        .alpha(if (enabled) 1f else 0.45f),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    if (state.publishing) {
-                        CircularProgressIndicator(Modifier.size(24.dp), color = TripPathColors.Ink, strokeWidth = 3.dp)
-                    } else {
-                        val label = when {
-                            content.sending > 0 -> stringResource(R.string.story_share_sending)
-                            state.preparing != null -> stringResource(R.string.story_share_preparing)
-                            content.creating -> stringResource(R.string.story_share_publish)
-                            else -> stringResource(R.string.story_share_add)
-                        }
-                        Text(label, fontSize = FamSize.Lead, fontWeight = FontWeight.ExtraBold)
-                    }
+                val label = when {
+                    content.sending > 0 -> stringResource(R.string.story_share_sending)
+                    state.preparing != null -> stringResource(R.string.story_share_preparing)
+                    content.creating -> stringResource(R.string.story_share_publish)
+                    else -> stringResource(R.string.story_share_add)
                 }
+                FamButton(
+                    label,
+                    onClick = onPublish,
+                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp).fillMaxWidth(),
+                    enabled = enabled,
+                    busy = state.publishing,
+                )
             }
         }
     }
@@ -326,7 +317,8 @@ private fun WordCard(caption: String, onCaption: (String) -> Unit) {
                 .fillMaxWidth()
                 .heightIn(min = 190.dp)
                 .clip(FamRadius.CardShape)
-                .border(1.5.dp, Fam.Line, FamRadius.CardShape)
+                // Fam.Edge, 3.3:1 on white (VOB-22): Fam.Line, kept for the threads, was hardly seen.
+                .border(1.5.dp, Fam.Edge, FamRadius.CardShape)
                 .padding(12.dp)
                 .semantics { contentDescription = label },
         )

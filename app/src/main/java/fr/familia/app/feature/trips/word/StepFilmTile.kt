@@ -26,7 +26,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -72,7 +71,10 @@ import fr.familia.app.core.share.galleryFilmName
 import fr.familia.app.core.share.playVideo
 import fr.familia.app.core.share.rememberFilmDownload
 import fr.familia.app.core.share.shareVideo
+import fr.familia.app.core.theme.Fam
+import fr.familia.app.core.theme.FamRadius
 import fr.familia.app.core.theme.FamSize
+import fr.familia.app.core.ui.FamTextButton
 import fr.familia.app.core.video.FilmStyle
 import fr.familia.app.feature.trips.TripTile
 import fr.familia.app.feature.trips.photos.FilmAiSheet
@@ -81,8 +83,6 @@ import java.io.File
 import java.time.LocalDate
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.flowOf
-import fr.familia.app.core.theme.Fam
-import fr.familia.app.core.theme.FamRadius
 
 /** Each photo of the film of a step stays this long (récit 108, PRD 158). */
 const val STEP_FILM_SECONDS = 2.5
@@ -250,9 +250,7 @@ fun StepFilmTile(
                 FilmState.Making -> {
                     Text(stringResource(R.string.album_film_making), style = MaterialTheme.typography.bodyLarge)
                     LinearProgressIndicator(Modifier.fillMaxWidth())
-                    TextButton(onClick = { playWhenReady = false; actions.onCancel() }, modifier = Modifier.heightIn(min = 56.dp)) {
-                        Text(stringResource(R.string.album_film_cancel))
-                    }
+                    FamTextButton(stringResource(R.string.album_film_cancel), onClick = { playWhenReady = false; actions.onCancel() })
                 }
                 is FilmState.Ready -> {
                     // The rest in the ⋯ of the tile (DESIGN-79 B): « Partager », « Télécharger », « Publier », the IA.

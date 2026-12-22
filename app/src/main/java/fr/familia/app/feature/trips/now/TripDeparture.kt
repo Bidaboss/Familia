@@ -1,17 +1,11 @@
 package fr.familia.app.feature.trips.now
 
-import fr.familia.app.core.ui.SideBySide
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -19,7 +13,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -33,12 +26,18 @@ import fr.familia.app.core.data.currentDayFlow
 import fr.familia.app.core.model.Member
 import fr.familia.app.core.model.Trip
 import fr.familia.app.core.model.TripStep
+import fr.familia.app.core.theme.FamRadius
 import fr.familia.app.core.theme.FamSize
 import fr.familia.app.core.theme.FamiliaTheme
+import fr.familia.app.core.ui.FamButton
+import fr.familia.app.core.ui.FamButtonKind
+import fr.familia.app.core.ui.FamButtonTone
 import fr.familia.app.core.ui.FamiliaPreviews
+import fr.familia.app.core.ui.SideBySide
 import fr.familia.app.feature.trips.detail.TripPathColors
 import fr.familia.app.feature.trips.detail.placeName
 import fr.familia.app.feature.trips.detail.tripTimeline
+import java.time.LocalDate
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
@@ -50,8 +49,6 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onStart
-import java.time.LocalDate
-import fr.familia.app.core.theme.FamRadius
 
 /**
  * The card of the Accueil the day before a trip and on its first day (récit 109): « Demain, départ
@@ -150,17 +147,10 @@ fun TripDepartureCard(state: TripDeparture, onPacking: (() -> Unit)?, onOpen: ()
         }
         // One under the other in large text (AUDIT-25, SideBySide).
         SideBySide { item ->
+            // The navy of the trips on the Accueil too (AUDIT-32, VOA-18).
             // « Valise » only while packingList is on; « Voir le trajet » then takes the whole row.
-            if (onPacking != null) FilledTonalButton(
-                onClick = onPacking,
-                colors = ButtonDefaults.filledTonalButtonColors(containerColor = TripPathColors.Ink, contentColor = Color.White),
-                modifier = item.heightIn(min = 56.dp),
-            ) { Text(stringResource(R.string.departure_packing)) }
-            OutlinedButton(
-                onClick = onOpen,
-                colors = ButtonDefaults.outlinedButtonColors(containerColor = Color.White, contentColor = TripPathColors.Ink),
-                modifier = item.heightIn(min = 56.dp),
-            ) { Text(stringResource(R.string.departure_open)) }
+            if (onPacking != null) FamButton(stringResource(R.string.departure_packing), onClick = onPacking, modifier = item, tone = FamButtonTone.Trip)
+            FamButton(stringResource(R.string.departure_open), onClick = onOpen, modifier = item, kind = FamButtonKind.Secondary, tone = FamButtonTone.Trip)
         }
     }
 }

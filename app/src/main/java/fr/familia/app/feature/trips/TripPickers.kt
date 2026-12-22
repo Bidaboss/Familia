@@ -1,17 +1,11 @@
 package fr.familia.app.feature.trips
 
-import fr.familia.app.core.ui.FamTimePickerDialog
-import fr.familia.app.core.ui.FamDialogButton
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -24,6 +18,11 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import fr.familia.app.R
 import fr.familia.app.core.data.familyToday
+import fr.familia.app.core.ui.FamButton
+import fr.familia.app.core.ui.FamButtonKind
+import fr.familia.app.core.ui.FamDialogButton
+import fr.familia.app.core.ui.FamTextButton
+import fr.familia.app.core.ui.FamTimePickerDialog
 import fr.familia.app.core.ui.formatTime
 import java.time.Instant
 import java.time.LocalDate
@@ -43,9 +42,7 @@ import java.util.Locale
 @Composable
 fun TripDateButton(date: LocalDate?, placeholder: String, onPick: (LocalDate) -> Unit, initial: LocalDate? = null) {
     var open by rememberSaveable { mutableStateOf(false) }
-    OutlinedButton(onClick = { open = true }, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
-        Text(date?.format(fullDate) ?: placeholder)
-    }
+    FamButton(date?.format(fullDate) ?: placeholder, onClick = { open = true }, modifier = Modifier.fillMaxWidth(), kind = FamButtonKind.Secondary)
     if (open) {
         val pickerState = rememberDatePickerState(initialSelectedDateMillis = (date ?: initial ?: familyToday()).toUtcMillis())
         DatePickerDialog(
@@ -67,13 +64,9 @@ fun TripDateButton(date: LocalDate?, placeholder: String, onPick: (LocalDate) ->
 fun TripTimeButton(time: LocalTime?, placeholder: String, onPick: (LocalTime?) -> Unit) {
     var open by rememberSaveable { mutableStateOf(false) }
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        OutlinedButton(onClick = { open = true }, modifier = Modifier.heightIn(min = 56.dp)) {
-            Text(time?.let(::formatTime) ?: placeholder)
-        }
+        FamButton(time?.let(::formatTime) ?: placeholder, onClick = { open = true }, kind = FamButtonKind.Secondary)
         if (time != null) {
-            TextButton(onClick = { onPick(null) }, modifier = Modifier.heightIn(min = 56.dp)) {
-                Text(stringResource(R.string.event_no_time))
-            }
+            FamTextButton(stringResource(R.string.event_no_time), onClick = { onPick(null) })
         }
     }
     if (open) {
