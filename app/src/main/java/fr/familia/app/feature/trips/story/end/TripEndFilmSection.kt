@@ -171,7 +171,7 @@ fun TripEndFilmSection(
 @Composable
 private fun SectionCard(content: @Composable () -> Unit) {
     Column(
-        Modifier.fillMaxWidth().clip(FamRadius.LargeShape).background(Color.White).padding(horizontal = 12.dp, vertical = 12.dp),
+        Modifier.fillMaxWidth().clip(FamRadius.LargeShape).background(Fam.Surface).padding(horizontal = 12.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(0.dp),
     ) { content() }
 }
@@ -252,13 +252,13 @@ private fun EndFilmCard(
                 .semantics(mergeDescendants = true) { },
         ) {
             plan.coverPath()?.let { StorageImage(it, contentDescription = null, modifier = Modifier.matchParentSize(), contentScale = ContentScale.Crop) }
-            Box(Modifier.matchParentSize().background(Brush.verticalGradient(0.4f to Color.Transparent, 1f to Color.Black.copy(alpha = 0.7f))))
-            Box(Modifier.align(Alignment.Center).size(54.dp).background(Color.White, CircleShape), contentAlignment = Alignment.Center) {
+            Box(Modifier.matchParentSize().background(Brush.verticalGradient(0.4f to Color.Transparent, 1f to Fam.PhotoShade.copy(alpha = 0.7f))))
+            Box(Modifier.align(Alignment.Center).size(54.dp).background(Fam.Surface, CircleShape), contentAlignment = Alignment.Center) {
                 Icon(Icons.Filled.PlayArrow, contentDescription = null, tint = Ink, modifier = Modifier.size(30.dp))
             }
             Column(Modifier.align(Alignment.BottomStart).padding(start = 12.dp, end = 12.dp, bottom = 10.dp)) {
-                Text(stringResource(R.string.story_end_film_watch), color = Color.White, fontSize = FamSize.Text, fontWeight = FontWeight.Black)
-                Text(line, color = Color.White, fontSize = FamSize.Note, fontWeight = FontWeight.Bold)
+                Text(stringResource(R.string.story_end_film_watch), color = Fam.OnDark, fontSize = FamSize.Text, fontWeight = FontWeight.Black)
+                Text(line, color = Fam.OnDark, fontSize = FamSize.Note, fontWeight = FontWeight.Bold)
             }
         }
         if (film == FilmState.Making || publishing == EndFilmPublish.Working) {

@@ -1,5 +1,6 @@
 package fr.familia.app.core.welcome
 
+import fr.familia.app.core.theme.Fam
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.geometry.Offset
@@ -161,13 +162,13 @@ internal fun DrawScope.drawMedallion(
     drawCircle(color, radius = radius, center = center, alpha = alpha)
     if (photo != null) {
         val outline = radius * 0.12f
-        drawCircle(Color.White, radius = radius - outline, center = center, alpha = alpha)
+        drawCircle(Fam.OnDark, radius = radius - outline, center = center, alpha = alpha)
         drawPhoto(photo, center, radius - outline - radius * 0.1f, alpha)
     } else if (radius >= 3f) {
         val size = radius * if (initials.length > 1) 0.8f else 1f
         val layout = measurer.measure(
             initials,
-            TextStyle(fontFamily = Fredoka, fontWeight = FontWeight.SemiBold, fontSize = size.toSp(), color = Color.White.copy(alpha = alpha)),
+            TextStyle(fontFamily = Fredoka, fontWeight = FontWeight.SemiBold, fontSize = size.toSp(), color = Fam.OnDark.copy(alpha = alpha)),
         )
         drawText(layout, topLeft = Offset(center.x - layout.size.width / 2f, center.y - layout.size.height / 2f))
     }

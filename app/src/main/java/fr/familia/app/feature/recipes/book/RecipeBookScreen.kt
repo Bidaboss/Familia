@@ -1,5 +1,6 @@
 package fr.familia.app.feature.recipes.book
 
+import fr.familia.app.core.theme.FamRadius
 import fr.familia.app.core.ui.SkeletonPage
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -13,7 +14,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -128,7 +128,7 @@ private fun Choosing(state: RecipeBookUiState.Choosing, actions: RecipeBookActio
                 keyboardOptions = KeyboardOptions(imeAction = oneLineFieldAction()),
                 singleLine = oneLineField(),
                 maxLines = oneLineFieldMaxLines(),
-                shape = RoundedCornerShape(16.dp),
+                shape = FamRadius.CardShape,
                 modifier = Modifier.fillMaxWidth().semantics { contentDescription = label },
             )
             if (state.title.isBlank()) FormHint(stringResource(R.string.recipe_book_title_missing), isError = true)

@@ -284,7 +284,7 @@ private fun LazyListScope.ideasTab(name: String, ideas: List<NotebookEntry>, act
                     .fillMaxWidth()
                     .heightIn(min = 56.dp)
                     .clip(FamRadius.CardShape)
-                    .background(Color.White.copy(alpha = 0.55f))
+                    .background(Fam.Surface.copy(alpha = 0.55f))
                     .drawBehind {
                         drawRoundRect(
                             edge,
@@ -373,7 +373,7 @@ private fun WishHeader(title: String, onBack: () -> Unit, onShare: (() -> Unit)?
 
 @Composable
 private fun WhiteRound(content: @Composable () -> Unit) {
-    Surface(shape = CircleShape, color = Color.White, contentColor = GlassText, shadowElevation = 2.dp) { content() }
+    Surface(shape = CircleShape, color = Fam.Surface, contentColor = GlassText, shadowElevation = 2.dp) { content() }
 }
 
 /** A sentence that lies on the photo: white with a shadow, dark on the cream. */

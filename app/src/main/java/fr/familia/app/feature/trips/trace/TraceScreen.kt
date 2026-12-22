@@ -41,7 +41,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
@@ -324,10 +323,10 @@ fun TraceScreen(content: TraceContent, onBack: () -> Unit, onShare: () -> Unit, 
                         fontSize = FamSize.Body,
                         fontWeight = FontWeight.SemiBold,
                         color = InkSoft,
-                        modifier = Modifier.fillMaxWidth().clip(FamRadius.LargeShape).background(Color.White).padding(18.dp),
+                        modifier = Modifier.fillMaxWidth().clip(FamRadius.LargeShape).background(Fam.Surface).padding(18.dp),
                     )
                     else -> {
-                        Box(Modifier.clip(FamRadius.LargeShape).background(Color.White).padding(4.dp)) {
+                        Box(Modifier.clip(FamRadius.LargeShape).background(Fam.Surface).padding(4.dp)) {
                             TraceMap(
                                 lines = listOf(TraceLine(content.line, Fam.TripBlue)),
                                 steps = summary.steps.map { it.lat to it.lng },
@@ -382,7 +381,7 @@ fun TraceScreen(content: TraceContent, onBack: () -> Unit, onShare: () -> Unit, 
 
 @Composable
 private fun RoundButton(onClick: () -> Unit, content: @Composable () -> Unit) {
-    Surface(shape = CircleShape, color = Color.White, shadowElevation = 2.dp) {
+    Surface(shape = CircleShape, color = Fam.Surface, shadowElevation = 2.dp) {
         IconButton(onClick = onClick, modifier = Modifier.size(56.dp)) { content() }
     }
 }
@@ -398,7 +397,7 @@ private fun DarkButton(label: String, onClick: () -> Unit, modifier: Modifier = 
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
-        Text(label, fontSize = FamSize.Body, fontWeight = FontWeight.ExtraBold, color = Color.White)
+        Text(label, fontSize = FamSize.Body, fontWeight = FontWeight.ExtraBold, color = Fam.OnDark)
     }
 }
 
@@ -430,7 +429,7 @@ private fun String.unbroken(): String = replace(' ', '\u00A0')
 @Composable
 private fun Figure(value: String, label: String, modifier: Modifier) {
     Column(
-        modifier.clip(FamRadius.CardShape).background(Color.White).padding(vertical = 10.dp, horizontal = 6.dp).semantics(mergeDescendants = true) {},
+        modifier.clip(FamRadius.CardShape).background(Fam.Surface).padding(vertical = 10.dp, horizontal = 6.dp).semantics(mergeDescendants = true) {},
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Text(value, fontSize = FamSize.Text, fontWeight = FontWeight.ExtraBold, color = Ink, textAlign = TextAlign.Center)
@@ -441,9 +440,9 @@ private fun Figure(value: String, label: String, modifier: Modifier) {
 /** Départ, the numbered steps with their hours and the km since the one before, Arrivée. */
 @Composable
 private fun StepsList(summary: TraceSummary, names: TraceNames) {
-    Column(Modifier.fillMaxWidth().clip(FamRadius.LargeShape).background(Color.White)) {
+    Column(Modifier.fillMaxWidth().clip(FamRadius.LargeShape).background(Fam.Surface)) {
         StepLine(
-            mark = { Box(Modifier.size(32.dp).clip(CircleShape).background(Fam.Eco), contentAlignment = Alignment.Center) { Text("▶", fontSize = FamSize.Note, color = Color.White) } },
+            mark = { Box(Modifier.size(32.dp).clip(CircleShape).background(Fam.Eco), contentAlignment = Alignment.Center) { Text("▶", fontSize = FamSize.Note, color = Fam.OnDark) } },
             title = stringResource(R.string.trace_start, names.start?.name ?: "…"),
             known = names.start?.known == true,
             detail = DayTrace.timeLabel(summary.start.minute),
@@ -462,7 +461,7 @@ private fun StepsList(summary: TraceSummary, names: TraceNames) {
             )
         }
         StepLine(
-            mark = { Box(Modifier.size(32.dp).clip(CircleShape).background(Fam.TripNavy), contentAlignment = Alignment.Center) { Box(Modifier.size(10.dp).background(Color.White)) } },
+            mark = { Box(Modifier.size(32.dp).clip(CircleShape).background(Fam.TripNavy), contentAlignment = Alignment.Center) { Box(Modifier.size(10.dp).background(Fam.Surface)) } },
             title = stringResource(R.string.trace_end, names.end?.name ?: "…"),
             known = names.end?.known == true,
             detail = stringResource(R.string.trace_end_detail, DayTrace.timeLabel(summary.end.minute), DayTrace.kmLabel(summary.kmToEnd)),
@@ -502,7 +501,7 @@ fun TraceShareSheet(
     onShare: () -> Unit,
     onDismiss: () -> Unit,
 ) {
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true), containerColor = Color.White) {
+    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true), containerColor = Fam.Surface) {
         Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 20.dp).padding(bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(
                 dayNumber?.let { stringResource(R.string.trace_share_title_day, it) } ?: stringResource(R.string.trace_share_title),

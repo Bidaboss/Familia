@@ -1,5 +1,6 @@
 package fr.familia.app.feature.trips.now
 
+import fr.familia.app.core.theme.Fam
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -20,7 +21,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
@@ -182,7 +182,7 @@ private fun SmallLandscape() {
     Canvas(Modifier.size(56.dp).clip(FamRadius.CardShape).clearAndSetSemantics { }) {
         val w = size.width
         val h = size.height
-        drawRect(Color.White.copy(alpha = 0.5f))
+        drawRect(Fam.OnDark.copy(alpha = 0.5f))
         drawCircle(TripPathColors.Sun, radius = w * 0.14f, center = Offset(w * 0.75f, h * 0.25f))
         drawPath(
             Path().apply {

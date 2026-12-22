@@ -1,5 +1,6 @@
 package fr.familia.app.feature.capsules
 
+import fr.familia.app.core.theme.FamRadius
 import fr.familia.app.core.ui.SkeletonPage
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -21,7 +22,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.triStateToggleable
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -255,7 +255,7 @@ private fun MessageStep(state: CapsuleEditUiState.Editing, actions: CapsuleEditA
             isError = missing,
             minLines = 5,
             enabled = enabled,
-            shape = RoundedCornerShape(16.dp),
+            shape = FamRadius.CardShape,
             keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
             modifier = Modifier.fillMaxWidth().semantics { contentDescription = label },
         )
@@ -405,7 +405,7 @@ private fun Photos(state: CapsuleEditUiState.Editing, actions: CapsuleEditAction
                 model = uri,
                 contentDescription = stringResource(R.string.capsule_photo, index + 1, state.form.photos.size),
                 contentScale = ContentScale.Crop,
-                modifier = Modifier.size(72.dp).clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.surfaceVariant),
+                modifier = Modifier.size(72.dp).clip(FamRadius.CardShape).background(MaterialTheme.colorScheme.surfaceVariant),
             )
             if (!state.isSaving) {
                 FamButton(

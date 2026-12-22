@@ -174,7 +174,7 @@ private fun WordContent(state: StepWordUiState.Ready, actions: StepWordActions, 
         onSite()
         // The comments come under a published word only (the rules check the same), in their own card (photos C).
         if (state.word != null && !state.busy) {
-            Surface(shape = FamRadius.LargeShape, color = Color.White, contentColor = TripPathColors.Ink, modifier = Modifier.fillMaxWidth()) {
+            Surface(shape = FamRadius.LargeShape, color = Fam.Surface, contentColor = TripPathColors.Ink, modifier = Modifier.fillMaxWidth()) {
                 Box(Modifier.padding(16.dp)) { comments() }
             }
         }
@@ -185,7 +185,7 @@ private fun WordContent(state: StepWordUiState.Ready, actions: StepWordActions, 
 @Composable
 private fun StepRecap(state: StepWordUiState.Ready, onEditStep: () -> Unit) {
     val step = state.step
-    Surface(shape = FamRadius.LargeShape, color = Color.White, modifier = Modifier.fillMaxWidth()) {
+    Surface(shape = FamRadius.LargeShape, color = Fam.Surface, modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 // The round pastille of the type, cream for an accommodation (photos B).
@@ -317,7 +317,7 @@ private fun PickPhoto(photo: AlbumPhoto, rank: Int, modifier: Modifier, onClick:
                 Modifier.align(Alignment.TopEnd).padding(6.dp).size(26.dp).background(TripPathColors.Ink, CircleShape),
                 contentAlignment = Alignment.Center,
             ) {
-                Text(rank.toString(), color = Color.White, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
+                Text(rank.toString(), color = Fam.OnDark, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
             }
         }
     }

@@ -118,7 +118,7 @@ internal fun ManualTripCard(
         ) {
             Row(Modifier.fillMaxWidth().padding(start = 12.dp, top = 12.dp, end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                 Box(
-                    Modifier.size(48.dp).clip(CircleShape).background(Color.White).border(1.5.dp, Rim, CircleShape),
+                    Modifier.size(48.dp).clip(CircleShape).background(Fam.Surface).border(1.5.dp, Rim, CircleShape),
                     contentAlignment = Alignment.Center,
                 ) { Text(trip.places.first().countryCode?.let(::flagOf).orEmpty(), fontSize = FamSize.Large) }
                 Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
@@ -147,7 +147,7 @@ internal fun ManualTripCard(
                 Row(Modifier.padding(start = 72.dp, top = 6.dp, end = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                     people.forEach { (name, color) ->
                         Box(Modifier.padding(end = 4.dp).size(24.dp).clip(CircleShape).background(color), contentAlignment = Alignment.Center) {
-                            Text(name.take(1).uppercase(Locale.FRENCH), color = Color.White, fontSize = FamSize.Note, fontWeight = FontWeight.Bold)
+                            Text(name.take(1).uppercase(Locale.FRENCH), color = Fam.OnDark, fontSize = FamSize.Note, fontWeight = FontWeight.Bold)
                         }
                     }
                     Text(
@@ -184,7 +184,7 @@ internal fun ManualTripCard(
 @Composable
 private fun RoundAction(described: String, onClick: () -> Unit, icon: @Composable () -> Unit) {
     IconButton(onClick = onClick, modifier = Modifier.size(56.dp).clearAndSetSemantics { contentDescription = described; role = Role.Button }) {
-        Box(Modifier.size(48.dp).clip(CircleShape).background(Color.White).border(1.5.dp, CarnetColors.Dash, CircleShape), contentAlignment = Alignment.Center) { icon() }
+        Box(Modifier.size(48.dp).clip(CircleShape).background(Fam.Surface).border(1.5.dp, CarnetColors.Dash, CircleShape), contentAlignment = Alignment.Center) { icon() }
     }
 }
 

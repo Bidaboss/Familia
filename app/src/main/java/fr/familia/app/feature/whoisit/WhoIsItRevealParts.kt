@@ -1,5 +1,6 @@
 package fr.familia.app.feature.whoisit
 
+import fr.familia.app.core.theme.FamRadius
 import fr.familia.app.core.ui.FamTextButton
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -12,7 +13,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
@@ -80,7 +80,7 @@ fun WhoIsItBadges(guess: WhoIsItGuess, answer: WhoIsItAnswer?) {
     if (badges.isEmpty()) return
     FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         badges.forEach { badge ->
-            Surface(shape = RoundedCornerShape(12.dp), color = MaterialTheme.colorScheme.secondaryContainer) {
+            Surface(shape = FamRadius.SmallShape, color = MaterialTheme.colorScheme.secondaryContainer) {
                 Text(
                     stringResource(
                         when (badge) {

@@ -1,5 +1,7 @@
 package fr.familia.app.core.ui.form
 
+import fr.familia.app.core.theme.FamRadius
+import fr.familia.app.core.theme.Fam
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -12,7 +14,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material3.DatePicker
@@ -31,7 +32,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -66,9 +66,9 @@ fun FormChip(
 ) {
     // Habillage v2 (30/11): white with a thin beige edge, brown when chosen.
     Surface(
-        shape = RoundedCornerShape(28.dp),
-        color = if (selected) LocalFormChipChosen.current else Color.White,
-        contentColor = if (selected) Color.White else GlassColors.Brown,
+        shape = FamRadius.ButtonShape,
+        color = if (selected) LocalFormChipChosen.current else Fam.OnDark,
+        contentColor = if (selected) Fam.OnDark else GlassColors.Brown,
         border = if (selected) null else BorderStroke(1.5.dp, ChipEdge),
         modifier = modifier
             .heightIn(min = 56.dp)
@@ -93,7 +93,7 @@ fun FormChip(
 val LocalFormChipChosen = staticCompositionLocalOf { GlassColors.Brown }
 
 /** The thin beige edge of a pill not chosen (maquette formulaire-evenement-v2). */
-private val ChipEdge = Color(0xFFE3D6C8)
+private val ChipEdge = Fam.ChipEdge
 
 /** Pills that go to the line when they no longer fit (large text): one radio group for TalkBack. */
 @OptIn(ExperimentalLayoutApi::class)

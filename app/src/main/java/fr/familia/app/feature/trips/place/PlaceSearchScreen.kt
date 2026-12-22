@@ -35,7 +35,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalInspectionMode
@@ -154,7 +153,7 @@ fun PlaceSearchScreen(
                     if (state.searching) {
                         LinearProgressIndicator(
                             color = TripPathColors.Ink,
-                            trackColor = Color.White,
+                            trackColor = Fam.Surface,
                             modifier = Modifier.fillMaxWidth().height(3.dp),
                         )
                     }
@@ -235,7 +234,7 @@ private fun SearchSkeleton() {
                     .fillMaxWidth()
                     .height(72.dp)
                     .clip(FamRadius.CardShape)
-                    .background(Color.White)
+                    .background(Fam.Surface)
                     .border(1.dp, Fam.Edge, FamRadius.CardShape),
             )
         }
@@ -264,7 +263,7 @@ private fun SearchRow(icon: ImageVector, title: String, detail: String, onClick:
             .fillMaxWidth()
             .heightIn(min = 56.dp)
             .clip(FamRadius.CardShape)
-            .background(Color.White)
+            .background(Fam.Surface)
             .clickable(role = Role.Button, onClick = onClick)
             .padding(horizontal = 16.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,

@@ -1,5 +1,6 @@
 package fr.familia.app.feature.tales
 
+import fr.familia.app.core.theme.FamRadius
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -14,7 +15,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.Text
@@ -28,7 +28,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
@@ -152,7 +151,7 @@ private fun SectionTitle(text: String) {
     )
 }
 
-private val RuleShape = RoundedCornerShape(16.dp)
+private val RuleShape = FamRadius.CardShape
 
 /** « 📜 La règle du jeu », a line of 56 that unfolds into its 5 lines on a pale blue box. */
 @Composable
@@ -196,7 +195,7 @@ private fun PastTaleRow(tale: Tale, onClick: () -> Unit) {
     val sentences = pluralStringResource(R.plurals.tale_sentences, tale.count, tale.count)
     val authors = pluralStringResource(R.plurals.tale_authors, tale.authorCount, tale.authorCount)
     val first = tale.first.let { if (it.isBlank()) "" else "${it.trimEnd('…', '.', ' ')}…" }
-    val shape = RoundedCornerShape(16.dp)
+    val shape = FamRadius.CardShape
     val text = @Composable { modifier: Modifier ->
         Column(modifier) {
             Text(first, color = Fam.Ink, fontSize = FamSize.Body, fontFamily = FontFamily.Serif, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
@@ -217,7 +216,7 @@ private fun PastTaleRow(tale: Tale, onClick: () -> Unit) {
             .fillMaxWidth()
             .heightIn(min = 56.dp)
             .clip(shape)
-            .background(Color.White)
+            .background(Fam.Surface)
             .border(1.5.dp, Fam.Filet, shape)
             .clickable(role = Role.Button, onClick = onClick)
             .padding(horizontal = 14.dp, vertical = 10.dp),

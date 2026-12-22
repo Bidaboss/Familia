@@ -197,9 +197,9 @@ class HelpPollFeedCard(val poll: Poll, private val polls: PollRepository?) : Fee
 
 private val DayShort = DateTimeFormatter.ofPattern("EEE", Locale.FRANCE)
 private val LongDay = DateTimeFormatter.ofPattern("EEEE d\u00A0MMMM", Locale.FRANCE)
-private val CalendarShape = RoundedCornerShape(12.dp)
+private val CalendarShape = FamRadius.SmallShape
 private val CompleteShape = RoundedCornerShape(14.dp)
-private val SeeShape = RoundedCornerShape(28.dp)
+private val SeeShape = FamRadius.ButtonShape
 
 /**
  * « VEN 26 » in a block of 44 at least (coins 12, [Fam.Sand], the day and its number in terracotta), and

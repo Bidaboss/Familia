@@ -31,7 +31,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
@@ -158,9 +157,9 @@ private fun Rain(show: SecretShow.Rain, progress: Float) {
                     RainKind.Bubbles -> {
                         val r = 10.dp.toPx() * drop.scale
                         val y = size.height + r - t * (size.height + 2 * r)
-                        drawCircle(Color.White.copy(alpha = 0.35f), r, Offset(x, y))
-                        drawCircle(Color.White.copy(alpha = 0.9f), r, Offset(x, y), style = Stroke(1.5.dp.toPx()))
-                        drawCircle(Color.White, r * 0.22f, Offset(x - r * 0.4f, y - r * 0.4f))
+                        drawCircle(Fam.OnDark.copy(alpha = 0.35f), r, Offset(x, y))
+                        drawCircle(Fam.OnDark.copy(alpha = 0.9f), r, Offset(x, y), style = Stroke(1.5.dp.toPx()))
+                        drawCircle(Fam.OnDark, r * 0.22f, Offset(x - r * 0.4f, y - r * 0.4f))
                     }
                     RainKind.Confetti -> {
                         val w = 8.dp.toPx() * drop.scale

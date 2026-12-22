@@ -151,17 +151,17 @@ fun TripCoverCard(
         ) {
             // « Type de voyage » (demande du 29/11): its picture in place of the dot, its name after the phase.
             if (trip.kind == fr.familia.app.core.model.TripKind.Classic) {
-                Box(Modifier.size(8.dp).clip(CircleShape).background(Color.White))
+                Box(Modifier.size(8.dp).clip(CircleShape).background(Fam.Surface))
             } else {
                 Text(fr.familia.app.feature.trips.edit.tripKindEmoji(trip.kind), fontSize = FamSize.Note, modifier = Modifier.clearAndSetSemantics {})
             }
-            Text(tripPill(stringResource(phase), trip.kind), fontSize = FamSize.Note, fontWeight = FontWeight.ExtraBold, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(tripPill(stringResource(phase), trip.kind), fontSize = FamSize.Note, fontWeight = FontWeight.ExtraBold, color = Fam.OnDark, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         Column(
             Modifier
                 .align(Alignment.BottomStart)
                 .fillMaxWidth()
-                .background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.6f))))
+                .background(Brush.verticalGradient(listOf(Color.Transparent, Fam.PhotoShade.copy(alpha = 0.6f))))
                 .padding(start = 16.dp, end = 16.dp, top = 34.dp, bottom = 14.dp),
             verticalArrangement = Arrangement.spacedBy(2.dp),
         ) {
@@ -171,7 +171,7 @@ fun TripCoverCard(
                 fontFamily = titleFontFamily,
                 fontSize = if (isLargeText()) FamSize.Hero else FamSize.Display,
                 fontWeight = FontWeight.Bold,
-                color = Color.White,
+                color = Fam.OnDark,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -179,7 +179,7 @@ fun TripCoverCard(
             val under = departure?.let { elidedStringResource(R.string.trip_cover_departure, it) }
                 ?: place.name.takeIf { place.fromStep && !it.equals(trip.title.trim(), ignoreCase = true) }
             if (under != null) {
-                Text(under, fontSize = FamSize.Text, fontWeight = FontWeight.Bold, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(under, fontSize = FamSize.Text, fontWeight = FontWeight.Bold, color = Fam.OnDark, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
         // « Photo du voyage » (récit 124 b): only for those who may add one; a cream round of 44 dp, 56 dp to touch.
@@ -269,7 +269,7 @@ fun TripFiguresBar(trip: Trip, steps: List<TripStep>, modifier: Modifier = Modif
     val days = tripLength(trip)
     val km = tripFigures(trip, steps, 0)?.distanceKm
     Row(
-        modifier.fillMaxWidth().heightIn(min = 56.dp).clip(FamRadius.LargeShape).background(Color.White).padding(horizontal = 12.dp, vertical = 8.dp),
+        modifier.fillMaxWidth().heightIn(min = 56.dp).clip(FamRadius.LargeShape).background(Fam.Surface).padding(horizontal = 12.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         // AUDIT-19: no month here, the dates are written once, « 11 → 16 avril 2027 » with its pencil.

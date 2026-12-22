@@ -58,7 +58,7 @@ fun QuickAddButton(quick: QuickAdd) {
     FloatingActionButton(
         onClick = { open = true },
         shape = androidx.compose.foundation.shape.CircleShape,
-        containerColor = androidx.compose.ui.graphics.Color.White,
+        containerColor = Fam.Surface,
         contentColor = Fam.Ink,
     ) {
         // « + »: a photo, a voice note or a word, not the camera alone (VOA-113).

@@ -329,7 +329,7 @@ fun AddDestinationScreen(
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Row(Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            Surface(shape = CircleShape, color = Color.White, contentColor = Ink, shadowElevation = 2.dp) { BackButton(onClick = onBack) }
+            Surface(shape = CircleShape, color = Fam.Surface, contentColor = Ink, shadowElevation = 2.dp) { BackButton(onClick = onBack) }
             Text(
                 // Règle des titres (vague 2): the search screen is « Nouvelle destination »; the menu keeps « Ajouter une destination ».
                 stringResource(R.string.step_destination_new),
@@ -348,8 +348,8 @@ fun AddDestinationScreen(
             leadingIcon = { Icon(Icons.Outlined.Search, contentDescription = null, tint = Ink, modifier = Modifier.size(24.dp)) },
             shape = FamRadius.LargeShape,
             colors = TextFieldDefaults.colors(
-                focusedContainerColor = Color.White,
-                unfocusedContainerColor = Color.White,
+                focusedContainerColor = Fam.Surface,
+                unfocusedContainerColor = Fam.Surface,
                 focusedIndicatorColor = Color.Transparent,
                 unfocusedIndicatorColor = Color.Transparent,
                 focusedTextColor = Ink,
@@ -392,7 +392,7 @@ fun AddDestinationScreen(
 @Composable
 private fun ScaleSwitch(scale: PlaceScale, onScale: (PlaceScale) -> Unit) {
     Row(Modifier.heightIn(min = 56.dp).selectableGroup(), verticalAlignment = Alignment.CenterVertically) {
-        Row(Modifier.clip(FamRadius.Circle).background(Color.White).padding(horizontal = 4.dp)) {
+        Row(Modifier.clip(FamRadius.Circle).background(Fam.Surface).padding(horizontal = 4.dp)) {
             listOf(
                 PlaceScale.City to R.string.add_destination_cities,
                 PlaceScale.Region to R.string.add_destination_regions,
@@ -410,11 +410,11 @@ private fun ScaleSwitch(scale: PlaceScale, onScale: (PlaceScale) -> Unit) {
                     Box(
                         Modifier
                             .clip(FamRadius.CardShape)
-                            .background(if (chosen) Dark else Color.White)
+                            .background(if (chosen) Dark else Fam.Surface)
                             .padding(horizontal = 18.dp, vertical = 8.dp),
                         contentAlignment = Alignment.Center,
                     ) {
-                        Text(stringResource(label), fontSize = FamSize.Note, fontWeight = FontWeight.ExtraBold, color = if (chosen) Color.White else Ink)
+                        Text(stringResource(label), fontSize = FamSize.Note, fontWeight = FontWeight.ExtraBold, color = if (chosen) Fam.OnDark else Ink)
                     }
                 }
             }
@@ -433,7 +433,7 @@ private fun ChoiceRow(choice: DestinationChoice, enabled: Boolean, onClick: () -
             .fillMaxWidth()
             .heightIn(min = 56.dp)
             .clip(FamRadius.CardShape)
-            .background(Color.White)
+            .background(Fam.Surface)
             .clickable(enabled = enabled, role = Role.Button, onClickLabel = addLabel, onClick = onClick)
             .clearAndSetSemantics { contentDescription = spoken }
             .padding(horizontal = 16.dp),

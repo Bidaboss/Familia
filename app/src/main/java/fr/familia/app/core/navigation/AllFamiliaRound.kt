@@ -1,5 +1,6 @@
 package fr.familia.app.core.navigation
 
+import fr.familia.app.core.theme.Fam
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -40,8 +41,8 @@ import fr.familia.app.core.theme.FamSize
 val ALL_ROUND_RISE: Dp = 18.dp
 
 /** The yellow of the count of news, as on the former « Tout Familia » bar. */
-private val NEWS_YELLOW = Color(0xFFF2C14E)
-private val NEWS_INK = Color(0xFF1B1B1B)
+private val NEWS_YELLOW = Fam.Highlight
+private val NEWS_INK = Fam.TabInk
 
 /** The dots of the round turn into its ✕ in 200 ms (feuille v2). */
 private const val ICON_MS = 200

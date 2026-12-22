@@ -1,5 +1,6 @@
 package fr.familia.app.feature.albums
 
+import fr.familia.app.core.theme.Fam
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -29,7 +30,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -156,7 +156,7 @@ fun AlbumCommentsCard(threads: List<CommentThread>, env: FeedSocialEnv, onOpen: 
                         .fillMaxWidth()
                         .heightIn(min = 56.dp)
                         .clip(FamRadius.CardShape)
-                        .background(Color.White)
+                        .background(Fam.Surface)
                         .border(1.5.dp, GlassColors.Line, FamRadius.CardShape)
                         .clickable(role = Role.Button, onClick = onOpen)
                         .padding(horizontal = 16.dp, vertical = 16.dp),

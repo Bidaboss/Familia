@@ -1,5 +1,6 @@
 package fr.familia.app.feature.all
 
+import fr.familia.app.core.theme.Fam
 import androidx.annotation.StringRes
 import androidx.compose.ui.graphics.Color
 import fr.familia.app.R
@@ -16,7 +17,7 @@ import java.util.Locale
  * before its title (refonte en tuiles, 01/12).
  */
 enum class ModuleFamily(@StringRes val labelRes: Int, val round: Color, val dot: Color) {
-    Organise(R.string.all_family_organise, Color(0xFFE3EEF8), Color(0xFF7FB0E0)),
+    Organise(R.string.all_family_organise, Fam.BluePale, Color(0xFF7FB0E0)),
     Treat(R.string.all_family_treat, Color(0xFFFBE3EE), Color(0xFFF29BC0)),
     Remember(R.string.all_family_remember, Color(0xFFE4F0DA), Color(0xFF8CCB6B)),
 }

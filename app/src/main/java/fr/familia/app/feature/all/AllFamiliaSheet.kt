@@ -1,5 +1,6 @@
 package fr.familia.app.feature.all
 
+import fr.familia.app.core.theme.FamRadius
 import androidx.activity.compose.PredictiveBackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.CubicBezierEasing
@@ -145,7 +146,7 @@ private const val FALL_MS = 200
 private const val FADE_MS = 150
 
 /** The veil over the screen, 45 % (measured on a light and a dark photo). */
-private val Veil = Color.Black.copy(alpha = 0.45f)
+private val Veil = Fam.PhotoShade.copy(alpha = 0.45f)
 
 /** Dragged down by more than this part of its height, or flung, the sheet closes. */
 private const val CLOSE_AT = 0.25f
@@ -444,7 +445,7 @@ private fun SheetHeader(
                 placeholder = { Text(stringResource(R.string.all_search)) },
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-                shape = RoundedCornerShape(28.dp),
+                shape = FamRadius.ButtonShape,
                 colors = OutlinedTextFieldDefaults.colors(
                     focusedContainerColor = Fam.Surface,
                     unfocusedContainerColor = Fam.Surface,

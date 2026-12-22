@@ -1,5 +1,6 @@
 package fr.familia.app.feature.recipes
 
+import fr.familia.app.core.theme.FamRadius
 import fr.familia.app.core.ui.SkeletonPage
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -331,7 +332,7 @@ private fun LinesEditor(lines: List<String>, onLines: (List<String>) -> Unit, ki
                     singleLine = !isStep && oneLineField(),
                     minLines = if (isStep) 2 else 1,
                     maxLines = if (isStep) Int.MAX_VALUE else oneLineFieldMaxLines(),
-                    shape = RoundedCornerShape(16.dp),
+                    shape = FamRadius.CardShape,
                     keyboardOptions = KeyboardOptions(
                         capitalization = KeyboardCapitalization.Sentences,
                         imeAction = if (isStep) ImeAction.Default else ImeAction.Next,
@@ -379,7 +380,7 @@ private fun AddLineButton(text: String, onClick: () -> Unit) {
         modifier = Modifier
             .fillMaxWidth()
             .heightIn(min = 56.dp)
-            .clip(RoundedCornerShape(28.dp))
+            .clip(FamRadius.ButtonShape)
             .drawBehind {
                 drawRoundRect(
                     color = outline,
@@ -499,7 +500,7 @@ private fun Photos(state: RecipeEditUiState.Editing, actions: RecipeEditPhotoAct
                     model = uri,
                     contentDescription = stringResource(R.string.recipe_edit_photo, index + 1, state.photos.size),
                     contentScale = ContentScale.Crop,
-                    modifier = Modifier.size(72.dp).clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.surfaceVariant),
+                    modifier = Modifier.size(72.dp).clip(FamRadius.CardShape).background(MaterialTheme.colorScheme.surfaceVariant),
                 )
                 if (!state.isSaving) {
                     FamButton(
@@ -584,7 +585,7 @@ private fun Field(
             minLines = if (singleLine) 1 else 4,
             maxLines = if (singleLine) oneLineFieldMaxLines() else Int.MAX_VALUE,
             placeholder = placeholder?.let { { Text(stringResource(it), fontStyle = FontStyle.Italic) } },
-            shape = RoundedCornerShape(16.dp),
+            shape = FamRadius.CardShape,
             keyboardOptions = if (singleLine) keyboard.endingOneLineField() else keyboard,
             modifier = Modifier.fillMaxWidth().semantics { contentDescription = label },
         )

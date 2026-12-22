@@ -1,5 +1,6 @@
 package fr.familia.app.feature.trips
 
+import fr.familia.app.core.theme.Fam
 import androidx.compose.foundation.background
 import fr.familia.app.core.ui.elidedStringResource
 import androidx.compose.foundation.layout.Box
@@ -19,7 +20,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -111,14 +111,14 @@ fun PlaceCover(
                     Text(
                         stringResource(R.string.place_cover_credit, shown.photo.credit),
                         style = MaterialTheme.typography.labelSmall,
-                        color = Color.White,
+                        color = Fam.OnDark,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier
                             .align(creditAlignment)
                             .padding(start = 6.dp, end = 6.dp, top = creditTop, bottom = 6.dp)
                             .clip(FamRadius.SmallShape)
-                            .background(Color.Black.copy(alpha = 0.55f))
+                            .background(Fam.PhotoShade.copy(alpha = 0.55f))
                             .padding(horizontal = 6.dp, vertical = 2.dp),
                     )
                 }

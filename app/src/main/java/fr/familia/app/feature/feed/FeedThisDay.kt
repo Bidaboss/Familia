@@ -1,5 +1,6 @@
 package fr.familia.app.feature.feed
 
+import fr.familia.app.core.theme.Fam
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -311,7 +312,7 @@ fun ThisDayViewer(day: ThisDay, onClose: () -> Unit) {
         Box(
             Modifier
                 .fillMaxSize()
-                .background(Color.Black)
+                .background(Fam.PhotoShade)
                 .pointerInput(Unit) {
                     detectVerticalDragGestures(
                         onDragEnd = { if (pulled > 120.dp.toPx()) onClose() else pulled = 0f },
@@ -342,15 +343,15 @@ fun ThisDayViewer(day: ThisDay, onClose: () -> Unit) {
                         Modifier
                             .align(Alignment.BottomCenter)
                             .fillMaxWidth()
-                            .background(Brush.verticalGradient(0f to Color.Transparent, 0.45f to Color.Black))
+                            .background(Brush.verticalGradient(0f to Color.Transparent, 0.45f to Fam.PhotoShade))
                             .safeDrawingPadding()
                             .padding(start = 16.dp, end = 16.dp, top = 60.dp, bottom = 20.dp),
                     ) {
-                        day.caption?.let { Text(it, color = Color.White, fontSize = FamSize.Text, lineHeight = 21.sp, modifier = Modifier.padding(bottom = 6.dp)) }
-                        day.author?.let { Text(stringResource(R.string.this_day_photo_by, it), color = Color(0xFFCFC8BD), fontSize = FamSize.Note, lineHeight = 18.sp) }
+                        day.caption?.let { Text(it, color = Fam.OnDark, fontSize = FamSize.Text, lineHeight = 21.sp, modifier = Modifier.padding(bottom = 6.dp)) }
+                        day.author?.let { Text(stringResource(R.string.this_day_photo_by, it), color = Fam.NightSoft, fontSize = FamSize.Note, lineHeight = 18.sp) }
                         Text(
                             listOfNotNull(day.license?.let { stringResource(R.string.this_day_license, it) }, stringResource(R.string.this_day_commons)).joinToString(" · "),
-                            color = Color(0xFFCFC8BD),
+                            color = Fam.NightSoft,
                             fontSize = FamSize.Note,
                             lineHeight = 18.sp,
                         )
@@ -361,11 +362,11 @@ fun ThisDayViewer(day: ThisDay, onClose: () -> Unit) {
                                     .padding(top = 12.dp)
                                     .heightIn(min = 56.dp)
                                     .clip(CircleShape)
-                                    .border(1.5.dp, Color.White.copy(alpha = 0.53f), CircleShape)
+                                    .border(1.5.dp, Fam.OnDark.copy(alpha = 0.53f), CircleShape)
                                     .clickable(role = Role.Button) { runCatching { uri.openUri(page) } }
                                     .padding(horizontal = 18.dp, vertical = 12.dp),
                             ) {
-                                Text(stringResource(R.string.this_day_open_commons), color = Color.White, fontSize = FamSize.Note, fontWeight = FontWeight.ExtraBold)
+                                Text(stringResource(R.string.this_day_open_commons), color = Fam.OnDark, fontSize = FamSize.Note, fontWeight = FontWeight.ExtraBold)
                             }
                         }
                     }
@@ -388,8 +389,8 @@ private fun RoundButton(icon: ImageVector, label: String, onClick: () -> Unit, m
             .clickable(role = Role.Button, onClickLabel = label, onClick = onClick)
             .semantics { contentDescription = label },
     ) {
-        Box(Modifier.size(48.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.15f)), contentAlignment = Alignment.Center) {
-            Icon(icon, contentDescription = null, tint = Color.White)
+        Box(Modifier.size(48.dp).clip(CircleShape).background(Fam.Surface.copy(alpha = 0.15f)), contentAlignment = Alignment.Center) {
+            Icon(icon, contentDescription = null, tint = Fam.OnDark)
         }
     }
 }

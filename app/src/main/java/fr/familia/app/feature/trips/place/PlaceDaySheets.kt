@@ -1,5 +1,6 @@
 package fr.familia.app.feature.trips.place
 
+import fr.familia.app.core.theme.Fam
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -18,7 +19,6 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
@@ -140,7 +140,7 @@ private fun DayGrid(days: List<LocalDate>, chosen: LocalDate?, onChoose: (LocalD
                     Button(
                         onClick = { onChoose(day) },
                         shape = FamRadius.CardShape,
-                        colors = ButtonDefaults.buttonColors(containerColor = TripPathColors.Ink, contentColor = Color.White),
+                        colors = ButtonDefaults.buttonColors(containerColor = TripPathColors.Ink, contentColor = Fam.OnDark),
                         modifier = modifier,
                     ) { Text(shortDayLabel(day), fontWeight = FontWeight.Bold) }
                 } else {

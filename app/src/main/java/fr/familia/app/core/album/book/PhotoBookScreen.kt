@@ -1,5 +1,6 @@
 package fr.familia.app.core.album.book
 
+import fr.familia.app.core.theme.FamRadius
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -16,7 +17,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AutoStories
@@ -151,7 +151,7 @@ private fun Choosing(state: PhotoBookUiState.Choosing, actions: PhotoBookActions
                     keyboardOptions = KeyboardOptions(imeAction = oneLineFieldAction()),
                     singleLine = oneLineField(),
                     maxLines = oneLineFieldMaxLines(),
-                    shape = RoundedCornerShape(16.dp),
+                    shape = FamRadius.CardShape,
                     modifier = Modifier.fillMaxWidth().semantics { contentDescription = label },
                 )
                 FormHint(state.dates)
@@ -209,7 +209,7 @@ private fun Choosing(state: PhotoBookUiState.Choosing, actions: PhotoBookActions
         item(key = "make") {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 if (state.failed) {
-                    Surface(shape = RoundedCornerShape(16.dp), color = LocalClayColors.current.card) {
+                    Surface(shape = FamRadius.CardShape, color = LocalClayColors.current.card) {
                         FormHint(printFailedText(state.problem, R.string.photo_book_failed), isError = true, modifier = Modifier.padding(14.dp))
                     }
                 }
@@ -234,7 +234,7 @@ private fun PhotoRow(photo: BookPhoto, chosen: Boolean, isCover: Boolean, isFirs
             StorageImage(
                 path = photo.photo.thumbnailPath,
                 contentDescription = elidedStringResource(R.string.album_photo_by, photo.photo.authorName),
-                modifier = Modifier.size(64.dp).clip(RoundedCornerShape(12.dp)),
+                modifier = Modifier.size(64.dp).clip(FamRadius.SmallShape),
             )
             Column(Modifier.weight(1f)) {
                 Text(photo.caption, style = MaterialTheme.typography.bodyLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)

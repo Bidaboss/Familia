@@ -168,7 +168,7 @@ private fun ResultTile(state: SurpriseUiState.Ready, row: ResultRow, actions: Su
     val p = row.proposal
     val wish = p.kind == ProposalKind.Wish
     Surface(
-        color = if (wish) WishPink else Color.White,
+        color = if (wish) WishPink else Fam.OnDark,
         contentColor = Ink,
         shape = FamRadius.CardShape,
         border = if (wish) BorderStroke(1.dp, WishEdge) else null,
@@ -343,7 +343,7 @@ private fun MyPart(row: ResultRow, actions: SurpriseActions) {
         FilledIconButton(
             onClick = { commit((stored - 1).coerceAtLeast(0)) },
             enabled = stored > 0,
-            colors = IconButtonDefaults.filledIconButtonColors(containerColor = Brown, contentColor = Color.White),
+            colors = IconButtonDefaults.filledIconButtonColors(containerColor = Brown, contentColor = Fam.OnDark),
             modifier = Modifier.size(56.dp),
         ) { Icon(Icons.Outlined.Remove, contentDescription = stringResource(R.string.surprise_part_less)) }
         OutlinedTextField(
@@ -358,7 +358,7 @@ private fun MyPart(row: ResultRow, actions: SurpriseActions) {
         Text(" €", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.ExtraBold)
         FilledIconButton(
             onClick = { commit(stored + 1) },
-            colors = IconButtonDefaults.filledIconButtonColors(containerColor = Brown, contentColor = Color.White),
+            colors = IconButtonDefaults.filledIconButtonColors(containerColor = Brown, contentColor = Fam.OnDark),
             modifier = Modifier.size(56.dp),
         ) { Icon(Icons.Outlined.Add, contentDescription = stringResource(R.string.surprise_part_more)) }
     }
@@ -371,7 +371,7 @@ private fun MyPart(row: ResultRow, actions: SurpriseActions) {
 /** One taken out of the list, with « Remettre ». */
 @Composable
 private fun RemovedRow(row: ResultRow, enabled: Boolean, onPutBack: () -> Unit) {
-    Surface(color = Color.White, contentColor = Ink, shape = FamRadius.CardShape, modifier = Modifier.fillMaxWidth()) {
+    Surface(color = Fam.Surface, contentColor = Ink, shape = FamRadius.CardShape, modifier = Modifier.fillMaxWidth()) {
         // The idea never breaks in a word: « Remettre » goes under it when it has no room (audit design 19/12, AUDIT-1).
         val titleStyle = MaterialTheme.typography.bodyLarge.copy(lineBreak = LineBreak.Heading)
         WordsBeside(
@@ -391,7 +391,7 @@ private fun RemovedRow(row: ResultRow, enabled: Boolean, onPutBack: () -> Unit) 
 /** « Valider ma participation » (fiche C6): what it means, the reminders, who stands where, the button. */
 @Composable
 private fun ValidationCard(state: SurpriseUiState.Ready, actions: SurpriseActions, onDecline: () -> Unit) {
-    Surface(color = Color.White, contentColor = Ink, shape = FamRadius.CardShape, modifier = Modifier.fillMaxWidth().padding(top = 8.dp)) {
+    Surface(color = Fam.Surface, contentColor = Ink, shape = FamRadius.CardShape, modifier = Modifier.fillMaxWidth().padding(top = 8.dp)) {
         Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             SectionTitle("✅ " + stringResource(R.string.surprise_validate_title))
             Text(stringResource(R.string.surprise_validate_body), style = MaterialTheme.typography.bodyMedium)

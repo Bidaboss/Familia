@@ -1,5 +1,6 @@
 package fr.familia.app.feature.feed.publish
 
+import fr.familia.app.core.theme.FamRadius
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -44,7 +45,7 @@ import fr.familia.app.core.theme.FamSize
 import fr.familia.app.core.ui.FamButton
 import fr.familia.app.core.ui.MemberAvatar
 
-internal val PublishTileShape = RoundedCornerShape(16.dp)
+internal val PublishTileShape = FamRadius.CardShape
 
 /**
  * The terracotta band at the top: my round photo (58, cream edge of 3), my first name in 22 sp, the
@@ -74,8 +75,8 @@ internal fun PublishHeader(me: Member, subtitle: String, heading: String, closeL
                     contentDescription = "$heading · ${me.firstName} · $subtitle"
                 },
         ) {
-            Text(me.firstName, color = Color.White, fontSize = FamSize.Heading, fontWeight = FontWeight.Bold, lineHeight = 26.sp)
-            Text(subtitle, color = Color.White, fontSize = FamSize.Note, fontWeight = FontWeight.Bold, lineHeight = 18.sp)
+            Text(me.firstName, color = Fam.OnDark, fontSize = FamSize.Heading, fontWeight = FontWeight.Bold, lineHeight = 26.sp)
+            Text(subtitle, color = Fam.OnDark, fontSize = FamSize.Note, fontWeight = FontWeight.Bold, lineHeight = 18.sp)
         }
         if (onClose != null) {
             IconButton(onClick = onClose, modifier = Modifier.size(56.dp)) {
@@ -122,7 +123,7 @@ internal fun PublishTile(icon: String, label: String, selected: Boolean, enabled
         modifier = modifier
             .heightIn(min = 72.dp)
             .clip(PublishTileShape)
-            .background(if (selected) Fam.AccentPale else Color.White)
+            .background(if (selected) Fam.AccentPale else Fam.Surface)
             .border(if (selected) 2.dp else 1.5.dp, if (selected) Fam.BandTerracotta else Fam.Filet, PublishTileShape)
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
             .padding(horizontal = 2.dp, vertical = 8.dp),
@@ -148,7 +149,7 @@ internal fun PublishLinkRow(icon: String, text: String, onClick: () -> Unit, mod
             .fillMaxWidth()
             .heightIn(min = 56.dp)
             .clip(PublishTileShape)
-            .background(Color.White)
+            .background(Fam.Surface)
             .border(1.5.dp, Fam.Filet, PublishTileShape)
             .clickable(role = Role.Button, onClick = onClick)
             .padding(horizontal = 16.dp, vertical = 8.dp),
@@ -171,7 +172,7 @@ internal fun DefiCheckRow(title: String, month: String, checked: Boolean, enable
             .fillMaxWidth()
             .heightIn(min = 56.dp)
             .clip(PublishTileShape)
-            .background(if (checked) Fam.AccentPale else Color.White)
+            .background(if (checked) Fam.AccentPale else Fam.Surface)
             .border(if (checked) 2.dp else 1.5.dp, if (checked) Fam.BandTerracotta else Fam.Filet, PublishTileShape)
             .toggleable(value = checked, enabled = enabled, role = Role.Checkbox, onValueChange = { onToggle() })
             .padding(horizontal = 14.dp, vertical = 8.dp),
@@ -181,11 +182,11 @@ internal fun DefiCheckRow(title: String, month: String, checked: Boolean, enable
             Modifier
                 .size(30.dp)
                 .clip(box)
-                .background(if (checked) Fam.BandTerracotta else Color.White)
+                .background(if (checked) Fam.BandTerracotta else Fam.Surface)
                 .border(2.5.dp, Fam.BandTerracotta, box),
             contentAlignment = Alignment.Center,
         ) {
-            if (checked) Text("✓", color = Color.White, fontSize = FamSize.Title, fontWeight = FontWeight.Bold)
+            if (checked) Text("✓", color = Fam.OnDark, fontSize = FamSize.Title, fontWeight = FontWeight.Bold)
         }
         Text("🏆", fontSize = FamSize.Title, modifier = Modifier.padding(start = 14.dp))
         Column(Modifier.weight(1f).padding(start = 10.dp)) {

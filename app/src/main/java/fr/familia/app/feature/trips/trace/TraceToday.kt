@@ -107,7 +107,7 @@ class TodayCardContent(
  */
 @Composable
 fun TodayCard(content: TodayCardContent, modifier: Modifier = Modifier) {
-    Column(modifier.fillMaxWidth().clip(FamRadius.LargeShape).background(Color.White)) {
+    Column(modifier.fillMaxWidth().clip(FamRadius.LargeShape).background(Fam.Surface)) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(
                 stringResource(R.string.trace_today_title, frenchDate(content.date, "EEE d MMMM")),
@@ -228,10 +228,10 @@ internal fun TraceRow(trace: TraceSwitch) {
                 onCheckedChange = null,
                 colors = SwitchDefaults.colors(
                     checkedTrackColor = Running,
-                    checkedThumbColor = Color.White,
+                    checkedThumbColor = Fam.OnDark,
                     uncheckedTrackColor = Line,
                     uncheckedBorderColor = Line,
-                    uncheckedThumbColor = Color.White,
+                    uncheckedThumbColor = Fam.OnDark,
                 ),
                 modifier = Modifier.clearAndSetSemantics {},
             )
@@ -308,7 +308,7 @@ fun TraceExplainSheet(exact: Boolean, onAllow: () -> Unit, onDismiss: () -> Unit
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-        containerColor = Color.White,
+        containerColor = Fam.Surface,
     ) {
         Column(
             Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 22.dp).padding(bottom = 16.dp),
@@ -339,7 +339,7 @@ fun TraceExplainSheet(exact: Boolean, onAllow: () -> Unit, onDismiss: () -> Unit
                     .clickable(role = Role.Button, onClick = onAllow),
                 contentAlignment = Alignment.Center,
             ) {
-                Text(stringResource(R.string.trace_explain_allow), fontSize = FamSize.Body, fontWeight = FontWeight.ExtraBold, color = Color.White)
+                Text(stringResource(R.string.trace_explain_allow), fontSize = FamSize.Body, fontWeight = FontWeight.ExtraBold, color = Fam.OnDark)
             }
             Box(
                 Modifier.fillMaxWidth().heightIn(min = 56.dp).clip(FamRadius.Circle).clickable(role = Role.Button, onClick = onDismiss),

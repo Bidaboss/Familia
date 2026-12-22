@@ -1,5 +1,6 @@
 package fr.familia.app.feature.souvenirs
 
+import fr.familia.app.core.theme.Fam
 import fr.familia.app.core.ui.isLargeText
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.BorderStroke
@@ -85,9 +86,9 @@ fun SouvenirMedal(
             if (earned) {
                 Surface(
                     color = kind.family.dark,
-                    contentColor = Color.White,
+                    contentColor = Fam.OnDark,
                     shape = RoundedCornerShape(50),
-                    border = BorderStroke(2.dp, Color.White),
+                    border = BorderStroke(2.dp, Fam.OnDark),
                     // It hangs from the bottom edge and grows downwards: in large text it hid the icon (CAD-101, AUDIT-36).
                     modifier = Modifier.align(Alignment.TopCenter).padding(top = size - 12.dp),
                 ) {

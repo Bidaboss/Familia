@@ -65,7 +65,7 @@ import java.time.Instant
  */
 
 /** The very dark grey of the field and of the J'aime of the detail. */
-private val DetailField = Color(0xFF2A2622)
+private val DetailField = Fam.NightField
 
 /** The comments of the thread of [social], read and written as the gazette writes them. */
 @Composable
@@ -106,7 +106,7 @@ internal fun DetailCommentList(state: EventCommentsUiState, viewModel: EventComm
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(
             stringResource(R.string.feed_detail_comments_title, state.rows.size).uppercase(),
-            color = Color.White,
+            color = Fam.OnDark,
             fontSize = FamSize.Body,
             fontWeight = FontWeight.Bold,
             modifier = Modifier.semantics { heading() },
@@ -182,11 +182,11 @@ private fun DetailComment(
             }
             Text(
                 buildAnnotatedString {
-                    withStyle(SpanStyle(color = Color.White, fontWeight = FontWeight.Bold, fontSize = FamSize.Body)) { append(comment.authorName) }
+                    withStyle(SpanStyle(color = Fam.OnDark, fontWeight = FontWeight.Bold, fontSize = FamSize.Body)) { append(comment.authorName) }
                     if (ago != null) withStyle(SpanStyle(color = DetailCream, fontSize = FamSize.Note)) { append("  $ago") }
                 },
             )
-            MentionText(comment.text, comment.mentionIds, style = MaterialTheme.typography.bodyLarge.copy(color = Color.White))
+            MentionText(comment.text, comment.mentionIds, style = MaterialTheme.typography.bodyLarge.copy(color = Fam.OnDark))
             if (!readOnly && (row.canEdit || row.canRemove)) {
                 Row {
                     if (row.canEdit) {
@@ -212,7 +212,7 @@ private fun DetailComment(
 @Composable
 internal fun DetailCommentField(state: EventCommentsUiState, viewModel: EventCommentsViewModel, context: FeedContext) {
     Column(
-        Modifier.fillMaxWidth().background(Color(0xFF15110E)).padding(horizontal = 16.dp, vertical = 8.dp),
+        Modifier.fillMaxWidth().background(Fam.NightPage).padding(horizontal = 16.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         state.problem?.let {
@@ -234,11 +234,11 @@ internal fun DetailCommentField(state: EventCommentsUiState, viewModel: EventCom
                     colors = OutlinedTextFieldDefaults.colors(
                         focusedContainerColor = DetailField,
                         unfocusedContainerColor = DetailField,
-                        focusedTextColor = Color.White,
-                        unfocusedTextColor = Color.White,
+                        focusedTextColor = Fam.OnDark,
+                        unfocusedTextColor = Fam.OnDark,
                         focusedBorderColor = DetailCream,
-                        unfocusedBorderColor = Color(0xFF4A433C),
-                        cursorColor = Color.White,
+                        unfocusedBorderColor = Fam.NightEdge,
+                        cursorColor = Fam.OnDark,
                     ),
                 )
             }
@@ -246,7 +246,7 @@ internal fun DetailCommentField(state: EventCommentsUiState, viewModel: EventCom
                 onClick = viewModel::send,
                 enabled = state.canSend,
                 colors = IconButtonDefaults.iconButtonColors(
-                    containerColor = Color.White,
+                    containerColor = Fam.Surface,
                     contentColor = Fam.Ink,
                     disabledContainerColor = DetailField,
                     disabledContentColor = Color(0xFF8A8078),

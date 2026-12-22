@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -26,7 +25,7 @@ import fr.familia.app.core.theme.FamRadius
  */
 object WishLook {
     val Edge = Fam.Line
-    val Field = Color.White
+    val Field = Fam.Surface
     val Dark = Fam.Ink
     val Ink = Fam.Ink
     val Muted = Fam.InkSoft
@@ -49,7 +48,7 @@ fun WishPill(label: String, selected: Boolean, onClick: () -> Unit, modifier: Mo
     Surface(
         shape = FamRadius.Circle,
         color = if (selected) WishLook.Dark else WishLook.Field,
-        contentColor = if (selected) Color.White else WishLook.Ink,
+        contentColor = if (selected) Fam.OnDark else WishLook.Ink,
         border = if (selected) null else BorderStroke(2.dp, WishLook.Edge),
         modifier = modifier
             .heightIn(min = 56.dp)

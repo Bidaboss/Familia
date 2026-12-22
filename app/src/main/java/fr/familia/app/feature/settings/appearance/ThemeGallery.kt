@@ -1,5 +1,7 @@
 package fr.familia.app.feature.settings.appearance
 
+import fr.familia.app.core.theme.FamRadius
+import fr.familia.app.core.theme.Fam
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -132,7 +134,7 @@ private fun ThemeThumb(choice: ThemeChoice, selected: Boolean, today: LocalDate,
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = modifier
-            .clip(RoundedCornerShape(16.dp))
+            .clip(FamRadius.CardShape)
             .selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
             .semantics { if (spoken != null) stateDescription = spoken }
             .padding(bottom = 6.dp),
@@ -149,7 +151,7 @@ private fun ThemeThumb(choice: ThemeChoice, selected: Boolean, today: LocalDate,
                 Box(
                     contentAlignment = Alignment.Center,
                     modifier = Modifier.align(Alignment.BottomEnd).padding(6.dp).size(22.dp).clip(CircleShape).background(dark),
-                ) { Icon(Icons.Filled.Check, contentDescription = null, tint = Color.White, modifier = Modifier.size(14.dp)) }
+                ) { Icon(Icons.Filled.Check, contentDescription = null, tint = Fam.OnDark, modifier = Modifier.size(14.dp)) }
             }
         }
         // The dot on the first line of the name, the name whole on 3 lines (REG-12).

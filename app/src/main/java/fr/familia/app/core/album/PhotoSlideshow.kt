@@ -1,5 +1,6 @@
 package fr.familia.app.core.album
 
+import fr.familia.app.core.theme.Fam
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -32,7 +33,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
@@ -102,8 +102,8 @@ fun PhotoSlideshow(photos: List<AlbumPhoto>, onClose: () -> Unit) {
         onDispose { view.keepScreenOn = false }
     }
     Dialog(onDismissRequest = onClose, properties = DialogProperties(usePlatformDefaultWidth = false)) {
-        Column(Modifier.fillMaxSize().background(Color.Black)) {
-            val light = ButtonDefaults.textButtonColors(contentColor = Color.White)
+        Column(Modifier.fillMaxSize().background(Fam.PhotoShade)) {
+            val light = ButtonDefaults.textButtonColors(contentColor = Fam.OnDark)
             Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                 TextButton(onClick = onClose, colors = light, modifier = Modifier.heightIn(min = 56.dp)) {
                     Icon(Icons.Outlined.Close, contentDescription = null)
@@ -134,7 +134,7 @@ fun PhotoSlideshow(photos: List<AlbumPhoto>, onClose: () -> Unit) {
             }
             Text(
                 stringResource(R.string.album_photo_position, shown + 1, photos.size),
-                color = Color.White,
+                color = Fam.OnDark,
                 modifier = Modifier.align(Alignment.CenterHorizontally).padding(16.dp),
             )
         }

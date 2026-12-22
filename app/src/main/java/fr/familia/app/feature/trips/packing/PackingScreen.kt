@@ -1,5 +1,6 @@
 package fr.familia.app.feature.trips.packing
 
+import fr.familia.app.core.theme.Fam
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -164,12 +165,12 @@ private fun Pill(label: String, selected: Boolean, badge: Int?, onClick: () -> U
         Row(
             Modifier
                 .heightIn(min = 48.dp)
-                .background(if (selected) TripPathColors.Ink else Color.White, CircleShape)
+                .background(if (selected) TripPathColors.Ink else Fam.Surface, CircleShape)
                 .padding(horizontal = 18.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            Text(label, fontSize = FamSize.Text, fontWeight = FontWeight.ExtraBold, color = if (selected) Color.White else TripPathColors.Ink)
+            Text(label, fontSize = FamSize.Text, fontWeight = FontWeight.ExtraBold, color = if (selected) Fam.OnDark else TripPathColors.Ink)
             if (badge != null) {
                 Box(Modifier.sizeIn(minWidth = 24.dp, minHeight = 24.dp).background(BadgePeach, CircleShape), contentAlignment = Alignment.Center) {
                     Text("$badge", fontSize = FamSize.Note, fontWeight = FontWeight.ExtraBold, color = TripPathColors.Ink)

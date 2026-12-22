@@ -1,5 +1,6 @@
 package fr.familia.app.feature.recipes
 
+import fr.familia.app.core.theme.FamRadius
 import fr.familia.app.core.ui.SkeletonPage
 import fr.familia.app.core.theme.FamEmoji
 import androidx.compose.foundation.background
@@ -237,7 +238,7 @@ private fun RecipeList(
                 val onPhoto = LocalPhotoTheme.current != null
                 Text(
                     pluralStringResource(R.plurals.recipes_found, rows.size, rows.size),
-                    color = if (onPhoto) Color.White else MaterialTheme.colorScheme.onBackground,
+                    color = if (onPhoto) Fam.OnDark else MaterialTheme.colorScheme.onBackground,
                     fontWeight = FontWeight.ExtraBold,
                     style = MaterialTheme.typography.bodyMedium.copy(shadow = if (onPhoto) PhotoTitleShadow else null),
                     modifier = Modifier.padding(horizontal = 4.dp).semantics { liveRegion = LiveRegionMode.Polite },
@@ -275,8 +276,8 @@ private fun SearchField(state: RecipesUiState.Ready, onSearch: (String) -> Unit,
     Row(
         modifier = modifier
             .heightIn(min = 56.dp)
-            .shadow(4.dp, RoundedCornerShape(28.dp), clip = false)
-            .clip(RoundedCornerShape(28.dp))
+            .shadow(4.dp, FamRadius.ButtonShape, clip = false)
+            .clip(FamRadius.ButtonShape)
             .background(GlassColors.Cream)
             .padding(start = 16.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -319,8 +320,8 @@ private fun WhoButton(count: Int, onClick: () -> Unit) {
         modifier = Modifier
             .heightIn(min = 56.dp)
             .widthIn(min = 56.dp)
-            .shadow(4.dp, RoundedCornerShape(28.dp), clip = false)
-            .clip(RoundedCornerShape(28.dp))
+            .shadow(4.dp, FamRadius.ButtonShape, clip = false)
+            .clip(FamRadius.ButtonShape)
             .background(if (on) GlassColors.Brown else GlassColors.Cream)
             .clickable(role = Role.Button, onClickLabel = description, onClick = onClick)
             .semantics(mergeDescendants = true) { contentDescription = "$description, $label" }
@@ -329,7 +330,7 @@ private fun WhoButton(count: Int, onClick: () -> Unit) {
         verticalArrangement = Arrangement.Center,
     ) {
         Text("👥", fontSize = FamSize.Body)
-        Text(label, color = if (on) Color.White else GlassColors.Brown, fontWeight = FontWeight.ExtraBold, fontSize = FamSize.Note)
+        Text(label, color = if (on) Fam.OnDark else GlassColors.Brown, fontWeight = FontWeight.ExtraBold, fontSize = FamSize.Note)
     }
 }
 
@@ -373,7 +374,7 @@ private fun Pill(text: String, on: Boolean, onClick: () -> Unit) {
     Box(
         modifier = Modifier
             .heightIn(min = 56.dp)
-            .clip(RoundedCornerShape(28.dp))
+            .clip(FamRadius.ButtonShape)
             .clickable(role = Role.Tab, onClick = onClick)
             .semantics { selected = on },
         contentAlignment = Alignment.Center,
@@ -388,7 +389,7 @@ private fun Pill(text: String, on: Boolean, onClick: () -> Unit) {
                 .padding(horizontal = 14.dp),
             contentAlignment = Alignment.Center,
         ) {
-            Text(text, color = if (on) Color.White else GlassColors.Brown, fontWeight = FontWeight.ExtraBold, fontSize = FamSize.Note)
+            Text(text, color = if (on) Fam.OnDark else GlassColors.Brown, fontWeight = FontWeight.ExtraBold, fontSize = FamSize.Note)
         }
     }
 }
@@ -414,7 +415,7 @@ private fun RecipeCard(row: RecipeRow, photoOf: (String) -> Flow<AlbumPhoto?>, o
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Box(
-                Modifier.size(72.dp).clip(RoundedCornerShape(16.dp)).background(DishTile).clearAndSetSemantics {},
+                Modifier.size(72.dp).clip(FamRadius.CardShape).background(DishTile).clearAndSetSemantics {},
                 contentAlignment = Alignment.Center,
             ) {
                 val current = photo
@@ -477,7 +478,7 @@ private fun BookCard(onClick: () -> Unit) {
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Box(
-                Modifier.size(72.dp).clip(RoundedCornerShape(16.dp)).background(DishTile).clearAndSetSemantics {},
+                Modifier.size(72.dp).clip(FamRadius.CardShape).background(DishTile).clearAndSetSemantics {},
                 contentAlignment = Alignment.Center,
             ) { Text("📚", fontSize = FamEmoji.Row) }
             Column(Modifier.weight(1f)) {

@@ -1,6 +1,7 @@
 package fr.familia.app.feature.polls.edit
 
 import fr.familia.app.core.theme.FamRadius
+import fr.familia.app.core.theme.Fam
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import fr.familia.app.core.ui.form.FormLabel
 import fr.familia.app.core.ui.FamTextButton
@@ -187,7 +188,7 @@ private fun StepButton(symbol: String, label: String, enabled: Boolean, onClick:
     IconButton(onClick = onClick, enabled = enabled, modifier = Modifier.size(56.dp).semantics { contentDescription = label }) {
         Box(
             contentAlignment = Alignment.Center,
-            modifier = Modifier.size(52.dp).clip(CircleShape).background(androidx.compose.ui.graphics.Color.White),
+            modifier = Modifier.size(52.dp).clip(CircleShape).background(Fam.Surface),
         ) {
             Text(symbol, fontWeight = FontWeight.ExtraBold, fontSize = FamSize.Large, color = if (enabled) GlassColors.Brown else GlassColors.Soft)
         }

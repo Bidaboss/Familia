@@ -1,5 +1,6 @@
 package fr.familia.app.core.photo
 
+import fr.familia.app.core.theme.FamRadius
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.pm.PackageManager
@@ -19,7 +20,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AddAPhoto
 import androidx.compose.material.icons.outlined.PhotoCamera
@@ -126,7 +126,7 @@ private sealed interface PhotoShown {
 
 @Composable
 private fun PhotoPreview(shown: PhotoShown, modifier: Modifier) {
-    val shape = RoundedCornerShape(16.dp)
+    val shape = FamRadius.CardShape
     val description = stringResource(R.string.photo_chosen)
     when (shown) {
         is PhotoShown.Stored -> StorageImage(shown.path, description, modifier.clip(shape))

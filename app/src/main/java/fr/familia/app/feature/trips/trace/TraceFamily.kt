@@ -127,21 +127,21 @@ fun TraceStoryStage(traces: List<SharedTrace>, colors: Map<String, Int>, member:
             fontFamily = titleFontFamily,
             fontSize = FamSize.Large,
             fontWeight = FontWeight.Bold,
-            color = Color.White,
+            color = Fam.OnDark,
             modifier = Modifier.semantics { heading() },
         )
-        Box(Modifier.fillMaxWidth().clip(FamRadius.LargeShape).background(Color.White).padding(4.dp)) {
+        Box(Modifier.fillMaxWidth().clip(FamRadius.LargeShape).background(Fam.Surface).padding(4.dp)) {
             SharedTracesMap(traces, colors, Modifier.clip(FamRadius.CardShape))
         }
         val one = traces.singleOrNull()
         if (one != null) {
             Text14(
                 "${DayTrace.kmLabel(one.km)} km · ${DayTrace.timeLabel(one.fromMinute)} → ${DayTrace.timeLabel(one.toMinute)}",
-                Color.White,
+                Fam.OnDark,
             )
             if (one.stops.isNotEmpty()) StopChips(one)
         }
-        TraceLegend(traces.map { it to it.km }, colors, member, Color.White)
+        TraceLegend(traces.map { it to it.km }, colors, member, Fam.OnDark)
     }
 }
 
@@ -159,7 +159,7 @@ private fun StopChips(trace: SharedTrace) {
                 color = Fam.TripNavy,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.clip(FamRadius.Circle).background(Color.White).padding(horizontal = 10.dp, vertical = 6.dp),
+                modifier = Modifier.clip(FamRadius.Circle).background(Fam.Surface).padding(horizontal = 10.dp, vertical = 6.dp),
             )
         }
     }
@@ -191,7 +191,7 @@ fun TripRouteCard(traces: List<SharedTrace>, participantIds: List<String>, membe
     val colors = rememberTraceColors(participantIds, participantIds.mapNotNull(member))
     val total = remember(route) { SharedTraces.kmByPerson(route) }
     Column(
-        modifier.fillMaxWidth().clip(FamRadius.LargeShape).background(Color.White).padding(12.dp),
+        modifier.fillMaxWidth().clip(FamRadius.LargeShape).background(Fam.Surface).padding(12.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         androidx.compose.material3.Text(

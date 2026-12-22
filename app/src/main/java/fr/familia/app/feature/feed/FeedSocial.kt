@@ -42,7 +42,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.Role
@@ -403,9 +402,9 @@ private fun likeSpoken(mine: String?): String =
 @Composable
 private fun DetailLikeButton(mine: String?, readOnly: Boolean, onReact: (String?) -> Unit) {
     val dark = LocalFeedDetailDark.current
-    val background = if (dark) Color(0xFF2A2622) else MaterialTheme.colorScheme.surfaceVariant
-    val outline = if (dark) Color(0xFF4A433C) else MaterialTheme.colorScheme.outlineVariant
-    val ink = if (dark) Color.White else MaterialTheme.colorScheme.onSurface
+    val background = if (dark) Fam.NightField else MaterialTheme.colorScheme.surfaceVariant
+    val outline = if (dark) Fam.NightEdge else MaterialTheme.colorScheme.outlineVariant
+    val ink = if (dark) Fam.OnDark else MaterialTheme.colorScheme.onSurface
     val likeLabel = stringResource(R.string.feed_social_like)
     val spoken = likeSpoken(mine)
     val chooseLabel = stringResource(R.string.feed_social_choose)

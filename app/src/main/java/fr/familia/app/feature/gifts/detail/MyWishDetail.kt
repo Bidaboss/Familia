@@ -33,7 +33,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -82,7 +81,7 @@ internal fun MyWishDetail(
             Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 16.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Surface(shape = CircleShape, color = Color.White, contentColor = WishLook.Ink, border = BorderStroke(1.dp, WishLook.Edge)) {
+            Surface(shape = CircleShape, color = Fam.Surface, contentColor = WishLook.Ink, border = BorderStroke(1.dp, WishLook.Edge)) {
                 BackButton(onClick = onBack)
             }
             // « Mon envie », not the title again: cut by « … » here, it is whole just below (AUDIT-25, CAD-48).

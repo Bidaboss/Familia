@@ -341,7 +341,7 @@ private fun FilmCover(cover: String?, title: String, line: String, enabled: Bool
             .alpha(if (enabled) 1f else 0.55f),
     ) {
         if (cover != null) StorageImage(cover, contentDescription = null, modifier = Modifier.matchParentSize(), contentScale = ContentScale.Crop)
-        Box(Modifier.matchParentSize().background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.6f)))))
+        Box(Modifier.matchParentSize().background(Brush.verticalGradient(listOf(Color.Transparent, Fam.PhotoShade.copy(alpha = 0.6f)))))
         Box(
             Modifier
                 .fillMaxWidth().heightIn(min = 150.dp)
@@ -350,14 +350,14 @@ private fun FilmCover(cover: String?, title: String, line: String, enabled: Bool
         ) {
             // ▶ at the bottom right, the words at its left: in the middle it covered the title (AUDIT-25, VOB-06).
             Box(
-                Modifier.align(Alignment.BottomEnd).padding(12.dp).size(52.dp).background(Color.White.copy(alpha = 0.92f), CircleShape),
+                Modifier.align(Alignment.BottomEnd).padding(12.dp).size(52.dp).background(Fam.Surface.copy(alpha = 0.92f), CircleShape),
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(Icons.Filled.PlayArrow, contentDescription = null, tint = CoverDark, modifier = Modifier.size(32.dp))
             }
             Column(Modifier.align(Alignment.BottomStart).padding(start = 14.dp, end = 76.dp, top = 56.dp, bottom = 10.dp)) {
-                Text(title, color = Color.White, fontSize = FamSize.Body, fontWeight = FontWeight.ExtraBold)
-                Text(line, color = Color.White.copy(alpha = 0.9f), fontSize = FamSize.Note, fontWeight = FontWeight.Bold)
+                Text(title, color = Fam.OnDark, fontSize = FamSize.Body, fontWeight = FontWeight.ExtraBold)
+                Text(line, color = Fam.OnDark.copy(alpha = 0.9f), fontSize = FamSize.Note, fontWeight = FontWeight.Bold)
             }
         }
         if (menu != null) Box(Modifier.align(Alignment.TopEnd)) { menu() }
@@ -368,7 +368,7 @@ private fun FilmCover(cover: String?, title: String, line: String, enabled: Bool
 @Composable
 private fun FilmMenuButton(open: Boolean, onOpen: () -> Unit, onDismiss: () -> Unit, items: @Composable ColumnScope.() -> Unit) {
     IconButton(onClick = onOpen, modifier = Modifier.size(56.dp)) {
-        Box(Modifier.size(40.dp).background(Color.White, CircleShape), contentAlignment = Alignment.Center) {
+        Box(Modifier.size(40.dp).background(Fam.Surface, CircleShape), contentAlignment = Alignment.Center) {
             Icon(Icons.Outlined.MoreVert, contentDescription = stringResource(R.string.step_film_more), tint = CoverDark)
         }
         DropdownMenu(expanded = open, onDismissRequest = onDismiss, content = items)

@@ -143,12 +143,12 @@ private fun MapTitleBar(title: String, subtitle: String, help: ScreenHelp, onBac
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        androidx.compose.material3.Surface(shape = androidx.compose.foundation.shape.CircleShape, color = Color.White, contentColor = TripPathColors.Ink, shadowElevation = 2.dp) {
+        androidx.compose.material3.Surface(shape = androidx.compose.foundation.shape.CircleShape, color = Fam.Surface, contentColor = TripPathColors.Ink, shadowElevation = 2.dp) {
             fr.familia.app.core.ui.BackButton(onClick = onBack)
         }
         androidx.compose.material3.Surface(
             shape = FamRadius.Circle,
-            color = Color.White.copy(alpha = 0.95f),
+            color = Fam.Surface.copy(alpha = 0.95f),
             contentColor = TripPathColors.Ink,
             shadowElevation = 2.dp,
             modifier = Modifier.weight(1f),
@@ -158,7 +158,7 @@ private fun MapTitleBar(title: String, subtitle: String, help: ScreenHelp, onBac
                 if (subtitle.isNotBlank()) Text(subtitle, fontSize = FamSize.Note, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
             }
         }
-        androidx.compose.material3.Surface(shape = androidx.compose.foundation.shape.CircleShape, color = Color.White, contentColor = TripPathColors.Ink, shadowElevation = 2.dp) {
+        androidx.compose.material3.Surface(shape = androidx.compose.foundation.shape.CircleShape, color = Fam.Surface, contentColor = TripPathColors.Ink, shadowElevation = 2.dp) {
             fr.familia.app.feature.help.HelpButton(help)
         }
     }

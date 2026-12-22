@@ -1,5 +1,6 @@
 package fr.familia.app.feature.trips.phrases
 
+import fr.familia.app.core.theme.Fam
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -29,7 +30,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -140,7 +140,7 @@ private fun LanguageBlock(language: PhraseLanguage, codes: List<String>, speaker
     // A round flag before the language (outils A); the flag is drawn only, the name says the country.
     Row(Modifier.padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         Box(
-            Modifier.size(34.dp).clip(CircleShape).background(Color.White).clearAndSetSemantics { },
+            Modifier.size(34.dp).clip(CircleShape).background(Fam.Surface).clearAndSetSemantics { },
             contentAlignment = Alignment.Center,
         ) {
             Text(flagOf(codes.first()), fontSize = FamSize.Title)
@@ -154,7 +154,7 @@ private fun LanguageBlock(language: PhraseLanguage, codes: List<String>, speaker
         )
     }
     VoiceMissingNote(language, speaker)
-    Surface(shape = FamRadius.CardShape, color = Color.White, contentColor = TripPathColors.Ink, modifier = Modifier.fillMaxWidth()) {
+    Surface(shape = FamRadius.CardShape, color = Fam.Surface, contentColor = TripPathColors.Ink, modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.padding(horizontal = 14.dp)) {
             PhraseBook.phrases(language).forEachIndexed { index, phrase ->
                 if (index > 0) HorizontalDivider(color = TripPathColors.Ink.copy(alpha = 0.08f))

@@ -196,7 +196,7 @@ fun TripDatesScreen(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
-                    Surface(shape = CircleShape, color = Color.White, contentColor = Ink, shadowElevation = 2.dp) { BackButton(onClick = onBack) }
+                    Surface(shape = CircleShape, color = Fam.Surface, contentColor = Ink, shadowElevation = 2.dp) { BackButton(onClick = onBack) }
                     Spacer(Modifier.weight(1f))
                     // « Enregistrer » at the top (retour du 25/11 soir): at the bottom it went under the
                     // gesture bar on some phones, and the dates could not be saved.
@@ -219,7 +219,7 @@ fun TripDatesScreen(
                 // Vague 2 D: « Départ » and « Retour » as two fields on a white card, the nights always under them.
                 Column(
                     Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp)
-                        .clip(FamRadius.LargeShape).background(Color.White).padding(12.dp),
+                        .clip(FamRadius.LargeShape).background(Fam.Surface).padding(12.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -254,7 +254,7 @@ fun TripDatesScreen(
                 }
             }
             LazyColumn(
-                Modifier.weight(1f).fillMaxWidth().padding(horizontal = 16.dp).clip(FamRadius.LargeShape).background(Color.White),
+                Modifier.weight(1f).fillMaxWidth().padding(horizontal = 16.dp).clip(FamRadius.LargeShape).background(Fam.Surface),
                 state = listState,
             ) {
                 items(lines, key = { line -> line.key() }) { line ->
@@ -359,7 +359,7 @@ private fun DayCell(day: LocalDate, range: DateRange, past: Boolean, enabled: Bo
             fontSize = FamSize.Lead,
             fontWeight = FontWeight.ExtraBold,
             color = when {
-                isStart || isEnd -> Color.White
+                isStart || isEnd -> Fam.OnDark
                 past -> Fam.InkSoft
                 else -> Ink
             },

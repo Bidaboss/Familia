@@ -359,7 +359,7 @@ internal fun Foldable(text: String, open: Boolean, onToggle: () -> Unit) {
 private fun ProposalTile(row: ProposalRow, by: String?, members: Int, onRate: (ProposalRow, Int) -> Unit) {
     val wish = row.proposal.kind == ProposalKind.Wish
     Surface(
-        color = if (wish) WishPink else Color.White,
+        color = if (wish) WishPink else Fam.OnDark,
         contentColor = Ink,
         shape = FamRadius.CardShape,
         border = if (wish) androidx.compose.foundation.BorderStroke(1.dp, WishEdge) else null,
@@ -415,7 +415,7 @@ private fun Stars(row: ProposalRow, onRate: (ProposalRow, Int) -> Unit) {
 @Composable
 private fun MyIdea(row: MyIdeaRow, onToggle: (MyIdeaRow) -> Unit) {
     val action = stringResource(if (row.added) R.string.surprise_idea_remove_action else R.string.surprise_idea_add_action, row.entry.title)
-    Surface(color = Color.White, contentColor = Ink, shape = FamRadius.CardShape, modifier = Modifier.fillMaxWidth()) {
+    Surface(color = Fam.Surface, contentColor = Ink, shape = FamRadius.CardShape, modifier = Modifier.fillMaxWidth()) {
         Row(
             Modifier.heightIn(min = 56.dp)
                 .toggleable(value = row.added, role = Role.Switch) { onToggle(row) }
@@ -438,7 +438,7 @@ private fun MyIdea(row: MyIdeaRow, onToggle: (MyIdeaRow) -> Unit) {
 
 @Composable
 private fun HistoryRow(item: GiftHistoryItem) {
-    Surface(color = Color.White, contentColor = Ink, shape = FamRadius.CardShape, modifier = Modifier.fillMaxWidth()) {
+    Surface(color = Fam.Surface, contentColor = Ink, shape = FamRadius.CardShape, modifier = Modifier.fillMaxWidth()) {
         Row(Modifier.padding(horizontal = 14.dp, vertical = 12.dp)) {
             Text(item.title, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
             Text("${occasionLabel(item.occasion)} ${item.year}", style = MaterialTheme.typography.bodyMedium)

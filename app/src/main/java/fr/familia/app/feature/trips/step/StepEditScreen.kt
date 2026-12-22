@@ -41,7 +41,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.res.stringResource
@@ -305,9 +304,9 @@ private fun tripFieldColors() = OutlinedTextFieldDefaults.colors(
     focusedBorderColor = FieldFocus,
     cursorColor = FieldFocus,
     focusedLabelColor = FieldFocus,
-    unfocusedContainerColor = Color.White,
-    focusedContainerColor = Color.White,
-    errorContainerColor = Color.White,
+    unfocusedContainerColor = Fam.Surface,
+    focusedContainerColor = Fam.Surface,
+    errorContainerColor = Fam.Surface,
     focusedTextColor = TripPathColors.Ink,
     unfocusedTextColor = TripPathColors.Ink,
     errorTextColor = TripPathColors.Ink,
@@ -351,7 +350,7 @@ private fun TripReminder(trip: Trip) {
             .fillMaxWidth()
             .heightIn(min = 40.dp)
             .clip(FamRadius.LargeShape)
-            .background(Color.White)
+            .background(Fam.Surface)
             .padding(horizontal = 16.dp, vertical = 9.dp),
     )
 }

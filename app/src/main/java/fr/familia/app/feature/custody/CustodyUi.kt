@@ -1,5 +1,6 @@
 package fr.familia.app.feature.custody
 
+import fr.familia.app.core.theme.FamRadius
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -73,9 +74,9 @@ internal val CustodyGoldLight = Color(0xFFF7E8C8)
 internal val CustodyGoldInk = Color(0xFF6E4708)
 
 /** The pill of the place: green for the place of custody, lilac for the other one. */
-private val PillGreen = Color(0xFFDDF0E3)
+private val PillGreen = Fam.GreenPale
 private val PillGreenInk = Color(0xFF236B40)
-private val PillLilac = Color(0xFFECE6FA)
+private val PillLilac = Fam.LilacPale
 private val PillLilacInk = Color(0xFF4B2F8A)
 
 /** « 📍 À Port-Joie » and « d'après l'agenda », the pill under the name of the member (fiche, screen 2). */
@@ -160,20 +161,20 @@ fun CustodyChooserSheet(
 
 @Composable
 private fun SheetOption(text: String, on: Boolean, onClick: () -> Unit, dashed: Boolean = false) {
-    val shape = RoundedCornerShape(28.dp)
+    val shape = FamRadius.ButtonShape
     Box(
         contentAlignment = Alignment.CenterStart,
         modifier = Modifier
             .fillMaxWidth()
             .heightIn(min = 56.dp)
             .clip(shape)
-            .background(if (on) GlassColors.Brown else if (dashed) Color.Transparent else Color.White)
-            .border(1.5.dp, if (on) GlassColors.Brown else Color(0xFFD9CDBB), shape)
+            .background(if (on) GlassColors.Brown else if (dashed) Color.Transparent else Fam.Surface)
+            .border(1.5.dp, if (on) GlassColors.Brown else Fam.Handle, shape)
             .clickable(role = Role.Button, onClick = onClick)
             .semantics { selected = on }
             .padding(horizontal = 20.dp, vertical = 10.dp),
     ) {
-        Text(text, color = if (on) Color.White else GlassColors.Brown, fontWeight = FontWeight.ExtraBold, fontSize = FamSize.Body)
+        Text(text, color = if (on) Fam.OnDark else GlassColors.Brown, fontWeight = FontWeight.ExtraBold, fontSize = FamSize.Body)
     }
 }
 
@@ -227,7 +228,7 @@ fun CustodyDaysRow(custody: Custody, dates: List<LocalDate>, today: LocalDate, n
     Row(horizontalArrangement = Arrangement.spacedBy(5.dp), modifier = Modifier.fillMaxWidth()) {
         dates.forEach { date ->
             val with = custody.placeOn(date)?.place == CustodyPlace.With
-            val shape = RoundedCornerShape(16.dp)
+            val shape = FamRadius.CardShape
             val spoken = "${date.format(LONG_DAY)}, " + frenchAt(custody.nameOf(if (with) CustodyPlace.With else CustodyPlace.Without)).startingUpper()
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
@@ -235,7 +236,7 @@ fun CustodyDaysRow(custody: Custody, dates: List<LocalDate>, today: LocalDate, n
                     .weight(1f)
                     .heightIn(min = 60.dp)
                     .clip(shape)
-                    .background(if (with) CustodyGold else Color.White)
+                    .background(if (with) CustodyGold else Fam.Surface)
                     // AUDIT-29 (PLA-32): the ring of today in the accent, 5,1:1 on white (2,0:1 in coral).
                     .then(if (date == today) Modifier.border(2.dp, Fam.Accent, shape) else Modifier)
                     .semantics { contentDescription = spoken }

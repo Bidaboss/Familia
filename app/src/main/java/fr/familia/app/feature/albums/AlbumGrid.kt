@@ -50,7 +50,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.pluralStringResource
@@ -661,7 +660,7 @@ private fun GridPhoto(
         Modifier
             .aspectRatio(1f)
             .clip(FamRadius.SmallShape)
-            .then(if (selected) Modifier.border(3.dp, Color.White, FamRadius.SmallShape) else Modifier)
+            .then(if (selected) Modifier.border(3.dp, Fam.OnDark, FamRadius.SmallShape) else Modifier)
             .combinedClickable(
                 onClickLabel = stringResource(if (selecting) R.string.album_photo_toggle else R.string.album_photo_open),
                 onLongClickLabel = onLongClick?.let { stringResource(R.string.album_photo_select) },
@@ -680,24 +679,24 @@ private fun GridPhoto(
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier.align(Alignment.BottomEnd).padding(4.dp).clip(FamRadius.SmallShape)
-                    .background(Color.Black.copy(alpha = 0.55f)).padding(horizontal = 4.dp, vertical = 1.dp),
+                    .background(Fam.PhotoShade.copy(alpha = 0.55f)).padding(horizontal = 4.dp, vertical = 1.dp),
             ) {
-                Icon(Icons.Filled.PlayArrow, contentDescription = stringResource(R.string.album_video), tint = Color.White, modifier = Modifier.size(16.dp))
-                photo.videoMs?.let { ms -> Text(videoDurationLabel(ms), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, color = Color.White) }
+                Icon(Icons.Filled.PlayArrow, contentDescription = stringResource(R.string.album_video), tint = Fam.OnDark, modifier = Modifier.size(16.dp))
+                photo.videoMs?.let { ms -> Text(videoDurationLabel(ms), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, color = Fam.OnDark) }
             }
         }
         if (selecting && selected) {
             Box(
                 Modifier.align(Alignment.TopStart).padding(6.dp).size(24.dp).clip(CircleShape).background(SelectionBrown),
                 contentAlignment = Alignment.Center,
-            ) { Icon(Icons.Outlined.Check, contentDescription = null, tint = Color.White, modifier = Modifier.size(18.dp)) }
+            ) { Icon(Icons.Outlined.Check, contentDescription = null, tint = Fam.OnDark, modifier = Modifier.size(18.dp)) }
         }
         if (selecting && !allowed) {
             Icon(
                 Icons.Outlined.Lock,
                 contentDescription = null,
-                tint = Color.White,
-                modifier = Modifier.align(Alignment.Center).clip(CircleShape).background(Color.Black.copy(alpha = 0.55f)).padding(6.dp),
+                tint = Fam.OnDark,
+                modifier = Modifier.align(Alignment.Center).clip(CircleShape).background(Fam.PhotoShade.copy(alpha = 0.55f)).padding(6.dp),
             )
         }
     }

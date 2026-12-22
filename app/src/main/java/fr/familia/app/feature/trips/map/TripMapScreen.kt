@@ -1,5 +1,6 @@
 package fr.familia.app.feature.trips.map
 
+import fr.familia.app.core.theme.Fam
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -30,7 +31,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
@@ -215,7 +215,7 @@ private fun UnplacedTile(unplaced: List<MapStop>, canEdit: Boolean, onEditStep: 
 @Composable
 private fun StopCard(stop: MapStop, onOpen: () -> Unit) {
     val step: TripStep = stop.step
-    Surface(shape = FamRadius.LargeShape, color = Color.White, modifier = Modifier.fillMaxWidth()) {
+    Surface(shape = FamRadius.LargeShape, color = Fam.Surface, modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 Box(Modifier.size(40.dp).background(TripPathColors.Button, FamRadius.SmallShape), contentAlignment = Alignment.Center) {

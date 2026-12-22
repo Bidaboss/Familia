@@ -1,5 +1,6 @@
 package fr.familia.app.feature.tales
 
+import fr.familia.app.core.theme.FamRadius
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -315,7 +316,7 @@ private fun VoteForm(state: TaleSheetUiState.Ready, actions: TaleSheetActions, o
 /** One end of the vote: a radio, the end in serif; selected: terracotta; mine: dashed, greyed, its line under. */
 @Composable
 private fun BallotRow(end: TaleBallotEnd, position: Int, total: Int, selected: Boolean, own: Boolean, ownLabel: String, onClick: () -> Unit) {
-    val shape = RoundedCornerShape(16.dp)
+    val shape = FamRadius.CardShape
     val spoken = if (own) stringResource(R.string.tale_vote_own_a11y) else stringResource(R.string.tale_vote_a11y, position, total)
     val edge = when {
         selected -> Modifier.border(2.5.dp, Fam.BandTerracotta, shape)
@@ -332,7 +333,7 @@ private fun BallotRow(end: TaleBallotEnd, position: Int, total: Int, selected: B
                 when {
                     selected -> Fam.BallotSelected
                     own -> Fam.BallotMine
-                    else -> Color.White
+                    else -> Fam.OnDark
                 },
             )
             .then(edge)
@@ -362,7 +363,7 @@ private fun Radio(on: Boolean, disabled: Boolean) {
             .padding(top = 2.dp)
             .size(22.dp)
             .clip(CircleShape)
-            .background(if (disabled) Fam.BallotMine else Color.White)
+            .background(if (disabled) Fam.BallotMine else Fam.Surface)
             .border(2.dp, ring, CircleShape)
             .clearAndSetSemantics { },
     ) {
@@ -388,13 +389,13 @@ private fun Modifier.dashedBorder(color: Color, radius: androidx.compose.ui.unit
  */
 @Composable
 private fun VoiceChoice(mine: String, children: List<Member>, forId: String?, onChoose: (String?) -> Unit) {
-    val shape = RoundedCornerShape(28.dp)
+    val shape = FamRadius.ButtonShape
     Row(
         Modifier
             .fillMaxWidth()
             .heightIn(min = 56.dp)
             .clip(shape)
-            .background(Color(0xFFFFFDF8))
+            .background(Fam.AnswerTrack)
             .border(1.5.dp, Fam.TaleSoft, shape)
             .padding(3.dp)
             .selectableGroup(),
@@ -412,7 +413,7 @@ private fun VoiceChoice(mine: String, children: List<Member>, forId: String?, on
                     .selectable(selected = on, role = Role.Tab) { onChoose(id) }
                     .padding(horizontal = 8.dp, vertical = 6.dp),
             ) {
-                Text(label, color = if (on) Color.White else Fam.Ink, fontSize = FamSize.Text, fontWeight = FontWeight.Black, textAlign = TextAlign.Center)
+                Text(label, color = if (on) Fam.OnDark else Fam.Ink, fontSize = FamSize.Text, fontWeight = FontWeight.Black, textAlign = TextAlign.Center)
             }
         }
     }
@@ -484,7 +485,7 @@ private fun StarterRow(text: String, selected: Boolean, onClick: () -> Unit) {
             .fillMaxWidth()
             .heightIn(min = 56.dp)
             .clip(PublishTileShape)
-            .background(if (selected) Fam.AccentPale else Color.White)
+            .background(if (selected) Fam.AccentPale else Fam.Surface)
             .border(if (selected) 2.dp else 1.5.dp, if (selected) Fam.BandTerracotta else Fam.Filet, PublishTileShape)
             .clickable(role = Role.Button, onClick = onClick)
             .semantics { this.selected = selected }
@@ -500,7 +501,7 @@ private fun SentenceField(label: String, hint: String, text: String, onText: (St
         Modifier
             .fillMaxWidth()
             .clip(PublishTileShape)
-            .background(Color.White)
+            .background(Fam.Surface)
             .border(1.5.dp, Fam.Filet, PublishTileShape)
             .clickable(onClickLabel = label) { focus.requestFocus() }
             .padding(horizontal = 16.dp, vertical = 10.dp),
@@ -545,7 +546,7 @@ private fun WriteForRow(children: List<Member>, forId: String?, onWriteFor: (Str
                 .fillMaxWidth()
                 .heightIn(min = 56.dp)
                 .clip(PublishTileShape)
-                .background(Color.White)
+                .background(Fam.Surface)
                 .border(1.5.dp, Fam.Filet, PublishTileShape)
                 .clickable(role = Role.Button) { open = true }
                 .padding(horizontal = 16.dp, vertical = 8.dp),
@@ -635,7 +636,7 @@ fun TalePublishRow(row: TaleRowState, onClick: () -> Unit, modifier: Modifier = 
             .fillMaxWidth()
             .heightIn(min = 56.dp)
             .clip(PublishTileShape)
-            .background(Color.White)
+            .background(Fam.Surface)
             .border(1.5.dp, Fam.Filet, PublishTileShape)
             .clickable(role = Role.Button, onClick = onClick)
             .padding(horizontal = 12.dp, vertical = 8.dp),

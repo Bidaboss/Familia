@@ -33,7 +33,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -405,7 +404,7 @@ private fun ChoiceRow(
                     .background(if (mine) Fam.BandTerracotta else Fam.Surface)
                     .border(2.5.dp, if (mine) Fam.BandTerracotta else Fam.Edge, CircleShape),
             ) {
-                if (mine) Text("✓", color = Color.White, fontSize = FamSize.Text, fontWeight = FontWeight.Black)
+                if (mine) Text("✓", color = Fam.OnDark, fontSize = FamSize.Text, fontWeight = FontWeight.Black)
             }
             Spacer(Modifier.width(12.dp))
             Text(text, fontSize = FamSize.Body, fontWeight = FontWeight.ExtraBold, color = Fam.Ink, modifier = Modifier.weight(1f, fill = false))
@@ -479,7 +478,7 @@ private fun DateRow(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun PollMenu(actions: PollMenuActions, onModify: () -> Unit, onClose: () -> Unit, onDelete: () -> Unit, onDismiss: () -> Unit) {
-    ModalBottomSheet(onDismissRequest = onDismiss, containerColor = Color.White, contentColor = Fam.Ink) {
+    ModalBottomSheet(onDismissRequest = onDismiss, containerColor = Fam.Surface, contentColor = Fam.Ink) {
         Column(
             Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(bottom = 24.dp).navigationBarsPadding(),
             verticalArrangement = Arrangement.spacedBy(12.dp),

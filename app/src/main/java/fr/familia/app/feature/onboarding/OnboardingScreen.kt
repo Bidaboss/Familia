@@ -91,7 +91,7 @@ fun OnboardingScreen(
                 Text(
                     stringResource(R.string.onboarding_progress, index + 1, pages.size),
                     style = if (photo) MaterialTheme.typography.bodyMedium.copy(shadow = PhotoTitleShadow) else MaterialTheme.typography.bodyMedium,
-                    color = if (photo) Color.White else MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = if (photo) Fam.OnDark else MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.weight(1f),
                 )
                 if (!isLast) {

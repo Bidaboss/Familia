@@ -102,7 +102,7 @@ internal fun ExcursionLinkCard(link: String, onLink: (String) -> Unit, onFill: (
     val valid = excursionLink(link) != null
     Surface(
         shape = FamRadius.LargeShape,
-        color = Color.White,
+        color = Fam.Surface,
         border = BorderStroke(2.dp, VioletEdge),
         modifier = Modifier.fillMaxWidth(),
     ) {

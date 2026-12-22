@@ -1,5 +1,6 @@
 package fr.familia.app.feature.update
 
+import fr.familia.app.core.theme.FamRadius
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -15,7 +16,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.ExpandLess
@@ -73,7 +73,7 @@ private val SHEET_KICKER = Fam.Success
 
 /** « Voir ce qui change » (maquette v2, A): blue on a pale blue, a dashed border drawn as a plain one. */
 private val LINK_BLUE = Fam.BandBlue
-private val LINK_BACKGROUND = Color(0xFFF3F8FB)
+private val LINK_BACKGROUND = Fam.IcePale
 private val LINK_BORDER = Color(0xFFBFD3E0)
 private val HIDE_BACKGROUND = Fam.SkeletonLight
 private val HIDE_BORDER = Fam.Filet
@@ -154,7 +154,7 @@ internal fun UpdateSheetContent(
 /** « Voir ce qui change », or « Masquer » once open, with its arrow: 56 dp, the whole pill is the target. */
 @Composable
 private fun ChangesToggle(open: Boolean, onToggle: () -> Unit) {
-    val shape = RoundedCornerShape(16.dp)
+    val shape = FamRadius.CardShape
     val state = stringResource(if (open) R.string.home_banner_unfolded else R.string.home_banner_folded)
     val ink = if (open) HIDE_INK else LINK_BLUE
     Row(
@@ -191,7 +191,7 @@ private fun UpdateNews(changes: UpdateChanges) {
     Column(
         Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp))
+            .clip(FamRadius.CardShape)
             .background(NEWS_BACKGROUND)
             .padding(horizontal = 12.dp, vertical = 10.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp),

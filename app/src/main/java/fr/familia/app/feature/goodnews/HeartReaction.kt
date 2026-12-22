@@ -1,5 +1,6 @@
 package fr.familia.app.feature.goodnews
 
+import fr.familia.app.core.theme.FamRadius
 import android.content.Context
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
@@ -14,7 +15,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material3.Icon
@@ -153,7 +153,7 @@ fun HeartReaction(
                 style = MaterialTheme.typography.titleSmall,
                 modifier = Modifier
                     .heightIn(min = 56.dp)
-                    .clip(RoundedCornerShape(12.dp))
+                    .clip(FamRadius.SmallShape)
                     .clickable(onClickLabel = stringResource(R.string.goodnews_reactions_who), role = Role.Button) { who = true }
                     .padding(horizontal = 8.dp, vertical = 12.dp)
                     .semantics { contentDescription = description },
@@ -166,7 +166,7 @@ fun HeartReaction(
 /** The six reactions in a small bar (56 dp each, 344 dp in all): the one already given is marked. */
 @Composable
 private fun ReactionPicker(mine: Reaction?, onTouch: (Reaction) -> Unit) {
-    Surface(shape = RoundedCornerShape(28.dp), tonalElevation = 6.dp, shadowElevation = 6.dp) {
+    Surface(shape = FamRadius.ButtonShape, tonalElevation = 6.dp, shadowElevation = 6.dp) {
         Row(Modifier.padding(4.dp)) {
             Reaction.entries.forEach { reaction ->
                 val name = stringResource(reactionName(reaction))
@@ -190,7 +190,7 @@ private fun ReactionPicker(mine: Reaction?, onTouch: (Reaction) -> Unit) {
 @Composable
 internal fun ReactionHintBubble(onTap: () -> Unit) {
     Surface(
-        shape = RoundedCornerShape(16.dp),
+        shape = FamRadius.CardShape,
         color = MaterialTheme.colorScheme.inverseSurface,
         contentColor = MaterialTheme.colorScheme.inverseOnSurface,
         shadowElevation = 6.dp,

@@ -1,5 +1,6 @@
 package fr.familia.app.feature.update
 
+import fr.familia.app.core.theme.Fam
 import fr.familia.app.core.ui.FamWindow
 import fr.familia.app.core.ui.FamButtonKind
 import fr.familia.app.core.ui.FamButton
@@ -315,7 +316,7 @@ private fun DownloadingContent(
         LinearProgressIndicator(
             progress = { progress },
             modifier = Modifier.fillMaxWidth().height(8.dp).clearAndSetSemantics {},
-            color = Color(0xFF1F5C3C),
+            color = Fam.Success,
             trackColor = Color(0xFFEDF7F0),
             strokeCap = StrokeCap.Round,
             gapSize = 0.dp,

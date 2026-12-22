@@ -244,7 +244,7 @@ private fun AlbumFilterTags(selected: AlbumFilter, onFilter: (AlbumFilter) -> Un
                     fontWeight = FontWeight.Bold,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
-                    color = if (active) Color.White else tone.ink,
+                    color = if (active) Fam.OnDark else tone.ink,
                     modifier = Modifier
                         .clip(shape)
                         .background(if (active) tone.ink else tone.pale)

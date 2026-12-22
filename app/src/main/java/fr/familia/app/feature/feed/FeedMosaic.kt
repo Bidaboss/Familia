@@ -1,5 +1,6 @@
 package fr.familia.app.feature.feed
 
+import fr.familia.app.core.theme.Fam
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -59,7 +60,7 @@ internal fun FeedMosaic(paths: List<String>, modifier: Modifier = Modifier) {
             StorageImage(paths[index], null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
             if (index == 3 && layout.more > 0) {
                 Box(Modifier.fillMaxSize().background(MoreVeil), contentAlignment = Alignment.Center) {
-                    Text("+${layout.more}", color = Color.White, fontSize = FamSize.Hero, fontWeight = FontWeight.ExtraBold)
+                    Text("+${layout.more}", color = Fam.OnDark, fontSize = FamSize.Hero, fontWeight = FontWeight.ExtraBold)
                 }
             }
         }

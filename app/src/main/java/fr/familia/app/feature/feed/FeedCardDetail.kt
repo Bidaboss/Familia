@@ -68,7 +68,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
  */
 
 /** The black of the detail of photos and films (fiche D1). */
-private val DetailBlack = Color(0xFF15110E)
+private val DetailBlack = Fam.NightPage
 
 /**
  * Who removes a comment of the gazette, as the rules say (gazetteThreads/comments): its author, an
@@ -234,7 +234,7 @@ internal fun FeedCardDetail(
 @Composable
 private fun DetailTitleBar(title: String, ink: Color, onClose: () -> Unit) {
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp)) {
-        Surface(shape = CircleShape, color = Color.White.copy(alpha = 0.92f), contentColor = Fam.Ink) {
+        Surface(shape = CircleShape, color = Fam.Surface.copy(alpha = 0.92f), contentColor = Fam.Ink) {
             BackButton(onClick = onClose)
         }
         Text(
@@ -272,15 +272,15 @@ private fun DarkCardDetail(card: FeedCard, social: FeedSocial, context: FeedCont
     val field = remember { FocusRequester() }
     val detailComments = rememberDetailCommenting(commentsAt, field)
     val scheme = MaterialTheme.colorScheme.copy(
-        onSurface = Color.White,
+        onSurface = Fam.OnDark,
         onSurfaceVariant = DetailCream,
-        onBackground = Color.White,
+        onBackground = Fam.OnDark,
         primary = DetailCream,
         // The dialogs of « Modifier » and « Supprimer » and the list of « @ » stay dark too: white on white never.
-        surface = Color(0xFF2A2622),
-        surfaceContainerHigh = Color(0xFF2A2622),
+        surface = Fam.NightField,
+        surfaceContainerHigh = Fam.NightField,
         // Behind a photo that comes: black, no light tile.
-        surfaceVariant = Color.Black,
+        surfaceVariant = Fam.PhotoShade,
     )
     Box(
         modifier
@@ -289,9 +289,9 @@ private fun DarkCardDetail(card: FeedCard, social: FeedSocial, context: FeedCont
             .pointerInput(Unit) { awaitPointerEventScope { while (true) awaitPointerEvent() } },
     ) {
         MaterialTheme(colorScheme = scheme) {
-            CompositionLocalProvider(LocalContentColor provides Color.White) {
+            CompositionLocalProvider(LocalContentColor provides Fam.OnDark) {
                 Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().imePadding()) {
-                    DetailTitleBar(title, Color.White, onClose)
+                    DetailTitleBar(title, Fam.OnDark, onClose)
                     Column(
                         verticalArrangement = Arrangement.spacedBy(16.dp),
                         modifier = Modifier

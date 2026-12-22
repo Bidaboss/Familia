@@ -1,5 +1,6 @@
 package fr.familia.app.core.ui
 
+import fr.familia.app.core.theme.FamRadius
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Row
@@ -57,7 +58,7 @@ import fr.familia.app.core.theme.FamiliaClay
 import fr.familia.app.core.theme.FamiliaTheme
 
 /** Corner radius of an Argile card (design principles, « Style Argile »). */
-val ClayCardShape = RoundedCornerShape(28.dp)
+val ClayCardShape = FamRadius.ButtonShape
 
 /**
  * The relief of the Argile style: a soft colored outer shadow, then [background] with a light

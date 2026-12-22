@@ -203,7 +203,7 @@ fun TripsScreen(
     // Over the globe the top bar sits on the night sky.
     val dark = globeOn
     val skyColor = if (dark) Color.Transparent else TripPathColors.Sky
-    Box(Modifier.fillMaxSize().onGloballyPositioned { screenBottom = it.positionInRoot().y + it.size.height }.then(if (dark) Modifier.background(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Color(0xFF0B1F45), Color(0xFF050B1A)))) else Modifier)) {
+    Box(Modifier.fillMaxSize().onGloballyPositioned { screenBottom = it.positionInRoot().y + it.size.height }.then(if (dark) Modifier.background(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Fam.NightSky, Fam.NightSkyDeep))) else Modifier)) {
     val fab = rememberFabScroll()
     CompositionLocalProvider(LocalContentColor provides TripPathColors.Ink) {
         Scaffold(
@@ -315,12 +315,12 @@ internal fun TripsTopBar(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        if (onBack != null) Surface(shape = CircleShape, color = Color.White, contentColor = TripPathColors.Ink) { BackButton(onClick = onBack) }
+        if (onBack != null) Surface(shape = CircleShape, color = Fam.Surface, contentColor = TripPathColors.Ink) { BackButton(onClick = onBack) }
         Text(
             title,
             style = MaterialTheme.typography.headlineMedium,
             fontWeight = FontWeight.SemiBold,
-            color = if (onDark) Color.White else TripPathColors.Ink,
+            color = if (onDark) Fam.OnDark else TripPathColors.Ink,
             // Short on room (E-62): the title gives way, never the 56 dp buttons.
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
@@ -328,14 +328,14 @@ internal fun TripsTopBar(
         )
         // « Carnet de baroudeur » (récit 107): the round button left of « ? », as in the prototype.
         if (onOpenCarnet != null) {
-            Surface(shape = CircleShape, color = Color.White, contentColor = TripPathColors.Ink) {
+            Surface(shape = CircleShape, color = Fam.Surface, contentColor = TripPathColors.Ink) {
                 IconButton(onClick = onOpenCarnet, modifier = Modifier.size(56.dp)) {
                     Icon(Icons.Outlined.BarChart, contentDescription = stringResource(R.string.carnet_open))
                 }
             }
         }
         menu?.invoke()
-        Surface(shape = CircleShape, color = Color.White, contentColor = TripPathColors.Ink) { HelpButton(help) }
+        Surface(shape = CircleShape, color = Fam.Surface, contentColor = TripPathColors.Ink) { HelpButton(help) }
         // E-62: the same avatar as the other tabs, at the far right: avatar, aide, carnet from right to left.
         if (account != null && onAccount != null) AccountButton(account, onAccount)
     }
@@ -369,7 +369,7 @@ private fun TripsTitle(souvenirs: Boolean, onChoose: (Boolean) -> Unit, modifier
                 Modifier
                     .heightIn(min = 44.dp)
                     .shadow(2.dp, CircleShape)
-                    .background(Color.White, CircleShape)
+                    .background(Fam.Surface, CircleShape)
                     .padding(horizontal = 16.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -395,13 +395,13 @@ private fun GlobeAnimSwitch(on: Boolean, onToggle: () -> Unit, modifier: Modifie
     val label = stringResource(if (on) R.string.globe_list_anim_stop else R.string.globe_list_anim_start)
     androidx.compose.material3.IconButton(onClick = onToggle, modifier = modifier.size(56.dp)) {
         Box(
-            Modifier.size(40.dp).clip(androidx.compose.foundation.shape.CircleShape).background(Color(0xD917333F)),
+            Modifier.size(40.dp).clip(androidx.compose.foundation.shape.CircleShape).background(Fam.TripPill),
             contentAlignment = Alignment.Center,
         ) {
             androidx.compose.material3.Icon(
                 if (on) androidx.compose.material.icons.Icons.Filled.Pause else androidx.compose.material.icons.Icons.Filled.PlayArrow,
                 contentDescription = label,
-                tint = Color.White,
+                tint = Fam.OnDark,
             )
         }
     }
@@ -445,7 +445,7 @@ private fun Coming(
                         stringResource(if (state.canCreate) R.string.trips_none_coming else R.string.trips_none_coming_child),
                         style = MaterialTheme.typography.bodyLarge,
                         color = TripPathColors.Ink,
-                        modifier = Modifier.fillMaxWidth().clip(FamRadius.LargeShape).background(Color.White).padding(16.dp),
+                        modifier = Modifier.fillMaxWidth().clip(FamRadius.LargeShape).background(Fam.Surface).padding(16.dp),
                     )
                 }
             }
@@ -573,7 +573,7 @@ private fun HeroCard(
         Row(
             Modifier
                 .clip(FamRadius.CardShape)
-                .background(Color(0xD917333F))
+                .background(Fam.TripPill)
                 .padding(horizontal = 10.dp, vertical = 5.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -581,7 +581,7 @@ private fun HeroCard(
             // « Type de voyage » (demande du 29/11): on the tile, its picture takes the place of the dot,
             // the pill stays short beside « Dans 133 nuits »; the photo of the trip says its name.
             if (trip.kind == fr.familia.app.core.model.TripKind.Classic) {
-                Box(Modifier.size(7.dp).clip(CircleShape).background(Color.White))
+                Box(Modifier.size(7.dp).clip(CircleShape).background(Fam.Surface))
             } else {
                 val kindName = stringResource(fr.familia.app.feature.trips.edit.tripKindLabel(trip.kind))
                 Text(
@@ -594,7 +594,7 @@ private fun HeroCard(
                 stringResource(if (ongoing) R.string.trips_now_label else R.string.trip_cover_planned),
                 style = MaterialTheme.typography.labelLarge,
                 fontWeight = FontWeight.Bold,
-                color = Color.White,
+                color = Fam.OnDark,
                 maxLines = usefulTextMaxLines(),
                 overflow = TextOverflow.Ellipsis,
             )
@@ -606,7 +606,7 @@ private fun HeroCard(
             color = TripPathColors.Ink,
             maxLines = usefulTextMaxLines(),
             overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.clip(FamRadius.CardShape).background(Color.White).padding(horizontal = 10.dp, vertical = 5.dp),
+            modifier = Modifier.clip(FamRadius.CardShape).background(Fam.Surface).padding(horizontal = 10.dp, vertical = 5.dp),
         )
         }
         Column(
@@ -620,18 +620,18 @@ private fun HeroCard(
                 .padding(start = 16.dp, end = 16.dp, top = 34.dp, bottom = 12.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
-            Text(trip.title, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, color = Color.White, maxLines = 2, overflow = TextOverflow.Ellipsis)
-            summary.shownFamily?.let { fr.familia.app.feature.families.FamilyMark(it, Modifier.clip(FamRadius.CardShape).background(Color.White).padding(horizontal = 8.dp, vertical = 2.dp)) }
+            Text(trip.title, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, color = Fam.OnDark, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            summary.shownFamily?.let { fr.familia.app.feature.families.FamilyMark(it, Modifier.clip(FamRadius.CardShape).background(Fam.Surface).padding(horizontal = 8.dp, vertical = 2.dp)) }
             // Large text (19 sp bold): over a pale photo or the sand, white keeps the 3:1 of large text.
             // VOA-01: on up to 2 lines, so « Du 11 au 16 avril 2027 » is never cut. It stays at 19 sp bold: under
             // 18,66 it is no longer large text, and white on the sand would need 4,5:1 (VoyageScreensContrastTest).
-            Text(dates, style = MaterialTheme.typography.titleMedium, fontSize = FamSize.Band, fontWeight = FontWeight.Bold, color = Color.White, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(dates, style = MaterialTheme.typography.titleMedium, fontSize = FamSize.Band, fontWeight = FontWeight.Bold, color = Fam.OnDark, maxLines = 2, overflow = TextOverflow.Ellipsis)
             Row(verticalAlignment = Alignment.Bottom) {
             Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(26.dp)) {
                 figures.forEach { figure ->
                     Column {
-                        Text(figure.value, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        Text(figure.label.uppercase(), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.ExtraBold, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(figure.value, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = Fam.OnDark, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(figure.label.uppercase(), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.ExtraBold, color = Fam.OnDark, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                 }
             }
@@ -653,11 +653,11 @@ private fun HeroFaces(people: List<fr.familia.app.core.model.Member>) {
     val shown = heroFaces(people.size)
     Row(Modifier.clearAndSetSemantics {}, horizontalArrangement = Arrangement.spacedBy((-8).dp)) {
         people.take(shown.faces).forEach { member ->
-            fr.familia.app.core.ui.MemberAvatar(member, size = 36.dp, modifier = Modifier.border(2.dp, Color.White, CircleShape))
+            fr.familia.app.core.ui.MemberAvatar(member, size = 36.dp, modifier = Modifier.border(2.dp, Fam.OnDark, CircleShape))
         }
         if (shown.more > 0) {
             Box(
-                Modifier.size(36.dp).clip(CircleShape).background(Color.White).border(2.dp, Color.White, CircleShape),
+                Modifier.size(36.dp).clip(CircleShape).background(Fam.Surface).border(2.dp, Fam.OnDark, CircleShape),
                 contentAlignment = Alignment.Center,
             ) {
                 Text("+${shown.more}", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = TripPathColors.Ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -693,7 +693,7 @@ private fun TripRow(summary: TripSummary, today: LocalDate, onClick: () -> Unit)
         Modifier
             .fillMaxWidth()
             .clip(FamRadius.LargeShape)
-            .background(Color.White)
+            .background(Fam.Surface)
             .clickable(role = Role.Button, onClick = onClick)
             .clearAndSetSemantics { contentDescription = description }
             .padding(14.dp),
@@ -788,7 +788,7 @@ private fun SouvenirCard(summary: TripSummary, modifier: Modifier, onClick: () -
     Column(
         modifier
             .clip(FamRadius.LargeShape)
-            .background(Color.White)
+            .background(Fam.Surface)
             .clickable(role = Role.Button, onClick = onClick)
             .clearAndSetSemantics { contentDescription = description },
     ) {

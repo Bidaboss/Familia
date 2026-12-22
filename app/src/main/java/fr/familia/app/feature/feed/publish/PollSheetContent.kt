@@ -47,7 +47,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -68,6 +67,7 @@ import fr.familia.app.core.model.Event
 import fr.familia.app.core.model.Member
 import fr.familia.app.core.model.Poll
 import fr.familia.app.core.theme.Fam
+import fr.familia.app.core.theme.FamRadius
 import fr.familia.app.core.theme.FamSize
 import fr.familia.app.core.theme.inRunningFont
 import fr.familia.app.core.ui.EmptyState
@@ -267,7 +267,7 @@ private fun KindTile(kind: Poll.Kind, selected: Boolean, modifier: Modifier, onC
         modifier = modifier
             .heightIn(min = 64.dp)
             .clip(PublishTileShape)
-            .background(if (selected) Fam.AccentPale else Color.White)
+            .background(if (selected) Fam.AccentPale else Fam.Surface)
             .border(if (selected) 2.dp else 1.5.dp, if (selected) Fam.BandTerracotta else Fam.Filet, PublishTileShape)
             .selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
             .padding(horizontal = 12.dp, vertical = 8.dp),
@@ -307,7 +307,7 @@ private fun QuestionField(form: PollForm, errors: Set<PollFormError>, onChange: 
         Modifier
             .fillMaxWidth()
             .clip(PublishTileShape)
-            .background(Color.White)
+            .background(Fam.Surface)
             .border(1.5.dp, if (wrong) MaterialTheme.colorScheme.error else Fam.Filet, PublishTileShape)
             // The whole tile opens the field, not only its first line (GAZ-31).
             .clickable(onClickLabel = label) { focus.requestFocus() }
@@ -349,7 +349,7 @@ private fun ChoiceLine(index: Int, text: String, canRemove: Boolean, onChange: (
             .fillMaxWidth()
             .heightIn(min = 56.dp)
             .clip(PublishTileShape)
-            .background(Color.White)
+            .background(Fam.Surface)
             .border(1.5.dp, if (wrong) MaterialTheme.colorScheme.error else Fam.Filet, PublishTileShape)
             .padding(start = 14.dp),
     ) {
@@ -407,7 +407,7 @@ private fun MultipleRow(on: Boolean, onToggle: (Boolean) -> Unit) {
             .fillMaxWidth()
             .heightIn(min = 56.dp)
             .clip(PublishTileShape)
-            .background(Color.White)
+            .background(Fam.Surface)
             .border(1.5.dp, Fam.Filet, PublishTileShape)
             .toggleable(value = on, role = Role.Switch, onValueChange = onToggle)
             .padding(horizontal = 16.dp, vertical = 6.dp),
@@ -416,7 +416,7 @@ private fun MultipleRow(on: Boolean, onToggle: (Boolean) -> Unit) {
         Switch(
             checked = on,
             onCheckedChange = null,
-            colors = SwitchDefaults.colors(checkedTrackColor = Fam.BandTerracotta, checkedThumbColor = Color.White),
+            colors = SwitchDefaults.colors(checkedTrackColor = Fam.BandTerracotta, checkedThumbColor = Fam.OnDark),
         )
     }
 }
@@ -458,13 +458,13 @@ private fun ClosesPills(form: PollForm, errors: Set<PollFormError>, today: Local
 
 @Composable
 private fun ClosePill(text: String, selected: Boolean, modifier: Modifier, onClick: () -> Unit) {
-    val shape = androidx.compose.foundation.shape.RoundedCornerShape(24.dp)
+    val shape = FamRadius.LargeShape
     Box(
         contentAlignment = Alignment.Center,
         modifier = modifier
             .heightIn(min = 56.dp)
             .clip(shape)
-            .background(if (selected) Fam.AccentPale else Color.White)
+            .background(if (selected) Fam.AccentPale else Fam.Surface)
             .border(if (selected) 2.dp else 1.5.dp, if (selected) Fam.BandTerracotta else Fam.Filet, shape)
             .selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
             .padding(horizontal = 4.dp, vertical = 6.dp),

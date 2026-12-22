@@ -1,5 +1,6 @@
 package fr.familia.app.core.ui
 
+import fr.familia.app.core.theme.Fam
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -83,14 +84,14 @@ fun MemberAvatar(member: Member, modifier: Modifier = Modifier, size: Dp = 40.dp
                 // before the center, so the initial keeps its 4.5:1 contrast.
                 drawRect(
                     Brush.radialGradient(
-                        colors = listOf(Color.White.copy(alpha = 0.25f), Color.Transparent),
+                        colors = listOf(Fam.OnDark.copy(alpha = 0.25f), Color.Transparent),
                         center = Offset(this.size.width * 0.3f, this.size.height * 0.25f),
                         radius = this.size.minDimension * 0.45f,
                     ),
                 )
                 drawRect(
                     Brush.radialGradient(
-                        colors = listOf(Color.Transparent, Color.Black.copy(alpha = 0.18f)),
+                        colors = listOf(Color.Transparent, Fam.PhotoShade.copy(alpha = 0.18f)),
                         center = Offset(this.size.width * 0.35f, this.size.height * 0.3f),
                         radius = this.size.minDimension * 0.85f,
                     ),

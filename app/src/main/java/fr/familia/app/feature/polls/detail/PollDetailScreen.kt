@@ -1,5 +1,6 @@
 package fr.familia.app.feature.polls.detail
 
+import fr.familia.app.core.theme.Fam
 import fr.familia.app.feature.polls.pollCountsLabel
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -39,7 +40,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -688,7 +688,7 @@ private fun AnswerButton(label: String, selected: Boolean, onClick: () -> Unit, 
         modifier = modifier
             .heightIn(min = 56.dp)
             .clip(shape)
-            .background(if (selected) GlassColors.Brown else Color.White)
+            .background(if (selected) GlassColors.Brown else Fam.Surface)
             .then(if (selected) Modifier else Modifier.border(1.5.dp, GlassColors.Line, shape))
             .selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
             .padding(horizontal = 8.dp, vertical = 8.dp),
@@ -697,7 +697,7 @@ private fun AnswerButton(label: String, selected: Boolean, onClick: () -> Unit, 
             label,
             fontWeight = FontWeight.ExtraBold,
             style = MaterialTheme.typography.bodyMedium,
-            color = if (selected) Color.White else GlassColors.Brown,
+            color = if (selected) Fam.OnDark else GlassColors.Brown,
             textAlign = TextAlign.Center,
         )
     }

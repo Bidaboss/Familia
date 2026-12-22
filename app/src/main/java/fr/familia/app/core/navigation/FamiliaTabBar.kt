@@ -1,5 +1,6 @@
 package fr.familia.app.core.navigation
 
+import fr.familia.app.core.theme.Fam
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
@@ -30,7 +31,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -71,7 +71,7 @@ internal fun FamiliaTabBar(
                 selected = selected(destination),
                 onClick = { onTab(destination) },
                 // R1 bis: the tab on shows in a yellow pill, its icon dark on it.
-                colors = NavigationBarItemDefaults.colors(indicatorColor = LocalClayStyle.current.tabPill, selectedIconColor = Color(0xFF1B1B1B)),
+                colors = NavigationBarItemDefaults.colors(indicatorColor = LocalClayStyle.current.tabPill, selectedIconColor = Fam.TabInk),
                 // The label below already names the tab: the picto is decorative. Without it, TalkBack reads the tab.
                 modifier = if (pictosAlone) Modifier.semantics { contentDescription = name } else Modifier,
                 icon = { TabPicto(destination) },

@@ -141,7 +141,7 @@ private fun SectionTitle(text: String) {
     val photo = LocalPhotoTheme.current != null
     Text(
         text,
-        color = if (photo) Color.White else MaterialTheme.colorScheme.onBackground,
+        color = if (photo) Fam.OnDark else MaterialTheme.colorScheme.onBackground,
         fontWeight = FontWeight.ExtraBold,
         style = if (photo) MaterialTheme.typography.bodyMedium.copy(shadow = PhotoTitleShadow) else MaterialTheme.typography.bodyMedium,
         modifier = Modifier.padding(start = 4.dp, top = 10.dp).semantics { heading() },

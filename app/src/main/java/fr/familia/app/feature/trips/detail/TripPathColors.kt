@@ -24,7 +24,7 @@ internal object TripPathColors {
  * them instead of colours written in the screens.
  */
 internal object TripSheetColors {
-    val Card = Color.White
+    val Card = Fam.Surface
     val Ink = Fam.Ink
     val InkSoft = Fam.InkSoft
 

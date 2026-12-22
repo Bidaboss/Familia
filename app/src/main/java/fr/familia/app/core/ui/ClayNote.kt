@@ -1,5 +1,6 @@
 package fr.familia.app.core.ui
 
+import fr.familia.app.core.theme.Fam
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -75,7 +76,7 @@ internal fun NoteCard(
     Box(
         modifier
             .rotate(note.degrees)
-            .shadow(3.dp, NoteShape, clip = false, ambientColor = Color(0x33000000), spotColor = Color(0x33000000))
+            .shadow(3.dp, NoteShape, clip = false, ambientColor = Fam.ThinShade, spotColor = Fam.ThinShade)
             .background(note.color, NoteShape)
             .then(if (onClick != null) Modifier.clickable(onClickLabel = onClickLabel, onClick = onClick) else Modifier),
     ) {

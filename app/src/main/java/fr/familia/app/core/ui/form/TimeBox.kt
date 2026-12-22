@@ -1,5 +1,6 @@
 package fr.familia.app.core.ui.form
 
+import fr.familia.app.core.theme.FamRadius
 import fr.familia.app.core.theme.FamSize
 import fr.familia.app.core.ui.FamTimePickerDialog
 import androidx.compose.runtime.getValue
@@ -13,7 +14,6 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -59,7 +59,7 @@ fun TimeBox(
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Surface(
-            shape = RoundedCornerShape(16.dp),
+            shape = FamRadius.CardShape,
             color = colors.surface,
             border = BorderStroke(1.5.dp, if (time != null) colors.outline else colors.outlineVariant),
             modifier = Modifier

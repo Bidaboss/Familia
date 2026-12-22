@@ -175,7 +175,7 @@ fun GazetteTile(
                 if (tilesInGlass) {
                     Modifier
                 } else {
-                    Modifier.shadow(elevation = 8.dp, shape = TileShape, ambientColor = Color.Black.copy(alpha = 0.28f), spotColor = Color.Black.copy(alpha = 0.28f))
+                    Modifier.shadow(elevation = 8.dp, shape = TileShape, ambientColor = Fam.PhotoShade.copy(alpha = 0.28f), spotColor = Fam.PhotoShade.copy(alpha = 0.28f))
                 },
             )
             .photoTile(TileShape, palette.body)
@@ -200,7 +200,7 @@ fun GazetteBody(modifier: Modifier = Modifier, content: @Composable ColumnScope.
     Column(modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 12.dp), content = content)
 }
 
-internal val BandShadow = Shadow(Color.Black.copy(alpha = 0.30f), Offset(0f, 2f), 6f)
+internal val BandShadow = Shadow(Fam.PhotoShade.copy(alpha = 0.30f), Offset(0f, 2f), 6f)
 
 /**
  * The thin band of a member's publication (AUDIT-2 of 19/12, maquette gazette-allegee-reponse-FIGE-v2,
@@ -245,7 +245,7 @@ fun GazetteMemberBand(
                 Text(
                     name,
                     style = TextStyle(fontSize = FamSize.Text, lineHeight = 19.sp, fontWeight = FontWeight.Black).inRunningFont(),
-                    color = Color.White,
+                    color = Fam.OnDark,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
@@ -253,7 +253,7 @@ fun GazetteMemberBand(
                 Text(
                     subtitle,
                     style = TextStyle(fontSize = FamSize.Note, lineHeight = 17.5.sp, fontWeight = FontWeight.Bold).inRunningFont(),
-                    color = Color.White.copy(alpha = 0.95f),
+                    color = Fam.OnDark.copy(alpha = 0.95f),
                 )
             }
             Spacer(Modifier.width(10.dp))
@@ -278,7 +278,7 @@ fun GazetteMemberBand(
                     contentAlignment = Alignment.Center,
                     modifier = Modifier.size(48.dp).clip(CircleShape).indication(press, ripple()),
                 ) {
-                    Text("⋯", color = Color.White, fontSize = FamSize.Title, fontWeight = FontWeight.Black)
+                    Text("⋯", color = Fam.OnDark, fontSize = FamSize.Title, fontWeight = FontWeight.Black)
                 }
             }
         }
@@ -319,7 +319,7 @@ fun GazetteLightBand(title: String, label: String?, emoji: String, band: Gazette
             verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(title, style = titleStyle, color = Color.White, modifier = Modifier.weight(1f))
+                Text(title, style = titleStyle, color = Fam.OnDark, modifier = Modifier.weight(1f))
                 BandEmoji(emoji, 26)
             }
             if (label != null) GazetteLabel(label)
@@ -337,7 +337,7 @@ fun GazetteLightBand(title: String, label: String?, emoji: String, band: Gazette
     ) {
         // The label and the emoji are measured first: the title takes what is left, on 2 lines before
         // « … » (« Notre année 20… » was cut at 100 %, AUDIT-25, GAZ-03).
-        Text(title, style = titleStyle, color = Color.White, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+        Text(title, style = titleStyle, color = Fam.OnDark, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
         if (label != null) {
             Spacer(Modifier.width(8.dp))
             GazetteLabel(label)
@@ -494,8 +494,8 @@ fun GazetteMosaic(paths: List<String>, modifier: Modifier = Modifier) {
         Box(m) {
             StorageImage(paths[index], null, Modifier.matchParentSize(), contentScale = ContentScale.Crop)
             if (index == 3 && more > 0) {
-                Box(Modifier.matchParentSize().background(Color.Black.copy(alpha = 0.55f)), contentAlignment = Alignment.Center) {
-                    Text("+$more", color = Color.White, fontSize = FamSize.Hero, fontWeight = FontWeight.Black)
+                Box(Modifier.matchParentSize().background(Fam.PhotoShade.copy(alpha = 0.55f)), contentAlignment = Alignment.Center) {
+                    Text("+$more", color = Fam.OnDark, fontSize = FamSize.Hero, fontWeight = FontWeight.Black)
                 }
             }
         }

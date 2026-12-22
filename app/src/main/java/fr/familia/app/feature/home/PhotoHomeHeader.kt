@@ -161,7 +161,7 @@ private fun RowScope.GreetingRowContent(firstName: String, today: LocalDate, fam
                 switch.current.name,
                 style = MaterialTheme.typography.bodyMedium.copy(fontSize = FamSize.Note, shadow = shadow),
                 fontWeight = FontWeight.ExtraBold,
-                color = ink ?: Color.White,
+                color = ink ?: Fam.OnDark,
             )
         }
         Text(
@@ -206,7 +206,7 @@ private fun FamilyTreeSwitch(switch: FamilySwitch) {
                 .align(Alignment.BottomEnd)
                 .clip(CircleShape)
                 .background(familyColor(switch.next.colorIndex))
-                .border(2.dp, Color.White, CircleShape),
+                .border(2.dp, Fam.OnDark, CircleShape),
         )
     }
 }
@@ -238,7 +238,7 @@ private fun Greeting(firstName: String) {
     Text(
         stringResource(special?.greeting ?: R.string.home_photo_greeting, firstName),
         style = if (special == null) style else style.copy(fontFamily = special.titleFont, fontWeight = special.titleWeight),
-        color = ink ?: Color.White,
+        color = ink ?: Fam.OnDark,
         modifier = Modifier.semantics { heading() }.then(secretTouch),
     )
 }
@@ -281,7 +281,7 @@ fun PhotoSegmentedSwitch(
                                 .background(accent)
                                 .padding(horizontal = 7.dp, vertical = 2.dp),
                         ) {
-                            Text(count.toString(), color = Color.White, fontSize = FamSize.Note, fontWeight = FontWeight.ExtraBold)
+                            Text(count.toString(), color = Fam.OnDark, fontSize = FamSize.Note, fontWeight = FontWeight.ExtraBold)
                         }
                     }
                 }
@@ -316,7 +316,7 @@ private fun Segment(
             horizontalArrangement = Arrangement.Center,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(text, color = if (chosen) Color.White else PhotoBrown, fontSize = FamSize.Text, fontWeight = FontWeight.ExtraBold)
+            Text(text, color = if (chosen) Fam.OnDark else PhotoBrown, fontSize = FamSize.Text, fontWeight = FontWeight.ExtraBold)
             badge()
         }
     }

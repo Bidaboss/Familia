@@ -36,7 +36,6 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.res.pluralStringResource
@@ -67,7 +66,7 @@ import fr.familia.app.core.ui.elidedStringResource
 import fr.familia.app.core.ui.rememberLeaveGuard
 import fr.familia.app.feature.trips.detail.TripPathColors
 
-private val Card = Color.White
+private val Card = Fam.Surface
 private val Label = Fam.InkSoft
 private val Soft = Fam.InkSoft
 private val Cream = Fam.Cream
@@ -108,7 +107,7 @@ fun StoryShareSheet(content: StoryShareContent, state: StoryShareUiState, viewMo
         Surface(color = TripPathColors.Sky, contentColor = TripPathColors.Ink, modifier = Modifier.fillMaxSize()) {
             Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().imePadding()) {
                 Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Surface(shape = CircleShape, color = Color.White, shadowElevation = 2.dp) {
+                    Surface(shape = CircleShape, color = Fam.Surface, shadowElevation = 2.dp) {
                         IconButton(onClick = guard::leave, modifier = Modifier.size(56.dp)) {
                             Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.story_share_close), tint = TripPathColors.Ink)
                         }
@@ -251,8 +250,8 @@ private fun VideoTile(draft: StoryVideoDraft, modifier: Modifier, onRemove: () -
             "▶ $length",
             fontSize = FamSize.Note,
             fontWeight = FontWeight.ExtraBold,
-            color = Color.White,
-            modifier = Modifier.align(Alignment.BottomStart).padding(5.dp).clip(FamRadius.SmallShape).background(Color(0x99000000)).padding(horizontal = 6.dp, vertical = 2.dp),
+            color = Fam.OnDark,
+            modifier = Modifier.align(Alignment.BottomStart).padding(5.dp).clip(FamRadius.SmallShape).background(Fam.PhotoVeil).padding(horizontal = 6.dp, vertical = 2.dp),
         )
     }
 }
@@ -263,11 +262,11 @@ private fun Check(on: Boolean, modifier: Modifier) {
         modifier
             .size(24.dp)
             .clip(CircleShape)
-            .background(if (on) TripPathColors.Ink else Color.White.copy(alpha = 0.8f))
-            .border(2.dp, Color.White, CircleShape),
+            .background(if (on) TripPathColors.Ink else Fam.Surface.copy(alpha = 0.8f))
+            .border(2.dp, Fam.OnDark, CircleShape),
         contentAlignment = Alignment.Center,
     ) {
-        if (on) Icon(Icons.Filled.Check, contentDescription = null, tint = Color.White, modifier = Modifier.size(15.dp))
+        if (on) Icon(Icons.Filled.Check, contentDescription = null, tint = Fam.OnDark, modifier = Modifier.size(15.dp))
     }
 }
 

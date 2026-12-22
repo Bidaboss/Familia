@@ -449,7 +449,7 @@ fun TripSatelliteMap(
             // Fiche F1 §3: a white round with the layers, at the top right under the bubble.
             androidx.compose.material3.Surface(
                 shape = androidx.compose.foundation.shape.CircleShape,
-                color = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.95f),
+                color = Fam.Surface.copy(alpha = 0.95f),
                 contentColor = Fam.Ink,
                 shadowElevation = 3.dp,
                 modifier = Modifier.align(Alignment.TopEnd).statusBarsPadding().padding(top = 116.dp, end = 12.dp),
@@ -705,7 +705,7 @@ private fun SaturatedNotice(onRetry: () -> Unit, onDismiss: () -> Unit) {
     Box(Modifier.fillMaxSize()) {
         androidx.compose.material3.Surface(
             shape = FamRadius.CardShape,
-            color = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.96f),
+            color = Fam.Surface.copy(alpha = 0.96f),
             contentColor = Fam.Ink,
             shadowElevation = 3.dp,
             modifier = Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(top = 72.dp, start = 16.dp, end = 16.dp),

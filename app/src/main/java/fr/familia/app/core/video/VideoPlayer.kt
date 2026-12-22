@@ -1,5 +1,6 @@
 package fr.familia.app.core.video
 
+import fr.familia.app.core.theme.Fam
 import androidx.annotation.OptIn
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -31,7 +32,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.res.stringResource
@@ -68,15 +68,15 @@ fun VideoThumbnail(thumbnailPath: String, onPlay: () -> Unit, modifier: Modifier
     ) {
         StorageImage(thumbnailPath, contentDescription = null, modifier = Modifier.matchParentSize())
         Box(
-            Modifier.size(56.dp).clip(CircleShape).background(Color.Black.copy(alpha = 0.55f)),
+            Modifier.size(56.dp).clip(CircleShape).background(Fam.PhotoShade.copy(alpha = 0.55f)),
             contentAlignment = Alignment.Center,
         ) {
-            Icon(Icons.Filled.PlayArrow, contentDescription = null, tint = Color.White, modifier = Modifier.size(32.dp))
+            Icon(Icons.Filled.PlayArrow, contentDescription = null, tint = Fam.OnDark, modifier = Modifier.size(32.dp))
         }
         if (durationMs != null) {
             Surface(
-                color = Color.Black.copy(alpha = 0.55f),
-                contentColor = Color.White,
+                color = Fam.PhotoShade.copy(alpha = 0.55f),
+                contentColor = Fam.OnDark,
                 shape = RoundedCornerShape(8.dp),
                 modifier = Modifier.align(Alignment.BottomEnd).padding(6.dp),
             ) {
@@ -122,22 +122,22 @@ fun VideoPlayerSheet(
                 missing = true
             }
         }
-        Box(Modifier.fillMaxSize().background(Color.Black), contentAlignment = Alignment.Center) {
+        Box(Modifier.fillMaxSize().background(Fam.PhotoShade), contentAlignment = Alignment.Center) {
             val shown = url
             when {
                 shown != null && !LocalInspectionMode.current -> VideoSurface(shown)
                 missing -> Text(
                     stringResource(R.string.video_not_yet),
-                    color = Color.White,
+                    color = Fam.OnDark,
                     style = MaterialTheme.typography.titleMedium,
                     textAlign = TextAlign.Center,
                     modifier = Modifier.padding(32.dp),
                 )
-                else -> CircularProgressIndicator(Modifier.size(40.dp), color = Color.White, strokeWidth = 3.dp)
+                else -> CircularProgressIndicator(Modifier.size(40.dp), color = Fam.OnDark, strokeWidth = 3.dp)
             }
             IconButton(
                 onClick = onClose,
-                colors = IconButtonDefaults.iconButtonColors(containerColor = Color.Black.copy(alpha = 0.55f), contentColor = Color.White),
+                colors = IconButtonDefaults.iconButtonColors(containerColor = Fam.PhotoShade.copy(alpha = 0.55f), contentColor = Fam.OnDark),
                 modifier = Modifier.align(Alignment.TopStart).safeDrawingPadding().padding(8.dp).size(56.dp).clip(CircleShape),
             ) {
                 Icon(Icons.Outlined.Close, contentDescription = stringResource(R.string.photo_viewer_close))

@@ -30,7 +30,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.input.pointer.AwaitPointerEventScope
 import androidx.compose.ui.input.pointer.PointerEventPass
@@ -267,7 +266,7 @@ private fun songMark(playing: Boolean): Modifier {
         val center = Offset(size.width / 2f, top + SONG_MARK_TOP.toPx() + radius)
         scale(beat, center) {
             drawCircle(Fam.Filet, radius + 2.dp.toPx(), center)
-            drawCircle(Color.White, radius, center)
+            drawCircle(Fam.OnDark, radius, center)
             val note = measurer.measure("♪", style)
             drawText(note, topLeft = Offset(center.x - note.size.width / 2f, center.y - note.size.height / 2f))
         }

@@ -1,5 +1,6 @@
 package fr.familia.app.feature.trips.guest
 
+import fr.familia.app.core.theme.FamRadius
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -12,7 +13,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.Button
@@ -251,7 +251,7 @@ internal fun GuestTripScreen(
                     item(key = "photos-$index") {
                         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                             row.forEach { photo ->
-                                val tile = Modifier.weight(1f).aspectRatio(1f).clip(RoundedCornerShape(12.dp))
+                                val tile = Modifier.weight(1f).aspectRatio(1f).clip(FamRadius.SmallShape)
                                 if (photo.isVideo) {
                                     VideoThumbnail(photo.thumbnailPath, onPlay = { playing = photo.videoPath }, modifier = tile, durationMs = photo.videoMs)
                                 } else {
@@ -317,7 +317,7 @@ internal fun GuestTripScreen(
 @Composable
 private fun GuestFilmRow(label: String, onPlay: () -> Unit) {
     Row(
-        Modifier.fillMaxWidth().heightIn(min = 56.dp).clip(RoundedCornerShape(16.dp)).creamGlass(16.dp)
+        Modifier.fillMaxWidth().heightIn(min = 56.dp).clip(FamRadius.CardShape).creamGlass(16.dp)
             .clickable(onClickLabel = stringResource(R.string.video_play), role = Role.Button, onClick = onPlay)
             .padding(horizontal = 14.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,

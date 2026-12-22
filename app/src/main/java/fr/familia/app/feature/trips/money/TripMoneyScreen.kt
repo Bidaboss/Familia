@@ -254,7 +254,7 @@ private fun CloseRound(onClose: () -> Unit) {
             .semantics { contentDescription = label },
         contentAlignment = Alignment.Center,
     ) {
-        Box(Modifier.size(44.dp).background(Color.White, CircleShape), contentAlignment = Alignment.Center) {
+        Box(Modifier.size(44.dp).background(Fam.Surface, CircleShape), contentAlignment = Alignment.Center) {
             Icon(Icons.Filled.Close, contentDescription = null, tint = TripPathColors.Ink)
         }
     }
@@ -295,12 +295,12 @@ private fun CurrencyPill(option: TripCurrency, selected: Boolean, enabled: Boole
         Row(
             Modifier
                 .heightIn(min = 48.dp)
-                .background(if (selected) PillDark else Color.White, FamRadius.LargeShape)
+                .background(if (selected) PillDark else Fam.Surface, FamRadius.LargeShape)
                 .padding(horizontal = 16.dp, vertical = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(6.dp),
         ) {
-            val ink = if (selected) Color.White else TripPathColors.Ink
+            val ink = if (selected) Fam.OnDark else TripPathColors.Ink
             Text(option.name, fontSize = FamSize.Note, fontWeight = FontWeight.ExtraBold, color = ink)
             Text(option.code, fontSize = FamSize.Note, fontWeight = FontWeight.Bold, color = ink.copy(alpha = 0.85f))
         }
@@ -310,7 +310,7 @@ private fun CurrencyPill(option: TripCurrency, selected: Boolean, enabled: Boole
 /** A white card of the sheet (outils C). */
 @Composable
 private fun MoneyCard(content: @Composable ColumnScope.() -> Unit) {
-    Surface(shape = FamRadius.LargeShape, color = Color.White, contentColor = TripPathColors.Ink, modifier = Modifier.fillMaxWidth()) {
+    Surface(shape = FamRadius.LargeShape, color = Fam.Surface, contentColor = TripPathColors.Ink, modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.padding(horizontal = 16.dp, vertical = 10.dp), content = content)
     }
 }
@@ -396,7 +396,7 @@ private fun Converter(currency: TripCurrency, perEuro: Double) {
     Text(stringResource(R.string.money_convert_hint), fontSize = FamSize.Note, fontWeight = FontWeight.Bold, color = TripPathColors.Ink.copy(alpha = 0.8f))
 }
 
-private val Scrim = Color.Black.copy(alpha = 0.45f)
+private val Scrim = Fam.PhotoShade.copy(alpha = 0.45f)
 private val PillDark = Fam.Ink
 private val ErrorRed = Fam.Danger
 private const val CHIPS_SHOWN = 8
