@@ -60,6 +60,7 @@ import fr.familia.app.core.ui.form.FormHint
 import fr.familia.app.core.ui.form.FormOutlineButton
 import fr.familia.app.core.ui.form.StickyActionBar
 import fr.familia.app.core.ui.form.oneLineField
+import fr.familia.app.core.ui.form.onOneLine
 import fr.familia.app.core.ui.form.oneLineFieldAction
 import fr.familia.app.core.ui.form.oneLineFieldMaxLines
 import fr.familia.app.core.ui.form.scrollToFirstError
@@ -130,7 +131,7 @@ data class WhoIsItActions(
 private fun GuessForm(state: WhoIsItPostUiState.Ready, actions: WhoIsItActions) {
     OutlinedTextField(
         value = state.who,
-        onValueChange = actions.onWho,
+        onValueChange = { actions.onWho(it.onOneLine()) },
         label = { Text(stringResource(R.string.who_is_it_guess_who)) },
         singleLine = oneLineField(),
         maxLines = oneLineFieldMaxLines(),
@@ -575,7 +576,7 @@ fun WhoIsItEditScreen(
             GlassSection(stringResource(R.string.who_is_it_tile_answer_secret), tileTop(WhoIsItTile.Answer)) {
                 OutlinedTextField(
                     value = state.form.who,
-                    onValueChange = actions.onWho,
+                    onValueChange = { actions.onWho(it.onOneLine()) },
                     label = { Text(stringResource(R.string.who_is_it_answer_who)) },
                     isError = WhoIsItFormError.WhoMissing in state.errors,
                     singleLine = oneLineField(),

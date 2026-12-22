@@ -3,6 +3,7 @@ package fr.familia.app.feature.trips.place
 import fr.familia.app.core.ui.UnsavedWork
 import fr.familia.app.core.ui.FamConfirmDialog
 import fr.familia.app.core.ui.form.oneLineField
+import fr.familia.app.core.ui.form.onOneLine
 import fr.familia.app.core.ui.form.oneLineFieldAction
 import fr.familia.app.core.ui.form.oneLineFieldMaxLines
 import fr.familia.app.core.ui.formatTime
@@ -398,7 +399,7 @@ private fun FormContent(
                 AiLabel(label, AiField.Name in ai)
                 OutlinedTextField(
                     value = form.name,
-                    onValueChange = { value -> onChange { it.copy(name = value) } },
+                    onValueChange = { value -> onChange { it.copy(name = value.onOneLine()) } },
                     isError = PlaceFormError.NameMissing in errors || PlaceFormError.NameTooLong in errors,
                     singleLine = oneLineField(),
                     maxLines = oneLineFieldMaxLines(),

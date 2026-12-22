@@ -46,6 +46,7 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import fr.familia.app.core.theme.FamSize
 import fr.familia.app.core.theme.titleFontFamily
 import fr.familia.app.core.ui.form.oneLineField
+import fr.familia.app.core.ui.form.onOneLine
 import fr.familia.app.core.ui.form.oneLineFieldMaxLines
 import fr.familia.app.core.ui.rememberTick
 import fr.familia.app.R
@@ -238,7 +239,7 @@ private fun AddDialog(onAdd: (String) -> Unit, onDismiss: () -> Unit) {
         content = {
             OutlinedTextField(
                 value = label,
-                onValueChange = { label = it.take(PackingLine.MAX_LABEL) },
+                onValueChange = { label = it.onOneLine().take(PackingLine.MAX_LABEL) },
                 label = { Text(stringResource(R.string.packing_add_label)) },
                 singleLine = oneLineField(),
                 maxLines = oneLineFieldMaxLines(),

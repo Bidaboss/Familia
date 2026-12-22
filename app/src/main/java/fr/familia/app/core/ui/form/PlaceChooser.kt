@@ -88,7 +88,7 @@ fun PlaceChooser(
                 FormLabel(stringResource(R.string.form_place_other_label))
                 OutlinedTextField(
                     value = text,
-                    onValueChange = onText,
+                    onValueChange = { onText(it.onOneLine()) },
                     isError = error != null,
                     singleLine = oneLineField(),
                     maxLines = oneLineFieldMaxLines(),

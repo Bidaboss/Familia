@@ -58,6 +58,7 @@ import fr.familia.app.core.ui.ClayCard
 import fr.familia.app.core.ui.form.PeopleRow
 import fr.familia.app.core.ui.form.PersonChoice
 import fr.familia.app.core.ui.form.oneLineField
+import fr.familia.app.core.ui.form.onOneLine
 import fr.familia.app.core.ui.form.oneLineFieldMaxLines
 import fr.familia.app.feature.trips.TripPageCard
 import fr.familia.app.feature.trips.TripPageCheck
@@ -327,7 +328,7 @@ private fun ItemDialog(
             Column(Modifier.verticalScroll(rememberScrollState())) {
                 OutlinedTextField(
                     value = label,
-                    onValueChange = { label = it.take(ITEM_LABEL_MAX) },
+                    onValueChange = { label = it.onOneLine().take(ITEM_LABEL_MAX) },
                     label = { Text(stringResource(R.string.trip_checklist_label)) },
                     supportingText = { Text(stringResource(R.string.trip_checklist_label_hint)) },
                     singleLine = oneLineField(),

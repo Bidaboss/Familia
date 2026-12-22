@@ -65,6 +65,7 @@ import fr.familia.app.core.ui.FamButtonKind
 import fr.familia.app.core.ui.MemberAvatar
 import fr.familia.app.core.ui.form.RsvpChoices
 import fr.familia.app.core.ui.form.oneLineField
+import fr.familia.app.core.ui.form.onOneLine
 import fr.familia.app.core.ui.form.oneLineFieldMaxLines
 import fr.familia.app.core.ui.isLargeText
 import kotlinx.coroutines.delay
@@ -488,7 +489,7 @@ private fun BringAddForm(isOrganizer: Boolean, enabled: Boolean, onAdd: (String,
     Column(Modifier.fillMaxWidth().padding(top = 8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         OutlinedTextField(
             value = label,
-            onValueChange = { label = it },
+            onValueChange = { label = it.onOneLine() },
             placeholder = { Text(stringResource(R.string.bring_add_hint)) },
             isError = tooLong,
             supportingText = { Text(stringResource(R.string.bring_too_long)) },

@@ -22,6 +22,7 @@ import fr.familia.app.R
 import fr.familia.app.core.model.Member
 import fr.familia.app.core.model.MemberCard
 import fr.familia.app.core.ui.form.oneLineField
+import fr.familia.app.core.ui.form.onOneLine
 import fr.familia.app.core.ui.form.oneLineFieldAction
 import fr.familia.app.core.ui.form.oneLineFieldMaxLines
 import fr.familia.app.feature.members.edit.BirthDateField
@@ -57,7 +58,7 @@ internal fun IdentityEdit(member: Member, edit: FicheEdit, hasCard: Boolean, onD
                 FicheEmoji("🙂")
                 OutlinedTextField(
                     value = form.firstName,
-                    onValueChange = { onDraft(draft.copy(form = form.copy(firstName = it))) },
+                    onValueChange = { onDraft(draft.copy(form = form.copy(firstName = it.onOneLine()))) },
                     label = { Text(stringResource(R.string.member_first_name)) },
                     isError = FormError.FirstNameMissing in errors || FormError.FirstNameTooLong in errors,
                     supportingText = errorText(errors, FormError.FirstNameMissing, FormError.FirstNameTooLong),

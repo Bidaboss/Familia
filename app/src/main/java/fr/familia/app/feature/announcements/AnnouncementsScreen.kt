@@ -67,6 +67,7 @@ import fr.familia.app.core.ui.ClaySpacing
 import fr.familia.app.core.ui.HouseholdMemberPicker
 import fr.familia.app.core.ui.LoadingState
 import fr.familia.app.core.ui.form.oneLineField
+import fr.familia.app.core.ui.form.onOneLine
 import fr.familia.app.core.ui.form.oneLineFieldMaxLines
 import fr.familia.app.core.ui.frenchDateTime
 import fr.familia.app.core.ui.pickGroups
@@ -130,7 +131,7 @@ fun AnnouncementsScreen(
                 FormTile(icon = Icons.Outlined.Campaign, title = stringResource(R.string.announcements_tile_message)) {
                 OutlinedTextField(
                     value = title,
-                    onValueChange = onTitle,
+                    onValueChange = { onTitle(it.onOneLine()) },
                     label = { Text(stringResource(R.string.announcements_field_title)) },
                     supportingText = { Text(stringResource(R.string.announcements_count, title.length, Announcement.MAX_TITLE)) },
                     singleLine = oneLineField(),

@@ -2,6 +2,7 @@ package fr.familia.app.feature.trips.edit
 
 import fr.familia.app.core.ui.UnsavedWork
 import fr.familia.app.core.ui.form.oneLineField
+import fr.familia.app.core.ui.form.onOneLine
 import fr.familia.app.core.ui.form.oneLineFieldAction
 import fr.familia.app.core.ui.form.oneLineFieldMaxLines
 import fr.familia.app.core.ui.isLargeText
@@ -209,7 +210,7 @@ private fun FormContent(
             val titleLabel = stringResource(R.string.trip_field_title)
             OutlinedTextField(
                 value = form.title,
-                onValueChange = { value -> onChange { it.copy(title = value) } },
+                onValueChange = { value -> onChange { it.copy(title = value.onOneLine()) } },
                 isError = TripFormError.TitleMissing in errors || TripFormError.TitleTooLong in errors,
                 singleLine = oneLineField(),
                 maxLines = oneLineFieldMaxLines(),
@@ -240,7 +241,7 @@ private fun FormContent(
                 FormLabel(shipLabel)
                 OutlinedTextField(
                     value = form.shipName,
-                    onValueChange = { value -> onChange { it.copy(shipName = value.take(fr.familia.app.core.model.MAX_SHIP_NAME)) } },
+                    onValueChange = { value -> onChange { it.copy(shipName = value.onOneLine().take(fr.familia.app.core.model.MAX_SHIP_NAME)) } },
                     singleLine = oneLineField(),
                     maxLines = oneLineFieldMaxLines(),
                     shape = FamRadius.SmallShape,

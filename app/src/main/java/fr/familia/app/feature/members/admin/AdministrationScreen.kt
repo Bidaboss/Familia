@@ -64,6 +64,7 @@ import fr.familia.app.core.ui.GlassPage
 import fr.familia.app.core.ui.MemberAvatar
 import fr.familia.app.core.ui.SkeletonList
 import fr.familia.app.core.ui.form.oneLineField
+import fr.familia.app.core.ui.form.onOneLine
 import fr.familia.app.core.ui.form.oneLineFieldAction
 import fr.familia.app.core.ui.form.oneLineFieldMaxLines
 import fr.familia.app.core.ui.rememberFabScroll
@@ -505,7 +506,7 @@ private fun NewHouseholdDialog(onConfirm: (String) -> Unit, onDismiss: () -> Uni
         content = {
             OutlinedTextField(
                 value = name,
-                onValueChange = { name = it.take(MAX_HOUSEHOLD_NAME) },
+                onValueChange = { name = it.onOneLine().take(MAX_HOUSEHOLD_NAME) },
                 label = { Text(stringResource(R.string.member_household_name)) },
                 singleLine = oneLineField(),
                 maxLines = oneLineFieldMaxLines(),

@@ -57,6 +57,7 @@ import fr.familia.app.core.theme.FamRadius
 import fr.familia.app.core.ui.form.FormOutlineButton
 import fr.familia.app.core.ui.form.FormTileHeading
 import fr.familia.app.core.ui.form.oneLineField
+import fr.familia.app.core.ui.form.onOneLine
 import fr.familia.app.core.ui.form.oneLineFieldAction
 import fr.familia.app.core.ui.form.oneLineFieldMaxLines
 import fr.familia.app.core.ui.formatTime
@@ -322,7 +323,7 @@ private fun OfferDialog(initial: Ride?, onConfirm: (Int, String, LocalTime?) -> 
                 }
                 OutlinedTextField(
                     value = from,
-                    onValueChange = { from = it },
+                    onValueChange = { from = it.onOneLine() },
                     label = { Text(stringResource(R.string.carpool_from)) },
                     placeholder = { Text(stringResource(R.string.carpool_from_hint)) },
                     isError = tooLong,

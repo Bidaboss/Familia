@@ -57,6 +57,7 @@ import fr.familia.app.core.ui.FamiliaFabDefaults
 import fr.familia.app.core.ui.GlassPage
 import fr.familia.app.core.ui.creamGlass
 import fr.familia.app.core.ui.form.oneLineField
+import fr.familia.app.core.ui.form.onOneLine
 import fr.familia.app.core.ui.form.oneLineFieldAction
 import fr.familia.app.core.ui.form.oneLineFieldMaxLines
 import fr.familia.app.core.ui.memberColorName
@@ -271,7 +272,7 @@ private fun FamilyDialog(
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 OutlinedTextField(
                     value = name,
-                    onValueChange = { name = it.take(NAME_MAX) },
+                    onValueChange = { name = it.onOneLine().take(NAME_MAX) },
                     label = { Text(stringResource(R.string.families_name)) },
                     singleLine = oneLineField(),
                     maxLines = oneLineFieldMaxLines(),
@@ -280,7 +281,7 @@ private fun FamilyDialog(
                 if (householdName != null) {
                     OutlinedTextField(
                         value = household,
-                        onValueChange = { household = it.take(NAME_MAX) },
+                        onValueChange = { household = it.onOneLine().take(NAME_MAX) },
                         label = { Text(stringResource(R.string.families_first_household)) },
                         singleLine = oneLineField(),
                         maxLines = oneLineFieldMaxLines(),

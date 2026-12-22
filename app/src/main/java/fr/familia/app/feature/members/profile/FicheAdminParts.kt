@@ -28,6 +28,7 @@ import fr.familia.app.core.ui.form.ChoiceTile
 import fr.familia.app.core.ui.form.ChoiceTiles
 import fr.familia.app.core.ui.form.FormDeleteButton
 import fr.familia.app.core.ui.form.oneLineField
+import fr.familia.app.core.ui.form.onOneLine
 import fr.familia.app.core.ui.form.oneLineFieldAction
 import fr.familia.app.core.ui.form.oneLineFieldMaxLines
 import fr.familia.app.core.ui.pickGroups
@@ -61,7 +62,7 @@ internal fun ProfileEdit(edit: FicheEdit, onDraft: (FicheDraft) -> Unit) {
                 val help: @Composable () -> Unit = { Text(stringResource(R.string.member_email_help_optional)) }
                 OutlinedTextField(
                     value = form.email,
-                    onValueChange = { onDraft(draft.copy(form = form.copy(email = it))) },
+                    onValueChange = { onDraft(draft.copy(form = form.copy(email = it.onOneLine()))) },
                     label = { Text(stringResource(R.string.member_email)) },
                     isError = FormError.EmailInvalid in errors || FormError.EmailTaken in errors,
                     supportingText = errorText(errors, FormError.EmailInvalid, FormError.EmailTaken) ?: help,
@@ -120,7 +121,7 @@ internal fun HouseholdEdit(edit: FicheEdit, onDraft: (FicheDraft) -> Unit, onAdd
             content = {
                 OutlinedTextField(
                     value = name,
-                    onValueChange = { name = it.take(MembersViewModel.MAX_HOUSEHOLD_NAME) },
+                    onValueChange = { name = it.onOneLine().take(MembersViewModel.MAX_HOUSEHOLD_NAME) },
                     label = { Text(stringResource(R.string.member_household_name)) },
                     singleLine = oneLineField(),
                     maxLines = oneLineFieldMaxLines(),
