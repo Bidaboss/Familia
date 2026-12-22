@@ -1,6 +1,5 @@
 package fr.familia.app.feature.custody
 
-import fr.familia.app.core.theme.Fam
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -43,13 +42,16 @@ import fr.familia.app.core.model.CustodyWhere
 import fr.familia.app.core.model.Family
 import fr.familia.app.core.model.custodyChildren
 import fr.familia.app.core.model.custodyShortName
+import fr.familia.app.core.text.frenchAt
+import fr.familia.app.core.text.startingUpper
+import fr.familia.app.core.theme.Fam
 import fr.familia.app.core.theme.FamSize
 import fr.familia.app.core.ui.GlassColors
 import fr.familia.app.feature.trips.joinNames
-import kotlinx.coroutines.flow.flowOf
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
+import kotlinx.coroutines.flow.flowOf
 
 /*
  * Récit 135 (maquette design/localisation/lieu-garde-v1.png): the pieces the fiche, the Planning and
@@ -90,7 +92,7 @@ fun CustodyPill(custody: Custody, where: CustodyWhere, modifier: Modifier = Modi
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Text(
-                "📍 " + stringResource(R.string.custody_at, custody.nameOf(where.place)),
+                "📍 " + frenchAt(custody.nameOf(where.place)).startingUpper(),
                 color = if (with) PillGreenInk else PillLilacInk,
                 fontWeight = FontWeight.ExtraBold,
                 fontSize = FamSize.Text,
@@ -181,7 +183,7 @@ fun custodyBandText(custody: Custody, family: Family?, run: ClosedRange<LocalDat
     val config = custody.config ?: return ""
     val names = family?.let { custodyChildren(config, it).map { child -> child.firstName } }.orEmpty()
     val who = if (names.isEmpty()) {
-        stringResource(R.string.custody_band_alone, config.word, config.placeWith)
+        stringResource(R.string.custody_band_alone, config.word, frenchAt(config.placeWith))
     } else {
         stringResource(R.string.custody_band_with, joinNames(names), config.word)
     }
@@ -226,7 +228,7 @@ fun CustodyDaysRow(custody: Custody, dates: List<LocalDate>, today: LocalDate, n
         dates.forEach { date ->
             val with = custody.placeOn(date)?.place == CustodyPlace.With
             val shape = RoundedCornerShape(16.dp)
-            val spoken = "${date.format(LONG_DAY)}, " + stringResource(R.string.custody_at, custody.nameOf(if (with) CustodyPlace.With else CustodyPlace.Without))
+            val spoken = "${date.format(LONG_DAY)}, " + frenchAt(custody.nameOf(if (with) CustodyPlace.With else CustodyPlace.Without)).startingUpper()
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 modifier = Modifier

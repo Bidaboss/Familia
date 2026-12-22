@@ -1,7 +1,6 @@
 package fr.familia.app.feature.polls.list
 
 import androidx.annotation.StringRes
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -14,7 +13,6 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -22,11 +20,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.outlined.Poll
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -58,6 +53,8 @@ import fr.familia.app.core.theme.PhotoTitleShadow
 import fr.familia.app.core.ui.ClayCard
 import fr.familia.app.core.ui.ClaySpacing
 import fr.familia.app.core.ui.ErrorState
+import fr.familia.app.core.ui.FamButton
+import fr.familia.app.core.ui.FamButtonKind
 import fr.familia.app.core.ui.FamiliaFab
 import fr.familia.app.core.ui.FamiliaFabDefaults
 import fr.familia.app.core.ui.FamiliaPreviews
@@ -187,7 +184,7 @@ private fun EmptyPolls(canAsk: Boolean) {
 
 /**
  * One poll of « Sondages »: its kind in a lilac pill, its question, who asked · until when · how
- * many answered, the bar of who answered, then where I am (« Tu n'as pas répondu », « Ta réponse
+ * many answered, the bar of who answered, then where I am (« À toi de répondre », « Ta réponse
  * est envoyée », « ✓ Au Planning ») and « Répondre » or « Voir ». At 130 % the button goes under.
  */
 @Composable
@@ -215,7 +212,7 @@ internal fun PollListCard(row: PollRow, today: LocalDate, onOpen: (String) -> Un
             ParticipationBar(row.answeredCount, row.askedCount)
             val action = stringResource(if (row.needsAnswer) R.string.polls_action_answer else R.string.polls_action_see)
             val status: @Composable () -> Unit = { PollStatus(row) }
-            val button: @Composable () -> Unit = { CardButton(action, open) }
+            val button: @Composable () -> Unit = { FamButton(action, onClick = open, kind = if (row.needsAnswer) FamButtonKind.Primary else FamButtonKind.Secondary) }
             if (isLargeText()) {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 2.dp)) {
                     status()
@@ -268,12 +265,12 @@ private fun ParticipationBar(answered: Int, asked: Int) {
     }
 }
 
-/** Where I am with this poll: red when someone of mine has to answer, green when it is done. */
+/** Where I am with this poll: pale yellow when someone of mine has to answer (red read as a fault, PLA-14), green when it is done. */
 @Composable
 private fun PollStatus(row: PollRow) {
     when {
-        row.meToAnswer -> Badge(stringResource(R.string.polls_you_did_not_answer), GlassColors.Danger, Color.White)
-        row.needsAnswer -> Badge(stringResource(R.string.poll_to_answer_for, row.childrenToAnswer.joinToString(", ")), GlassColors.Danger, Color.White)
+        row.meToAnswer -> Badge(stringResource(R.string.polls_you_did_not_answer), Fam.BringMine, Fam.Ink)
+        row.needsAnswer -> Badge(stringResource(R.string.poll_to_answer_for, row.childrenToAnswer.joinToString(", ")), Fam.BringMine, Fam.Ink)
         row.poll.chosen != null && (row.poll.kind == Poll.Kind.Date || row.poll.createdEventId != null) -> Badge(stringResource(R.string.polls_in_planning), GlassColors.GreenPale, GlassColors.Green)
         row.isOpen && row.meAsked -> Badge(stringResource(R.string.polls_answer_sent), GlassColors.GreenPale, GlassColors.Green)
     }
@@ -288,21 +285,6 @@ private fun Badge(text: String, background: Color, ink: Color) {
         style = MaterialTheme.typography.bodySmall,
         modifier = Modifier.clip(PillShape).background(background).padding(horizontal = 10.dp, vertical = 3.dp),
     )
-}
-
-/** « Répondre » or « Voir »: white with the brown edge, 56 dp high like every button (48 dp is for Cadeaux only). */
-@Composable
-private fun CardButton(text: String, onClick: () -> Unit) {
-    OutlinedButton(
-        onClick = onClick,
-        shape = FamRadius.CardShape,
-        border = BorderStroke(2.dp, GlassColors.Brown),
-        colors = ButtonDefaults.outlinedButtonColors(containerColor = Color.White, contentColor = GlassColors.Brown),
-        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
-        modifier = Modifier.heightIn(min = 56.dp),
-    ) {
-        Text(text, fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.bodySmall)
-    }
 }
 
 private val PillShape = FamRadius.SmallShape

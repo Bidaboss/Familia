@@ -1,7 +1,5 @@
 package fr.familia.app.feature.events.detail
 
-import fr.familia.app.core.ui.FamConfirmDialog
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -26,15 +24,12 @@ import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.Event
 import androidx.compose.material.icons.outlined.Groups
 import androidx.compose.material.icons.outlined.Home
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -44,7 +39,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -62,13 +56,16 @@ import fr.familia.app.core.model.EventTarget
 import fr.familia.app.core.model.Member
 import fr.familia.app.core.model.MemberProfile
 import fr.familia.app.core.model.RsvpStatus
-import fr.familia.app.core.ui.form.RsvpChoices
 import fr.familia.app.core.place.DirectionsButton
 import fr.familia.app.core.share.ShareButton
 import fr.familia.app.core.theme.FamRadius
 import fr.familia.app.core.theme.FamiliaTheme
 import fr.familia.app.core.ui.ClaySpacing
 import fr.familia.app.core.ui.ErrorState
+import fr.familia.app.core.ui.FamButton
+import fr.familia.app.core.ui.FamButtonKind
+import fr.familia.app.core.ui.FamConfirmDialog
+import fr.familia.app.core.ui.FamTextButton
 import fr.familia.app.core.ui.FamiliaPreviews
 import fr.familia.app.core.ui.GlassButton
 import fr.familia.app.core.ui.GlassEmptyState
@@ -79,6 +76,7 @@ import fr.familia.app.core.ui.SkeletonList
 import fr.familia.app.core.ui.creamGlass
 import fr.familia.app.core.ui.dayTitle
 import fr.familia.app.core.ui.form.FormTile
+import fr.familia.app.core.ui.form.RsvpChoices
 import fr.familia.app.core.ui.formatTime
 import fr.familia.app.feature.events.edit.TargetChoice
 import fr.familia.app.feature.events.edit.targetLabel
@@ -286,7 +284,7 @@ private fun HeaderTile(
         if (onAddToCalendar != null) {
             // Secondary actions stay outlined (DESIGN-11): the one dark choice of the page is the answer.
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                onAddToCalendar?.let { PillButton(Icons.Outlined.CalendarMonth, stringResource(R.string.calendar_add), it) }
+                onAddToCalendar?.let { FamButton(stringResource(R.string.calendar_add), onClick = it, kind = FamButtonKind.Secondary, icon = Icons.Outlined.CalendarMonth) }
             }
         }
     }
@@ -335,10 +333,8 @@ internal fun CalendarOfferBand(offer: CalendarOffer) {
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            PillButton(Icons.Outlined.CalendarMonth, stringResource(R.string.calendar_add), offer.onAdd)
-            TextButton(onClick = offer.onNever, modifier = Modifier.heightIn(min = 56.dp)) {
-                Text(stringResource(R.string.calendar_prompt_never), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
-            }
+            FamButton(stringResource(R.string.calendar_add), onClick = offer.onAdd, kind = FamButtonKind.Secondary, icon = Icons.Outlined.CalendarMonth)
+            FamTextButton(stringResource(R.string.calendar_prompt_never), onClick = offer.onNever)
         }
     }
 }
@@ -364,20 +360,6 @@ private fun DayBox(date: LocalDate) {
             color = accent,
         )
         Text(date.dayOfMonth.toString(), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, color = accent)
-    }
-}
-
-@Composable
-private fun PillButton(icon: ImageVector, label: String, onClick: () -> Unit) {
-    OutlinedButton(
-        onClick = onClick,
-        shape = FamRadius.CardShape,
-        border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.outlineVariant),
-        colors = ButtonDefaults.outlinedButtonColors(containerColor = Color.White, contentColor = MaterialTheme.colorScheme.onSurface),
-        modifier = Modifier.heightIn(min = 56.dp),
-    ) {
-        Icon(icon, contentDescription = null, modifier = Modifier.size(18.dp))
-        Text(label, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(start = 8.dp))
     }
 }
 

@@ -1,7 +1,5 @@
 package fr.familia.app.feature.events.bring
 
-import fr.familia.app.core.ui.FamChoiceRow
-import fr.familia.app.core.ui.FamChoiceDialog
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -24,6 +22,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Checkbox
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -36,6 +35,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -43,12 +43,10 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.material3.LocalTextStyle
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.rememberTextMeasurer
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -61,10 +59,14 @@ import fr.familia.app.core.theme.FamRadius
 import fr.familia.app.core.theme.FamSize
 import fr.familia.app.core.ui.FamButton
 import fr.familia.app.core.ui.FamButtonKind
+import fr.familia.app.core.ui.FamChoiceDialog
+import fr.familia.app.core.ui.FamChoiceRow
+import fr.familia.app.core.ui.FamTextButton
 import fr.familia.app.core.ui.MemberAvatar
+import fr.familia.app.core.ui.SideBySide
 import fr.familia.app.core.ui.form.RsvpChoices
-import fr.familia.app.core.ui.form.oneLineField
 import fr.familia.app.core.ui.form.onOneLine
+import fr.familia.app.core.ui.form.oneLineField
 import fr.familia.app.core.ui.form.oneLineFieldMaxLines
 import fr.familia.app.core.ui.isLargeText
 import kotlinx.coroutines.delay
@@ -158,13 +160,13 @@ fun BringPanel(
         if (took != null && took.isMine) {
             Row(Modifier.fillMaxWidth().heightIn(min = 56.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(stringResource(R.string.bring_took, took.item.label), color = Fam.Success, fontSize = FamSize.Text, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-                TextButton(
+                FamTextButton(
+                    stringResource(R.string.bring_undo),
                     onClick = {
                         if (took.item.many) actions.leave(took.item.id, me.id) else actions.release(took.item.id)
                         justTook = null
                     },
-                    modifier = Modifier.heightIn(min = 56.dp),
-                ) { Text(stringResource(R.string.bring_undo), color = Fam.Ink, fontSize = FamSize.Text, fontWeight = FontWeight.Bold, textDecoration = TextDecoration.Underline) }
+                )
             }
         }
         shown.forEach { row ->
@@ -368,9 +370,7 @@ private fun BringNotConcerned(out: Boolean, enabled: Boolean, onSet: (Boolean) -
     if (out) {
         Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(stringResource(R.string.bring_out_said), color = Fam.InkSoft, fontSize = FamSize.Text, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-            TextButton(onClick = { onSet(false) }, enabled = enabled, modifier = Modifier.heightIn(min = 56.dp)) {
-                Text(stringResource(R.string.bring_undo), color = Fam.Ink, fontSize = FamSize.Text, fontWeight = FontWeight.Bold, textDecoration = TextDecoration.Underline)
-            }
+            FamTextButton(stringResource(R.string.bring_undo), onClick = { onSet(false) }, enabled = enabled)
         }
     } else {
         FamButton(stringResource(R.string.bring_out), { onSet(true) }, kind = FamButtonKind.Secondary, enabled = enabled, modifier = Modifier.padding(top = 8.dp))
@@ -486,9 +486,9 @@ private fun BringAddForm(isOrganizer: Boolean, enabled: Boolean, onAdd: (String,
         BringCheck(stringResource(R.string.bring_add_take), takeIt) { takeIt = it }
         BringCheck(stringResource(R.string.bring_add_many), many) { many = it }
         extra?.invoke()
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.End)) {
-            FamButton(stringResource(R.string.action_cancel), { opened = false; label = "" }, kind = FamButtonKind.Secondary)
-            FamButton(stringResource(R.string.bring_add), add, enabled = enabled && label.isNotBlank() && !tooLong)
+        SideBySide(Modifier.fillMaxWidth(), spacing = 10.dp, sameHeight = true) { item ->
+            FamButton(stringResource(R.string.action_cancel), { opened = false; label = "" }, item, kind = FamButtonKind.Secondary)
+            FamButton(stringResource(R.string.bring_add), add, item, enabled = enabled && label.isNotBlank() && !tooLong)
         }
     }
 }

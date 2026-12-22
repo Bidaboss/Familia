@@ -26,22 +26,23 @@ import fr.familia.app.core.model.Custody
 import fr.familia.app.core.model.Family
 import fr.familia.app.core.model.Member
 import fr.familia.app.core.model.custodyChildren
+import fr.familia.app.core.text.frenchAt
 import fr.familia.app.core.theme.FamSize
-import fr.familia.app.core.ui.LocalSay
 import fr.familia.app.core.ui.FormSubmitButton
 import fr.familia.app.core.ui.GlassButton
 import fr.familia.app.core.ui.GlassColors
 import fr.familia.app.core.ui.GlassSection
+import fr.familia.app.core.ui.LocalSay
 import fr.familia.app.core.viewas.LocalViewAs
 import fr.familia.app.feature.trips.joinNames
-import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.flow.catch
-import kotlinx.coroutines.flow.flowOf
-import kotlinx.coroutines.launch
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.launch
 
 /**
  * The sheet « Je suis à… » and its writes: [open] shows it; a write that fails says so in a toast
@@ -123,7 +124,7 @@ fun CustodyFicheContent(
         } else if (otherHousehold && custody.days?.hasUrl == true) {
             val names = family?.let { custodyChildren(config, it).map { child -> child.firstName } }.orEmpty()
             val label = if (names.isEmpty()) {
-                stringResource(R.string.custody_see_days_place, config.placeWith)
+                stringResource(R.string.custody_see_days_place, frenchAt(config.placeWith))
             } else {
                 stringResource(R.string.custody_see_days, joinNames(names))
             }

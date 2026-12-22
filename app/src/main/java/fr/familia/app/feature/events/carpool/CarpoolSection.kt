@@ -1,5 +1,8 @@
 package fr.familia.app.feature.events.carpool
 
+import fr.familia.app.core.ui.FamButtonKind
+import fr.familia.app.core.ui.FamTextButton
+import fr.familia.app.core.ui.FamButton
 import fr.familia.app.core.ui.FamInfoDialog
 import fr.familia.app.core.ui.elidedStringResource
 import fr.familia.app.core.ui.FamConfirmDialog
@@ -24,11 +27,9 @@ import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -141,15 +142,13 @@ fun CarpoolContent(
         if (askable.isNotEmpty()) {
             val asking = askable.any { r -> state.needs.any { it.id == r.id } }
             if (state.riders.size == 1) {
-                TextButton(
+                FamTextButton(
+                    stringResource(if (asking) R.string.carpool_need_cancel else R.string.carpool_need),
                     onClick = { onNeeds(if (asking) emptySet() else setOf(meId)) },
                     enabled = enabled,
-                    modifier = Modifier.heightIn(min = 56.dp),
-                ) { Text(stringResource(if (asking) R.string.carpool_need_cancel else R.string.carpool_need)) }
+                )
             } else {
-                TextButton(onClick = { askingSeat = true }, enabled = enabled, modifier = Modifier.heightIn(min = 56.dp)) {
-                    Text(stringResource(R.string.carpool_need))
-                }
+                FamTextButton(stringResource(R.string.carpool_need), onClick = { askingSeat = true }, enabled = enabled)
             }
         }
     }
@@ -264,22 +263,16 @@ private fun CarCard(
             if (ride.from != null) DirectionsButton(directionsUri(ride.from))
             if (car.isMine) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedButton(onClick = onEdit, enabled = enabled, modifier = Modifier.heightIn(min = 56.dp)) { Text(stringResource(R.string.carpool_edit)) }
-                    TextButton(onClick = onWithdraw, enabled = enabled, modifier = Modifier.heightIn(min = 56.dp)) { Text(stringResource(R.string.carpool_withdraw)) }
+                    FamButton(stringResource(R.string.carpool_edit), onClick = onEdit, enabled = enabled, kind = FamButtonKind.Secondary)
+                    FamTextButton(stringResource(R.string.carpool_withdraw), onClick = onWithdraw, enabled = enabled)
                 }
             } else {
                 val others = riders.filter { it.id != car.driver.id }
                 val meInside = car.passengers.any { it.id == meId }
                 when {
-                    others.size > 1 -> OutlinedButton(onClick = onChoose, enabled = enabled, modifier = Modifier.heightIn(min = 56.dp)) {
-                        Text(stringResource(R.string.carpool_who_gets_in))
-                    }
-                    others.size == 1 && meInside -> OutlinedButton(onClick = onGetOutAlone, enabled = enabled, modifier = Modifier.heightIn(min = 56.dp)) {
-                        Text(stringResource(R.string.carpool_get_out))
-                    }
-                    others.size == 1 && ride.seatsLeft > 0 -> OutlinedButton(onClick = onGetInAlone, enabled = enabled, modifier = Modifier.heightIn(min = 56.dp)) {
-                        Text(stringResource(R.string.carpool_get_in))
-                    }
+                    others.size > 1 -> FamButton(stringResource(R.string.carpool_who_gets_in), onClick = onChoose, enabled = enabled, kind = FamButtonKind.Secondary)
+                    others.size == 1 && meInside -> FamButton(stringResource(R.string.carpool_get_out), onClick = onGetOutAlone, enabled = enabled, kind = FamButtonKind.Secondary)
+                    others.size == 1 && ride.seatsLeft > 0 -> FamButton(stringResource(R.string.carpool_get_in), onClick = onGetInAlone, enabled = enabled, kind = FamButtonKind.Secondary)
                 }
             }
         }
