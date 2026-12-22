@@ -122,7 +122,9 @@ fun TraceMap(
                         contentAlignment = Alignment.Center,
                     ) {
                         // A drawn mark of the map (the list says the steps): its number keeps the size of its round.
-                        Text("${i + 1}", fontSize = with(LocalDensity.current) { 14.dp.toSp() }, fontWeight = FontWeight.ExtraBold, color = Fam.TripNavy)
+                        // Its line too: the line height of the theme grows with the text and pushed the number out.
+                        val size = with(LocalDensity.current) { 14.dp.toSp() }
+                        Text("${i + 1}", fontSize = size, lineHeight = size * 1.2f, fontWeight = FontWeight.ExtraBold, color = Fam.TripNavy)
                     }
                 }
             }
