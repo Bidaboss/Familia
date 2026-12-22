@@ -1,7 +1,6 @@
 package fr.familia.app.feature.gifts.detail
 
 import androidx.activity.compose.BackHandler
-import fr.familia.app.core.ui.elidedStringResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -20,11 +19,9 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalContentColor
@@ -79,6 +76,8 @@ import fr.familia.app.core.theme.PhotoSectionText
 import fr.familia.app.core.theme.photoCard
 import fr.familia.app.core.theme.themeBackground
 import fr.familia.app.core.ui.BackButton
+import fr.familia.app.core.ui.FamButton
+import fr.familia.app.core.ui.elidedStringResource
 import fr.familia.app.feature.gifts.PictureOver
 import fr.familia.app.feature.gifts.formatEuros
 import fr.familia.app.feature.gifts.rememberLinkImage
@@ -244,12 +243,11 @@ private fun LazyListScope.wishesTab(
     }
     if (state.canAddItems) {
         item(key = "add") {
-            Button(
+            FamButton(
+                "+ " + stringResource(R.string.gift_add_wish),
                 onClick = actions.onAddItem,
-                colors = ButtonDefaults.buttonColors(containerColor = surpriseDark(), contentColor = Color.White),
-                // Full-width action of Cadeaux: 48 dp (règle 57 of regles-cadeaux-themes-photo.md, l'admin 25/11).
-                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
-            ) { Text("+ " + stringResource(R.string.gift_add_wish), fontWeight = FontWeight.Bold) }
+                modifier = Modifier.fillMaxWidth(),
+            )
         }
     }
 }

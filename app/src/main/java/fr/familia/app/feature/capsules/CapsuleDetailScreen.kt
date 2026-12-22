@@ -1,8 +1,5 @@
 package fr.familia.app.feature.capsules
 
-import fr.familia.app.core.ui.ErrorState
-import fr.familia.app.core.ui.FamConfirmDialog
-import fr.familia.app.core.ui.elidedStringResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -50,6 +47,8 @@ import fr.familia.app.core.photo.rememberFullScreenPhotos
 import fr.familia.app.core.theme.FamiliaTheme
 import fr.familia.app.core.ui.ClaySpacing
 import fr.familia.app.core.ui.EmptyState
+import fr.familia.app.core.ui.ErrorState
+import fr.familia.app.core.ui.FamConfirmDialog
 import fr.familia.app.core.ui.FamiliaPreviews
 import fr.familia.app.core.ui.GlassButton
 import fr.familia.app.core.ui.GlassColors
@@ -58,6 +57,7 @@ import fr.familia.app.core.ui.GlassPage
 import fr.familia.app.core.ui.GlassSection
 import fr.familia.app.core.ui.LoadingState
 import fr.familia.app.core.ui.creamGlass
+import fr.familia.app.core.ui.elidedStringResource
 import fr.familia.app.feature.help.HelpButton
 import fr.familia.app.feature.help.ScreenHelp
 import java.time.LocalDate

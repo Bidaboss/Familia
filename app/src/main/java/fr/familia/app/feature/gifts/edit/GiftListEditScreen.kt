@@ -1,8 +1,5 @@
 package fr.familia.app.feature.gifts.edit
 
-import fr.familia.app.core.ui.UnsavedWork
-import fr.familia.app.core.ui.FamDialogButton
-import fr.familia.app.core.ui.FamConfirmDialog
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -11,7 +8,6 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
@@ -28,7 +24,6 @@ import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
@@ -60,19 +55,24 @@ import fr.familia.app.core.theme.themeBackground
 import fr.familia.app.core.ui.BackButton
 import fr.familia.app.core.ui.ClaySpacing
 import fr.familia.app.core.ui.EmptyState
+import fr.familia.app.core.ui.FamButton
+import fr.familia.app.core.ui.FamButtonKind
+import fr.familia.app.core.ui.FamConfirmDialog
+import fr.familia.app.core.ui.FamDialogButton
 import fr.familia.app.core.ui.FamiliaPreviews
 import fr.familia.app.core.ui.FamiliaTopBar
 import fr.familia.app.core.ui.HouseholdMemberPicker
 import fr.familia.app.core.ui.PickGroup
 import fr.familia.app.core.ui.SkeletonList
+import fr.familia.app.core.ui.UnsavedWork
 import fr.familia.app.core.ui.form.ChipGroup
 import fr.familia.app.core.ui.form.FormChip
 import fr.familia.app.core.ui.form.FormDeleteButton
 import fr.familia.app.core.ui.form.FormHint
 import fr.familia.app.core.ui.form.FormTile
 import fr.familia.app.core.ui.form.StickyActionBar
-import fr.familia.app.core.ui.form.oneLineField
 import fr.familia.app.core.ui.form.onOneLine
+import fr.familia.app.core.ui.form.oneLineField
 import fr.familia.app.core.ui.form.oneLineFieldAction
 import fr.familia.app.core.ui.form.oneLineFieldMaxLines
 import fr.familia.app.core.ui.form.scrollToFirstError
@@ -251,14 +251,16 @@ private fun Viewers(state: GiftListEditUiState.Editing, onChange: ((GiftListForm
     val candidates = state.members.filter { !surprise || it.id != beneficiaryId }
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            OutlinedButton(
+            FamButton(
+                stringResource(R.string.event_for_family),
                 onClick = { onChange { form -> form.copy(viewerIds = candidates.map { it.id }.toSet()) } },
-                modifier = Modifier.heightIn(min = 56.dp),
-            ) { Text(stringResource(R.string.event_for_family)) }
-            OutlinedButton(
+                kind = FamButtonKind.Secondary,
+            )
+            FamButton(
+                stringResource(R.string.gift_list_viewers_none),
                 onClick = { onChange { form -> form.copy(viewerIds = emptySet()) } },
-                modifier = Modifier.heightIn(min = 56.dp),
-            ) { Text(stringResource(R.string.gift_list_viewers_none)) }
+                kind = FamButtonKind.Secondary,
+            )
         }
         // By household (retour d'essai, 17/11): a household box ticks all its members. The locked ones stay ticked.
         HouseholdMemberPicker(
@@ -304,13 +306,12 @@ private fun ErrorText(res: Int) {
 private fun DateField(date: LocalDate?, missing: Boolean, onPick: (LocalDate) -> Unit) {
     var picker by rememberSaveable { mutableStateOf(false) }
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        OutlinedButton(
+        FamButton(
+            date?.format(dateFormatter) ?: stringResource(R.string.event_pick_date),
             onClick = { picker = true },
-            shape = FamRadius.CardShape,
-            modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
-        ) {
-            Text(date?.format(dateFormatter) ?: stringResource(R.string.event_pick_date))
-        }
+            modifier = Modifier.fillMaxWidth(),
+            kind = FamButtonKind.Secondary,
+        )
         if (missing) FormHint(stringResource(R.string.error_event_date_missing), isError = true)
     }
     if (picker) {

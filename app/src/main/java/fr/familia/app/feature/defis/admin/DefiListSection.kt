@@ -1,14 +1,12 @@
 package fr.familia.app.feature.defis.admin
 
-import fr.familia.app.core.theme.Fam
 import androidx.compose.foundation.background
-import fr.familia.app.core.ui.isLargeText
-import fr.familia.app.core.ui.elidedStringResource
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -16,11 +14,9 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -55,13 +51,17 @@ import fr.familia.app.core.model.DefiDraft
 import fr.familia.app.core.model.DefiItem
 import fr.familia.app.core.model.DefiSections
 import fr.familia.app.core.model.defiLabel
+import fr.familia.app.core.theme.Fam
 import fr.familia.app.core.theme.FamSize
+import fr.familia.app.core.ui.ClaySpacing
+import fr.familia.app.core.ui.FamButton
+import fr.familia.app.core.ui.FamButtonKind
 import fr.familia.app.core.ui.FormSubmitButton
 import fr.familia.app.core.ui.GlassInk
-import fr.familia.app.core.ui.creamGlass
-import androidx.compose.foundation.layout.ColumnScope
-import fr.familia.app.core.ui.ClaySpacing
 import fr.familia.app.core.ui.SectionLabel
+import fr.familia.app.core.ui.creamGlass
+import fr.familia.app.core.ui.elidedStringResource
+import fr.familia.app.core.ui.isLargeText
 import java.time.YearMonth
 import kotlin.math.roundToInt
 
@@ -238,10 +238,12 @@ private fun Lists(sections: DefiSections, failed: Boolean, actions: DefiListActi
                     )
                     if (sections.done.isNotEmpty()) {
                         Spacer(Modifier.height(12.dp))
-                        OutlinedButton(
+                        FamButton(
+                            "↻ " + stringResource(R.string.defis_admin_put_back),
                             onClick = actions.onPutBack,
-                            modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
-                        ) { Text("↻ " + stringResource(R.string.defis_admin_put_back)) }
+                            modifier = Modifier.fillMaxWidth(),
+                            kind = FamButtonKind.Secondary,
+                        )
                     }
                 }
             }
@@ -365,7 +367,7 @@ private fun DefiRow(
     handle: Modifier? = null,
 ) {
     Row(
-        Modifier.fillMaxWidth().heightIn(min = 64.dp),
+        Modifier.fillMaxWidth().heightIn(min = 64.dp).padding(vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
@@ -387,11 +389,12 @@ private fun DefiRow(
                 contentAlignment = Alignment.Center,
             ) { Text("$rank", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold) }
         }
-        Text(item.draft.emoji, fontSize = FamSize.Hero)
+        // In large text the emoji goes before the title, to give its column to the words (CAD-106).
+        if (!isLargeText()) Text(item.draft.emoji, fontSize = FamSize.Hero)
         Column(Modifier.weight(1f)) {
             // The badge under the title: beside it, it broke the title syllable by syllable (AUDIT-25, CAD-07).
             Text(
-                item.draft.title,
+                if (isLargeText()) "${item.draft.emoji} ${item.draft.title}" else item.draft.title,
                 style = MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.Bold,
             )
@@ -409,7 +412,7 @@ private fun DefiRow(
                 }
             }
             month?.let {
-                Text(it.defiLabel(), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(it.defiLabel().replace(' ', '\u00A0'), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
         val more = stringResource(R.string.defis_admin_more, item.draft.title)

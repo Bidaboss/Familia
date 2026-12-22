@@ -1,10 +1,5 @@
 package fr.familia.app.feature.gifts
 
-import androidx.compose.ui.text.style.LineBreak
-import fr.familia.app.core.ui.WordsBeside
-import fr.familia.app.core.ui.KeptWords
-import fr.familia.app.feature.families.FamilyMark
-import fr.familia.app.core.ui.elidedStringResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -14,20 +9,16 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import fr.familia.app.core.ui.isTightLine
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.Inventory2
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
@@ -52,6 +43,8 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.LineBreak
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import fr.familia.app.R
 import fr.familia.app.core.model.Birthday
@@ -65,10 +58,16 @@ import fr.familia.app.core.theme.PhotoSectionText
 import fr.familia.app.core.theme.photoCard
 import fr.familia.app.core.ui.ClayCard
 import fr.familia.app.core.ui.ClaySpacing
-import fr.familia.app.core.ui.FamiliaFabDefaults
+import fr.familia.app.core.ui.FamButton
+import fr.familia.app.core.ui.FamButtonKind
+import fr.familia.app.core.ui.KeptWords
 import fr.familia.app.core.ui.MemberAvatar
 import fr.familia.app.core.ui.SectionLabel
+import fr.familia.app.core.ui.WordsBeside
+import fr.familia.app.core.ui.elidedStringResource
+import fr.familia.app.core.ui.isTightLine
 import fr.familia.app.core.ui.memberColor
+import fr.familia.app.feature.families.FamilyMark
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
 
@@ -333,13 +332,11 @@ private fun MyWishesCard(state: GiftsUiState.Success, mine: GiftPersonSection, a
                 }
             },
         ) {
-            Button(
+            FamButton(
+                stringResource(R.string.gifts_v2_add_short),
                 onClick = { actions.onAddWish(listId) },
-                // A secondary button in a card: plain brown, the radius of the floating one (spec boutons-creation).
-                shape = FamiliaFabDefaults.Shape,
-                colors = ButtonDefaults.buttonColors(containerColor = FamiliaFabDefaults.Edge, contentColor = Color.White),
-                modifier = Modifier.heightIn(min = 56.dp),
-            ) { Text(stringResource(R.string.gifts_v2_add_short), fontWeight = FontWeight.Bold, textAlign = TextAlign.Center) }
+                kind = FamButtonKind.Secondary,
+            )
         }
     }
 }

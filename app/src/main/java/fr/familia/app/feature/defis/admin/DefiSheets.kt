@@ -1,12 +1,5 @@
 package fr.familia.app.feature.defis.admin
 
-import androidx.compose.foundation.text.KeyboardOptions
-import fr.familia.app.core.ui.form.oneLineField
-import fr.familia.app.core.ui.form.onOneLine
-import fr.familia.app.core.ui.form.oneLineFieldAction
-import fr.familia.app.core.ui.form.oneLineFieldMaxLines
-import fr.familia.app.core.ui.rememberGuardedSheet
-import fr.familia.app.core.ui.rememberLeaveGuard
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -28,15 +21,13 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -60,9 +51,18 @@ import fr.familia.app.core.model.DefiDraft
 import fr.familia.app.core.model.DefiItem
 import fr.familia.app.core.model.DefiParticipation
 import fr.familia.app.core.theme.FamSize
+import fr.familia.app.core.ui.FamButton
+import fr.familia.app.core.ui.FamButtonKind
+import fr.familia.app.core.ui.FamTextButton
 import fr.familia.app.core.ui.FormSubmitButton
 import fr.familia.app.core.ui.form.ChipGroup
 import fr.familia.app.core.ui.form.FormChip
+import fr.familia.app.core.ui.form.onOneLine
+import fr.familia.app.core.ui.form.oneLineField
+import fr.familia.app.core.ui.form.oneLineFieldAction
+import fr.familia.app.core.ui.form.oneLineFieldMaxLines
+import fr.familia.app.core.ui.rememberGuardedSheet
+import fr.familia.app.core.ui.rememberLeaveGuard
 
 /** The emojis offered first; any other can be typed. */
 internal val DEFI_EMOJIS = listOf("🎄", "🌟", "🍲", "🌱", "🎲", "🎵", "🥾", "🏖️", "🎒", "🍂", "📜", "🏆", "📸", "🐾")
@@ -273,15 +273,8 @@ internal fun DefiDeleteSheet(title: String, onConfirm: () -> Unit, onDismiss: ()
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Spacer(Modifier.height(8.dp))
-            OutlinedButton(
-                onClick = onConfirm,
-                border = BorderStroke(2.dp, MaterialTheme.colorScheme.error),
-                colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
-                modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
-            ) { Text(stringResource(R.string.defis_delete_confirm), fontWeight = FontWeight.Bold) }
-            TextButton(onClick = onDismiss, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
-                Text(stringResource(R.string.defis_delete_keep))
-            }
+            FamButton(stringResource(R.string.defis_delete_confirm), onClick = onConfirm, modifier = Modifier.fillMaxWidth(), kind = FamButtonKind.Danger)
+            FamTextButton(stringResource(R.string.defis_delete_keep), onClick = onDismiss, modifier = Modifier.fillMaxWidth())
         }
     }
 }
