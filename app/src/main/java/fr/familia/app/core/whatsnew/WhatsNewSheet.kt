@@ -114,6 +114,29 @@ fun WhatsNewHost(
     })
 }
 
+/** The sheets that may open by themselves when Familia opens. */
+enum class OpeningSheet { News, NewVersion }
+
+/**
+ * One sheet at a time at the opening (ACC-23): the first one up keeps the place until it leaves. Both ready in
+ * the same frame, the second to come finds the place taken and waits; neither gives way to the other forever.
+ */
+class OpeningSheetTurn {
+    private var up: OpeningSheet? by mutableStateOf(null)
+
+    /** Another sheet than [sheet] is up. */
+    fun mustWait(sheet: OpeningSheet): Boolean = up != null && up != sheet
+
+    /** [sheet] comes up when [shown], or leaves. */
+    fun tell(sheet: OpeningSheet, shown: Boolean) {
+        if (shown) {
+            if (up == null) up = sheet
+        } else if (up == sheet) {
+            up = null
+        }
+    }
+}
+
 /** Tells [onShown] that a sheet is up, then that it is gone. */
 @Composable
 fun TellShown(onShown: (Boolean) -> Unit) {

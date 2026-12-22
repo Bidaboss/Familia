@@ -210,7 +210,7 @@ La photo vient d'Unsplash la première fois (il faut Internet), puis elle reste 
 
 ## Alerte de consommation (récit 1 sexies)
 
-1. Avant d'ajouter le rôle « Lecteur Monitoring », ouvre Administration le lendemain de la publication. **Attendu :** la carte « Consommation » dit « Familia n'a pas pu lire la consommation ». Avant le premier matin, elle dit « Le premier relevé arrive demain matin, vers 8 h ».
+1. Avant d'ajouter le rôle « Lecteur Monitoring », ouvre Administration le lendemain de la publication. **Attendu :** la carte « Consommation » dit « Impossible de lire la consommation pour le moment. Familia réessaie toute seule, environ toutes les 3 heures. » Avant le premier matin, elle dit « Le premier relevé arrive demain matin, vers 8 h ».
 2. Ajoute le rôle (docs/deploiement.md), puis attends le matin suivant. **Attendu :** la carte montre le relevé de la veille, avec les lectures, écritures et suppressions sur leurs parts gratuites, et un coût estimé du mois à 0,00 €.
 3. Sur un autre téléphone que celui de l'admin principal, ouvre les réglages Android de Familia, puis **Notifications**. **Attendu :** pas de catégorie « Administration ».
 ## Ajouter à mon agenda (récit 30)
@@ -1506,11 +1506,11 @@ Un téléphone d'adulte, l'interrupteur « Sondages » allumé.
 
 Un téléphone avec l'appli d'avant, puis « APK de publication » lancé pour une version plus récente.
 
-1. Ouvre Familia. **Attendu :** l'écran s'assombrit et une feuille blanche monte du bas : l'olivier, « NOUVELLE VERSION », « Une nouvelle version est prête », « Ça prend 2 minutes… », un gros bouton noir « Mettre à jour maintenant » et « Plus tard » en dessous.
+1. Ouvre Familia. **Attendu :** l'écran s'assombrit et une feuille blanche monte du bas : l'olivier, « NOUVELLE VERSION », « Une nouvelle version est prête », « Ça prend 2 minutes… », un gros bouton noir « Mettre à jour » et « Plus tard » en dessous.
 2. Touche « Plus tard ». **Attendu :** la feuille se ferme, et une carte foncée apparaît au-dessus de « Tout Familia » (au-dessus des onglets ailleurs) : olivier cerclé de jaune, étiquette jaune « NOUVEAU », bouton jaune « Mettre à jour ».
 3. Ferme Familia complètement puis rouvre-la. **Attendu :** pas de feuille cette fois (une seule fois par version), seulement la carte foncée.
 4. Touche « Mettre à jour » sur la carte : la mise à jour démarre comme avant (la famille qui tourne autour de l'arbre).
-5. Variante : à l'étape 1, touche « Mettre à jour maintenant » : la mise à jour démarre directement. Glisser la feuille vers le bas ou le bouton Retour font comme « Plus tard ».
+5. Variante : à l'étape 1, touche « Mettre à jour » : la mise à jour démarre directement. Glisser la feuille vers le bas ou le bouton Retour font comme « Plus tard ».
 6. Avec le texte à 130 % : la feuille défile si besoin, et sur la carte « Plus tard » et « Mettre à jour » passent l'un sous l'autre, sans rien couper.
 7. TalkBack : sur la feuille, il lit le titre, puis la phrase, puis les deux boutons.
 

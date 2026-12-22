@@ -128,6 +128,8 @@ import fr.familia.app.core.welcome.WelcomeHost
 import fr.familia.app.core.welcome.WelcomePreferences
 import fr.familia.app.core.welcome.welcomeFruits
 import fr.familia.app.core.whatsnew.WhatsNewDestination
+import fr.familia.app.core.whatsnew.OpeningSheet
+import fr.familia.app.core.whatsnew.OpeningSheetTurn
 import fr.familia.app.core.whatsnew.WhatsNewHost
 import fr.familia.app.core.whatsnew.WhatsNewRoute
 import fr.familia.app.core.whatsnew.WhatsNewTarget
@@ -375,12 +377,11 @@ fun FamiliaApp(
     // The owner of the family (admin principal), for what only they may do.
     val isOwner = liveFamily?.ownerId?.let { it == currentMember.id } == true
     // One sheet at a time at the opening: the new version, or what is new (ACC-23).
-    var newsShown by remember { mutableStateOf(false) }
-    var offerShown by remember { mutableStateOf(false) }
+    val sheetTurn = remember { OpeningSheetTurn() }
     WhatsNewHost(
         appConfig, currentMember, BuildConfig.VERSION_CODE.toLong(), freshInstall,
         owner = liveFamily?.let { isOwner }, onOpen = navController::openWhatsNew,
-        waiting = offerShown, onShown = { newsShown = it },
+        waiting = sheetTurn.mustWait(OpeningSheet.News), onShown = { sheetTurn.tell(OpeningSheet.News, it) },
     )
 
     // « Partager » to Familia (récits 8 bis and 50): « Ajouter à mes envies » in the share menu
@@ -1006,7 +1007,7 @@ fun FamiliaApp(
                 // The pop-up of a new version and the banner of a downloaded one (feature/update).
                 UpdateOffers(
                     appConfig, update, updater, silentNow, onTab, currentMember, openedAt,
-                    waiting = newsShown, onShown = { offerShown = it },
+                    waiting = sheetTurn.mustWait(OpeningSheet.NewVersion), onShown = { sheetTurn.tell(OpeningSheet.NewVersion, it) },
                 )
                 TapGuardWhileNavigating(navController)
                 }

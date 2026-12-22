@@ -3077,7 +3077,7 @@
     <!-- Consommation (PRD, récit 1 sexies) -->
     <string name="consumption_waiting">Le premier relevé arrive demain matin, vers 8 h.</string>
     <string name="consumption_day">Relevé du %1$s</string>
-    <string name="consumption_failed">Impossible de lire la consommation aujourd’hui. Prochain essai demain matin, vers 8 h.</string>
+    <string name="consumption_failed">Impossible de lire la consommation pour le moment. Familia réessaie toute seule, environ toutes les 3 heures.</string>
     <string name="consumption_failed_detail">Détail technique</string>
     <string name="consumption_failed_role">Il manque peut-être le rôle « Lecteur Monitoring » : voir le guide de déploiement.</string>
     <string name="consumption_near">Proche de la limite : %1$d %%</string>
