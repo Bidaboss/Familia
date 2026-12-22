@@ -60,6 +60,13 @@ class ContrastCheckTest {
         listOf(screen("foncé") { Box(Modifier.background(Color.White)) { Text("Bonjour", color = Color(0xFF222222), fontSize = 16.sp) } }),
     )
 
+    // The photo of a theme comes from the network: here a light part of Lac stands for it.
+    @Test
+    fun `a heading reads on a light part of the photo of the theme`() = compose.checkContrast(
+        Look("u_lac", FamiliaThemeId.Lake),
+        listOf(screen("titre de mois") { Box(Modifier.background(Color(0xFFC1BEB9))) { PhotoHeading("Novembre 2026") } }),
+    )
+
     @Test
     fun `the WCAG ratio of black on white is 21`() = assertTrue(contrast(Color.Black, Color.White) in 20.9f..21.1f)
 }
