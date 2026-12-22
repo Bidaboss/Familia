@@ -87,7 +87,6 @@ class ViewAsContainer(private val base: AppContainer, guard: ViewAsGuard, adminI
 
     // « Carnet de baroudeur » is private: in « Voir comme », nobody's hand-added destinations are read.
     override val travelPlaceRepository: TravelPlaceRepository? = null
-    override val expenseRepository = base.expenseRepository?.let { ReadOnlyExpenseRepository(it, guard) }
     override val recipeRepository = base.recipeRepository?.let { ReadOnlyRecipeRepository(it, guard) }
     override val capsuleRepository = base.capsuleRepository?.let { ReadOnlyCapsuleRepository(it, guard) }
     override val whoIsItRepository = base.whoIsItRepository?.let { ReadOnlyWhoIsItRepository(it, guard) }

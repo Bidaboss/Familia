@@ -1601,11 +1601,11 @@ Ces documents sont petits (un par jour) et ne contiennent rien sur la famille.
 
 ## Comptes du voyage (PRD rév. 193, récit 16 bis)
 
-**Retiré de l'appli le 01/12/2026** (comptes d'un voyage et d'un événement : la famille passe par Tricount). Plus aucun écran ni notification du soir ; les collections ci-dessous restent telles quelles, avec les dépenses déjà saisies, et sont toujours effacées avec leur voyage ou leur événement.
+**Retiré de l'appli le 01/12/2026** (comptes d'un voyage et d'un événement : la famille passe par Tricount). Plus aucun écran ni notification du soir. Le code de l'appli et l'historique écrit par le serveur (`onExpenseWritten`) sont retirés depuis le 21/12/2026 (VOY-3). Les collections ci-dessous restent telles quelles, avec les dépenses déjà saisies, **en lecture seule** : les règles refusent toute écriture. Elles sont toujours effacées avec leur voyage ou leur événement. La suite décrit les documents tels qu'ils ont été écrits.
 
 Une brique commune : un carnet appartient à un contexte (un voyage aujourd'hui, un événement plus
 tard). Il est rangé hors de `trips/` et supprimé avec son voyage (`onTripDeletedAccounts`). Seuls
-les adultes participants le lisent et l'écrivent. Les montants sont en centimes d'euro entiers.
+les adultes participants le lisent. Les montants sont en centimes d'euro entiers.
 
 ### `expenseBooks/{containerType}_{containerId}`
 
@@ -1616,7 +1616,7 @@ carnet ouvert avant les parts par personne tant que le créateur ne les a pas en
 
 Les comptes d'un événement (PRODUIT-57, un week-end ou un repas) : partagés par ceux qui ont
 répondu « Je viens » (`rsvps/{memberId}.status == 'yes'`) et par l'auteur ; « Peut-être » ne compte
-pas. Seuls les adultes parmi eux les lisent et les écrivent, et le payeur doit en faire partie. Le
+pas. Seuls les adultes parmi eux les lisent. Le
 livre est supprimé avec l'événement (`onEventDeletedAccounts`).
 
 ### `expenseBooks/{bookId}/expenses/{expenseId}`
@@ -1629,7 +1629,7 @@ livre est supprimé avec l'événement (`onEventDeletedAccounts`).
 
 ### `expenseBooks/{bookId}/expenses/{expenseId}/history/{entryId}`
 
-Écrit par le serveur seul à chaque changement (`onExpenseWritten`) : `action` (`created`, `edited`,
+Écrit par le serveur seul à chaque changement, jusqu'au 21/12/2026 : `action` (`created`, `edited`,
 `deleted`), `byId`, `byName`, `title`, `amountCents`, `changed` (les champs modifiés), `at`.
 
 ### `expenseBooks/{bookId}/settlements/{settlementId}`
@@ -1639,12 +1639,8 @@ livre est supprimé avec l'événement (`onEventDeletedAccounts`).
 
 ### `expenseNotices/{bookId}`
 
-La notification du jour des comptes (récit 16 bis), écrite par les fonctions seules (aucune règle
-ne l'ouvre aux membres) : `day` (AAAA-MM-JJ à Paris) et `at`, l'heure de la dernière. Chaque soir
-à partir de 20 h, `arrivalReminder` dit aux adultes participants ce que les autres ont ajouté
-depuis `at`, en une seule notification sur le canal `trips` (`events` pour un événement, qui
-ouvre l'événement), sans relance. Interrupteur éteint :
-seul l'admin principal la reçoit.
+La marque de la notification du jour des comptes, retirée le 01/12/2026 : `day` (AAAA-MM-JJ à Paris)
+et `at`. Plus rien ne l'écrit ; aucune règle ne l'ouvre aux membres.
 
 ## Pensez à moi (PRD, récit 43), retiré le 19/11 (PRODUIT-136)
 

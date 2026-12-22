@@ -57,7 +57,7 @@ import {
 } from './goodNews';
 import { actorUid, changeNotice, EventData, hasVisibleChange, isHalfHourRun, Member, Notice, parisDay } from './logic';
 import { comingMembers, deleteEventAnswers, loadMembers, deleteMemberData, memberForUid, notify, notifyChange, releaseBringOf, Sender, sendDayBeforeReminders } from './store';
-import { deleteExpenseBook, ExpenseData, historyEntry, writeExpenseHistory } from './expenses';
+import { deleteExpenseBook } from './expenses';
 import {
   addTripPhotoToBurst, deleteStepFilms, endFilmFile, EndFilmData, notifyEndFilm, sendStoryReminders, isEmptyStory, notifyStory, removedStoryVideoFiles, StoryData, storyVideoFiles, deleteStepVoiceNotes, FilmData, filmFile, notifyFilm, deleteStepWord, deleteStepCover, deleteTripContents, isNewArrival, notifyArrival, sendArrivalReminders, StepData,
   sendTripPhotoDigests, TripDocumentData, tripDocumentFile, voiceNoteFile,
@@ -961,17 +961,6 @@ const partEventDeletedAccounts = async (event: DeletedAuth<{ eventId: string }>)
   // The cards of the event in la gazette, and their comments (renfort sur #685, C2).
   await deleteGazetteThreadsOfThing(getFirestore(), { event: event.params.eventId });
 };
-
-// Each change of an expense goes in its history, with who made it (récit 16 bis).
-export const onExpenseWritten = onDocumentWrittenWithAuthContext('expenseBooks/{bookId}/expenses/{expenseId}', async (event) => {
-  const before = event.data?.before.data() as ExpenseData | undefined;
-  const after = event.data?.after.data() as ExpenseData | undefined;
-  const db = getFirestore();
-  const uid = actorUid(event);
-  const actor = uid ? memberForUid(await loadMembers(db), uid) : null;
-  const entry = historyEntry(before, after, actor);
-  if (entry) await writeExpenseHistory(db, event.params.bookId, event.params.expenseId, entry);
-});
 
 // Capsule temporelle (récit 39): a removed capsule takes its photos with it.
 export const onCapsuleDeleted = onDocumentDeleted('capsules/{capsuleId}', async (event) => {

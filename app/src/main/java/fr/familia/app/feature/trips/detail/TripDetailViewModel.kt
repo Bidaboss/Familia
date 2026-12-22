@@ -12,7 +12,6 @@ import fr.familia.app.core.model.TripItem
 import fr.familia.app.core.model.TripStep
 import fr.familia.app.feature.trips.canManageTrip
 import fr.familia.app.feature.trips.firstNames
-import fr.familia.app.feature.trips.hasSeveralHouseholds
 import fr.familia.app.feature.trips.isParticipant
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -65,8 +64,6 @@ sealed interface TripDetailUiState {
         val people: List<fr.familia.app.core.model.Member> = emptyList(),
         /** The households, to pick travellers by household (« Documents » shared, DESIGN-105). */
         val households: List<fr.familia.app.core.model.Household> = emptyList(),
-        /** The participants come from several households: « Comptes » shows (règle 40). */
-        val severalHouseholds: Boolean = false,
         /** The family, for carte EXPERT-2 when the trip is shared with its photo. */
         val members: List<fr.familia.app.core.model.Member> = emptyList(),
     ) : TripDetailUiState
@@ -267,7 +264,6 @@ class TripDetailViewModel(
             canShare = guest == null && family.members.all { it.id in trip.readerIds },
             people = trip.participantIds.mapNotNull { id -> family.members.firstOrNull { it.id == id } },
             households = family.households,
-            severalHouseholds = hasSeveralHouseholds(trip.participantIds.mapNotNull { id -> family.members.firstOrNull { it.id == id } }),
             members = family.members,
         )
     }

@@ -44,6 +44,7 @@ import fr.familia.app.core.theme.FamiliaTheme
 import fr.familia.app.core.ui.BackButton
 import fr.familia.app.core.ui.ClaySpacing
 import fr.familia.app.core.ui.FamiliaFab
+import fr.familia.app.core.ui.FamiliaFabDefaults
 import fr.familia.app.core.ui.FamiliaPreviews
 import fr.familia.app.core.ui.FamiliaTopBar
 import fr.familia.app.core.ui.MemberAvatar
@@ -140,7 +141,7 @@ fun AlbumScreen(
                     items(day.photos, key = { it.id }) { photo -> AlbumCell(photo, faceOf) { open(photo) } }
                 }
                 // Room for the floating button over the last photos.
-                item(key = "end", span = { GridItemSpan(maxLineSpan) }) { Spacer(Modifier.height(80.dp)) }
+                item(key = "end", span = { GridItemSpan(maxLineSpan) }) { Spacer(Modifier.height(FamiliaFabDefaults.ListBottomSpace)) }
             }
         }
     }
