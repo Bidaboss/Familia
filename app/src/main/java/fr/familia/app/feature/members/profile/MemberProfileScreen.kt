@@ -1,23 +1,16 @@
 package fr.familia.app.feature.members.profile
 
-import fr.familia.app.core.ui.UnsavedWork
-import androidx.compose.material3.LocalTextStyle
-import fr.familia.app.core.ui.FamConfirmDialog
-import fr.familia.app.core.ui.elidedStringResource
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Person
-import androidx.compose.material3.Button
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -46,10 +39,15 @@ import fr.familia.app.core.theme.themeBackground
 import fr.familia.app.core.ui.BackButton
 import fr.familia.app.core.ui.EmptyState
 import fr.familia.app.core.ui.ErrorState
+import fr.familia.app.core.ui.FamButton
+import fr.familia.app.core.ui.FamButtonKind
+import fr.familia.app.core.ui.FamConfirmDialog
 import fr.familia.app.core.ui.FamiliaPreviews
 import fr.familia.app.core.ui.FamiliaTopBar
 import fr.familia.app.core.ui.SideBySide
 import fr.familia.app.core.ui.TopBarEditAction
+import fr.familia.app.core.ui.UnsavedWork
+import fr.familia.app.core.ui.elidedStringResource
 import fr.familia.app.core.ui.topBarTitleMaxLines
 import fr.familia.app.feature.souvenirs.BravoSheet
 import fr.familia.app.feature.souvenirs.SouvenirKind
@@ -157,12 +155,8 @@ private fun EditBar(edit: FicheEdit, onCancel: () -> Unit, onSave: () -> Unit) {
             Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 16.dp, vertical = 12.dp),
             spacing = 12.dp,
         ) { item ->
-            OutlinedButton(onClick = onCancel, modifier = item.heightIn(min = 56.dp)) {
-                Text(stringResource(R.string.action_cancel), style = MaterialTheme.typography.titleMedium)
-            }
-            Button(onClick = onSave, enabled = edit.canSave, modifier = item.heightIn(min = 56.dp)) {
-                Text(stringResource(R.string.member_save), style = MaterialTheme.typography.titleMedium)
-            }
+            FamButton(stringResource(R.string.action_cancel), onClick = onCancel, modifier = item, kind = FamButtonKind.Secondary)
+            FamButton(stringResource(R.string.member_save), onClick = onSave, modifier = item, enabled = edit.canSave)
         }
     }
 }

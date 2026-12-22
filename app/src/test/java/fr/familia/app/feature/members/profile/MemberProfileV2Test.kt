@@ -287,7 +287,7 @@ class MemberProfileV2Test {
     fun `Mes notes on someone else's page, private and saved on their own`() {
         val made = mutableListOf<String>()
         show(TestFamily.otherAdult, isMe = false, state = v2().copy(note = "Aime les pulls gris"), onMakeIdea = { made += it })
-        assertEquals(1, count("Privé\u00A0: seul·e toi les vois. Adult2 ne les voit jamais."))
+        assertEquals(1, count("Privé\u00A0: personne d’autre ne les voit, pas même Adult2."))
         assertEquals(1, count("19 / 500 · enregistré tout seul"))
         compose.onNodeWithText("En faire une idée").performScrollTo().performClick()
         assertEquals(listOf("Aime les pulls gris"), made)

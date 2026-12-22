@@ -1,9 +1,5 @@
 package fr.familia.app.feature.members.edit
 
-import fr.familia.app.core.ui.UnsavedWork
-import fr.familia.app.core.ui.FamDialogButton
-import fr.familia.app.core.ui.elidedStringResource
-import fr.familia.app.core.ui.FamConfirmDialog
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -12,7 +8,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -32,7 +27,6 @@ import androidx.compose.material.icons.outlined.Group
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.PersonOff
 import androidx.compose.material.icons.outlined.Share
-import androidx.compose.material3.Button
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.DisplayMode
@@ -43,7 +37,6 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SelectableDates
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -76,12 +69,17 @@ import fr.familia.app.core.theme.OnMemberColor
 import fr.familia.app.core.ui.EmptyState
 import fr.familia.app.core.ui.FamButton
 import fr.familia.app.core.ui.FamButtonKind
+import fr.familia.app.core.ui.FamConfirmDialog
+import fr.familia.app.core.ui.FamDialogButton
+import fr.familia.app.core.ui.FamTextButton
 import fr.familia.app.core.ui.FamiliaPreviews
 import fr.familia.app.core.ui.GlassPage
 import fr.familia.app.core.ui.GlassSection
 import fr.familia.app.core.ui.HouseholdMemberPicker
 import fr.familia.app.core.ui.MemberAvatar
 import fr.familia.app.core.ui.SkeletonList
+import fr.familia.app.core.ui.UnsavedWork
+import fr.familia.app.core.ui.elidedStringResource
 import fr.familia.app.core.ui.form.ChoiceTile
 import fr.familia.app.core.ui.form.ChoiceTiles
 import fr.familia.app.core.ui.form.FormDeleteButton
@@ -89,8 +87,8 @@ import fr.familia.app.core.ui.form.FormHint
 import fr.familia.app.core.ui.form.FormLabel
 import fr.familia.app.core.ui.form.FormTile
 import fr.familia.app.core.ui.form.StickyActionBar
-import fr.familia.app.core.ui.form.oneLineField
 import fr.familia.app.core.ui.form.onOneLine
+import fr.familia.app.core.ui.form.oneLineField
 import fr.familia.app.core.ui.form.oneLineFieldAction
 import fr.familia.app.core.ui.form.oneLineFieldMaxLines
 import fr.familia.app.core.ui.form.scrollToFirstError
@@ -356,15 +354,14 @@ private fun AddedContent(
         action = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 if (state.email != null) {
-                    Button(onClick = { onInvite(state.firstName, state.email) }, modifier = Modifier.heightIn(min = 56.dp)) {
-                        Icon(Icons.Outlined.Share, contentDescription = null)
-                        Spacer(Modifier.width(8.dp))
-                        Text(stringResource(R.string.invite_send))
-                    }
+                    FamButton(stringResource(R.string.invite_send), onClick = { onInvite(state.firstName, state.email) }, modifier = Modifier.fillMaxWidth(), icon = Icons.Outlined.Share)
                 }
-                TextButton(onClick = onDone, modifier = Modifier.heightIn(min = 56.dp)) {
-                    Text(stringResource(R.string.action_done))
-                }
+                FamButton(
+                    stringResource(R.string.action_done),
+                    onClick = onDone,
+                    modifier = Modifier.fillMaxWidth(),
+                    kind = if (state.email != null) FamButtonKind.Secondary else FamButtonKind.Primary,
+                )
             }
         },
     )
@@ -465,9 +462,7 @@ internal fun BirthDateField(date: LocalDate?, inFuture: Boolean, today: LocalDat
     }
     val clear: @Composable () -> Unit = {
         if (date != null) {
-            TextButton(onClick = { onPick(null) }, modifier = Modifier.heightIn(min = 56.dp)) {
-                Text(stringResource(R.string.action_clear))
-            }
+            FamTextButton(stringResource(R.string.action_clear), onClick = { onPick(null) })
         }
     }
     if (large) {

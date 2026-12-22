@@ -11,7 +11,6 @@ import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
-import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -83,7 +82,7 @@ class LinkSheetTest {
         compose.onNodeWithText("Choisir ton mot pour Lou").assertExists()
         compose.onNodeWithText("Ajouter un lien").assertExists()
         compose.onNodeWithText("Fermer").assertExists()
-        compose.onAllNodesWithText("Retirer de l’arbre").assertCountEquals(0)
+        compose.onAllNodesWithText("Supprimer de l’arbre").assertCountEquals(0)
         compose.onNodeWithText("Modifier sa fiche").performScrollTo().performClick()
         assertTrue(opened)
         compose.onNodeWithContentDescription("Retirer le lien Parent\u00A0: Camille").performScrollTo().performClick()
@@ -109,7 +108,7 @@ class LinkSheetTest {
     }
 
     @Test
-    fun `a relative without an account gets Modifier sa fiche and Retirer de l'arbre`() {
+    fun `a relative without an account gets Modifier sa fiche and Supprimer de l'arbre`() {
         var edited = false
         var removed = false
         compose.setContent {
@@ -128,7 +127,7 @@ class LinkSheetTest {
         }
         compose.onNodeWithText("Proche sans compte dans Familia").assertExists()
         compose.onNodeWithText("Modifier sa fiche").performScrollTo().performClick()
-        compose.onNodeWithText("Retirer de l’arbre").performScrollTo().performClick()
+        compose.onNodeWithText("Supprimer de l’arbre").performScrollTo().performClick()
         assertTrue(edited && removed)
     }
 

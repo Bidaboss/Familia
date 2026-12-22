@@ -5,12 +5,9 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -34,6 +31,7 @@ import androidx.compose.ui.unit.dp
 import fr.familia.app.R
 import fr.familia.app.core.model.Household
 import fr.familia.app.core.theme.Fam
+import fr.familia.app.core.ui.FamButton
 import fr.familia.app.feature.members.RenameHouseholdDialog
 
 /** The dark of the prototype (#3A2A1A), white text on it. */
@@ -119,11 +117,7 @@ internal fun NotesPart(firstName: String, initial: String, onEdit: (String) -> U
                     modifier = Modifier.weight(1f),
                 )
                 if (onMakeIdea != null && text.isNotBlank()) {
-                    Button(
-                        onClick = { onMakeIdea(text.trim()) },
-                        colors = ButtonDefaults.buttonColors(containerColor = NoteDark, contentColor = Color.White),
-                        modifier = Modifier.heightIn(min = 56.dp),
-                    ) { Text(stringResource(R.string.profile_v2_notes_idea), fontWeight = FontWeight.ExtraBold) }
+                    FamButton(stringResource(R.string.profile_v2_notes_idea), onClick = { onMakeIdea(text.trim()) })
                 }
             }
         }

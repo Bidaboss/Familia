@@ -1,9 +1,6 @@
 package fr.familia.app.feature.members.photo
 
-import fr.familia.app.core.ui.FamInfoDialog
-import androidx.compose.ui.semantics.Role
 import android.content.ActivityNotFoundException
-import fr.familia.app.core.ui.elidedStringResource
 import android.content.Context
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
@@ -42,7 +39,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -67,6 +63,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.IntOffset
@@ -76,17 +73,22 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.core.content.FileProvider
 import fr.familia.app.R
-import fr.familia.app.core.photo.keepPhotoAccess
 import fr.familia.app.core.model.Member
 import fr.familia.app.core.photo.PhotoProcessing
 import fr.familia.app.core.photo.SquareCrop
+import fr.familia.app.core.photo.keepPhotoAccess
 import fr.familia.app.core.theme.FamiliaTheme
+import fr.familia.app.core.ui.FamButton
+import fr.familia.app.core.ui.FamButtonKind
+import fr.familia.app.core.ui.FamInfoDialog
 import fr.familia.app.core.ui.FamiliaPreviews
+import fr.familia.app.core.ui.SideBySide
+import fr.familia.app.core.ui.elidedStringResource
+import java.io.File
+import kotlin.math.roundToInt
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.io.File
-import kotlin.math.roundToInt
 
 /**
  * Changing a profile photo (PRD, récit 3 bis): a sheet with the gallery, the camera and « Retirer »,
@@ -294,13 +296,9 @@ internal fun PhotoCropContent(
                 Icon(Icons.Outlined.ZoomIn, contentDescription = stringResource(R.string.photo_zoom_in))
             }
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.align(Alignment.End)) {
-            OutlinedButton(onClick = onDismiss, modifier = Modifier.heightIn(min = 56.dp)) {
-                Text(stringResource(R.string.action_cancel))
-            }
-            Button(onClick = { onConfirm(crop) }, enabled = !saving, modifier = Modifier.heightIn(min = 56.dp)) {
-                Text(stringResource(R.string.photo_crop_confirm))
-            }
+        SideBySide(Modifier.fillMaxWidth(), sameHeight = true) { item ->
+            FamButton(stringResource(R.string.action_cancel), onClick = onDismiss, modifier = item, kind = FamButtonKind.Secondary)
+            FamButton(stringResource(R.string.photo_crop_confirm), onClick = { onConfirm(crop) }, modifier = item, busy = saving)
         }
     }
 }

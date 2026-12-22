@@ -1,7 +1,5 @@
 package fr.familia.app.feature.members.profile
 
-import fr.familia.app.core.ui.FamConfirmDialog
-import fr.familia.app.core.ui.elidedStringResource
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.border
@@ -30,7 +28,6 @@ import androidx.compose.material.icons.outlined.ChatBubbleOutline
 import androidx.compose.material.icons.outlined.Directions
 import androidx.compose.material.icons.outlined.Phone
 import androidx.compose.material.icons.outlined.PhotoCamera
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
@@ -39,7 +36,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
@@ -65,7 +61,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import fr.familia.app.R
 import fr.familia.app.core.model.Event
@@ -78,10 +73,15 @@ import fr.familia.app.core.photo.opensFullScreen
 import fr.familia.app.core.photo.rememberFullScreenPhotos
 import fr.familia.app.core.theme.Fam
 import fr.familia.app.core.theme.FamRadius
+import fr.familia.app.core.ui.FamButton
+import fr.familia.app.core.ui.FamButtonKind
+import fr.familia.app.core.ui.FamConfirmDialog
+import fr.familia.app.core.ui.FamTextButton
 import fr.familia.app.core.ui.LocalMemberPhotos
 import fr.familia.app.core.ui.MemberAvatar
 import fr.familia.app.core.ui.SideBySide
 import fr.familia.app.core.ui.dayShortLabel
+import fr.familia.app.core.ui.elidedStringResource
 import fr.familia.app.core.ui.formatTime
 import fr.familia.app.core.ui.frenchDate
 import fr.familia.app.core.viewas.LocalViewAs
@@ -312,14 +312,10 @@ private fun NowCard(card: MemberCard, editable: Boolean, onSave: (String) -> Boo
             Text(stringResource(R.string.profile_v2_now).uppercase(), style = MaterialTheme.typography.labelLarge, color = ficheInkSoft())
             if (card.now.isNotBlank()) Text(card.now, style = MaterialTheme.typography.titleMedium)
             if (editable) {
-                TextButton(onClick = { changing = true }, modifier = Modifier.heightIn(min = 56.dp)) {
-                    Text(
-                        stringResource(if (card.now.isBlank()) R.string.profile_v2_now_write else R.string.profile_v2_now_change),
-                        color = ficheInk(),
-                        textDecoration = TextDecoration.Underline,
-                        style = MaterialTheme.typography.titleSmall,
-                    )
-                }
+                FamTextButton(
+                    stringResource(if (card.now.isBlank()) R.string.profile_v2_now_write else R.string.profile_v2_now_change),
+                    onClick = { changing = true },
+                )
             }
         }
     }
@@ -625,9 +621,7 @@ private fun CoordinatesPart(
             if (phones.isNotEmpty()) {
                 FlowRow(Modifier.padding(horizontal = 12.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     phones.forEach { (name, phone) ->
-                        FilledTonalButton(onClick = { dial(context, phone) }, modifier = Modifier.heightIn(min = 56.dp)) {
-                            Text(stringResource(R.string.profile_v2_call_name, name))
-                        }
+                        FamButton(stringResource(R.string.profile_v2_call_name, name), onClick = { dial(context, phone) }, kind = FamButtonKind.Secondary)
                     }
                 }
             }

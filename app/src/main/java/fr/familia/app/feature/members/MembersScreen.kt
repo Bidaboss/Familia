@@ -1,6 +1,5 @@
 package fr.familia.app.feature.members
 
-import fr.familia.app.core.ui.FamInfoDialog
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -36,7 +35,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -75,6 +73,9 @@ import fr.familia.app.core.ui.ClayCard
 import fr.familia.app.core.ui.ClaySpacing
 import fr.familia.app.core.ui.EmptyState
 import fr.familia.app.core.ui.ErrorState
+import fr.familia.app.core.ui.FamButton
+import fr.familia.app.core.ui.FamButtonKind
+import fr.familia.app.core.ui.FamInfoDialog
 import fr.familia.app.core.ui.FamiliaPreviews
 import fr.familia.app.core.ui.MemberAvatar
 import fr.familia.app.core.ui.SkeletonList
@@ -181,17 +182,15 @@ private fun FamilyCount(groups: List<HouseholdGroup>, onManage: (() -> Unit)?) {
         )
         if (onManage != null) {
             val label = stringResource(R.string.members_manage_label)
-            OutlinedButton(
+            FamButton(
+                stringResource(R.string.members_manage),
                 onClick = onManage,
                 modifier = Modifier
-                    .heightIn(min = 56.dp)
                     .then(if (onPhoto) Modifier.photoCard(28.dp) else Modifier)
                     .semantics { contentDescription = label },
-            ) {
-                Icon(Icons.Outlined.Settings, contentDescription = null, modifier = Modifier.size(18.dp))
-                Spacer(Modifier.width(8.dp))
-                Text(stringResource(R.string.members_manage), color = if (onPhoto) GlassInk else Color.Unspecified)
-            }
+                kind = FamButtonKind.Secondary,
+                icon = Icons.Outlined.Settings,
+            )
         }
     }
 }
