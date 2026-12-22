@@ -111,7 +111,7 @@ import fr.familia.app.feature.feed.FeedSocial
 import fr.familia.app.feature.feed.FeedSocialEnv
 import fr.familia.app.feature.feed.member
 import fr.familia.app.feature.feed.rememberDetailComments
-import fr.familia.app.feature.trips.list.talkBackOn
+import fr.familia.app.core.ui.talkBackOn
 import fr.familia.app.feature.trips.trace.SharedTraces
 import fr.familia.app.feature.trips.trace.TraceStoryStage
 import kotlinx.coroutines.CancellationException

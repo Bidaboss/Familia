@@ -86,7 +86,7 @@ class GiftsTabV2Test {
     @Test
     fun `one row per person, by household, and nothing folded`() {
         show(stateFor("adult1"))
-        assertEquals(1, count("FOYER DEUX"))
+        assertEquals(1, count("Foyer Deux"))
         assertEquals(1, count("Toute la famille"))
         assertEquals(1, count("Admin1"))
         assertEquals(1, count("Kid2"))

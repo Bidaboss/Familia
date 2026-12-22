@@ -1,5 +1,6 @@
 package fr.familia.app.feature.defis.admin
 
+import fr.familia.app.core.theme.FamEmoji
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -44,7 +45,6 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import fr.familia.app.R
 import fr.familia.app.core.model.DefiColor
 import fr.familia.app.core.model.DefiDraft
@@ -261,7 +261,7 @@ internal fun DefiDeleteSheet(title: String, onConfirm: () -> Unit, onDismiss: ()
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            Text("🗑️", fontSize = 32.sp)
+            Text("🗑️", fontSize = FamEmoji.Row)
             Text(
                 stringResource(R.string.defis_delete_title, title),
                 style = MaterialTheme.typography.titleLarge,

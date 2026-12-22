@@ -1,5 +1,6 @@
 package fr.familia.app.feature.recipes
 
+import fr.familia.app.core.ui.SkeletonPage
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
@@ -93,7 +94,6 @@ import fr.familia.app.core.ui.GlassCard
 import fr.familia.app.core.ui.GlassEmptyState
 import fr.familia.app.core.ui.GlassInk
 import fr.familia.app.core.ui.GlassPage
-import fr.familia.app.core.ui.LoadingState
 import fr.familia.app.core.ui.SideBySide
 import fr.familia.app.core.ui.UnsavedWork
 import fr.familia.app.core.ui.creamGlass
@@ -168,7 +168,7 @@ fun RecipeEditScreen(
     ) { padding ->
         Box(Modifier.padding(padding).fillMaxSize()) {
             when (state) {
-                RecipeEditUiState.Loading, is RecipeEditUiState.Done -> LoadingState(Modifier.align(Alignment.Center))
+                RecipeEditUiState.Loading, is RecipeEditUiState.Done -> SkeletonPage()
                 RecipeEditUiState.Unavailable -> GlassEmptyState(
                     icon = Icons.Outlined.Restaurant,
                     title = stringResource(R.string.recipe_missing_title),

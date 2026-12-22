@@ -1,5 +1,7 @@
 package fr.familia.app.feature.capsules
 
+import fr.familia.app.core.ui.SkeletonPage
+import fr.familia.app.core.theme.FamEmoji
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -56,7 +58,6 @@ import fr.familia.app.core.ui.GlassColors
 import fr.familia.app.core.ui.GlassInk
 import fr.familia.app.core.ui.GlassPage
 import fr.familia.app.core.ui.GlassSection
-import fr.familia.app.core.ui.LoadingState
 import fr.familia.app.core.ui.creamGlass
 import fr.familia.app.core.ui.elidedStringResource
 import fr.familia.app.feature.help.HelpButton
@@ -86,7 +87,7 @@ fun CapsuleDetailScreen(
     ) { padding ->
         Box(Modifier.padding(padding).fillMaxSize()) {
             when (state) {
-                CapsuleDetailUiState.Loading, CapsuleDetailUiState.Removed -> LoadingState(Modifier.align(Alignment.Center))
+                CapsuleDetailUiState.Loading, CapsuleDetailUiState.Removed -> SkeletonPage()
                 CapsuleDetailUiState.Error -> ErrorState(
                     onRetry = onRetry,
                     modifier = Modifier.padding(ClaySpacing.screen).creamGlass(),
@@ -126,7 +127,7 @@ private fun Envelope(row: CapsuleRow, onOpen: () -> Unit) {
             verticalArrangement = Arrangement.spacedBy(10.dp),
             modifier = Modifier.fillMaxWidth().padding(vertical = 16.dp),
         ) {
-            Text("💌", fontSize = 72.sp, modifier = Modifier.clearAndSetSemantics {})
+            Text("💌", fontSize = FamEmoji.Still, modifier = Modifier.clearAndSetSemantics {})
             Text(
                 stringResource(R.string.capsule_envelope_title),
                 style = MaterialTheme.typography.headlineSmall,

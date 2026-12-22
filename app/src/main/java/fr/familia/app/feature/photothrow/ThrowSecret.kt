@@ -1,7 +1,7 @@
 package fr.familia.app.feature.photothrow
 
+import fr.familia.app.core.ui.talkBackOn
 import android.content.Context
-import android.view.accessibility.AccessibilityManager
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.BoxScope
@@ -118,8 +118,5 @@ fun BoxScope.ThrowButton(
     }
     throwing?.let { photo -> PhotoThrowStage(photo, album, onClose = { throwing = null }) }
 }
-
-private fun talkBackOn(context: Context): Boolean =
-    (context.getSystemService(Context.ACCESSIBILITY_SERVICE) as? AccessibilityManager)?.isTouchExplorationEnabled == true
 
 private const val RAIN_MS = 1_400L

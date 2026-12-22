@@ -200,8 +200,8 @@ private fun TitlePill(title: String, participants: List<String>, onEditTrip: (()
                 Text(
                     title,
                     fontFamily = titleFontFamily,
-                    fontSize = 21.sp,
-                    lineHeight = 24.sp,
+                    fontSize = FamSize.Heading,
+                    lineHeight = 26.sp,
                     fontWeight = FontWeight.Bold,
                     color = Ink,
                     // AUDIT-23: a long name goes on two lines, the pill taller; « … » only past them.
@@ -478,7 +478,7 @@ internal fun TripStickyBand(title: String?, planned: Int, total: Int, modifier: 
             Text(
                 title,
                 fontFamily = titleFontFamily,
-                fontSize = 19.sp,
+                fontSize = FamSize.Band,
                 fontWeight = FontWeight.Bold,
                 color = Ink,
                 maxLines = 1,

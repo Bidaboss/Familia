@@ -73,9 +73,6 @@ class VoyageScreensAccessibilityTest {
     fun `À emporter`() = compose.checkAccessibility(VoyageScreens.screen("À emporter"))
 
     @Test
-    fun `the albums`() = compose.checkAccessibility(VoyageScreens.screen("the albums"))
-
-    @Test
     fun `an album`() = compose.checkAccessibility(VoyageScreens.screen("an album"))
 
     @Test

@@ -18,6 +18,9 @@ class ExcursionTest {
         assertEquals(180, parseDuration("3\u00A0h"))
         assertEquals(150, parseDuration("2\u00A0h\u00A030"))
         assertEquals(150, parseDuration("2h30"))
+        // The ordinary space, the one of the keyboard.
+        assertEquals(180, parseDuration("3 h"))
+        assertEquals(150, parseDuration("2 h 30"))
         assertEquals(150, parseDuration("2,5"))
         assertEquals(45, parseDuration("45 min"))
         assertEquals(1440, parseDuration("24\u00A0h"))

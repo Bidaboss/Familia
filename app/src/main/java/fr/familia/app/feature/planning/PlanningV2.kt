@@ -1,5 +1,6 @@
 package fr.familia.app.feature.planning
 
+import fr.familia.app.core.theme.FamEmoji
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -383,7 +384,7 @@ private fun EmptyDayCard(date: LocalDate, cards: PlanningCards) {
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = Modifier.fillMaxWidth().planningGlass().padding(horizontal = 16.dp, vertical = 20.dp),
     ) {
-        Text("🌿", fontSize = 40.sp, modifier = Modifier.clearAndSetSemantics { })
+        Text("🌿", fontSize = FamEmoji.Tile, modifier = Modifier.clearAndSetSemantics { })
         Spacer(Modifier.height(4.dp))
         Text(
             stringResource(if (date == cards.today) R.string.planning_v3_empty_today else R.string.planning_v3_empty_day),
@@ -722,7 +723,7 @@ private fun DayCell(
             date.dayOfMonth.toString(),
             color = if (chosen) Color.White else Brown,
             fontWeight = FontWeight.ExtraBold,
-            fontSize = if (showWeekday) 19.sp else 14.sp,
+            fontSize = if (showWeekday) FamSize.Band else FamSize.Note,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.clearAndSetSemantics { },

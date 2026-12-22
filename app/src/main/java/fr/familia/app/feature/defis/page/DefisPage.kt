@@ -1,5 +1,6 @@
 package fr.familia.app.feature.defis.page
 
+import fr.familia.app.core.theme.FamEmoji
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -280,9 +281,9 @@ private fun DefiCard(defi: MonthDefi, members: List<Member>, today: LocalDate, o
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text(defi.draft.emoji, fontSize = 34.sp, modifier = Modifier.clearAndSetSemantics { })
+            Text(defi.draft.emoji, fontSize = FamEmoji.Row, modifier = Modifier.clearAndSetSemantics { })
             Column(Modifier.weight(1f)) {
-                Text(defi.draft.title, color = Color(0xFF3A2A1A), fontSize = 19.sp, fontWeight = FontWeight.ExtraBold)
+                Text(defi.draft.title, color = Color(0xFF3A2A1A), fontSize = FamSize.Band, fontWeight = FontWeight.ExtraBold)
                 Text(
                     defi.took(members).let { took -> pluralStringResource(R.plurals.defi_card_took, took, took, members.size) } + " · " +
                         fr.familia.app.feature.defis.daysLeftLabel(defi, today),
@@ -320,7 +321,7 @@ private fun NextMonthTile(item: DefiItem, month: YearMonth) {
                 .padding(horizontal = 14.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(item.draft.emoji, fontSize = 44.sp, modifier = Modifier.clearAndSetSemantics { })
+            Text(item.draft.emoji, fontSize = FamEmoji.Face, modifier = Modifier.clearAndSetSemantics { })
             Box(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
                 Text(
@@ -330,7 +331,7 @@ private fun NextMonthTile(item: DefiItem, month: YearMonth) {
                     fontWeight = FontWeight.Bold,
                     letterSpacing = 0.6.sp,
                 )
-                Text(item.draft.title, color = Color.White, fontSize = 19.sp, fontWeight = FontWeight.ExtraBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Text(item.draft.title, color = Color.White, fontSize = FamSize.Band, fontWeight = FontWeight.ExtraBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
         }
     }

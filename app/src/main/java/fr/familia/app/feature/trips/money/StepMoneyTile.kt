@@ -34,7 +34,7 @@ fun stepCurrency(countryCode: String?): TripCurrency? = Currencies.ofCountries(l
 /**
  * « Monnaie » on the page of a step outside the euro zone (récit 112, règles 39 et 42, PRODUIT-162):
  * the currency of its country, the rate of the day with its date and source, and « Convertir » that
- * opens « Monnaie » on that currency (retour C1 de #574). Shown with or without « Comptes »; nothing in the
+ * opens « Monnaie » on that currency (retour C1 de #574). Nothing in the
  * euro zone, and only the name of the currency while no rate is known.
  */
 @Composable

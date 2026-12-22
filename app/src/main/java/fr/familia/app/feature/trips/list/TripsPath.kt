@@ -9,7 +9,7 @@ import java.util.Locale
 
 /**
  * One trip of the list, with the first names of its participants, the members themselves for
- * their faces, and whether the one who looks takes part (« Comptes » is for them).
+ * their faces, and whether the one who looks takes part.
  */
 data class TripSummary(
     val trip: Trip,

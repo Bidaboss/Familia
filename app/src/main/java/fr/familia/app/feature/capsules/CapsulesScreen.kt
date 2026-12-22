@@ -1,5 +1,7 @@
 package fr.familia.app.feature.capsules
 
+import fr.familia.app.core.ui.SkeletonPage
+import fr.familia.app.core.theme.FamEmoji
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -37,7 +39,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import fr.familia.app.R
 import fr.familia.app.core.data.familyToday
 import fr.familia.app.core.model.Capsule
@@ -51,7 +52,6 @@ import fr.familia.app.core.ui.FamiliaPreviews
 import fr.familia.app.core.ui.GlassColors
 import fr.familia.app.core.ui.GlassInk
 import fr.familia.app.core.ui.GlassPage
-import fr.familia.app.core.ui.LoadingState
 import fr.familia.app.core.ui.creamGlass
 import fr.familia.app.core.ui.elidedStringResource
 import fr.familia.app.core.ui.frenchDate
@@ -85,7 +85,7 @@ fun CapsulesScreen(
     ) { padding ->
         Box(Modifier.padding(padding).fillMaxSize()) {
             when (state) {
-                CapsulesUiState.Loading -> LoadingState(Modifier.align(Alignment.Center))
+                CapsulesUiState.Loading -> SkeletonPage()
                 CapsulesUiState.Failed -> ErrorState(
                     onRetry = onRetry,
                     modifier = Modifier.padding(ClaySpacing.screen).creamGlass(),
@@ -180,7 +180,7 @@ private fun EmptyCapsules() {
             Box(
                 contentAlignment = Alignment.Center,
                 modifier = Modifier.size(72.dp).clip(CircleShape).background(CapsuleLook.ToRead.round).clearAndSetSemantics {},
-            ) { Text("⏳", fontSize = 34.sp) }
+            ) { Text("⏳", fontSize = FamEmoji.Row) }
             Text(
                 stringResource(R.string.capsules_empty_title),
                 fontWeight = FontWeight.ExtraBold,

@@ -1,5 +1,6 @@
 package fr.familia.app.feature.trips.trace
 
+import fr.familia.app.core.theme.FamEmoji
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
@@ -313,7 +314,7 @@ fun TraceExplainSheet(exact: Boolean, onAllow: () -> Unit, onDismiss: () -> Unit
             Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 22.dp).padding(bottom = 16.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
-            Text("📍", fontSize = 34.sp, modifier = Modifier.clearAndSetSemantics {})
+            Text("📍", fontSize = FamEmoji.Row, modifier = Modifier.clearAndSetSemantics {})
             Text(
                 stringResource(if (exact) R.string.trace_exact_title else R.string.trace_explain_title),
                 fontFamily = titleFontFamily,

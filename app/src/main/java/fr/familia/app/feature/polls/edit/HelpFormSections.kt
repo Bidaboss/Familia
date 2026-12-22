@@ -1,5 +1,8 @@
 package fr.familia.app.feature.polls.edit
 
+import fr.familia.app.core.theme.FamRadius
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import fr.familia.app.core.ui.form.FormLabel
 import fr.familia.app.core.ui.FamTextButton
 import fr.familia.app.core.ui.FamTimePickerDialog
 import androidx.compose.foundation.background
@@ -33,7 +36,6 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import fr.familia.app.R
 import fr.familia.app.core.model.Event
 import fr.familia.app.core.model.Poll
@@ -54,16 +56,18 @@ import java.time.temporal.TemporalAdjusters
 /** « Précisions (facultatif) », under the question of a « coup de main » (récit 129 bis). */
 @Composable
 internal fun HelpDetailsField(form: PollForm, errors: Set<PollFormError>, onChange: ((PollForm) -> PollForm) -> Unit) {
+    val pollHelpDetails = stringResource(R.string.poll_help_details)
+    FormLabel(pollHelpDetails, Modifier.clearAndSetSemantics { })
     OutlinedTextField(
+        shape = FamRadius.SmallShape,
         value = form.help.details,
         onValueChange = { value -> onChange { it.copy(help = it.help.copy(details = value)) } },
-        label = { Text(stringResource(R.string.poll_help_details)) },
         placeholder = { Text(stringResource(R.string.poll_help_details_hint)) },
         isError = PollFormError.HelpDetailsTooLong in errors,
         supportingText = errorText(errors, PollFormError.HelpDetailsTooLong),
         minLines = 2,
         keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth().semantics { contentDescription = pollHelpDetails },
     )
 }
 
@@ -134,7 +138,7 @@ internal fun HelpSections(
             modifier = Modifier.fillMaxWidth().semantics { stateDescription = "$count" ; contentDescription = countLabel },
         ) {
             StepButton("−", stringResource(R.string.poll_help_less), enabled = count > 1) { set { it.copy(wanted = (it.wanted - 1).coerceAtLeast(1)) } }
-            Text("$count", fontWeight = FontWeight.ExtraBold, fontSize = 28.sp, color = GlassColors.Brown)
+            Text("$count", fontWeight = FontWeight.ExtraBold, fontSize = FamSize.Display, color = GlassColors.Brown)
             StepButton("＋", stringResource(R.string.poll_help_more), enabled = count < Poll.MAX_HELPERS) {
                 set { it.copy(wanted = (it.wanted + 1).coerceAtMost(Poll.MAX_HELPERS)) }
             }

@@ -1,5 +1,6 @@
 package fr.familia.app.feature.crashes
 
+import fr.familia.app.core.ui.SkeletonPage
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -45,7 +46,6 @@ import fr.familia.app.core.ui.GlassCard
 import fr.familia.app.core.ui.GlassColors
 import fr.familia.app.core.ui.GlassEmptyState
 import fr.familia.app.core.ui.GlassPage
-import fr.familia.app.core.ui.LoadingState
 import fr.familia.app.core.ui.frenchDateTime
 import java.time.Instant
 
@@ -80,7 +80,7 @@ fun CrashesScreen(
     GlassPage(title = stringResource(R.string.crashes_title), onBack = onBack) { padding ->
         Box(Modifier.padding(padding).fillMaxSize()) {
             when (state) {
-                CrashesState.Loading -> LoadingState(Modifier.align(Alignment.Center))
+                CrashesState.Loading -> SkeletonPage()
                 CrashesState.Error -> ErrorState(onRetry = onRetry, title = stringResource(R.string.crashes_error_title))
                 is CrashesState.Ready -> if (state.groups.isEmpty()) {
                     Column(Modifier.fillMaxSize()) {

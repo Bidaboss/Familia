@@ -1,5 +1,6 @@
 package fr.familia.app.feature.feed
 
+import fr.familia.app.core.theme.FamEmoji
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -147,7 +148,7 @@ private val TileShape = FamGazetteShapes.Tile
 val GazetteTileGap = 18.dp
 
 /**
- * A tile: radius 26, the cream body (brown in dark mode), the shadow 0 6 16 at 28 %. [band] on top,
+ * A tile: radius 26, the cream body, the shadow 0 6 16 at 28 %. [band] on top,
  * then [content], then [foot] under a thin line. A touch elsewhere opens [onOpen]. The tile is as
  * high as what it holds, no more (spec §5 bis).
  */
@@ -294,7 +295,7 @@ private fun BandPicto(emoji: String) {
     if (picto != null) {
         FamiliaPicto(picto, 18.dp)
     } else {
-        Text(emoji, fontSize = 18.sp, modifier = Modifier.clearAndSetSemantics { })
+        Text(emoji, fontSize = FamEmoji.Small, modifier = Modifier.clearAndSetSemantics { })
     }
 }
 
@@ -306,7 +307,7 @@ private fun BandPicto(emoji: String) {
 @Composable
 fun GazetteLightBand(title: String, label: String?, emoji: String, band: GazetteBand) {
     val big = gazetteBigFont()
-    val titleStyle = TextStyle(fontSize = 19.sp, lineHeight = 23.sp, fontWeight = FontWeight.Black, shadow = BandShadow).inTitleFont()
+    val titleStyle = TextStyle(fontSize = FamSize.Band, lineHeight = 23.sp, fontWeight = FontWeight.Black, shadow = BandShadow).inTitleFont()
     if (big) {
         Column(
             Modifier

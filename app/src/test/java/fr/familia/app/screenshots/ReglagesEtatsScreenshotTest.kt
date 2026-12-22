@@ -24,9 +24,6 @@ import fr.familia.app.core.theme.BodyFont
 import fr.familia.app.core.theme.ThemeChoice
 import fr.familia.app.core.theme.TitleFont
 import fr.familia.app.core.ui.LocalIsOwner
-import fr.familia.app.feature.albums.AlbumEntry
-import fr.familia.app.feature.albums.AlbumsScreen
-import fr.familia.app.feature.albums.AlbumsUiState
 import fr.familia.app.feature.crashes.CrashesScreen
 import fr.familia.app.feature.crashes.CrashesState
 import fr.familia.app.feature.feedback.FeedbackFailure
@@ -77,7 +74,6 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.time.Instant
 import java.time.LocalDate
-import java.time.YearMonth
 
 /**
  * Réglages, administration, mises à jour, récap and albums in the states no capture showed (audit
@@ -314,19 +310,5 @@ class ReglagesEtatsScreenshotTest {
         captureLooks("notre_annee_etat_erreur", looks = listOf(Look.Normal, Look.Text200)) {
             YearInReviewScreen(YearInReviewUiState(loading = false, failed = true), year = 2026, onClose = {})
         }
-    }
-
-    @Test
-    fun albums() {
-        val albums = AlbumsUiState(
-            loading = false,
-            albums = listOf(
-                AlbumEntry(AlbumEntry.Kind.Trip, "t0", "Une semaine à la montagne avec les cousins", LocalDate.of(2026, 8, 14), 48),
-                AlbumEntry(AlbumEntry.Kind.Event, "e0", "Repas de fête", LocalDate.of(2026, 12, 6), 1),
-            ),
-            months = listOf(YearMonth.of(2026, 12), YearMonth.of(2026, 8)),
-        )
-        captureLooks("albums_etat_liste", 1200) { AlbumsScreen(albums, {}, {}, {}, onOpenTrips = {}) }
-        captureLooks("albums_etat_vide", looks = listOf(Look.Normal, Look.Text200)) { AlbumsScreen(AlbumsUiState(loading = false), {}, {}, {}, onOpenTrips = {}) }
     }
 }

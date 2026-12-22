@@ -1,5 +1,6 @@
 package fr.familia.app.feature.recipes.book
 
+import fr.familia.app.core.ui.SkeletonPage
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -43,7 +44,6 @@ import fr.familia.app.core.ui.FamiliaPreviews
 import fr.familia.app.core.ui.GlassCard
 import fr.familia.app.core.ui.GlassEmptyState
 import fr.familia.app.core.ui.GlassPage
-import fr.familia.app.core.ui.LoadingState
 import fr.familia.app.core.ui.elidedStringResource
 import fr.familia.app.core.ui.form.ChipGroup
 import fr.familia.app.core.ui.form.FormChip
@@ -92,7 +92,7 @@ fun RecipeBookScreen(state: RecipeBookUiState, actions: RecipeBookActions, onBac
     ) { padding ->
         Box(Modifier.padding(padding).fillMaxSize()) {
             when (state) {
-                RecipeBookUiState.Loading -> LoadingState(Modifier.align(Alignment.Center))
+                RecipeBookUiState.Loading -> SkeletonPage()
                 RecipeBookUiState.Failed -> ErrorState(onRetry = onRetry)
                 RecipeBookUiState.Empty -> GlassEmptyState(
                     icon = Icons.Outlined.Restaurant,

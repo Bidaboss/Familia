@@ -64,10 +64,9 @@ class DiscoverTest {
 
     @Test
     fun `a child reads its own words for the trips, the same elsewhere`() {
-        val trips = DiscoverHome(DiscoverModule.Trips, onTry = {}, onLater = null, forChild = true)
-        assertEquals(fr.familia.app.R.string.discover_trips_title_child, trips.titleRes)
-        assertEquals(fr.familia.app.R.string.discover_trips_body_child, trips.bodyRes)
-        assertEquals(DiscoverModule.Recipes.bodyRes, DiscoverHome(DiscoverModule.Recipes, {}, null, forChild = true).bodyRes)
-        assertEquals(DiscoverModule.Trips.bodyRes, DiscoverHome(DiscoverModule.Trips, {}, null).bodyRes)
+        val trips = DiscoverModule.Trips
+        assertEquals(fr.familia.app.R.string.discover_trips_title_child, trips.childTitleRes)
+        assertEquals(fr.familia.app.R.string.discover_trips_body_child, trips.childBodyRes)
+        assertEquals(DiscoverModule.Recipes.bodyRes, DiscoverModule.Recipes.childBodyRes)
     }
 }

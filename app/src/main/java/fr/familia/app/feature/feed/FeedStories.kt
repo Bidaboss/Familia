@@ -1,5 +1,6 @@
 package fr.familia.app.feature.feed
 
+import fr.familia.app.core.theme.FamEmoji
 import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -421,7 +422,7 @@ private fun StoryCover(shown: StoryShown, member: (String) -> Member?, onOpen: (
             Text(
                 "▶",
                 color = Color.White,
-                fontSize = 28.sp,
+                fontSize = FamEmoji.Badge,
                 modifier = if (large) Modifier.align(Alignment.TopEnd).padding(top = 20.dp, end = 12.dp).clearAndSetSemantics { } else Modifier.align(Alignment.Center).clearAndSetSemantics { },
             )
         }

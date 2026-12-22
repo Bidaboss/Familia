@@ -84,7 +84,7 @@ import fr.familia.app.feature.trips.detail.TripPathColors
 import fr.familia.app.feature.trips.list.GlobeFlight
 import fr.familia.app.feature.trips.list.GlobeMarker
 import fr.familia.app.feature.trips.list.TripsGlobe
-import fr.familia.app.feature.trips.list.talkBackOn
+import fr.familia.app.core.ui.talkBackOn
 import fr.familia.app.feature.trips.map.GeoPoint
 import fr.familia.app.feature.trips.map.GlobeHealth
 

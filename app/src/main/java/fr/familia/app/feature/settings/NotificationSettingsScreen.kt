@@ -1,5 +1,6 @@
 package fr.familia.app.feature.settings
 
+import fr.familia.app.core.ui.SkeletonPage
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -48,7 +49,6 @@ import fr.familia.app.core.ui.FamiliaPreviews
 import fr.familia.app.core.ui.GlassButton
 import fr.familia.app.core.ui.GlassInk
 import fr.familia.app.core.ui.GlassPage
-import fr.familia.app.core.ui.LoadingState
 import fr.familia.app.core.ui.creamGlass
 import fr.familia.app.core.ui.form.ChoiceTile
 import fr.familia.app.core.ui.form.ChoiceTiles
@@ -99,7 +99,7 @@ fun NotificationSettingsScreen(
         Box(Modifier.padding(padding).fillMaxSize()) {
             when (state) {
                 NotificationSettingsUiState.Loading ->
-                    LoadingState(Modifier.align(Alignment.Center))
+                    SkeletonPage()
                 NotificationSettingsUiState.Error -> ErrorState(onRetry = onRetry, title = stringResource(R.string.notifications_error_title))
                 is NotificationSettingsUiState.Ready -> Column(
                     modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = ClaySpacing.screen, vertical = 16.dp),

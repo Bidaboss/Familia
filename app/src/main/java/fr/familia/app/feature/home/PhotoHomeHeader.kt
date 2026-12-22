@@ -217,7 +217,7 @@ private fun Greeting(firstName: String) {
     // Thèmes spéciaux: their own words (« Ohé, Camille ») in their title font, the same size and place.
     val special = LocalSpecialLook.current
     val ink = LocalPhotoInk.current
-    val style = MaterialTheme.typography.titleLarge.copy(fontSize = 21.sp, lineHeight = 26.sp, shadow = if (ink == null) PhotoTitleShadow else null)
+    val style = MaterialTheme.typography.titleLarge.copy(fontSize = FamSize.Heading, lineHeight = 26.sp, shadow = if (ink == null) PhotoTitleShadow else null)
     // Secret (récit 159 ter, DEV-1 du 21/12): 5 touches in a row on « Bonjour Camille 👋 » make the
     // leaves fall from the 👋, then everything blooms. Nothing shows it can be touched.
     val stage = LocalSecretStage.current

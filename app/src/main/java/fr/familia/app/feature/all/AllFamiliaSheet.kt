@@ -104,7 +104,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import fr.familia.app.R
 import fr.familia.app.core.theme.ClayBorder
 import fr.familia.app.core.theme.Fam
@@ -464,7 +463,7 @@ private fun SheetHeader(
         } else {
             Text(
                 title,
-                style = MaterialTheme.typography.titleLarge.copy(fontSize = 23.sp, fontWeight = FontWeight.SemiBold),
+                style = MaterialTheme.typography.titleLarge.copy(fontSize = FamSize.Heading, fontWeight = FontWeight.SemiBold),
                 color = colors.ink,
                 modifier = Modifier
                     .weight(1f)
@@ -475,13 +474,13 @@ private fun SheetHeader(
     }
 }
 
-/** A round tonal action of 48 dp (the magnifier, the ✕ of the search). */
+/** A round tonal action of 56 dp (the magnifier, the ✕ of the search). */
 @Composable
 private fun RoundAction(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, colors: SheetColors, onClick: () -> Unit) {
     Box(
         contentAlignment = Alignment.Center,
         modifier = Modifier
-            .size(48.dp)
+            .size(56.dp)
             .clip(CircleShape)
             .background(colors.panel)
             .then(colors.border?.let { Modifier.border(it.width, it.color, CircleShape) } ?: Modifier)

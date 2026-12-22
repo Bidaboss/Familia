@@ -42,7 +42,7 @@ import fr.familia.app.feature.trips.detail.mapLabels
 import fr.familia.app.feature.trips.detail.tripTimeline
 import kotlinx.coroutines.delay
 import fr.familia.app.core.ui.animationsOff
-import fr.familia.app.feature.trips.list.talkBackOn
+import fr.familia.app.core.ui.talkBackOn
 
 /** The share of the screen the sheet takes at each of its three heights (règle 8, DESIGN-98 A, as on the prototype): 22 % at the bottom, 48 % in the middle, the whole screen. The home of a trip uses the same. */
 internal fun backdropSheetShare(level: Int): Float = when (level) {

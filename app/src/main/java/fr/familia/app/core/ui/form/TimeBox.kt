@@ -1,5 +1,6 @@
 package fr.familia.app.core.ui.form
 
+import fr.familia.app.core.theme.FamSize
 import fr.familia.app.core.ui.FamTimePickerDialog
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
@@ -29,7 +30,6 @@ import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import fr.familia.app.R
 import fr.familia.app.core.ui.formatTime
 import java.time.LocalTime
@@ -77,7 +77,7 @@ fun TimeBox(
                 Text(label, style = MaterialTheme.typography.labelMedium, color = colors.onSurfaceVariant)
                 Text(
                     value,
-                    fontSize = if (time != null) 20.sp else 16.sp,
+                    fontSize = if (time != null) FamSize.Figure else FamSize.Body,
                     fontWeight = FontWeight.Bold,
                     color = if (time != null) colors.onSurface else colors.onSurfaceVariant,
                 )
