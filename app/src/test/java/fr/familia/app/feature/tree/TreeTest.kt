@@ -2,7 +2,6 @@ package fr.familia.app.feature.tree
 
 import fr.familia.app.core.model.FamilyTree
 import fr.familia.app.core.model.MonthChallenge
-import fr.familia.app.core.model.TreeSeason
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -23,19 +22,9 @@ class TreeTest {
     }
 
     @Test
-    fun `the tree dresses for the season and blooms the month of a challenge achieved`() {
-        assertEquals(TreeSeason.Winter, TreeSeason.of(december))
-        assertEquals(TreeSeason.Spring, TreeSeason.of(YearMonth.of(2027, 4)))
+    fun `the tree blooms the month of a challenge achieved`() {
         assertTrue(FamilyTree(10, listOf("2026-12")).bloomed(december))
         assertFalse(FamilyTree(10, listOf("2026-12")).bloomed(YearMonth.of(2027, 1)))
-    }
-
-    @Test
-    fun `levels 1 to 3 fill the inner row of tufts, then the outer row grows (DESIGN)`() {
-        assertEquals(1 to 0, tuftRows(0))
-        assertEquals(4 to 0, tuftRows(3))
-        assertEquals(4 to 2, tuftRows(4))
-        assertEquals(4 to 6, tuftRows(6))
     }
 
     @Test

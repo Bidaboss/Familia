@@ -30,7 +30,7 @@ class DesignCountsTest {
 
     @Test
     fun `no new Color White or Black`() =
-        check("Color.White ou Color.Black hors de core/theme", Regex("""\bColor\.(White|Black)\b"""), 478, "Utilise Fam.*", ::outOfTheme)
+        check("Color.White ou Color.Black hors de core/theme", Regex("""\bColor\.(White|Black)\b"""), 475, "Utilise Fam.*", ::outOfTheme)
 
     @Test
     fun `no new raw button of Material`() =
@@ -41,11 +41,11 @@ class DesignCountsTest {
 
     @Test
     fun `no new LoadingState`() =
-        check("LoadingState(", Regex("""\bLoadingState\("""), 27, "Montre un squelette de la page", ::outOfTheme)
+        check("LoadingState(", Regex("""\bLoadingState\("""), 12, "Montre un squelette de la page", ::outOfTheme)
 
     @Test
     fun `no new corner written by hand`() =
-        check("RoundedCornerShape(N.dp) hors de core/theme", Regex("""RoundedCornerShape\(\d+(\.\d+)?\.dp\)"""), 141, "Utilise FamRadius.*", ::outOfTheme)
+        check("RoundedCornerShape(N.dp) hors de core/theme", Regex("""RoundedCornerShape\(\d+(\.\d+)?\.dp\)"""), 138, "Utilise FamRadius.*", ::outOfTheme)
 
     @Test
     fun `no new FontWeight Black`() =

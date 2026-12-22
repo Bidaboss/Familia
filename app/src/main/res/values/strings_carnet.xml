@@ -63,7 +63,6 @@
     <string name="carnet_trophy_locked">%1$s, pas encore</string>
     <string name="carnet_manual">Ajoutés à la main</string>
     <string name="carnet_manual_line">%1$s · %2$d j</string>
-    <string name="carnet_remove">Retirer</string>
     <string name="carnet_remove_described">Retirer %1$s du carnet</string>
     <string name="carnet_remove_title">Retirer %1$s ?</string>
     <string name="carnet_remove_body">Il disparaît du carnet et du planisphère, avec tous ses lieux. Les voyages de l’appli ne changent pas.</string>
@@ -76,10 +75,7 @@
     <string name="carnet_add_searching">Recherche…</string>
     <string name="carnet_add_none">Aucun lieu trouvé. Essaie une ville, une région ou un pays.</string>
     <string name="carnet_add_change">Changer</string>
-    <string name="carnet_add_date">Date du voyage</string>
     <string name="carnet_add_date_pick">Choisir la date</string>
-    <string name="carnet_add_days">Nombre de jours</string>
-    <string name="carnet_add_days_hint">Ex. : 5</string>
     <string name="carnet_add_save">Ajouter au carnet</string>
     <string name="carnet_add_no_place">Choisis une destination.</string>
     <string name="carnet_add_no_date">Choisis la date du voyage.</string>

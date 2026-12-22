@@ -1,5 +1,7 @@
 package fr.familia.app.feature.polls.edit
 
+import fr.familia.app.core.ui.form.FormLabel
+import fr.familia.app.core.theme.FamSize
 import fr.familia.app.feature.polls.pollCountsLabel
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -75,7 +77,6 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import fr.familia.app.R
 import fr.familia.app.core.data.familyToday
 import fr.familia.app.core.model.Event
@@ -280,10 +281,12 @@ private fun FormContent(
                     Text(stringResource(R.string.poll_question_locked), color = GlassColors.Soft)
                 }
             } else {
+                val pollQuestion = stringResource(R.string.poll_question)
+                FormLabel(pollQuestion, Modifier.clearAndSetSemantics { })
                 OutlinedTextField(
+                    shape = FamRadius.SmallShape,
                     value = form.question,
                     onValueChange = { value -> onChange { it.copy(question = value) } },
-                    label = { Text(stringResource(R.string.poll_question)) },
                     placeholder = {
                         Text(
                             event?.let { stringResource(R.string.poll_question_hint_event, it.title) }
@@ -302,7 +305,7 @@ private fun FormContent(
                     singleLine = false,
                     maxLines = 4,
                     keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Next),
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().semantics { contentDescription = pollQuestion },
                 )
             }
             if (form.kind == Poll.Kind.Help) HelpDetailsField(form, errors, onChange)
@@ -610,7 +613,7 @@ private fun DateCard(
                     "${fr.familia.app.core.ui.Picto.Calendar.emoji} " + (day ?: stringResource(R.string.event_pick_date)),
                     color = if (day != null) GlassColors.Brown else GlassColors.Soft,
                     fontWeight = FontWeight.ExtraBold,
-                    fontSize = if (day != null) 18.sp else 16.sp,
+                    fontSize = if (day != null) FamSize.Title else FamSize.Body,
                 )
             }
             Box(

@@ -44,7 +44,6 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import fr.familia.app.core.ui.usefulTextMaxLines
 import fr.familia.app.core.theme.Fam
 import fr.familia.app.core.theme.FamRadius
@@ -103,7 +102,7 @@ internal fun TripPage(
                     Text(
                         title,
                         fontFamily = titleFontFamily,
-                        fontSize = if (subtitle == null) 22.sp else 24.sp,
+                        fontSize = if (subtitle == null) FamSize.Heading else FamSize.Large,
                         fontWeight = FontWeight.Bold,
                         maxLines = usefulTextMaxLines(),
                         overflow = TextOverflow.Ellipsis,
@@ -186,7 +185,7 @@ internal fun TripPageField(
             minLines = minLines,
             maxLines = if (singleLine) oneLineFieldMaxLines() else maxLines,
             keyboardOptions = if (singleLine) keyboardOptions.endingOneLineField() else keyboardOptions,
-            textStyle = TextStyle(fontSize = if (monospace) 14.sp else 16.sp, color = TripPathColors.Ink, fontFamily = if (monospace) FontFamily.Monospace else null),
+            textStyle = TextStyle(fontSize = if (monospace) FamSize.Note else FamSize.Body, color = TripPathColors.Ink, fontFamily = if (monospace) FontFamily.Monospace else null),
             cursorBrush = SolidColor(TripPathColors.Ink),
             modifier = Modifier.fillMaxWidth().semantics { contentDescription = label },
             decorationBox = { field ->

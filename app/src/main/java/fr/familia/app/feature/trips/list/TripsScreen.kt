@@ -1,5 +1,6 @@
 package fr.familia.app.feature.trips.list
 
+import fr.familia.app.core.ui.talkBackOn
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -513,7 +514,7 @@ private fun tripDescription(summary: TripSummary, extra: String?): String {
  * The card of the next trip (E-30, E-31, E-32), as the prototype: the photo of the place fills the
  * card; over it « Voyage programmé » top left, « Dans 142 nuits » top right, and at the bottom, on a
  * dark gradient, the name, the first and last days, then the month, the days and the kilometres. The whole card opens the trip;
- * Étapes, À prévoir and Comptes are only inside it.
+ * Étapes and À prévoir are only inside it.
  */
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
@@ -624,7 +625,7 @@ private fun HeroCard(
             // Large text (19 sp bold): over a pale photo or the sand, white keeps the 3:1 of large text.
             // VOA-01: on up to 2 lines, so « Du 11 au 16 avril 2027 » is never cut. It stays at 19 sp bold: under
             // 18,66 it is no longer large text, and white on the sand would need 4,5:1 (VoyageScreensContrastTest).
-            Text(dates, style = MaterialTheme.typography.titleMedium, fontSize = 19.sp, fontWeight = FontWeight.Bold, color = Color.White, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(dates, style = MaterialTheme.typography.titleMedium, fontSize = FamSize.Band, fontWeight = FontWeight.Bold, color = Color.White, maxLines = 2, overflow = TextOverflow.Ellipsis)
             Row(verticalAlignment = Alignment.Bottom) {
             Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(26.dp)) {
                 figures.forEach { figure ->

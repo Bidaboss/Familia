@@ -1,5 +1,6 @@
 package fr.familia.app.feature.recipes
 
+import fr.familia.app.core.ui.SkeletonPage
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -22,7 +23,6 @@ import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.Restaurant
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconToggleButton
@@ -106,7 +106,7 @@ fun RecipeDetailScreen(
     ) { padding ->
         Box(Modifier.padding(padding).fillMaxSize()) {
             when (state) {
-                RecipeDetailUiState.Loading, RecipeDetailUiState.Removed -> CircularProgressIndicator(Modifier.align(Alignment.Center))
+                RecipeDetailUiState.Loading, RecipeDetailUiState.Removed -> SkeletonPage()
                 RecipeDetailUiState.Error -> ErrorState(
                     onRetry = onRetry,
                     modifier = Modifier.padding(ClaySpacing.screen).creamGlass(),

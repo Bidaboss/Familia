@@ -1,5 +1,6 @@
 package fr.familia.app.feature.goodnews.detail
 
+import fr.familia.app.core.ui.SkeletonPage
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -32,7 +33,6 @@ import fr.familia.app.core.ui.EmptyState
 import fr.familia.app.core.ui.FamButton
 import fr.familia.app.core.ui.FamiliaPreviews
 import fr.familia.app.core.ui.FamiliaTopBar
-import fr.familia.app.core.ui.LoadingState
 import fr.familia.app.feature.goodnews.GoodNewsActionFailedDialog
 import fr.familia.app.feature.goodnews.GoodNewsCard
 import fr.familia.app.feature.goodnews.RemoveGoodNewsDialog
@@ -68,7 +68,7 @@ fun GoodNewsDetailScreen(
     ) { padding ->
         Box(Modifier.padding(padding).fillMaxSize()) {
             when (state) {
-                GoodNewsDetailUiState.Loading -> LoadingState(Modifier.align(Alignment.Center))
+                GoodNewsDetailUiState.Loading -> SkeletonPage()
                 GoodNewsDetailUiState.Missing -> EmptyState(
                     icon = Icons.Outlined.Celebration,
                     title = stringResource(R.string.goodnews_missing_title),

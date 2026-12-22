@@ -34,7 +34,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.unit.sp
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -155,7 +154,7 @@ private fun MapTitleBar(title: String, subtitle: String, help: ScreenHelp, onBac
             modifier = Modifier.weight(1f),
         ) {
             Column(Modifier.heightIn(min = 56.dp).padding(horizontal = 18.dp, vertical = 6.dp).semantics(mergeDescendants = true) { heading() }, verticalArrangement = Arrangement.Center) {
-                Text(title, fontFamily = titleFontFamily, fontSize = 21.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                Text(title, fontFamily = titleFontFamily, fontSize = FamSize.Heading, fontWeight = FontWeight.Bold, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                 if (subtitle.isNotBlank()) Text(subtitle, fontSize = FamSize.Note, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
             }
         }

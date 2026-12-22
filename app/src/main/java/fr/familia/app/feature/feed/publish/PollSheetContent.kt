@@ -314,7 +314,7 @@ private fun QuestionField(form: PollForm, errors: Set<PollFormError>, onChange: 
             .padding(horizontal = 16.dp, vertical = 10.dp),
     ) {
         Text(label.uppercase(java.util.Locale.FRANCE), color = Fam.InkSoft, fontSize = FamSize.Note, fontWeight = FontWeight.Bold)
-        val style = TextStyle(fontFamily = FontFamily.Serif, fontSize = 19.sp, lineHeight = 25.sp, color = Fam.Ink, fontWeight = FontWeight.Bold)
+        val style = TextStyle(fontFamily = FontFamily.Serif, fontSize = FamSize.Band, lineHeight = 25.sp, color = Fam.Ink, fontWeight = FontWeight.Bold)
         BasicTextField(
             value = form.question,
             onValueChange = { value -> if (value.length <= Poll.MAX_QUESTION) onChange { it.copy(question = value) } },

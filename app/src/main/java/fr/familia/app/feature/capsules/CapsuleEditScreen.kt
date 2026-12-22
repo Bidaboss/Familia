@@ -1,5 +1,6 @@
 package fr.familia.app.feature.capsules
 
+import fr.familia.app.core.ui.SkeletonPage
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
@@ -77,7 +78,6 @@ import fr.familia.app.core.ui.GlassColors
 import fr.familia.app.core.ui.GlassInk
 import fr.familia.app.core.ui.GlassPage
 import fr.familia.app.core.ui.GlassSection
-import fr.familia.app.core.ui.LoadingState
 import fr.familia.app.core.ui.PickGroup
 import fr.familia.app.core.ui.Picto
 import fr.familia.app.core.ui.PictoText
@@ -173,7 +173,7 @@ fun CapsuleEditScreen(state: CapsuleEditUiState, actions: CapsuleEditActions, on
     ) { padding ->
         Box(Modifier.padding(padding).fillMaxSize()) {
             when (state) {
-                CapsuleEditUiState.Loading, is CapsuleEditUiState.Done -> LoadingState(Modifier.align(Alignment.Center))
+                CapsuleEditUiState.Loading, is CapsuleEditUiState.Done -> SkeletonPage()
                 CapsuleEditUiState.Unavailable -> ErrorState(
                     onRetry = actions.onRetry,
                     modifier = Modifier.padding(ClaySpacing.screen).creamGlass(),

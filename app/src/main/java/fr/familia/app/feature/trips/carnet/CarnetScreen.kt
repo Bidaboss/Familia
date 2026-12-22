@@ -1,5 +1,6 @@
 package fr.familia.app.feature.trips.carnet
 
+import fr.familia.app.core.theme.FamEmoji
 import fr.familia.app.core.ui.isLargeText
 import fr.familia.app.core.ui.FamConfirmDialog
 import fr.familia.app.core.ui.elidedStringResource
@@ -193,7 +194,7 @@ private fun Hero(carnet: Carnet) {
             Text(stringResource(R.string.carnet_rank).uppercase(), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.ExtraBold, color = CarnetColors.Soft, letterSpacing = 1.5.sp)
             Text(rankName(carnet.rank), fontFamily = titleFontFamily, fontSize = FamSize.Display, fontWeight = FontWeight.Bold, color = CarnetColors.Coral)
             Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.padding(vertical = 8.dp)) {
-                Text(carnet.countries.toString(), fontFamily = titleFontFamily, fontSize = 64.sp, lineHeight = 64.sp, fontWeight = FontWeight.Bold, color = CarnetColors.Ink)
+                Text(carnet.countries.toString(), fontFamily = titleFontFamily, fontSize = FamEmoji.Poster, lineHeight = 64.sp, fontWeight = FontWeight.Bold, color = CarnetColors.Ink)
                 Text(stringResource(R.string.carnet_countries_label, carnet.worldPercent), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.ExtraBold, modifier = Modifier.padding(bottom = 6.dp))
             }
             val goal = carnet.next?.countries ?: carnet.countries
@@ -323,7 +324,7 @@ private fun EmptyStamp(modifier: Modifier) {
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
-        Text("?", fontSize = 28.sp, color = Fam.InkSoft)
+        Text("?", fontSize = FamSize.Display, color = Fam.InkSoft)
         Text(stringResource(R.string.carnet_coming).uppercase(), color = Fam.InkSoft, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelMedium)
     }
 }

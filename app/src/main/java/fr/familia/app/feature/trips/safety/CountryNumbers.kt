@@ -43,7 +43,7 @@ internal fun CountryBlock(code: String, titled: Boolean = true) {
     val context = LocalContext.current
     if (titled) Text(frenchCountryName(code), style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(top = 8.dp).semantics { heading() })
     EmergencyNumbers.of(code).forEach { line ->
-        val description = stringResource(R.string.safety_call, line.kind.label, line.number)
+        val description = stringResource(R.string.safety_call, stringResource(line.kind.labelRes), line.number)
         Row(
             Modifier
                 .fillMaxWidth()
@@ -52,7 +52,7 @@ internal fun CountryBlock(code: String, titled: Boolean = true) {
                 .semantics(mergeDescendants = true) { contentDescription = description },
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(line.kind.label, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+            Text(stringResource(line.kind.labelRes), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
             Text(line.number, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
         }
     }
@@ -79,7 +79,7 @@ internal fun EmergencyButtons(code: String) {
         EmergencyNumbers.of(code).chunked(perLine).forEach { line ->
             Row(horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp)) {
                 line.forEach { number ->
-                    val description = stringResource(R.string.safety_call, number.kind.label, number.number)
+                    val description = stringResource(R.string.safety_call, stringResource(number.kind.labelRes), number.number)
                     androidx.compose.foundation.layout.Column(
                         Modifier
                             .weight(1f)
@@ -93,7 +93,7 @@ internal fun EmergencyButtons(code: String) {
                         verticalArrangement = androidx.compose.foundation.layout.Arrangement.Center,
                     ) {
                         Text(number.number, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold, color = Fam.Danger)
-                        Text(number.kind.label, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold, maxLines = 2, textAlign = androidx.compose.ui.text.style.TextAlign.Center, color = Fam.Ink)
+                        Text(stringResource(number.kind.labelRes), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold, maxLines = 2, textAlign = androidx.compose.ui.text.style.TextAlign.Center, color = Fam.Ink)
                     }
                 }
                 repeat(perLine - line.size) { androidx.compose.foundation.layout.Spacer(Modifier.weight(1f)) }

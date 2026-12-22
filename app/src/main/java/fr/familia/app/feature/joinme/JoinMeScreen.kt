@@ -1,5 +1,10 @@
 package fr.familia.app.feature.joinme
 
+import fr.familia.app.core.theme.FamRadius
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import fr.familia.app.core.ui.form.FormLabel
+import fr.familia.app.core.ui.SkeletonPage
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -102,7 +107,7 @@ fun JoinMeScreen(
     ) { padding ->
         Box(Modifier.padding(padding).fillMaxSize()) {
             when (state) {
-                JoinMeUiState.Loading, JoinMeUiState.Sent -> CircularProgressIndicator(Modifier.align(Alignment.Center))
+                JoinMeUiState.Loading, JoinMeUiState.Sent -> SkeletonPage()
                 JoinMeUiState.Unavailable -> GlassEmptyState(
                     icon = Icons.Outlined.MyLocation,
                     title = stringResource(R.string.joinme_unavailable_title),
@@ -153,28 +158,31 @@ private fun Form(
         }
 
         FormTile(Icons.Outlined.EditNote, stringResource(R.string.joinme_tile_words), tileTop(JoinMeTile.Words), accent = accent) {
+            val joinmeName = stringResource(R.string.joinme_name)
+            FormLabel(joinmeName, Modifier.clearAndSetSemantics { })
             OutlinedTextField(
+                shape = FamRadius.SmallShape,
                 value = state.name,
                 onValueChange = { onName(it.onOneLine()) },
-                label = { Text(stringResource(R.string.joinme_name)) },
                 placeholder = { Text(stringResource(R.string.joinme_name_hint)) },
                 isError = JoinMeError.NameTooLong in state.errors,
                 singleLine = oneLineField(),
                 maxLines = oneLineFieldMaxLines(),
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = oneLineFieldAction()),
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().semantics { contentDescription = joinmeName },
             )
             if (JoinMeError.NameTooLong in state.errors) FormHint(stringResource(R.string.joinme_name_too_long), isError = true)
-            Spacer(Modifier.height(12.dp))
+            val joinmeNote = stringResource(R.string.joinme_note)
+            FormLabel(joinmeNote, Modifier.clearAndSetSemantics { })
             OutlinedTextField(
+                shape = FamRadius.SmallShape,
                 value = state.note,
                 onValueChange = onNote,
-                label = { Text(stringResource(R.string.joinme_note)) },
                 placeholder = { Text(stringResource(R.string.joinme_note_hint)) },
                 isError = JoinMeError.NoteTooLong in state.errors,
                 minLines = 2,
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().semantics { contentDescription = joinmeNote },
             )
             if (JoinMeError.NoteTooLong in state.errors) FormHint(stringResource(R.string.joinme_note_too_long), isError = true)
         }
@@ -222,15 +230,17 @@ private fun HereSection(lookup: PlaceLookup, onLocate: () -> Unit) {
 @Composable
 private fun ElsewhereSection(state: JoinMeUiState.Editing, onQuery: (String) -> Unit, onSearch: () -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        val joinmeQuery = stringResource(R.string.joinme_query)
+        FormLabel(joinmeQuery, Modifier.clearAndSetSemantics { })
         OutlinedTextField(
+            shape = FamRadius.SmallShape,
             value = state.query,
             onValueChange = onQuery,
-            label = { Text(stringResource(R.string.joinme_query)) },
             placeholder = { Text(stringResource(R.string.joinme_query_hint)) },
             singleLine = true,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Search),
             keyboardActions = KeyboardActions(onSearch = { onSearch() }),
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().semantics { contentDescription = joinmeQuery },
         )
         when (val lookup = state.lookup) {
             PlaceLookup.Searching -> Searching(stringResource(R.string.joinme_searching))

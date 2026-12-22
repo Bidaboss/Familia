@@ -122,7 +122,7 @@ internal fun ManualTripCard(
                     contentAlignment = Alignment.Center,
                 ) { Text(trip.places.first().countryCode?.let(::flagOf).orEmpty(), fontSize = FamSize.Large) }
                 Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
-                    Text(trip.title, fontSize = 19.sp, lineHeight = 23.sp, fontWeight = FontWeight.Bold, color = CarnetColors.Ink, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    Text(trip.title, fontSize = FamSize.Band, lineHeight = 23.sp, fontWeight = FontWeight.Bold, color = CarnetColors.Ink, maxLines = 2, overflow = TextOverflow.Ellipsis)
                     Text(
                         listOf(
                             trip.start.format(shortMonthYear),

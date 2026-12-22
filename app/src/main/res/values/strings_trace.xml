@@ -48,7 +48,6 @@
     <string name="trace_share_button">↗ Partager mon tracé</string>
     <string name="trace_delete_title">Supprimer ton tracé ?</string>
     <string name="trace_delete_text">Le tracé de ce jour disparaît pour de bon, sur ton téléphone et pour la famille s’il était partagé.</string>
-    <string name="trace_delete_confirm">Supprimer</string>
     <string name="trace_delete_cancel">Annuler</string>
     <string name="trace_figure_km">parcourus</string>
     <string name="trace_figure_hours">de trace</string>

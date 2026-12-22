@@ -1,15 +1,17 @@
 package fr.familia.app.feature.trips.safety
 
+import androidx.annotation.StringRes
+import fr.familia.app.R
 import java.util.Locale
 
-/** What a number is for, in French. */
-enum class EmergencyKind(val label: String) {
-    All("Urgences (tout)"),
-    Police("Police"),
-    Ambulance("Ambulance"),
-    Fire("Pompiers"),
-    AmbulanceAndFire("Ambulance et pompiers"),
-    TouristPolice("Police touristique"),
+/** What a number is for. */
+enum class EmergencyKind(@StringRes val labelRes: Int) {
+    All(R.string.safety_kind_all),
+    Police(R.string.safety_kind_police),
+    Ambulance(R.string.safety_kind_ambulance),
+    Fire(R.string.safety_kind_fire),
+    AmbulanceAndFire(R.string.safety_kind_ambulance_fire),
+    TouristPolice(R.string.safety_kind_tourist_police),
 }
 
 data class EmergencyNumber(val kind: EmergencyKind, val number: String)

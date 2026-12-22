@@ -35,7 +35,6 @@ import fr.familia.app.core.model.TripWord
 import fr.familia.app.core.model.WhoIsItPost
 import fr.familia.app.core.ui.FamButtonTone
 import fr.familia.app.core.ui.LocalFamTone
-import fr.familia.app.feature.albums.AlbumEntry
 import fr.familia.app.feature.albums.AlbumGridActions
 import fr.familia.app.feature.albums.AlbumGridScreen
 import fr.familia.app.feature.albums.AlbumGridUiState
@@ -43,8 +42,6 @@ import fr.familia.app.feature.albums.AlbumListUiState
 import fr.familia.app.feature.albums.AlbumPhotoRights
 import fr.familia.app.feature.albums.AlbumPhotoViewer
 import fr.familia.app.feature.albums.AlbumsByMonthScreen
-import fr.familia.app.feature.albums.AlbumsScreen
-import fr.familia.app.feature.albums.AlbumsUiState
 import fr.familia.app.feature.capsules.CapsuleDetailScreen
 import fr.familia.app.feature.capsules.CapsuleEditActions
 import fr.familia.app.feature.capsules.CapsuleEditScreen
@@ -317,13 +314,6 @@ internal object VoyageScreens {
                 PackingActions(),
             )
         } },
-        screen("the albums") {
-            val albums = listOf(
-                AlbumEntry(AlbumEntry.Kind.Event, "e1", "Pique-nique au lac", LocalDate.of(2026, 10, 4), photoCount = 12),
-                AlbumEntry(AlbumEntry.Kind.Trip, "t1", "Corse", LocalDate.of(2026, 8, 2), photoCount = 40),
-            )
-            AlbumsScreen(AlbumsUiState(loading = false, albums = albums, months = albums.map { YearMonth.from(it.date) }), {}, {}, {})
-        },
         screen("the albums v2, by month") {
             val albums = listOf(
                 IndexedAlbum("moments:2026-11", AlbumKind.Moments, "2026-11", "", LocalDate.of(2026, 11, 1), YearMonth.of(2026, 11), 14, coverAuthor = "Camille"),

@@ -1,8 +1,8 @@
 package fr.familia.app.feature.feed
 
+import fr.familia.app.core.theme.FamEmoji
 import fr.familia.app.core.theme.FamGazetteShapes
 import fr.familia.app.core.photo.StorageImage
-import androidx.compose.ui.unit.sp
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.Role
@@ -159,7 +159,7 @@ class WhoIsItFeedCard(val post: WhoIsItPost) : FeedCard {
                         "?",
                         color = Color.White,
                         style = androidx.compose.ui.text.TextStyle(
-                            fontSize = 64.sp,
+                            fontSize = FamEmoji.Poster,
                             fontWeight = FontWeight.Black,
                             shadow = androidx.compose.ui.graphics.Shadow(Color.Black.copy(alpha = 0.30f), androidx.compose.ui.geometry.Offset(0f, 2f), 8f),
                         ).inTitleFont(),

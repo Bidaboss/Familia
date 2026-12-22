@@ -43,7 +43,6 @@ import fr.familia.app.core.ui.GlassSection
 import fr.familia.app.core.ui.MemberAvatar
 import fr.familia.app.core.ui.SkeletonList
 import fr.familia.app.core.ui.dayShortLabel
-import fr.familia.app.feature.tree.ChallengeGauge
 import fr.familia.app.feature.trips.tripDatesLabel
 import java.time.LocalDate
 import java.time.ZoneId

@@ -1,5 +1,6 @@
 package fr.familia.app.feature.polls.list
 
+import fr.familia.app.core.theme.FamEmoji
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -38,7 +39,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import fr.familia.app.R
 import fr.familia.app.core.data.familyToday
 import fr.familia.app.core.model.Poll
@@ -164,7 +164,7 @@ private fun EmptyPolls(canAsk: Boolean) {
             Box(
                 contentAlignment = Alignment.Center,
                 modifier = Modifier.size(72.dp).clip(CircleShape).background(EmptyRound).clearAndSetSemantics {},
-            ) { Text("📊", fontSize = 34.sp) }
+            ) { Text("📊", fontSize = FamEmoji.Row) }
             Text(
                 stringResource(R.string.polls_empty_title),
                 fontWeight = FontWeight.ExtraBold,

@@ -49,17 +49,3 @@ enum class ChallengeMeasure(val key: String) {
         fun of(key: String?): ChallengeMeasure? = entries.firstOrNull { it.key == key }
     }
 }
-
-/** The tree dresses for the season: blossom, green, orange or bare with snow. */
-enum class TreeSeason {
-    Spring, Summer, Autumn, Winter;
-
-    companion object {
-        fun of(month: YearMonth): TreeSeason = when (month.monthValue) {
-            3, 4, 5 -> Spring
-            6, 7, 8 -> Summer
-            9, 10, 11 -> Autumn
-            else -> Winter
-        }
-    }
-}

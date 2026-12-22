@@ -1,5 +1,6 @@
 package fr.familia.app.feature.announcements
 
+import fr.familia.app.core.ui.SkeletonList
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -181,7 +182,7 @@ fun AnnouncementsScreen(
             }
             item(key = "sent-title") { PhotoHeading(stringResource(R.string.announcements_sent_title)) }
             when {
-                sent == null -> item(key = "sent-loading") { LoadingState() }
+                sent == null -> item(key = "sent-loading") { SkeletonList(count = 2) }
                 sent.isEmpty() -> item(key = "sent-empty") {
                     GlassCard { Text(stringResource(R.string.announcements_sent_empty), style = MaterialTheme.typography.bodyMedium) }
                 }

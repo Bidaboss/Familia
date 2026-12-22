@@ -1,5 +1,6 @@
 package fr.familia.app.feature.feedback
 
+import fr.familia.app.core.ui.SkeletonPage
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -73,7 +74,6 @@ import fr.familia.app.core.ui.GlassCard
 import fr.familia.app.core.ui.GlassColors
 import fr.familia.app.core.ui.GlassEmptyState
 import fr.familia.app.core.ui.GlassPage
-import fr.familia.app.core.ui.LoadingState
 import fr.familia.app.core.ui.form.ChipGroup
 import fr.familia.app.core.ui.form.FormChip
 import fr.familia.app.core.ui.form.FormTile
@@ -236,7 +236,7 @@ fun FeedbackListScreen(
     ) { padding ->
         Box(Modifier.padding(padding).fillMaxSize()) {
             when (state) {
-                FeedbackListState.Loading -> LoadingState(Modifier.align(Alignment.Center))
+                FeedbackListState.Loading -> SkeletonPage()
                 FeedbackListState.Error -> ErrorState(onRetry = onRetry, title = stringResource(R.string.feedback_list_error_title))
                 is FeedbackListState.Ready -> if (state.items.isEmpty()) {
                     GlassEmptyState(

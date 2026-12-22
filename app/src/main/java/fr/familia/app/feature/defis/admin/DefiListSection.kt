@@ -1,5 +1,6 @@
 package fr.familia.app.feature.defis.admin
 
+import fr.familia.app.core.theme.FamEmoji
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
@@ -41,7 +42,6 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -231,7 +231,7 @@ private fun Lists(sections: DefiSections, failed: Boolean, actions: DefiListActi
         } else {
             Block {
                 Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text("🏆", fontSize = 44.sp)
+                    Text("🏆", fontSize = FamEmoji.Face)
                     Text(
                         stringResource(R.string.defis_admin_empty_title),
                         style = MaterialTheme.typography.titleLarge,

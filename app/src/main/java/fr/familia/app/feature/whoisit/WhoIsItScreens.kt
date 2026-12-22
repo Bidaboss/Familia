@@ -1,5 +1,6 @@
 package fr.familia.app.feature.whoisit
 
+import fr.familia.app.core.ui.SkeletonPage
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -94,7 +95,6 @@ import fr.familia.app.core.ui.GlassInk
 import fr.familia.app.core.ui.GlassPage
 import fr.familia.app.core.ui.GlassSection
 import fr.familia.app.core.ui.KinAvatar
-import fr.familia.app.core.ui.LoadingState
 import fr.familia.app.core.ui.creamGlass
 import fr.familia.app.core.ui.form.ChipGroup
 import fr.familia.app.core.ui.form.FormChip
@@ -217,7 +217,7 @@ fun WhoIsItPostScreen(state: WhoIsItPostUiState, actions: WhoIsItActions, onDele
     GlassPage(title = stringResource(R.string.feature_who_is_it), onBack = onBack) { padding ->
         Box(Modifier.padding(padding).fillMaxSize()) {
             when (state) {
-                WhoIsItPostUiState.Loading -> LoadingState(Modifier.align(Alignment.Center))
+                WhoIsItPostUiState.Loading -> SkeletonPage()
                 WhoIsItPostUiState.Error -> ErrorState(
                     onRetry = onRetry,
                     modifier = Modifier.padding(ClaySpacing.screen).creamGlass(),
@@ -388,7 +388,7 @@ fun WhoIsItListScreen(state: WhoIsItListUiState, onOpen: (String) -> Unit, onAdd
     GlassPage(title = stringResource(R.string.feature_who_is_it), onBack = onBack) { padding ->
         Box(Modifier.padding(padding).fillMaxSize()) {
             when (state) {
-                WhoIsItListUiState.Loading -> LoadingState(Modifier.align(Alignment.Center))
+                WhoIsItListUiState.Loading -> SkeletonPage()
                 WhoIsItListUiState.Error -> ErrorState(
                     onRetry = onRetry,
                     modifier = Modifier.padding(ClaySpacing.screen).creamGlass(),

@@ -155,14 +155,14 @@ fun SkeletonTitle(modifier: Modifier = Modifier, fraction: Float = 0.55f) = Skel
 @Composable
 fun SkeletonAvatar(modifier: Modifier = Modifier, size: Dp = 44.dp) = SkeletonBlock(modifier.size(size), FamRadius.Circle)
 
-/** The real white card ([FamRadius.Card], padding 14 × 16) that holds grey content. */
+/** The real cream card ([FamRadius.Card], padding 14 × 16) that holds grey content: no jump of color when the page comes (REG-40). */
 @Composable
 fun SkeletonCard(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
     Column(
         modifier
             .fillMaxWidth()
             .shadow(1.dp, FamRadius.CardShape)
-            .background(Fam.Surface, FamRadius.CardShape)
+            .background(Fam.Cream, FamRadius.CardShape)
             .padding(horizontal = 16.dp, vertical = 14.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
         content = content,
@@ -190,6 +190,10 @@ fun SkeletonList(modifier: Modifier = Modifier, count: Int = 4) {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) { repeat(count) { SkeletonListRow() } }
     }
 }
+
+/** A whole page loading, whatever it holds: [count] cards at the margins of the pages (TRA-15). */
+@Composable
+fun SkeletonPage(count: Int = 3) = SkeletonList(Modifier.fillMaxSize().padding(16.dp), count)
 
 /**
  * A tile of the gazette loading (GAZ-11), in the shape of the real « ticket »: the cream tile of

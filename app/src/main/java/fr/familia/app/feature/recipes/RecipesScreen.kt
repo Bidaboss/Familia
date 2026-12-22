@@ -1,5 +1,7 @@
 package fr.familia.app.feature.recipes
 
+import fr.familia.app.core.ui.SkeletonPage
+import fr.familia.app.core.theme.FamEmoji
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -69,7 +71,6 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import fr.familia.app.R
 import fr.familia.app.core.album.AlbumPhoto
@@ -93,7 +94,6 @@ import fr.familia.app.core.ui.GlassColors
 import fr.familia.app.core.ui.GlassInk
 import fr.familia.app.core.ui.GlassPage
 import fr.familia.app.core.ui.HouseholdMemberPicker
-import fr.familia.app.core.ui.LoadingState
 import fr.familia.app.core.ui.PickGroup
 import fr.familia.app.core.ui.creamGlass
 import fr.familia.app.core.ui.elidedStringResource
@@ -142,7 +142,7 @@ fun RecipesScreen(
     ) { padding ->
         Box(Modifier.padding(padding).fillMaxSize()) {
             when (state) {
-                RecipesUiState.Loading -> LoadingState(Modifier.align(Alignment.Center))
+                RecipesUiState.Loading -> SkeletonPage()
                 RecipesUiState.Failed -> ErrorState(
                     onRetry = onRetry,
                     modifier = Modifier.padding(16.dp).creamGlass(),
@@ -178,7 +178,7 @@ private fun EmptyBook(modifier: Modifier = Modifier) {
             Box(
                 Modifier.size(88.dp).clip(CircleShape).background(DishTile).clearAndSetSemantics {},
                 contentAlignment = Alignment.Center,
-            ) { Text("🍽️", fontSize = 40.sp) }
+            ) { Text("🍽️", fontSize = FamEmoji.Tile) }
             Text(
                 stringResource(R.string.recipes_empty_title),
                 style = MaterialTheme.typography.titleLarge,
@@ -421,7 +421,7 @@ private fun RecipeCard(row: RecipeRow, photoOf: (String) -> Flow<AlbumPhoto?>, o
                 if (current != null) {
                     StorageImage(current.thumbnailPath, null, Modifier.fillMaxSize())
                 } else {
-                    Text(recipe.category.look.emoji, fontSize = 34.sp)
+                    Text(recipe.category.look.emoji, fontSize = FamEmoji.Row)
                 }
             }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -479,7 +479,7 @@ private fun BookCard(onClick: () -> Unit) {
             Box(
                 Modifier.size(72.dp).clip(RoundedCornerShape(16.dp)).background(DishTile).clearAndSetSemantics {},
                 contentAlignment = Alignment.Center,
-            ) { Text("📚", fontSize = 34.sp) }
+            ) { Text("📚", fontSize = FamEmoji.Row) }
             Column(Modifier.weight(1f)) {
                 Text(stringResource(R.string.recipe_book_open), fontWeight = FontWeight.ExtraBold, fontSize = FamSize.Lead)
                 Text(stringResource(R.string.recipe_book_open_body), fontSize = FamSize.Note, color = GlassColors.Soft)

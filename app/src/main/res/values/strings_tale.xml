@@ -176,7 +176,6 @@
     <string name="tale_voted">Ton vote est enregistré. Il reste secret.</string>
     <string name="tale_voted_kids">Tes votes sont enregistrés. Ils restent secrets.</string>
     <string name="tale_change_vote">Changer mon vote</string>
-    <string name="tale_end_a11y">%1$s. %2$s. %3$s</string>
 
     <!-- Ma journée (C, G, K) -->
     <string name="tale_day_end_title">À toi d’écrire la fin</string>

@@ -95,7 +95,7 @@ import fr.familia.app.feature.trips.TripOpenTiming
 import fr.familia.app.feature.trips.TripSectionTitle
 import fr.familia.app.feature.trips.joinNames
 import fr.familia.app.feature.trips.list.TripPart
-import fr.familia.app.feature.trips.list.talkBackOn
+import fr.familia.app.core.ui.talkBackOn
 import fr.familia.app.feature.trips.map.GeoPoint
 import fr.familia.app.feature.trips.map.MapFailureLog
 import fr.familia.app.feature.trips.map.MapUnavailable
@@ -303,8 +303,8 @@ private fun Content(
 
 /**
  * The trip as an illustrated path (R1 bis, maquette R6): the strip of the days on the sky, the path
- * through the days around the chosen one, then the chosen day with « Photos » and
- * « Comptes ». The carnet below holds the steps of that day, what to bring and the photos.
+ * through the days around the chosen one, then the chosen day with « Photos ».
+ * The carnet below holds the steps of that day, what to bring and the photos.
  */
 @Composable
 private fun PathContent(

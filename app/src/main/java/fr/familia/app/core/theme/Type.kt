@@ -189,7 +189,7 @@ object FamSize {
 }
 
 /**
- * The emoji of the little shows of the Accueil (récit 159 ter): drawings more than text, so apart
+ * The emoji of the tiles, and of the little shows of the Accueil (récit 159 ter): drawings more than text, so apart
  * from [FamSize]. Never under 14 sp either.
  */
 object FamEmoji {
@@ -202,8 +202,17 @@ object FamEmoji {
     /** The emoji over the avatar, animations off. */
     val Badge = 28.sp
 
+    /** The emoji at the start of a row or of a small tile. */
+    val Row = 34.sp
+
+    /** The emoji in the middle of an empty tile. */
+    val Tile = 40.sp
+
     /** The face of a bubble (😵‍💫, 😴). */
     val Face = 44.sp
+
+    /** The « ? » or the figure that fills a poster. */
+    val Poster = 64.sp
 
     /** The one still emoji that replaces a show, animations off. */
     val Still = 72.sp

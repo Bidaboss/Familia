@@ -117,7 +117,7 @@ fun DefiTicket(
         modifier = modifier,
     ) {
         val palette = LocalGazettePalette.current
-        Text(defi.draft.title, style = GazettePostStyle.copy(fontSize = 19.sp, lineHeight = 25.sp), modifier = Modifier.semantics { heading() })
+        Text(defi.draft.title, style = GazettePostStyle.copy(fontSize = FamSize.Band, lineHeight = 25.sp), modifier = Modifier.semantics { heading() })
         if (defi.draft.sentence.isNotBlank()) {
             Text(
                 defi.draft.sentence,

@@ -1,5 +1,6 @@
 package fr.familia.app.feature.goodnews.feed
 
+import fr.familia.app.core.ui.SkeletonPage
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
@@ -84,7 +85,7 @@ fun GoodNewsFeedScreen(
     ) { padding ->
         Box(Modifier.padding(padding).fillMaxSize()) {
             when (state) {
-                GoodNewsFeedUiState.Loading -> LoadingState(Modifier.align(Alignment.Center))
+                GoodNewsFeedUiState.Loading -> SkeletonPage()
                 GoodNewsFeedUiState.Error -> ErrorState(onRetry = onRetry, title = stringResource(R.string.goodnews_error_title))
                 is GoodNewsFeedUiState.Success ->
                     if (state.items.isEmpty() && !state.littleOnesOnly && !LocalOnline.current) {

@@ -1,5 +1,6 @@
 package fr.familia.app.feature.gifts.detail
 
+import fr.familia.app.core.theme.FamEmoji
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -43,7 +44,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import fr.familia.app.R
 import fr.familia.app.core.model.GiftItem
 import fr.familia.app.core.model.GiftOccasion
@@ -196,7 +196,7 @@ private fun BigPicture(item: GiftItem) {
         if (photo != null) {
             CoverBanner(photo, Modifier.fillMaxSize())
         } else {
-            PictureOver(rememberLinkImage(item), Modifier.fillMaxSize()) { Text("🎁", fontSize = 72.sp) }
+            PictureOver(rememberLinkImage(item), Modifier.fillMaxSize()) { Text("🎁", fontSize = FamEmoji.Still) }
         }
     }
 }

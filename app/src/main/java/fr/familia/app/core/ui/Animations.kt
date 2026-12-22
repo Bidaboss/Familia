@@ -2,6 +2,7 @@ package fr.familia.app.core.ui
 
 import android.content.Context
 import android.provider.Settings
+import android.view.accessibility.AccessibilityManager
 
 /**
  * The phone's « Échelle de durée d'animation » (Options pour les développeurs, or Accessibilité ›
@@ -12,3 +13,7 @@ fun animatorScale(context: Context): Float =
 
 /** True when the member turned the animations off on the phone: the screens then stay still. */
 fun animationsOff(context: Context): Boolean = animatorScale(context) == 0f
+
+/** True when TalkBack reads the screen by touch: nothing then moves or leaves by itself. */
+fun talkBackOn(context: Context): Boolean =
+    (context.getSystemService(Context.ACCESSIBILITY_SERVICE) as? AccessibilityManager)?.isTouchExplorationEnabled == true

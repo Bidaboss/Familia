@@ -43,7 +43,6 @@ import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
@@ -149,7 +148,7 @@ private fun LanguageBlock(language: PhraseLanguage, codes: List<String>, speaker
         Text(
             stringResource(R.string.phrases_language, countries, language.frenchName),
             fontFamily = titleFontFamily,
-            fontSize = 19.sp,
+            fontSize = FamSize.Band,
             fontWeight = FontWeight.Bold,
             modifier = Modifier.semantics { heading() },
         )

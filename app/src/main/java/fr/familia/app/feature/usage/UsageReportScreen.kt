@@ -1,5 +1,6 @@
 package fr.familia.app.feature.usage
 
+import fr.familia.app.core.ui.SkeletonPage
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -45,7 +46,6 @@ import fr.familia.app.core.ui.FamButtonKind
 import fr.familia.app.core.ui.FamiliaPreviews
 import fr.familia.app.core.ui.GlassCard
 import fr.familia.app.core.ui.GlassPage
-import fr.familia.app.core.ui.LoadingState
 import fr.familia.app.core.ui.MemberAvatar
 import fr.familia.app.core.ui.PhotoHeading
 import fr.familia.app.feature.help.HelpButton
@@ -69,7 +69,7 @@ fun UsageReportScreen(state: UsageUiState, onRetry: () -> Unit, onBack: () -> Un
     ) { padding ->
         Box(Modifier.padding(padding).fillMaxSize()) {
             when (state) {
-                UsageUiState.Loading -> LoadingState(Modifier.align(Alignment.Center))
+                UsageUiState.Loading -> SkeletonPage()
                 UsageUiState.Error -> ErrorState(onRetry = onRetry, title = stringResource(R.string.usage_error_title))
                 is UsageUiState.Ready -> ReadyContent(state, onRetry, today)
             }
