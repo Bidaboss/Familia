@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.HorizontalDivider
@@ -26,10 +27,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -164,7 +167,7 @@ internal fun BagCard(bag: BagUiState, actions: PackingActions) {
         }
     }
     if (adding) {
-        AddDialog(onAdd = { actions.onAdd(ownerId, it); adding = false }, onDismiss = { adding = false })
+        AddDialog(onAdd = { actions.onAdd(ownerId, it) }, onDismiss = { adding = false })
     }
     removing?.let { index ->
         val line = bag.lines.getOrNull(index)
@@ -219,12 +222,22 @@ private fun LineRow(line: PackingLine, onToggle: (Boolean) -> Unit, onRemove: ()
 @Composable
 private fun AddDialog(onAdd: (String) -> Unit, onDismiss: () -> Unit) {
     var label by rememberSaveable { mutableStateOf("") }
+    // The window stays for the next thing (VOB-20): it says what was added, and leaves with « Terminé ».
+    var added by rememberSaveable { mutableStateOf<String?>(null) }
+    fun add() {
+        val typed = label.trim()
+        if (typed.isEmpty()) return
+        onAdd(typed)
+        added = typed
+        label = ""
+    }
     FamConfirmDialog(
         title = stringResource(R.string.packing_add),
         confirm = stringResource(R.string.packing_add_confirm),
         confirmEnabled = label.isNotBlank(),
-        onConfirm = { onAdd(label) },
+        onConfirm = ::add,
         onDismiss = onDismiss,
+        dismiss = stringResource(if (added == null) R.string.action_cancel else R.string.packing_add_done),
         content = {
             OutlinedTextField(
                 value = label,
@@ -233,6 +246,10 @@ private fun AddDialog(onAdd: (String) -> Unit, onDismiss: () -> Unit) {
                 singleLine = oneLineField(),
                 maxLines = oneLineFieldMaxLines(),
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Done),
+                keyboardActions = KeyboardActions(onDone = { add() }),
+                supportingText = added?.let { thing ->
+                    { Text(stringResource(R.string.packing_added, thing), fontSize = FamSize.Note, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }) }
+                },
                 modifier = Modifier.fillMaxWidth(),
             )
         },

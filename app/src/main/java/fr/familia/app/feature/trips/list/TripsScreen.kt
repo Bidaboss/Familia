@@ -70,6 +70,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import fr.familia.app.R
+import fr.familia.app.core.family.FamilyPhotos
 import fr.familia.app.core.model.Member
 import fr.familia.app.core.model.TravelPlace
 import fr.familia.app.core.model.Trip
@@ -107,6 +108,7 @@ import fr.familia.app.feature.trips.detail.drawLandscape
 import fr.familia.app.feature.trips.detail.height
 import fr.familia.app.feature.trips.detail.palette
 import fr.familia.app.feature.trips.detail.rememberSheetMotion
+import fr.familia.app.feature.trips.detail.rememberShownCover
 import fr.familia.app.feature.trips.detail.sheetDrag
 import fr.familia.app.feature.trips.joinNames
 import fr.familia.app.feature.trips.map.GeoPoint
@@ -602,7 +604,7 @@ private fun HeroCard(
             style = MaterialTheme.typography.labelLarge,
             fontWeight = FontWeight.Bold,
             color = TripPathColors.Ink,
-            maxLines = 1,
+            maxLines = usefulTextMaxLines(),
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.clip(FamRadius.CardShape).background(Color.White).padding(horizontal = 10.dp, vertical = 5.dp),
         )
@@ -790,7 +792,16 @@ private fun SouvenirCard(summary: TripSummary, modifier: Modifier, onClick: () -
             .clickable(role = Role.Button, onClick = onClick)
             .clearAndSetSemantics { contentDescription = description },
     ) {
-        MiniLandscape(trip.landscape, Modifier.fillMaxWidth().aspectRatio(1.45f), pale = true)
+        // VOA-19: the photo chosen for the trip, else its drawn landscape.
+        FamilyPhotos(summary.family?.id) {
+            val cover = rememberShownCover(summary.cover)
+            val picture = Modifier.fillMaxWidth().aspectRatio(1.45f)
+            if (cover == null) {
+                MiniLandscape(trip.landscape, picture, pale = true)
+            } else {
+                PlaceCover(place = trip.title, point = null, landscape = trip.landscape, photos = null, modifier = picture, showCredit = false, chosen = cover)
+            }
+        }
         Column(Modifier.padding(horizontal = 14.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(trip.title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, color = TripPathColors.Ink, maxLines = 2, overflow = TextOverflow.Ellipsis)
             Text(line, style = MaterialTheme.typography.bodyMedium, color = TripPathColors.InkSoft)

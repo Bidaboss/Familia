@@ -8,14 +8,24 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Emergency
+import androidx.compose.material.icons.outlined.Lightbulb
+import androidx.compose.material.icons.outlined.Payments
+import androidx.compose.material.icons.outlined.Translate
+import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -26,6 +36,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
@@ -34,26 +45,25 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material3.LocalContentColor
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
-import fr.familia.app.core.model.Member
-import fr.familia.app.core.theme.FamSize
-import fr.familia.app.feature.trips.TripPage
 import fr.familia.app.R
 import fr.familia.app.core.data.AppContainer
+import fr.familia.app.core.model.Member
 import fr.familia.app.core.money.RatesTable
 import fr.familia.app.core.place.PlaceArticle
+import fr.familia.app.core.theme.Fam
+import fr.familia.app.core.theme.FamRadius
+import fr.familia.app.core.theme.FamSize
+import fr.familia.app.core.ui.SkeletonList
+import fr.familia.app.feature.trips.TripPage
 import fr.familia.app.feature.trips.money.number
 import fr.familia.app.feature.trips.money.stepCurrency
-import fr.familia.app.feature.trips.phrases.PhraseBook
 import fr.familia.app.feature.trips.phrases.PhraseRow
 import fr.familia.app.feature.trips.phrases.Speaker
+import fr.familia.app.feature.trips.phrases.VoiceMissingNote
 import fr.familia.app.feature.trips.phrases.rememberAbroadCountriesOrNull
 import fr.familia.app.feature.trips.phrases.rememberSpeaker
 import fr.familia.app.feature.trips.phrases.stepPhrases
@@ -61,9 +71,6 @@ import fr.familia.app.feature.trips.phrases.stepWithoutPhrases
 import fr.familia.app.feature.trips.safety.EmergencyButtons
 import fr.familia.app.feature.trips.safety.frenchCountryName
 import fr.familia.app.feature.trips.safety.stepSafetyCountry
-import fr.familia.app.core.theme.Fam
-import fr.familia.app.core.theme.FamRadius
-import fr.familia.app.core.ui.SkeletonList
 
 /*
  * Pastille « À savoir » (validée le 03/12, design/voyages/vague2/pastille-a-savoir-v1): what one
@@ -202,29 +209,30 @@ internal fun AboutPlaceCards(
     val currency = stepCurrency(country)
 
     if (safety != null) {
-        AboutCard("🚨 " + stringResource(R.string.about_places_emergency, frenchCountryName(safety))) {
+        AboutCard(Icons.Outlined.Emergency, stringResource(R.string.about_places_emergency, frenchCountryName(safety))) {
             EmergencyButtons(safety)
         }
     }
     if (known != null || links.onAllAbout != null) {
-        AboutCard("💡 " + stringResource(R.string.place_anecdote_title)) {
-            if (known != null) Text(known.extract, fontSize = FamSize.Note, fontWeight = FontWeight.Bold, lineHeight = 20.sp)
+        AboutCard(Icons.Outlined.Lightbulb, stringResource(R.string.place_anecdote_title)) {
+            if (known != null) Text(known.extract, fontSize = FamSize.Body)
             links.onAllAbout?.let { open -> AboutLink(stringResource(R.string.destination_all_about, name)) { open(stepId) } }
         }
     }
     if (phrases != null) {
-        AboutCard("💬 " + stringResource(R.string.about_places_language, phrases.language.frenchName)) {
+        AboutCard(Icons.Outlined.Translate, stringResource(R.string.about_places_language, phrases.language.frenchName)) {
+            VoiceMissingNote(phrases.language, speaker)
             phrases.phrases.forEach { phrase -> PhraseRow(phrase, phrases.language, speaker) }
             links.onOpenPhrases?.let { open -> AboutLink(stringResource(R.string.about_places_all_phrases)) { open(phrases.country) } }
         }
     }
     if (noPhrases) {
-        AboutCard("💬 " + stringResource(R.string.about_places_language_unknown)) {
+        AboutCard(Icons.Outlined.Translate, stringResource(R.string.about_places_language_unknown)) {
             Text(stringResource(R.string.phrases_not_yet), fontSize = FamSize.Note, fontWeight = FontWeight.Bold, color = Soft)
         }
     }
     if (currency != null) {
-        AboutCard("💶 " + stringResource(R.string.about_places_money, currency.name)) {
+        AboutCard(Icons.Outlined.Payments, stringResource(R.string.about_places_money, currency.name)) {
             rates?.perEuro(currency.code)?.let { perEuro ->
                 Row(Modifier.fillMaxWidth().heightIn(min = 44.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text("1 €", fontSize = FamSize.Note, fontWeight = FontWeight.Bold, color = Soft, modifier = Modifier.weight(1f))
@@ -241,11 +249,14 @@ internal fun AboutPlaceCards(
 }
 
 @Composable
-private fun AboutCard(title: String, content: @Composable ColumnScope.() -> Unit) {
+private fun AboutCard(icon: ImageVector, title: String, content: @Composable ColumnScope.() -> Unit) {
     Column(
         Modifier.padding(start = 14.dp, end = 14.dp, top = 8.dp).fillMaxWidth().clip(FamRadius.LargeShape).background(Color.White).padding(12.dp),
     ) {
-        Text(title.uppercase(java.util.Locale.FRANCE), fontSize = FamSize.Note, fontWeight = FontWeight.ExtraBold, letterSpacing = 0.8.sp, color = Label, modifier = Modifier.padding(bottom = 8.dp).semantics { heading() })
+        Row(Modifier.padding(bottom = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Icon(icon, contentDescription = null, tint = Label, modifier = Modifier.size(20.dp))
+            Text(title, fontSize = FamSize.Text, fontWeight = FontWeight.ExtraBold, color = Label, modifier = Modifier.weight(1f).semantics { heading() })
+        }
         content()
     }
 }

@@ -63,6 +63,7 @@ fun StepPhrasesTile(container: AppContainer?, step: TripStep, onOpen: ((country:
     }
     val speaker = rememberSpeaker()
     TripTile(Icons.Outlined.QuestionAnswer, stringResource(R.string.phrases_step_title, shown.language.frenchName)) {
+        VoiceMissingNote(shown.language, speaker)
         shown.phrases.forEach { phrase -> PhraseRow(phrase, shown.language, speaker) }
         if (onOpen != null) {
             FamButton(stringResource(R.string.phrases_step_all, PhraseBook.COUNT), onClick = { onOpen(shown.country) }, modifier = Modifier.padding(top = 4.dp))

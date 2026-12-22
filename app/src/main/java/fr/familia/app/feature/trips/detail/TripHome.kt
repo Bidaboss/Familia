@@ -1,8 +1,5 @@
 package fr.familia.app.feature.trips.detail
 
-import fr.familia.app.core.theme.inRunningFont
-import fr.familia.app.core.ui.SideBySide
-import fr.familia.app.core.ui.isLargeText
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -12,16 +9,16 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.Edit
@@ -43,29 +40,33 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import fr.familia.app.core.theme.FamSize
-import fr.familia.app.core.theme.titleFontFamily
 import fr.familia.app.R
 import fr.familia.app.core.model.Member
 import fr.familia.app.core.model.Trip
 import fr.familia.app.core.share.ShareButton
+import fr.familia.app.core.theme.Fam
+import fr.familia.app.core.theme.FamRadius
+import fr.familia.app.core.theme.FamSize
+import fr.familia.app.core.theme.inRunningFont
+import fr.familia.app.core.theme.titleFontFamily
 import fr.familia.app.core.ui.BackButton
 import fr.familia.app.core.ui.MemberAvatar
+import fr.familia.app.core.ui.SideBySide
+import fr.familia.app.core.ui.isLargeText
+import fr.familia.app.core.ui.usefulTextMaxLines
 import fr.familia.app.feature.help.HelpButton
 import fr.familia.app.feature.help.ScreenHelp
 import fr.familia.app.feature.trips.TripCountdown
 import fr.familia.app.feature.trips.joinNames
-import fr.familia.app.feature.trips.list.tripLength
 import fr.familia.app.feature.trips.list.tripRangeEnds
-import fr.familia.app.core.theme.Fam
-import fr.familia.app.core.theme.FamRadius
 
 /** The dark ink and the soft ink of the prototype (fiche F1 §6). */
 private val Ink = Fam.Ink
@@ -174,7 +175,7 @@ private fun WhiteRound(content: @Composable () -> Unit) {
     Surface(shape = CircleShape, color = Color.White, contentColor = Ink, shadowElevation = 2.dp) { content() }
 }
 
-/** « Lisbonne ✎ » over « Camille, Inès et 1 autre » (E-4), in a white pill; it opens « Modifier le voyage ». */
+/** « Lisbonne » over « 3 personnes » (E-4), in a white pill; it opens « Modifier le voyage ». The pencil is on the dates only (VOA-114). */
 @Composable
 private fun TitlePill(title: String, participants: List<String>, onEditTrip: (() -> Unit)?, modifier: Modifier) {
     // VOA-08 (audit 18/12): the names are in the line of the people under the dates; the pill only counts
@@ -208,7 +209,6 @@ private fun TitlePill(title: String, participants: List<String>, onEditTrip: (()
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f, fill = false).semantics { heading() },
                 )
-                if (onEditTrip != null) Icon(Icons.Outlined.Edit, contentDescription = null, tint = InkSoft, modifier = Modifier.size(16.dp))
             }
             if (participants.isNotEmpty()) {
                 Text(
@@ -288,7 +288,7 @@ internal fun TripPeopleRow(people: List<Member>, names: List<String>, modifier: 
     }
 }
 
-/** « ✨ Avec l'IA » (règle 30, page d'un voyage v1 A): a small peach pill beside who goes, 56 dp to touch. */
+/** « Compléter avec l'IA » (règle 30, page d'un voyage v1 A): a small peach pill beside who goes, 56 dp to touch. */
 @Composable
 internal fun TripEnrichPill(onClick: () -> Unit, modifier: Modifier = Modifier) {
     val description = stringResource(R.string.trip_enrich_pill)
@@ -304,7 +304,7 @@ internal fun TripEnrichPill(onClick: () -> Unit, modifier: Modifier = Modifier) 
             horizontalArrangement = Arrangement.spacedBy(6.dp),
         ) {
             Icon(Icons.Outlined.AutoAwesome, contentDescription = null, tint = Ink, modifier = Modifier.size(18.dp))
-            Text(stringResource(R.string.trip_enrich_pill_short), fontSize = FamSize.Note, fontWeight = FontWeight.ExtraBold, color = Ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(stringResource(R.string.trip_enrich_pill_short), fontSize = FamSize.Note, fontWeight = FontWeight.ExtraBold, color = Ink, maxLines = usefulTextMaxLines(), overflow = TextOverflow.Ellipsis)
         }
     }
 }

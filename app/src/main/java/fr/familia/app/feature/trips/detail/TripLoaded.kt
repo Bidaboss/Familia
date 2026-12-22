@@ -1,15 +1,18 @@
 package fr.familia.app.feature.trips.detail
 
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CardTravel
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import fr.familia.app.R
 import fr.familia.app.core.ui.EmptyState
 import fr.familia.app.core.ui.ErrorState
+import fr.familia.app.core.ui.FamTextButton
 import fr.familia.app.core.ui.GlassButton
 import fr.familia.app.core.ui.SkeletonList
 
@@ -22,7 +25,10 @@ import fr.familia.app.core.ui.SkeletonList
 @Composable
 fun TripNotLoaded(state: TripDetailUiState, onRetry: () -> Unit, onBack: () -> Unit, modifier: Modifier = Modifier) {
     when (state) {
-        TripDetailUiState.Error -> ErrorState(onRetry = onRetry, modifier = modifier, title = stringResource(R.string.trip_error_title))
+        TripDetailUiState.Error -> Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
+            ErrorState(onRetry = onRetry, title = stringResource(R.string.trip_error_title))
+            FamTextButton(stringResource(R.string.action_back), onClick = onBack)
+        }
         TripDetailUiState.Missing -> EmptyState(
             icon = Icons.Outlined.CardTravel,
             title = stringResource(R.string.trip_missing_title),

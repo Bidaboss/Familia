@@ -13,6 +13,9 @@ import fr.familia.app.feature.trips.canDeleteStep
 import fr.familia.app.feature.trips.edit.toDate
 import fr.familia.app.feature.trips.isParticipant
 import fr.familia.app.feature.trips.reminderTime
+import java.time.Instant
+import java.time.LocalTime
+import java.time.ZoneId
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -20,9 +23,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
-import java.time.Instant
-import java.time.LocalTime
-import java.time.ZoneId
 
 sealed interface StepEditUiState {
     data object Loading : StepEditUiState
@@ -44,7 +44,8 @@ sealed interface StepEditUiState {
         val typeOptions: List<StepType> = StepType.entries,
     ) : StepEditUiState
 
-    data object Done : StepEditUiState
+    /** [deleted]: taken out, and said so (VOA-13). */
+    data class Done(val deleted: Boolean = false) : StepEditUiState
 }
 
 /**
@@ -174,7 +175,7 @@ class StepEditViewModel(
         viewModelScope.launch {
             val step = withPosition(typed)
             if (write { repo.saveStep(tripId, step, isNew = original == null, remindAt = remindAt) }) {
-                _uiState.value = StepEditUiState.Done
+                _uiState.value = StepEditUiState.Done()
             } else {
                 markFailed()
             }
@@ -207,7 +208,7 @@ class StepEditViewModel(
         if (state.isSaving || !state.canDelete) return
         _uiState.value = state.copy(isSaving = true, saveFailed = false)
         viewModelScope.launch {
-            if (write { repo.deleteStep(tripId, step.id) }) _uiState.value = StepEditUiState.Done else markFailed()
+            if (write { repo.deleteStep(tripId, step.id) }) _uiState.value = StepEditUiState.Done(deleted = true) else markFailed()
         }
     }
 

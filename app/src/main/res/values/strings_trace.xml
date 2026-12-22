@@ -36,6 +36,7 @@
     <string name="trace_screen_title_day">Mon tracé · jour %1$d</string>
     <string name="trace_screen_title">Mon tracé</string>
     <string name="trace_menu">Plus d’actions</string>
+    <string name="trace_unshared">Partage retiré</string>
     <string name="trace_unshare">Retirer le partage</string>
     <string name="trace_delete">Supprimer mon tracé</string>
     <string name="trace_state_shared">↗ partagé</string>

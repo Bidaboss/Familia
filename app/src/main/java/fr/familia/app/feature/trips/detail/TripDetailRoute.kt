@@ -1,5 +1,6 @@
 package fr.familia.app.feature.trips.detail
 
+import fr.familia.app.core.model.MemberProfile
 import fr.familia.app.core.ui.LocalSay
 import fr.familia.app.feature.trips.list.TripPart
 
@@ -287,7 +288,8 @@ fun TripDetailRoute(
                 else -> readStep = id
             }
         },
-        onNights = if (shown?.isParticipant == true) viewModel::changeNights else null,
+        // Adults only (VOA-11): a child who goes sees the nights, without − and +.
+        onNights = if (shown?.isParticipant == true && currentMember.profile == MemberProfile.Adult) viewModel::changeNights else null,
         onUndo = viewModel::restoreSteps,
         places = remember(places) { placesByStep(places) },
         onOpenPlace = onOpenPlace,
@@ -307,7 +309,7 @@ fun TripDetailRoute(
             }
         },
         onInsertStep = if (shown?.isParticipant == true) onInsertStep else null,
-        onEnrich = onOpenEnrich?.takeIf { shown?.isParticipant == true && container?.tripPlaceRepository != null },
+        onEnrich = onOpenEnrich?.takeIf { shown?.isParticipant == true && currentMember.profile == MemberProfile.Adult && container?.tripPlaceRepository != null },
         photos = byStep.byStay,
         onOpenPhoto = onOpenPhoto,
         withoutStep = byStep.withoutStep.size,
@@ -455,7 +457,7 @@ fun TripDetailRoute(
         checklist = shownChecklist,
         onOpenPacking = onOpenPacking?.takeIf { !asGuest },
         onOpenDocuments = onOpenDocuments?.takeIf { !asGuest && shown?.isParticipant == true && container?.tripDocumentRepository != null },
-        onOpenEnrich = onOpenEnrich?.takeIf { !asGuest && shown?.isParticipant == true && container?.tripPlaceRepository != null },
+        onOpenEnrich = onOpenEnrich?.takeIf { !asGuest && shown?.isParticipant == true && currentMember.profile == MemberProfile.Adult && container?.tripPlaceRepository != null },
         // Pastille « À savoir » (03/12): the same screens as the page of a destination.
         onOpenAbout = onOpenAbout,
         stories = storiesEntry,

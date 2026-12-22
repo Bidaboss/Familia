@@ -1,6 +1,5 @@
 package fr.familia.app.feature.trips.story
 
-import fr.familia.app.core.ui.animationsOff
 import androidx.annotation.OptIn
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -25,8 +24,14 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.VolumeOff
+import androidx.compose.material.icons.automirrored.filled.VolumeUp
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.outlined.Luggage
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
@@ -50,6 +55,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -63,6 +69,9 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.semantics.toggleableState
+import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -79,19 +88,21 @@ import androidx.media3.common.util.UnstableApi
 import androidx.media3.ui.AspectRatioFrameLayout
 import androidx.media3.ui.PlayerView
 import fr.familia.app.R
-import fr.familia.app.core.theme.FamSize
-import fr.familia.app.core.video.VideoCache
 import fr.familia.app.core.data.FAMILY_ZONE
-import fr.familia.app.core.data.SharedTrace
 import fr.familia.app.core.data.GazetteReactions
 import fr.familia.app.core.data.GazetteThread
+import fr.familia.app.core.data.SharedTrace
 import fr.familia.app.core.photo.LocalPhotoStorage
 import fr.familia.app.core.photo.StorageImage
+import fr.familia.app.core.theme.FamRadius
+import fr.familia.app.core.theme.FamSize
 import fr.familia.app.core.ui.AppMessages
-import fr.familia.app.core.ui.WithMessages
 import fr.familia.app.core.ui.MemberAvatar
+import fr.familia.app.core.ui.WithMessages
+import fr.familia.app.core.ui.animationsOff
 import fr.familia.app.core.ui.formatTime
 import fr.familia.app.core.ui.frenchDate
+import fr.familia.app.core.video.VideoCache
 import fr.familia.app.feature.feed.DetailCommentField
 import fr.familia.app.feature.feed.DetailCommentList
 import fr.familia.app.feature.feed.DetailCream
@@ -107,7 +118,6 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.launch
-import fr.familia.app.core.theme.FamRadius
 
 /*
  * La visionneuse de la story du jour (récit 142, maquette figée story-journee-FIGE-v1, écran D):
@@ -355,7 +365,7 @@ internal fun StoryBars(count: Int, current: Int, progress: Float, modifier: Modi
     }
 }
 
-/** 🧳 « Océan · jour 3 », « mer. 13 avril · 10 éléments », then 🔇 and ✕. */
+/** « Océan · jour 3 », « mer. 13 avril · 10 éléments », then the sound and the cross. */
 @Composable
 private fun StoryViewerHeader(shown: StoryShown, showMute: Boolean, muted: Boolean, onMute: () -> Unit, onClose: () -> Unit) {
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().padding(top = 4.dp)) {
@@ -363,7 +373,7 @@ private fun StoryViewerHeader(shown: StoryShown, showMute: Boolean, muted: Boole
             Modifier.size(34.dp).clip(CircleShape).background(TripRound).border(2.dp, Color.White, CircleShape),
             contentAlignment = Alignment.Center,
         ) {
-            Text("🧳", fontSize = FamSize.Text, modifier = Modifier.clearAndSetSemantics { })
+            Icon(Icons.Outlined.Luggage, contentDescription = null, tint = Color.White, modifier = Modifier.size(20.dp))
         }
         Spacer(Modifier.width(10.dp))
         Column(Modifier.weight(1f)) {
@@ -385,15 +395,15 @@ private fun StoryViewerHeader(shown: StoryShown, showMute: Boolean, muted: Boole
             )
         }
         if (showMute) {
-            GhostRound(if (muted) "🔇" else "🔊", stringResource(if (muted) R.string.story_viewer_sound_on else R.string.story_viewer_sound_off), onMute)
+            GhostRound(if (muted) Icons.AutoMirrored.Filled.VolumeOff else Icons.AutoMirrored.Filled.VolumeUp, stringResource(if (muted) R.string.story_viewer_sound_on else R.string.story_viewer_sound_off), onMute)
         }
-        GhostRound("✕", stringResource(R.string.photo_viewer_close), onClose)
+        GhostRound(Icons.Filled.Close, stringResource(R.string.photo_viewer_close), onClose)
     }
 }
 
 /** A round of 44 dp drawn in 56 dp of touch (règle du projet), on the black. */
 @Composable
-private fun GhostRound(symbol: String, label: String, onClick: () -> Unit) {
+private fun GhostRound(icon: ImageVector, label: String, onClick: () -> Unit) {
     Box(
         contentAlignment = Alignment.Center,
         modifier = Modifier
@@ -403,7 +413,7 @@ private fun GhostRound(symbol: String, label: String, onClick: () -> Unit) {
             .semantics { contentDescription = label },
     ) {
         Box(Modifier.size(44.dp).clip(CircleShape).background(Ghost), contentAlignment = Alignment.Center) {
-            Text(symbol, color = Color.White, fontSize = FamSize.Title, fontWeight = FontWeight.ExtraBold, modifier = Modifier.clearAndSetSemantics { })
+            Icon(icon, contentDescription = null, tint = Color.White, modifier = Modifier.size(24.dp))
         }
     }
 }
@@ -444,6 +454,7 @@ private fun StorySideButtons(shown: StoryShown, env: FeedSocialEnv, onComments: 
             tint = if (mine != null) Liked else Color.White,
             label = pluralStringResource(R.plurals.feed_social_likes, likes, likes),
             enabled = !env.readOnly,
+            on = mine != null,
         ) {
             scope.launch {
                 try {
@@ -464,14 +475,20 @@ private fun StorySideButtons(shown: StoryShown, env: FeedSocialEnv, onComments: 
 }
 
 @Composable
-private fun SideRound(symbol: String, tint: Color, label: String, enabled: Boolean, onClick: () -> Unit) {
+private fun SideRound(symbol: String, tint: Color, label: String, enabled: Boolean, on: Boolean? = null, onClick: () -> Unit) {
+    // « 3 j'aime », and whether mine is one of them (VOB-23).
+    val state = on?.let { stringResource(if (it) R.string.story_viewer_liked else R.string.story_viewer_not_liked) }
     Box(
         contentAlignment = Alignment.Center,
         modifier = Modifier
             .size(56.dp)
             .clip(CircleShape)
             .then(if (enabled) Modifier.clickable(role = Role.Button, onClick = onClick) else Modifier)
-            .semantics { contentDescription = label },
+            .semantics {
+                contentDescription = label
+                if (on != null) toggleableState = ToggleableState(on)
+                if (state != null) stateDescription = state
+            },
     ) {
         Box(Modifier.size(48.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.18f)), contentAlignment = Alignment.Center) {
             Text(symbol, color = tint, fontSize = FamSize.Figure, fontWeight = FontWeight.Black, modifier = Modifier.clearAndSetSemantics { })

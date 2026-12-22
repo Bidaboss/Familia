@@ -1,8 +1,5 @@
 package fr.familia.app.feature.trips.trace
 
-import fr.familia.app.core.ui.VERY_LARGE_TEXT_SCALE
-import androidx.compose.ui.platform.LocalDensity
-import fr.familia.app.core.ui.FamConfirmDialog
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -34,6 +31,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -45,6 +43,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -69,15 +68,19 @@ import fr.familia.app.core.theme.Fam
 import fr.familia.app.core.theme.FamRadius
 import fr.familia.app.core.theme.FamSize
 import fr.familia.app.core.theme.titleFontFamily
+import fr.familia.app.core.ui.AppMessages
+import fr.familia.app.core.ui.FamConfirmDialog
+import fr.familia.app.core.ui.UndoQueue
+import fr.familia.app.core.ui.VERY_LARGE_TEXT_SCALE
 import fr.familia.app.core.ui.frenchDate
+import java.time.LocalDate
+import java.time.temporal.ChronoUnit
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.time.LocalDate
-import java.time.temporal.ChronoUnit
 
 private val Ink = Fam.TripNavy
 private val InkSoft = Fam.InkSoft
@@ -132,6 +135,10 @@ fun TraceRoute(container: AppContainer?, currentMember: Member, tripId: String, 
     var sharing by remember { mutableStateOf(false) }
     var busy by remember { mutableStateOf(false) }
     var failed by remember { mutableStateOf(false) }
+    // VOB-33: taken back on the screen at once, from the family once « Annuler » is no longer offered.
+    var unshared by remember { mutableStateOf(false) }
+    val takenBack = remember(tripId, day) { UndoQueue<LocalDate>(scope, onFailure = { unshared = false; failed = true }) }
+    DisposableEffect(takenBack) { onDispose { takenBack.flush() } }
     val t = trip
     val dayNumber = if (t != null) ChronoUnit.DAYS.between(t.startDate, day).toInt() + 1 else null
     val stay = places.firstOrNull { it.kind == TripPlaceKind.Lodging && it.checkIn != null && it.checkOut != null && !day.isBefore(it.checkIn) && day.isBefore(it.checkOut) }
@@ -141,6 +148,9 @@ fun TraceRoute(container: AppContainer?, currentMember: Member, tripId: String, 
         val all = points ?: return
         busy = true
         failed = false
+        // Shared again while « Annuler » is still offered: the copy sent must not go after.
+        takenBack.undo(day)
+        unshared = false
         scope.launch {
             val ok = runCatching {
                 repository?.share(
@@ -172,14 +182,21 @@ fun TraceRoute(container: AppContainer?, currentMember: Member, tripId: String, 
             line = line,
             loading = points == null,
             names = names,
-            shared = shared != null,
+            shared = shared != null && !unshared,
             running = live != null,
             token = fr.familia.app.BuildConfig.MAPBOX_PUBLIC_TOKEN,
             failed = failed,
         ),
         onBack = onBack,
         onShare = { sharing = true },
-        onUnshare = { scope.launch { failed = runCatching { repository?.unshare(tripId, currentMember.id, day) }.isFailure } },
+        onUnshare = {
+            failed = false
+            unshared = true
+            takenBack.start(day) { repository?.unshare(tripId, currentMember.id, day) }
+            AppMessages.say(context.getString(R.string.trace_unshared), context.getString(R.string.action_cancel)) {
+                if (takenBack.undo(day)) unshared = false
+            }
+        },
         onDelete = {
             scope.launch {
                 if (live != null) DayTraceService.stop(context)

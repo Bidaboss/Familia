@@ -1,10 +1,5 @@
 package fr.familia.app.feature.feed
 
-import androidx.compose.ui.platform.LocalContext
-import fr.familia.app.core.ui.animationsOff
-import fr.familia.app.core.theme.Fam
-import fr.familia.app.core.ui.isLargeText
-import androidx.compose.ui.draw.drawBehind
 import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -21,6 +16,9 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Movie
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -32,12 +30,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -62,11 +62,14 @@ import fr.familia.app.core.model.Member
 import fr.familia.app.core.model.Trip
 import fr.familia.app.core.model.TripStep
 import fr.familia.app.core.photo.StorageImage
+import fr.familia.app.core.theme.Fam
 import fr.familia.app.core.theme.FamRadius
 import fr.familia.app.core.theme.FamSize
 import fr.familia.app.core.theme.titleFontFamily
 import fr.familia.app.core.ui.MemberAvatar
+import fr.familia.app.core.ui.animationsOff
 import fr.familia.app.core.ui.formatTime
+import fr.familia.app.core.ui.isLargeText
 import fr.familia.app.feature.trips.detail.TripDays
 import fr.familia.app.feature.trips.detail.placeName
 import fr.familia.app.feature.trips.photos.tripAlbumFolder
@@ -275,7 +278,7 @@ fun StoryTicket(
     }
 }
 
-/** 84 dp, blue 135°, the yellow sticker leaning −2°, the name of the trip in white, 🎞️ on the right. */
+/** 84 dp, blue 135°, the yellow sticker leaning −2°, the name of the trip in white, a film on the right. */
 @Composable
 private fun StoryBand(shown: StoryShown) {
     // VOB-07 (audit 18/12): a Column, no longer a Box with the name at a fixed 34 dp: at 200 % the sticker
@@ -286,10 +289,11 @@ private fun StoryBand(shown: StoryShown) {
             .heightIn(min = 84.dp)
             .background(Brush.linearGradient(listOf(BandFrom, BandTo))),
     ) {
-        Text(
-            "🎞️",
-            fontSize = 36.sp,
-            modifier = Modifier.align(Alignment.BottomEnd).padding(end = 14.dp, bottom = 8.dp).clearAndSetSemantics { },
+        Icon(
+            Icons.Outlined.Movie,
+            contentDescription = null,
+            tint = Fam.Surface,
+            modifier = Modifier.align(Alignment.BottomEnd).padding(end = 14.dp, bottom = 10.dp).size(36.dp),
         )
         Column(Modifier.fillMaxWidth().heightIn(min = 84.dp).padding(end = 72.dp), verticalArrangement = Arrangement.SpaceBetween) {
             Text(

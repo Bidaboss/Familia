@@ -1,15 +1,9 @@
 package fr.familia.app.screenshots
 
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Surface
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.test.hasContentDescription
-import androidx.compose.ui.test.onFirst
-import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.dp
 import fr.familia.app.core.album.previewAlbumPhotos
 import fr.familia.app.core.data.StoryEntry
@@ -24,7 +18,7 @@ import fr.familia.app.core.model.MemberProfile
 import fr.familia.app.core.model.Trip
 import fr.familia.app.core.model.TripPlace
 import fr.familia.app.core.model.TripPlaceKind
-import fr.familia.app.core.power.BatterySavingBanner
+import fr.familia.app.core.power.EcoLine
 import fr.familia.app.feature.a11y.VoyageScreens
 import fr.familia.app.feature.feed.FeedContext
 import fr.familia.app.feature.trips.carnet.AddTravelPlaceSheet
@@ -55,14 +49,14 @@ import fr.familia.app.feature.trips.story.StoriesScreen
 import fr.familia.app.feature.trips.story.StoryElements
 import fr.familia.app.feature.trips.story.StoryViewerContent
 import fr.familia.app.feature.trips.voice.VoiceNoteDialog
+import java.time.Instant
+import java.time.LocalDate
+import java.time.LocalTime
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
-import java.time.Instant
-import java.time.LocalDate
-import java.time.LocalTime
 
 /** Voyages in the states and text sizes no capture showed (audit design du 21/12, lot 1). The map and the globe (Mapbox) are not drawn under Robolectric. Fictional trips. */
 @RunWith(RobolectricTestRunner::class)
@@ -152,7 +146,7 @@ class VoyageEtatsScreenshotTest {
         Surface {
             Column(Modifier.padding(16.dp)) {
                 TripDepartureCard(TripDeparture("t1", "Vacances d'été", "La Samoure", tomorrow = true), onPacking = {}, onOpen = {})
-                BatterySavingBanner(Modifier.padding(top = 16.dp))
+                EcoLine(Modifier.padding(top = 16.dp))
             }
         }
     }

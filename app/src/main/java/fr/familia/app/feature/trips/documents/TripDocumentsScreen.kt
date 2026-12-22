@@ -29,6 +29,7 @@ import androidx.compose.material.icons.outlined.Hotel
 import androidx.compose.material.icons.outlined.LocalActivity
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.MoreHoriz
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
@@ -58,6 +59,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -139,6 +141,8 @@ fun TripDocumentsRoute(container: AppContainer?, currentMember: Member, tripId: 
     val scope = rememberCoroutineScope()
     var picked by remember { mutableStateOf<PickedFile.Ok?>(null) }
     var sharing by remember { mutableStateOf<TripDocument?>(null) }
+    // The documents being fetched, to say so on their own row (VOB-21).
+    var opening by remember { mutableStateOf(emptySet<String>()) }
     val people = shown?.people.orEmpty()
     val households = shown?.households.orEmpty()
     val groups = remember(people, households, currentMember) { travellerGroups(people, households, currentMember) }
@@ -194,8 +198,11 @@ fun TripDocumentsRoute(container: AppContainer?, currentMember: Member, tripId: 
         onRetry = documents::retry,
         onShare = { document -> sharing = document },
         onAdd = { pick.launch(TripDocumentTypes) },
+        opening = opening,
         onOpen = { document ->
-            scope.launch {
+            if (document.id !in opening) scope.launch {
+              opening += document.id
+              try {
                 // The copy of the phone first: it opens without network.
                 val copy = store.file(currentMember.id, tripId, document)
                 val file = if (withContext(Dispatchers.IO) { store.isAvailable(currentMember.id, tripId, document) }) {
@@ -217,6 +224,9 @@ fun TripDocumentsRoute(container: AppContainer?, currentMember: Member, tripId: 
                 } catch (_: ActivityNotFoundException) {
                     documents.refuse(DocumentProblem.NoViewer)
                 }
+              } finally {
+                opening -= document.id
+              }
             }
         },
         onDelete = documents::delete,
@@ -277,6 +287,8 @@ fun TripDocumentsScreen(
     onRetryTrip: () -> Unit = {},
     /** « Réessayer » when the documents failed to load. */
     onRetry: () -> Unit = {},
+    /** The documents being opened, by their id. */
+    opening: Set<String> = emptySet(),
 ) {
     var deleting by remember { mutableStateOf<TripDocument?>(null) }
     // Fiche F3: the light blue page, the rows in white, « Ajouter un document » the full button at the bottom.
@@ -350,6 +362,7 @@ fun TripDocumentsScreen(
                                     onShare = if (onShare != null && document.ownerId == meId) ({ onShare(document) }) else null,
                                     offline = offline?.takeIf { it.reason != null }?.let { document.id in it.available },
                                     meId = meId,
+                                    opening = document.id in opening,
                                 )
                             }
                         }
@@ -427,7 +440,9 @@ private fun DocumentRow(
     /** null: the trip is not kept without network; true: the copy is on the phone. */
     offline: Boolean? = null,
     meId: String? = null,
+    opening: Boolean = false,
 ) {
+    val openingText = stringResource(R.string.documents_opening)
     val open = stringResource(R.string.documents_open, document.title)
     val variant = TripPathColors.Ink.copy(alpha = 0.7f)
     Surface(shape = FamRadius.LargeShape, color = Color.White, contentColor = TripPathColors.Ink, modifier = Modifier.fillMaxWidth()) {
@@ -438,11 +453,16 @@ private fun DocumentRow(
                 modifier = Modifier
                     .weight(1f)
                     .heightIn(min = 72.dp)
-                    .clickable(role = Role.Button, onClickLabel = open, onClick = onOpen)
+                    .clickable(enabled = !opening, role = Role.Button, onClickLabel = open, onClick = onOpen)
+                    .semantics { if (opening) stateDescription = openingText }
                     .padding(start = 14.dp, top = 10.dp, bottom = 10.dp, end = 4.dp),
             ) {
                 Box(Modifier.size(40.dp).background(DocumentIconBlue, CircleShape), contentAlignment = Alignment.Center) {
-                    Icon(kindIcon(document.kind), contentDescription = null, modifier = Modifier.size(20.dp))
+                    if (opening) {
+                        CircularProgressIndicator(Modifier.size(24.dp), color = TripPathColors.Ink, strokeWidth = 3.dp)
+                    } else {
+                        Icon(kindIcon(document.kind), contentDescription = null, modifier = Modifier.size(20.dp))
+                    }
                 }
                 Column {
                     Text(document.title, fontSize = FamSize.Text, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)

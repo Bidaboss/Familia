@@ -6,7 +6,7 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -41,18 +41,21 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.onLongClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
@@ -69,6 +72,7 @@ import fr.familia.app.core.model.TripWord
 import fr.familia.app.core.photo.StorageImage
 import fr.familia.app.core.photo.opensFullScreen
 import fr.familia.app.core.photo.rememberFullScreenPhotos
+import fr.familia.app.core.theme.Fam
 import fr.familia.app.core.theme.FamPastels
 import fr.familia.app.core.theme.FamRadius
 import fr.familia.app.core.theme.FamSize
@@ -204,7 +208,7 @@ private fun StepRecap(state: StepWordUiState.Ready, onEditStep: () -> Unit) {
             Text(stepTypeLabel(step.type), style = MaterialTheme.typography.bodyLarge, color = TripPathColors.Ink)
             step.arrival?.let {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Icon(Icons.Outlined.CheckCircle, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                    Icon(Icons.Outlined.CheckCircle, contentDescription = null, tint = Fam.Success)
                     Text(stringResource(R.string.trip_arrived_by, it.name), style = MaterialTheme.typography.bodyMedium, color = TripPathColors.InkSoft)
                 }
             }
@@ -334,16 +338,17 @@ private fun ReadWord(state: StepWordUiState.Ready, actions: StepWordActions) {
                 word.createdAt?.let { Text(frenchDateTime(it), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
             }
         }
-        // A long press is a shortcut for the heart; the button under it stays, for whoever does not know it.
+        // A long press is a shortcut for the heart, a touch does nothing and shows nothing (VOB-32); the button under it stays, for whoever does not know it.
+        val heart by rememberUpdatedState(actions.onHeart)
+        val heartLabel = stringResource(if (state.hearted) R.string.word_heart_take_short else R.string.word_heart_put_short)
         Text(
             word.text,
             fontSize = FamSize.Text,
             lineHeight = 21.sp,
-            modifier = Modifier.fillMaxWidth().combinedClickable(
-                onClick = {},
-                onLongClick = actions.onHeart,
-                onLongClickLabel = stringResource(if (state.hearted) R.string.word_heart_take_short else R.string.word_heart_put_short),
-            ),
+            modifier = Modifier
+                .fillMaxWidth()
+                .pointerInput(Unit) { detectTapGestures(onLongPress = { heart() }) }
+                .semantics { onLongClick(heartLabel) { heart(); true } },
         )
         WordPhotos(word.photosIn(state.album))
         HeartRow(state, actions.onHeart)

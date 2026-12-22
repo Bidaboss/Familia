@@ -61,7 +61,7 @@ import fr.familia.app.core.model.Trip
 import fr.familia.app.core.model.TripArrival
 import fr.familia.app.core.model.TripItem
 import fr.familia.app.core.model.TripStep
-import fr.familia.app.core.power.BatterySavingBanner
+import fr.familia.app.core.power.EcoLine
 import fr.familia.app.core.power.rememberBatterySavingAtOpening
 import fr.familia.app.core.share.ShareButton
 import fr.familia.app.core.theme.ClayTint
@@ -480,7 +480,7 @@ private fun PathContent(
         contentPadding = PaddingValues(bottom = FamiliaFabDefaults.ListBottomSpace),
     ) {
         if (saving) {
-            item(key = "battery") { BatterySavingBanner(Modifier.padding(horizontal = ClaySpacing.screen, vertical = 8.dp)) }
+            item(key = "battery") { EcoLine(Modifier.padding(horizontal = ClaySpacing.screen)) }
         }
         if (withCover && cover != null) {
             item(key = "cover") { Box(Modifier.padding(horizontal = ClaySpacing.screen, vertical = 8.dp)) { cover(state) } }

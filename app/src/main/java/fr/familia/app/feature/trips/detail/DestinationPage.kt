@@ -21,6 +21,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Surface
@@ -75,7 +76,6 @@ class DestinationLinks(
 private val Ink = TripSheetColors.Ink
 private val InkSoft = TripSheetColors.InkSoft
 private val Deep = TripSheetColors.Deep
-private val FieldBorder = Fam.Line
 private val EditRound = Fam.Sand
 
 /**
@@ -230,19 +230,21 @@ private fun DayField(label: String, day: String, onClick: (() -> Unit)?, modifie
             Modifier
                 .fillMaxWidth()
                 .heightIn(min = 56.dp)
-                .background(Color.White, shape)
-                .border(if (onClick != null) 1.5.dp else 2.dp, if (onClick != null) Deep else FieldBorder, shape)
                 .then(
                     if (onClick != null) {
-                        Modifier.clickable(role = Role.Button, onClick = onClick).semantics { if (described != null) contentDescription = described }
+                        Modifier.background(Color.White, shape).border(1.5.dp, Deep, shape).clickable(role = Role.Button, onClick = onClick).semantics { if (described != null) contentDescription = described }
                     } else {
-                        Modifier
+                        Modifier.background(EditRound, shape)
                     },
                 )
                 .padding(horizontal = 14.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.Center,
         ) {
-            Text(label, fontSize = FamSize.Note, fontWeight = FontWeight.Bold, color = InkSoft)
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(label, fontSize = FamSize.Note, fontWeight = FontWeight.Bold, color = InkSoft)
+                // Not a field to touch (VOA-33): sand, no edge, a small lock.
+                if (onClick == null) Icon(Icons.Outlined.Lock, contentDescription = null, tint = InkSoft, modifier = Modifier.size(16.dp))
+            }
             Text(day, fontSize = FamSize.Text, fontWeight = FontWeight.ExtraBold, color = Ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }

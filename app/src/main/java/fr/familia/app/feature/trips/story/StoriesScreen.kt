@@ -1,7 +1,5 @@
 package fr.familia.app.feature.trips.story
 
-import fr.familia.app.core.ui.SideBySide
-import fr.familia.app.core.ui.FamConfirmDialog
 import android.content.Context
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -34,9 +32,11 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -54,6 +54,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -63,31 +64,35 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import fr.familia.app.R
 import fr.familia.app.core.data.AppContainer
 import fr.familia.app.core.data.TripStory
-import fr.familia.app.core.theme.FamSize
-import fr.familia.app.core.viewas.ViewAsContainer
 import fr.familia.app.core.model.Member
 import fr.familia.app.core.model.Trip
 import fr.familia.app.core.model.TripStep
 import fr.familia.app.core.photo.StorageImage
 import fr.familia.app.core.photo.keepPhotoAccess
+import fr.familia.app.core.theme.Fam
+import fr.familia.app.core.theme.FamRadius
+import fr.familia.app.core.theme.FamSize
+import fr.familia.app.core.ui.AppMessages
+import fr.familia.app.core.ui.FamConfirmDialog
+import fr.familia.app.core.ui.SideBySide
+import fr.familia.app.core.ui.UndoQueue
 import fr.familia.app.core.ui.frenchDate
 import fr.familia.app.core.video.AndroidVideoPublisher
+import fr.familia.app.core.viewas.ViewAsContainer
 import fr.familia.app.feature.trips.TripPage
 import fr.familia.app.feature.trips.detail.TripDays
 import fr.familia.app.feature.trips.detail.TripDetailUiState
-import fr.familia.app.feature.trips.detail.TripNotLoaded
 import fr.familia.app.feature.trips.detail.TripDetailViewModel
+import fr.familia.app.feature.trips.detail.TripNotLoaded
 import fr.familia.app.feature.trips.detail.TripPathColors
 import fr.familia.app.feature.trips.detail.placeName
 import fr.familia.app.feature.trips.photos.rememberTripAlbum
 import fr.familia.app.feature.trips.photos.tripAlbumFolder
-import kotlinx.coroutines.flow.flowOf
-import kotlinx.coroutines.launch
 import fr.familia.app.feature.trips.story.end.TripEndFilmSection
 import java.time.LocalDate
 import java.time.ZoneId
-import fr.familia.app.core.theme.Fam
-import fr.familia.app.core.theme.FamRadius
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.launch
 
 private val Soft = Fam.InkSoft
 private val Orange = Fam.Accent
@@ -137,6 +142,10 @@ fun TripStoriesRoute(
     var sharing by rememberSaveable(tripId) { mutableStateOf(share) }
     val scope = rememberCoroutineScope()
     var failed by remember { mutableStateOf(false) }
+    // VOB-13: an element taken out goes from the screen at once, from the story once « Annuler » is no longer offered.
+    val takenOut = remember(tripId) { UndoQueue<StoryPart>(scope, onFailure = { failed = true }) }
+    val gone = remember(tripId) { mutableStateListOf<StoryPart>() }
+    DisposableEffect(takenOut) { onDispose { takenOut.flush() } }
 
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.PickMultipleVisualMedia(maxOf(2, minOf(photos.placesLeft, 10)))) { uris ->
         val (videos, images) = uris.partition { isVideo(context, it) }
@@ -171,14 +180,25 @@ fun TripStoriesRoute(
         trip = trip,
         steps = success.steps,
         today = today,
-        stories = stories,
+        stories = remember(stories, gone.toList()) { stories.map { withoutParts(it, currentMember.id, gone) } },
         meId = currentMember.id,
         isParticipant = success.isParticipant,
         onShare = { sharing = true }.takeIf { success.isParticipant && repository != null },
         onPlay = viewer?.let { { story: TripStory -> playing = story } },
         onRemoveMine = { story, photoIds, videoIds ->
-            scope.launch {
-                failed = runCatching { repository?.remove(tripId, story.day, currentMember.id, photoIds, videoIds) }.isFailure
+            val part = StoryPart(story.day, photoIds, videoIds)
+            failed = false
+            gone += part
+            takenOut.start(part) {
+                try {
+                    repository?.remove(tripId, story.day, currentMember.id, photoIds, videoIds)
+                } catch (e: Exception) {
+                    gone -= part
+                    throw e
+                }
+            }
+            AppMessages.say(context.getString(R.string.stories_removed_mine), context.getString(R.string.action_cancel)) {
+                if (takenOut.undo(part)) gone -= part
             }
         },
         onCaption = { story, text ->
@@ -218,6 +238,19 @@ fun TripStoriesRoute(
             onDismiss = { sharing = false },
         )
     }
+}
+
+/** What the member just took out of the story of [day]. */
+internal data class StoryPart(val day: LocalDate, val photoIds: Set<String>, val videoIds: Set<String>)
+
+/** Pure rule (VOB-13): [story] as it shows once the [parts] of its day are taken out. */
+internal fun withoutParts(story: TripStory, meId: String, parts: List<StoryPart>): TripStory {
+    val ofDay = parts.filter { it.day == story.day }
+    if (ofDay.isEmpty()) return story
+    val entries = fr.familia.app.core.data.TripStories.withRemoved(
+        story.entries, meId, ofDay.flatMap { it.photoIds }.toSet(), ofDay.flatMap { it.videoIds }.toSet(),
+    )
+    return story.copy(entries = entries)
 }
 
 private fun isVideo(context: Context, uri: Uri): Boolean = context.contentResolver.getType(uri)?.startsWith("video/") == true

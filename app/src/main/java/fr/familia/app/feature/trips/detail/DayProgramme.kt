@@ -1,30 +1,23 @@
 package fr.familia.app.feature.trips.detail
 
-import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.foundation.background
-import fr.familia.app.core.ui.elidedStringResource
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.border
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
-import androidx.compose.ui.geometry.Offset
-import fr.familia.app.core.theme.FamSize
-import fr.familia.app.core.ui.frenchDate
-import fr.familia.app.core.ui.isTightLine
-import java.time.LocalDate
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.DirectionsBoat
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.outlined.DirectionsBoat
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -38,44 +31,51 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import fr.familia.app.R
 import fr.familia.app.core.model.TripPlace
 import fr.familia.app.core.model.TripPlaceKind
 import fr.familia.app.core.model.TripStep
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.onClick
-import androidx.compose.ui.semantics.role
-import fr.familia.app.core.ui.formatTime
-import fr.familia.app.feature.trips.place.DayChoiceSheet
-import fr.familia.app.feature.trips.place.DayPlan
-import fr.familia.app.feature.trips.place.LodgingNights
-import fr.familia.app.feature.trips.place.dayPlan
-import fr.familia.app.feature.trips.place.nightsLabel
-import fr.familia.app.feature.trips.place.placeKindIcon
-import fr.familia.app.feature.trips.place.costText
-import fr.familia.app.feature.trips.place.currencySymbol
-import fr.familia.app.feature.trips.place.durationText
-import fr.familia.app.feature.trips.place.PlanDay
-import fr.familia.app.feature.trips.place.LodgingMove
-import androidx.compose.foundation.shape.CircleShape
-import fr.familia.app.feature.trips.place.placeKindLabel
-import fr.familia.app.feature.trips.place.stayDays
 import fr.familia.app.core.theme.Fam
 import fr.familia.app.core.theme.FamPastels
 import fr.familia.app.core.theme.FamRadius
+import fr.familia.app.core.theme.FamSize
+import fr.familia.app.core.ui.elidedStringResource
+import fr.familia.app.core.ui.formatTime
+import fr.familia.app.core.ui.frenchDate
+import fr.familia.app.core.ui.isTightLine
+import fr.familia.app.feature.trips.place.DayChoiceSheet
+import fr.familia.app.feature.trips.place.DayPlan
+import fr.familia.app.feature.trips.place.LodgingMove
+import fr.familia.app.feature.trips.place.LodgingNights
+import fr.familia.app.feature.trips.place.PlanDay
+import fr.familia.app.feature.trips.place.costText
+import fr.familia.app.feature.trips.place.currencySymbol
+import fr.familia.app.feature.trips.place.dayPlan
+import fr.familia.app.feature.trips.place.durationText
+import fr.familia.app.feature.trips.place.nightsLabel
+import fr.familia.app.feature.trips.place.placeKindIcon
+import fr.familia.app.feature.trips.place.placeKindLabel
+import fr.familia.app.feature.trips.place.stayDays
+import java.time.LocalDate
 import java.time.LocalTime
 
 private val Ink = TripSheetColors.Ink
@@ -258,11 +258,7 @@ private fun DayRow(
             .padding(bottom = 8.dp),
     ) {
         Column(Modifier.width(dateRail()).padding(top = 6.dp).semantics(mergeDescendants = true) { contentDescription = said; heading() }) {
-            Column(Modifier.background(TripPathColors.Sky).padding(2.dp)) {
-                Text(railDate(day.date), fontSize = FamSize.Note, lineHeight = 17.sp, fontWeight = FontWeight.Bold, color = RailDate, maxLines = 1, overflow = TextOverflow.Ellipsis, softWrap = false)
-                Text(stringResource(R.string.day_rail_number, day.number), fontSize = FamSize.Note, lineHeight = 17.sp, fontWeight = FontWeight.SemiBold, color = RailNumber)
-            }
-            Box(Modifier.padding(start = RAIL_X + 1.dp - 4.5.dp, top = 6.dp).size(9.dp).clip(CircleShape).background(Knot))
+            // « Arrivée » before the date, as it is read (VOA-117).
             if (mark != null) {
                 Text(
                     stringResource(mark),
@@ -272,9 +268,14 @@ private fun DayRow(
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     softWrap = false,
-                    modifier = Modifier.padding(top = 6.dp).clip(FamRadius.SmallShape).background(MarkBack).padding(horizontal = 4.dp, vertical = 1.dp),
+                    modifier = Modifier.padding(bottom = 4.dp).clip(FamRadius.SmallShape).background(MarkBack).padding(horizontal = 4.dp, vertical = 1.dp),
                 )
             }
+            Column(Modifier.background(TripPathColors.Sky).padding(2.dp)) {
+                Text(railDate(day.date), fontSize = FamSize.Note, lineHeight = 17.sp, fontWeight = FontWeight.Bold, color = RailDate, maxLines = 1, overflow = TextOverflow.Ellipsis, softWrap = false)
+                Text(stringResource(R.string.day_rail_number, day.number), fontSize = FamSize.Note, lineHeight = 17.sp, fontWeight = FontWeight.SemiBold, color = RailNumber)
+            }
+            Box(Modifier.padding(start = RAIL_X + 1.dp - 4.5.dp, top = 6.dp).size(9.dp).clip(CircleShape).background(Knot))
         }
         Box(Modifier.weight(1f)) {
             MomentCard {
