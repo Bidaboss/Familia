@@ -2,6 +2,8 @@ package fr.familia.app.feature.families
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -91,13 +93,42 @@ class FamilySwitchTest {
         assertEquals(listOf("racine"), opened)
     }
 
+    /** The message is told at the first Accueil after the change, never again at a return on it. */
+    private fun returnsHome(stay: Long) {
+        val onHome = mutableStateOf(false)
+        compose.mainClock.autoAdvance = false
+        compose.setContent { FamiliaTheme { FamilyOpenedMessage(FamilySwitch(bernard, listOf(martin, bernard), left = martin) {}, onHome = onHome.value) } }
+        fun go(home: Boolean, millis: Long) {
+            compose.runOnUiThread {
+                onHome.value = home
+                Snapshot.sendApplyNotifications()
+            }
+            compose.mainClock.advanceTimeBy(millis)
+        }
+        compose.onNodeWithText("Famille Bernard est ouverte").assertDoesNotExist()
+        go(home = true, stay)
+        if (stay < 3_000) compose.onNodeWithText("Famille Bernard est ouverte").assertIsDisplayed()
+        repeat(2) {
+            go(home = false, 500)
+            compose.onNodeWithText("Famille Bernard est ouverte").assertDoesNotExist()
+            go(home = true, 500)
+            compose.onNodeWithText("Famille Bernard est ouverte").assertDoesNotExist()
+        }
+    }
+
     @Test
-    fun `the message leaves after 6 seconds`() {
+    fun `the message does not come back at a return on the Accueil`() = returnsHome(stay = 4_000)
+
+    @Test
+    fun `the message does not come back when the Accueil was left before its end`() = returnsHome(stay = 1_000)
+
+    @Test
+    fun `the message leaves after 3 seconds`() {
         compose.mainClock.autoAdvance = false
         compose.setContent { FamiliaTheme { FamilyOpenedMessage(FamilySwitch(bernard, listOf(martin, bernard), left = martin) {}) } }
         compose.mainClock.advanceTimeBy(1_000)
         compose.onNodeWithText("Famille Bernard est ouverte").assertIsDisplayed()
-        compose.mainClock.advanceTimeBy(6_000)
+        compose.mainClock.advanceTimeBy(2_500)
         compose.onNodeWithText("Famille Bernard est ouverte").assertDoesNotExist()
     }
 }

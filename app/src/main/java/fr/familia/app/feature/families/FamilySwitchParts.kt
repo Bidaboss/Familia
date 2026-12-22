@@ -52,7 +52,7 @@ import fr.familia.app.core.ui.isVeryLargeText
 import kotlinx.coroutines.delay
 
 /** How long « Famille Martin est ouverte · Revenir » stays; longer when TalkBack is on. */
-private const val OPENED_MILLIS = 6_000L
+private const val OPENED_MILLIS = 3_000L
 
 /**
  * The tree of the Accueil for a member of several families (AUDIT-39, FAM-28): [tree] in a ring of the
@@ -115,18 +115,27 @@ internal fun FamilyHintBubble(count: Int, onDismiss: () -> Unit, modifier: Modif
 
 /**
  * « Famille Martin est ouverte · Revenir » after the restart, above « ＋ Publier » (AUDIT-39): the touch
- * on the tree is said, and undone with one touch. Said by TalkBack; it leaves by itself.
+ * on the tree is said, and undone with one touch. Said by TalkBack; it leaves by itself, or for good
+ * as soon as the Accueil is left. [onHome] false: nothing is drawn, but the caller keeps it in place,
+ * so that it is remembered as told; taken away and put back, it would say it again at each return.
  */
 @Composable
-fun FamilyOpenedMessage(switch: FamilySwitch, modifier: Modifier = Modifier) {
+fun FamilyOpenedMessage(switch: FamilySwitch, modifier: Modifier = Modifier, onHome: Boolean = true) {
     val left = switch.left ?: return
     var shown by rememberSaveable(left.id) { mutableStateOf(true) }
+    var seen by rememberSaveable(left.id) { mutableStateOf(false) }
     if (!shown) return
     val accessibility = LocalAccessibilityManager.current
-    LaunchedEffect(left.id) {
+    LaunchedEffect(left.id, onHome) {
+        if (!onHome) {
+            if (seen) shown = false
+            return@LaunchedEffect
+        }
+        seen = true
         delay(accessibility?.calculateRecommendedTimeoutMillis(OPENED_MILLIS, containsIcons = false, containsText = true, containsControls = true) ?: OPENED_MILLIS)
         shown = false
     }
+    if (!onHome || !shown) return
     val back = @Composable {
         FamTextButton(stringResource(R.string.families_back), onClick = {
             shown = false
