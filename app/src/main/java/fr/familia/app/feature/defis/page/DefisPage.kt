@@ -1,5 +1,7 @@
 package fr.familia.app.feature.defis.page
 
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -9,29 +11,25 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.MaterialTheme
-import androidx.activity.compose.BackHandler
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -55,8 +53,6 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
-import androidx.compose.foundation.Image
-import androidx.compose.foundation.layout.size
 import fr.familia.app.R
 import fr.familia.app.core.data.AppContainer
 import fr.familia.app.core.data.DefiRepository
@@ -70,6 +66,8 @@ import fr.familia.app.core.model.MonthDefi
 import fr.familia.app.core.model.defiMembers
 import fr.familia.app.core.theme.FamSize
 import fr.familia.app.core.ui.ClaySpacing
+import fr.familia.app.core.ui.FamButton
+import fr.familia.app.core.ui.FamButtonKind
 import fr.familia.app.core.ui.GlassPage
 import fr.familia.app.core.ui.creamGlass
 import fr.familia.app.feature.defis.tree.DefiAnimal
@@ -77,15 +75,15 @@ import fr.familia.app.feature.defis.tree.DefiTreeDrawing
 import fr.familia.app.feature.defis.tree.DefiTreeSpecies
 import fr.familia.app.feature.defis.tree.iconRes
 import fr.familia.app.feature.defis.tree.nameRes
+import java.time.LocalDate
+import java.time.YearMonth
+import java.time.ZoneId
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.stateIn
-import java.time.LocalDate
-import java.time.YearMonth
-import java.time.ZoneId
 
 /** What the page Défis shows: the tree of the year, the défi of the month, and the next one. */
 data class DefisPageState(
@@ -166,11 +164,12 @@ fun DefisScreen(
             state.defi?.let { DefiCard(it, state.members, today, onShare) }
             // « 🌲 Notre forêt » (l'admin, 30/11 22 h 58): only once a year is over.
             if (state.forest.isNotEmpty()) {
-                androidx.compose.material3.OutlinedButton(
+                FamButton(
+                    "🌲 " + stringResource(R.string.defis_page_forest),
                     onClick = { forestOpen = true },
-                    shape = RoundedCornerShape(28.dp),
-                    modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
-                ) { Text("🌲 " + stringResource(R.string.defis_page_forest), fontSize = FamSize.Lead, fontWeight = FontWeight.Bold) }
+                    modifier = Modifier.fillMaxWidth(),
+                    kind = FamButtonKind.Secondary,
+                )
             }
             state.next?.let { (item, month) -> NextMonthTile(item, month) }
         }
@@ -296,12 +295,7 @@ private fun DefiCard(defi: MonthDefi, members: List<Member>, today: LocalDate, o
             Text(defi.draft.sentence, color = Color(0xFF3A2A1A), fontSize = FamSize.Text, lineHeight = 22.sp)
         }
         if (onShare != null) {
-            Button(
-                onClick = onShare,
-                shape = RoundedCornerShape(28.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = color.top, contentColor = Color.White),
-                modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
-            ) { Text(defi.draft.button, fontSize = FamSize.Lead, fontWeight = FontWeight.ExtraBold) }
+            FamButton(defi.draft.button, onClick = onShare, modifier = Modifier.fillMaxWidth())
         }
     }
 }

@@ -1,14 +1,6 @@
 package fr.familia.app.feature.gifts.detail
 
-import fr.familia.app.core.ui.FamButtonKind
-import fr.familia.app.core.ui.FamButton
-import fr.familia.app.core.ui.AppMessages
-import androidx.compose.ui.res.pluralStringResource
 import androidx.annotation.StringRes
-import fr.familia.app.core.ui.FamConfirmDialog
-import fr.familia.app.core.ui.elidedStringResource
-import fr.familia.app.core.ui.ErrorState
-import fr.familia.app.core.ui.SkeletonList
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -36,21 +28,17 @@ import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.outlined.OpenInNew
 import androidx.compose.material.icons.outlined.CardGiftcard
 import androidx.compose.material.icons.outlined.Edit
-import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -63,6 +51,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
@@ -71,7 +60,6 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
@@ -94,16 +82,24 @@ import fr.familia.app.core.theme.FamRadius
 import fr.familia.app.core.theme.FamiliaClay
 import fr.familia.app.core.theme.FamiliaTheme
 import fr.familia.app.core.theme.themeBackground
+import fr.familia.app.core.ui.AppMessages
 import fr.familia.app.core.ui.BackButton
 import fr.familia.app.core.ui.ClayCard
 import fr.familia.app.core.ui.ClayCardTitle
 import fr.familia.app.core.ui.ClayLink
 import fr.familia.app.core.ui.ClaySpacing
 import fr.familia.app.core.ui.EmptyState
+import fr.familia.app.core.ui.ErrorState
+import fr.familia.app.core.ui.FamButton
+import fr.familia.app.core.ui.FamButtonKind
+import fr.familia.app.core.ui.FamConfirmDialog
+import fr.familia.app.core.ui.FamTextButton
 import fr.familia.app.core.ui.FamiliaFab
 import fr.familia.app.core.ui.FamiliaFabDefaults
 import fr.familia.app.core.ui.FamiliaPreviews
 import fr.familia.app.core.ui.FamiliaTopBar
+import fr.familia.app.core.ui.SkeletonList
+import fr.familia.app.core.ui.elidedStringResource
 import fr.familia.app.core.ui.form.ChipGroup
 import fr.familia.app.core.ui.form.FormChip
 import fr.familia.app.core.ui.rememberFabScroll
@@ -226,9 +222,7 @@ fun GiftListScreen(
                     title = stringResource(R.string.gift_list_missing_title),
                     body = stringResource(R.string.gift_list_missing_body),
                     action = {
-                        Button(onClick = actions.onBack, modifier = Modifier.heightIn(min = 56.dp)) {
-                            Text(stringResource(R.string.action_back))
-                        }
+                        FamButton(stringResource(R.string.action_back), onClick = actions.onBack)
                     },
                 )
                 GiftListUiState.Error -> ErrorState(onRetry = actions.onRetry, title = stringResource(R.string.gift_list_error_title))
@@ -371,15 +365,13 @@ private fun ItemCard(row: ItemRow, state: GiftListUiState.Success, onOpen: () ->
             }
             ItemDetails(row, tint, state.isMine)
             // The shop link shows on the card itself, as a link, so nobody has to guess it is there.
-            item.url?.let { url -> ItemLink(url, prominent = false) }
+            item.url?.let { url -> ItemLink(url) }
             claim?.let { ClaimStatus(it, item, tint) }
             row.contributions?.let { AlreadyBoughtStatus(it, item, tint) }
             state.wishStates[item.id]?.let { WishInSurprise(it) }
             if (state.canReserve && claim == null && row.contributions == null && !row.sharedWithMe) {
-                // Tonal: the screen keeps a single filled action, « Ajouter ».
-                FilledTonalButton(onClick = onTake, modifier = Modifier.padding(top = 4.dp).heightIn(min = 56.dp)) {
-                    Text(stringResource(R.string.gift_take))
-                }
+                // The one filled button of the card, the same in the sheet (AUDIT-32, planche Cadeau).
+                FamButton(stringResource(R.string.gift_take), onClick = onTake, modifier = Modifier.padding(top = 4.dp).fillMaxWidth())
             }
         }
     }
@@ -433,24 +425,14 @@ private fun SharedWishCard(shared: SharedWishRow, onOpen: () -> Unit) {
     }
 }
 
-/** « Voir sur amazon.fr », with the icon of an outside page: a tonal button in the sheet, a link on the card. */
+/** « Voir sur amazon.fr », with the icon of an outside page: the same link on the card and in the sheet (CAD-14). */
 @Composable
-private fun ItemLink(url: String, prominent: Boolean) {
+private fun ItemLink(url: String) {
     val uriHandler = LocalUriHandler.current
     val host = linkHost(url)
     val label = if (host != null) stringResource(R.string.gift_item_open_link_on, host) else stringResource(R.string.gift_item_open_link)
     val open = { runCatching { uriHandler.openUri(url) }; Unit }
-    if (prominent) {
-        FilledTonalButton(onClick = open, modifier = Modifier.heightIn(min = 56.dp)) {
-            Icon(Icons.AutoMirrored.Outlined.OpenInNew, contentDescription = null, modifier = Modifier.padding(end = 8.dp))
-            Text(label)
-        }
-    } else {
-        TextButton(onClick = open, modifier = Modifier.heightIn(min = 56.dp), contentPadding = PaddingValues(horizontal = 4.dp)) {
-            Icon(Icons.AutoMirrored.Outlined.OpenInNew, contentDescription = null, modifier = Modifier.padding(end = 8.dp))
-            Text(label, style = MaterialTheme.typography.labelLarge, textDecoration = TextDecoration.Underline)
-        }
-    }
+    FamTextButton(label, onClick = open, icon = Icons.AutoMirrored.Outlined.OpenInNew)
 }
 
 /** The site of a link without « www. », or null when it cannot be read. */
@@ -514,9 +496,7 @@ internal fun ItemSheetContent(row: ItemRow, state: GiftListUiState.Success, acti
         // La bascule (brief §5, fiche C8): read only, its state in the surprises, « Offrir cette envie ».
         state.wishStates[item.id]?.let { WishInSurprise(it, block = true) }
         if (state.canOffer && item.visibleToBeneficiary) {
-            Button(onClick = actions.onOfferWish, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
-                Text("🎁 " + stringResource(R.string.gift_offer_wish))
-            }
+            FamButton("🎁 " + stringResource(R.string.gift_offer_wish), onClick = actions.onOfferWish, modifier = Modifier.fillMaxWidth())
         }
         actions.onSetClaimOccasion?.let { set -> row.claim?.let { claim -> ClaimOccasion(claim) { set(item.id, it) } } }
         FlowRow(
@@ -525,11 +505,9 @@ internal fun ItemSheetContent(row: ItemRow, state: GiftListUiState.Success, acti
             modifier = Modifier.padding(top = 4.dp),
         ) {
             if (row.contributions != null) ContributionButtons(row, state, actions) else ReservationButtons(row, state, actions)
-            item.url?.let { url -> ItemLink(url, prominent = true) }
+            item.url?.let { url -> ItemLink(url) }
             if (row.canEdit) {
-                OutlinedButton(onClick = onEdit, modifier = Modifier.heightIn(min = 56.dp)) {
-                    Text(stringResource(R.string.event_detail_edit))
-                }
+                FamButton(stringResource(R.string.event_detail_edit), onClick = onEdit, kind = FamButtonKind.Secondary)
             }
             // Récit 114: the adults who look after a child remove its wishes too, asked first.
             if (row.canEdit && state.list.kind == GiftListKind.Wishes && !state.isMine && item.visibleToBeneficiary) {
@@ -537,9 +515,7 @@ internal fun ItemSheetContent(row: ItemRow, state: GiftListUiState.Success, acti
             }
             val markReceived = actions.onMarkWishReceived
             if (markReceived != null && state.canMarkReceived && item.visibleToBeneficiary) {
-                OutlinedButton(onClick = { markReceived(item) }, modifier = Modifier.heightIn(min = 56.dp)) {
-                    Text(stringResource(R.string.gift_mark_received))
-                }
+                FamButton(stringResource(R.string.gift_mark_received), onClick = { markReceived(item) }, kind = FamButtonKind.Secondary)
             }
         }
         row.claim?.takeIf { it.type == ClaimType.Shared }?.let { Shares(item.id, it, actions) }
@@ -644,9 +620,7 @@ private fun ContributionButtons(row: ItemRow, state: GiftListUiState.Success, ac
     val id = row.item.id
     val mine = row.contributions?.mine
     var amountDialog by rememberSaveable(id) { mutableStateOf(false) }
-    Button(onClick = { amountDialog = true }, modifier = Modifier.heightIn(min = 56.dp)) {
-        Text(stringResource(if (mine == null) R.string.gift_contribute else R.string.gift_contribute_change))
-    }
+    FamButton(stringResource(if (mine == null) R.string.gift_contribute else R.string.gift_contribute_change), onClick = { amountDialog = true })
     if (mine != null) {
         val later = rememberLater(actions, R.string.gift_undo_withdraw)
         FamButton(
@@ -709,13 +683,9 @@ private fun ReservationButtons(row: ItemRow, state: GiftListUiState.Success, act
     var amountDialog by rememberSaveable(id) { mutableStateOf(false) }
     when {
         claim == null -> {
-            Button(onClick = { actions.onTake(id) }, modifier = Modifier.heightIn(min = 56.dp)) {
-                Text(stringResource(R.string.gift_take))
-            }
+            FamButton(stringResource(R.string.gift_take), onClick = { actions.onTake(id) })
             if (state.canShare) {
-                OutlinedButton(onClick = { actions.onOpenJointGift(id) }, modifier = Modifier.heightIn(min = 56.dp)) {
-                    Text(stringResource(R.string.gift_open_joint))
-                }
+                FamButton(stringResource(R.string.gift_open_joint), onClick = { actions.onOpenJointGift(id) }, kind = FamButtonKind.Secondary)
             }
         }
         claim.type == ClaimType.Solo && claim.isMine -> {
@@ -728,9 +698,7 @@ private fun ReservationButtons(row: ItemRow, state: GiftListUiState.Success, act
         }
         claim.type == ClaimType.Shared -> {
             if (state.canShare) {
-                Button(onClick = { amountDialog = true }, modifier = Modifier.heightIn(min = 56.dp)) {
-                    Text(stringResource(if (claim.myShare == null) R.string.gift_join else R.string.gift_change_share))
-                }
+                FamButton(stringResource(if (claim.myShare == null) R.string.gift_join else R.string.gift_change_share), onClick = { amountDialog = true })
                 if (claim.myShare != null) {
                     val later = rememberLater(actions, R.string.gift_undo_leave_share)
                     FamButton(
@@ -945,9 +913,7 @@ private fun GiftItemSheetPreview() {
 @Composable
 private fun RemoveChildWish(title: String, childName: String, onRemove: () -> Unit) {
     var confirm by rememberSaveable { mutableStateOf(false) }
-    OutlinedButton(onClick = { confirm = true }, modifier = Modifier.heightIn(min = 56.dp)) {
-        Text(stringResource(R.string.wish_detail_remove_confirm), color = MaterialTheme.colorScheme.error)
-    }
+    FamButton(stringResource(R.string.wish_detail_remove_confirm), onClick = { confirm = true }, kind = FamButtonKind.Danger)
     if (confirm) {
         FamConfirmDialog(
             title = stringResource(R.string.wish_detail_remove_title, title),

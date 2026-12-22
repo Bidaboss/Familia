@@ -1,11 +1,5 @@
 package fr.familia.app.feature.gifts.surprise
 
-import androidx.compose.ui.text.style.LineBreak
-import fr.familia.app.core.ui.WordsBeside
-import fr.familia.app.core.ui.KeptWords
-import fr.familia.app.core.ui.SideBySide
-import fr.familia.app.core.ui.FamConfirmDialog
-import fr.familia.app.core.ui.elidedStringResource
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -30,18 +24,14 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Remove
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -61,8 +51,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import fr.familia.app.R
 import fr.familia.app.core.model.ProposalKind
@@ -71,6 +61,14 @@ import fr.familia.app.core.model.TakeKind
 import fr.familia.app.core.theme.Fam
 import fr.familia.app.core.theme.FamRadius
 import fr.familia.app.core.ui.ClaySpacing
+import fr.familia.app.core.ui.FamButton
+import fr.familia.app.core.ui.FamButtonKind
+import fr.familia.app.core.ui.FamConfirmDialog
+import fr.familia.app.core.ui.FamTextButton
+import fr.familia.app.core.ui.KeptWords
+import fr.familia.app.core.ui.SideBySide
+import fr.familia.app.core.ui.WordsBeside
+import fr.familia.app.core.ui.elidedStringResource
 import fr.familia.app.core.ui.form.FormHint
 import java.text.NumberFormat
 import java.util.Locale
@@ -248,17 +246,19 @@ private fun Pill(text: String, back: Color, text2: Color) {
 private fun TakeButtons(state: SurpriseUiState.Ready, row: ResultRow, actions: SurpriseActions) {
     // One under the other in large text (AUDIT-25, SideBySide).
     SideBySide(Modifier.fillMaxWidth().padding(start = 12.dp, end = 12.dp, bottom = 12.dp)) { item ->
-        OutlinedButton(
+        FamButton(
+            "🎁 " + stringResource(R.string.surprise_take_alone),
             onClick = { actions.onTakeAlone(row) },
-            shape = FamRadius.LargeShape,
-            modifier = item.heightIn(min = 56.dp),
-        ) { Text("🎁 " + stringResource(R.string.surprise_take_alone), fontWeight = FontWeight.ExtraBold, color = Brown, textAlign = TextAlign.Center) }
+            modifier = item,
+            kind = FamButtonKind.Secondary,
+        )
         if (state.isAdult) {
-            OutlinedButton(
+            FamButton(
+                "👪 " + stringResource(R.string.surprise_take_together),
                 onClick = { actions.onTakeTogether(row) },
-                shape = FamRadius.LargeShape,
-                modifier = item.heightIn(min = 56.dp),
-            ) { Text("👪 " + stringResource(R.string.surprise_take_together), fontWeight = FontWeight.ExtraBold, color = Brown, textAlign = TextAlign.Center) }
+                modifier = item,
+                kind = FamButtonKind.Secondary,
+            )
         }
     }
 }
@@ -273,9 +273,7 @@ private fun SoloTaken(row: ResultRow, take: SurpriseTake, enabled: Boolean, onRe
             fontWeight = FontWeight.ExtraBold,
         )
         if (row.takenByMe && enabled) {
-            TextButton(onClick = onRelease, modifier = Modifier.heightIn(min = 56.dp)) {
-                Text(stringResource(R.string.surprise_release), color = QuietText, textDecoration = TextDecoration.Underline)
-            }
+            FamTextButton(stringResource(R.string.surprise_release), onClick = onRelease)
         }
         take.boughtBy?.let { Text(stringResource(R.string.surprise_bought), style = MaterialTheme.typography.bodyMedium) }
     }
@@ -326,9 +324,7 @@ private fun JointGift(state: SurpriseUiState.Ready, row: ResultRow, take: Surpri
         if (!state.declined) {
             if (state.isAdult) MyPart(row, actions)
             if (row.takenByMe) {
-                TextButton(onClick = { actions.onRelease(row) }, modifier = Modifier.heightIn(min = 56.dp)) {
-                    Text(stringResource(R.string.surprise_joint_close), color = QuietText, textDecoration = TextDecoration.Underline)
-                }
+                FamTextButton(stringResource(R.string.surprise_joint_close), onClick = { actions.onRelease(row) })
             }
         }
     }
@@ -368,9 +364,7 @@ private fun MyPart(row: ResultRow, actions: SurpriseActions) {
     }
     val typed = text.toIntOrNull() ?: 0
     if (typed != stored) {
-        TextButton(onClick = { commit(typed) }, modifier = Modifier.heightIn(min = 56.dp)) {
-            Text(stringResource(R.string.surprise_part_save, typed))
-        }
+        FamTextButton(stringResource(R.string.surprise_part_save, typed), onClick = { commit(typed) })
     }
 }
 
@@ -388,7 +382,7 @@ private fun RemovedRow(row: ResultRow, enabled: Boolean, onPutBack: () -> Unit) 
             start = { Text(row.proposal.title, style = titleStyle, modifier = Modifier.padding(vertical = 12.dp)) },
         ) {
             if (enabled) {
-                TextButton(onClick = onPutBack, modifier = Modifier.heightIn(min = 56.dp)) { Text(stringResource(R.string.surprise_put_back)) }
+                FamTextButton(stringResource(R.string.surprise_put_back), onClick = onPutBack)
             }
         }
     }
@@ -413,22 +407,22 @@ private fun ValidationCard(state: SurpriseUiState.Ready, actions: SurpriseAction
             state.statuses.forEach { MemberLine(it, reinvite) }
             if (state.validated) {
                 Text("✓ " + stringResource(R.string.surprise_validated), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.ExtraBold, color = DoneText)
-                OutlinedButton(onClick = { actions.onValidate(false) }, shape = FamRadius.LargeShape, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
-                    Text(stringResource(R.string.surprise_unvalidate), fontWeight = FontWeight.ExtraBold)
-                }
+                FamButton(
+                    stringResource(R.string.surprise_unvalidate),
+                    onClick = { actions.onValidate(false) },
+                    modifier = Modifier.fillMaxWidth(),
+                    kind = FamButtonKind.Secondary,
+                )
             } else {
-                Button(
+                FamButton(
+                    stringResource(R.string.surprise_validate_action),
                     onClick = { actions.onValidate(true) },
+                    modifier = Modifier.fillMaxWidth(),
                     enabled = state.participates,
-                    shape = FamRadius.LargeShape,
-                    colors = ButtonDefaults.buttonColors(containerColor = Brown, contentColor = Color.White),
-                    modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
-                ) { Text(stringResource(R.string.surprise_validate_action), fontWeight = FontWeight.ExtraBold) }
+                )
                 if (!state.participates) Hint(stringResource(R.string.surprise_validate_first))
             }
-            TextButton(onClick = onDecline, modifier = Modifier.align(Alignment.CenterHorizontally).heightIn(min = 56.dp)) {
-                Text(stringResource(R.string.surprise_decline_action), color = QuietText, textDecoration = TextDecoration.Underline)
-            }
+            FamTextButton(stringResource(R.string.surprise_decline_action), onClick = onDecline, modifier = Modifier.align(Alignment.CenterHorizontally))
         }
     }
 }
@@ -449,9 +443,7 @@ private fun MemberLine(status: MemberStatus, onReinvite: ((String) -> Unit)?) {
         Pill(label, back, text)
         // « Seul le créateur réinvite » (brief §4).
         if (onReinvite != null && status.state == MemberState.Declined && !status.isMe) {
-            TextButton(onClick = { onReinvite(status.memberId) }, modifier = Modifier.heightIn(min = 56.dp)) {
-                Text(stringResource(R.string.surprise_reinvite), fontWeight = FontWeight.ExtraBold)
-            }
+            FamTextButton(stringResource(R.string.surprise_reinvite), onClick = { onReinvite(status.memberId) })
         }
     }
 }

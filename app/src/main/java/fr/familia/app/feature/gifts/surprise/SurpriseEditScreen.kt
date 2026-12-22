@@ -1,9 +1,5 @@
 package fr.familia.app.feature.gifts.surprise
 
-import fr.familia.app.core.ui.UnsavedWork
-import fr.familia.app.core.ui.FamDialogButton
-import fr.familia.app.core.ui.elidedStringResource
-import fr.familia.app.core.ui.FamConfirmDialog
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -12,7 +8,6 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
@@ -24,12 +19,10 @@ import androidx.compose.material.icons.outlined.CardGiftcard
 import androidx.compose.material.icons.outlined.Celebration
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.Visibility
-import androidx.compose.material3.Button
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -60,6 +53,10 @@ import fr.familia.app.core.theme.Fam
 import fr.familia.app.core.theme.FamRadius
 import fr.familia.app.core.theme.FamiliaTheme
 import fr.familia.app.core.ui.ClaySpacing
+import fr.familia.app.core.ui.FamButton
+import fr.familia.app.core.ui.FamButtonKind
+import fr.familia.app.core.ui.FamConfirmDialog
+import fr.familia.app.core.ui.FamDialogButton
 import fr.familia.app.core.ui.FamiliaPreviews
 import fr.familia.app.core.ui.GlassCard
 import fr.familia.app.core.ui.GlassEmptyState
@@ -67,14 +64,16 @@ import fr.familia.app.core.ui.GlassPage
 import fr.familia.app.core.ui.HouseholdMemberPicker
 import fr.familia.app.core.ui.PickGroup
 import fr.familia.app.core.ui.SkeletonList
+import fr.familia.app.core.ui.UnsavedWork
+import fr.familia.app.core.ui.elidedStringResource
 import fr.familia.app.core.ui.form.ChipGroup
 import fr.familia.app.core.ui.form.FormChip
 import fr.familia.app.core.ui.form.FormDeleteButton
 import fr.familia.app.core.ui.form.FormHint
 import fr.familia.app.core.ui.form.FormTile
 import fr.familia.app.core.ui.form.StickyActionBar
-import fr.familia.app.core.ui.form.oneLineField
 import fr.familia.app.core.ui.form.onOneLine
+import fr.familia.app.core.ui.form.oneLineField
 import fr.familia.app.core.ui.form.oneLineFieldAction
 import fr.familia.app.core.ui.form.oneLineFieldMaxLines
 import fr.familia.app.feature.gifts.giftAccent
@@ -277,7 +276,7 @@ private fun AlreadyThere(beneficiary: Member, title: String, open: OpenSurprise?
                 style = MaterialTheme.typography.bodyMedium,
                 color = NoticeText,
             )
-            Button(onClick = onClick, enabled = enabled, modifier = Modifier.heightIn(min = 56.dp)) { Text(action) }
+            FamButton(action, onClick = onClick, enabled = enabled)
         }
     }
 }
@@ -289,14 +288,12 @@ private fun Members(state: SurpriseEditUiState.Editing, onChange: ((SurpriseForm
     val locked = setOf(state.meId)
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            OutlinedButton(
+            FamButton(
+                stringResource(R.string.surprise_members_all),
                 onClick = { onChange { it.copy(memberIds = state.candidates.map { m -> m.id }.toSet()) } },
-                modifier = Modifier.heightIn(min = 56.dp),
-            ) { Text(stringResource(R.string.surprise_members_all)) }
-            OutlinedButton(
-                onClick = { onChange { it.copy(memberIds = locked) } },
-                modifier = Modifier.heightIn(min = 56.dp),
-            ) { Text(stringResource(R.string.surprise_members_none)) }
+                kind = FamButtonKind.Secondary,
+            )
+            FamButton(stringResource(R.string.surprise_members_none), onClick = { onChange { it.copy(memberIds = locked) } }, kind = FamButtonKind.Secondary)
         }
         HouseholdMemberPicker(
             groups = memberGroups(state.households, state.candidates),
@@ -319,13 +316,12 @@ private fun memberGroups(households: List<Household>, candidates: List<Member>):
 private fun DateField(date: LocalDate?, error: String?, onPick: (LocalDate) -> Unit) {
     var picker by rememberSaveable { mutableStateOf(false) }
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        OutlinedButton(
+        FamButton(
+            date?.format(dateFormatter) ?: stringResource(R.string.surprise_pick_date),
             onClick = { picker = true },
-            shape = FamRadius.CardShape,
-            modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
-        ) {
-            Text(date?.format(dateFormatter) ?: stringResource(R.string.surprise_pick_date), fontWeight = FontWeight.Bold)
-        }
+            modifier = Modifier.fillMaxWidth(),
+            kind = FamButtonKind.Secondary,
+        )
         error?.let { FormHint(it, isError = true) }
     }
     if (picker) {

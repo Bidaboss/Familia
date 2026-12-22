@@ -1,8 +1,5 @@
 package fr.familia.app.feature.capsules
 
-import fr.familia.app.core.ui.ErrorState
-import fr.familia.app.core.ui.UnsavedWork
-import fr.familia.app.core.ui.FamConfirmDialog
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
@@ -31,15 +28,12 @@ import androidx.compose.material.icons.outlined.AddAPhoto
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SelectableDates
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TriStateCheckbox
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
@@ -65,11 +59,16 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import fr.familia.app.R
-import fr.familia.app.core.ui.FamChoiceRow
 import fr.familia.app.core.model.Capsule
 import fr.familia.app.core.photo.keepPhotoAccess
 import fr.familia.app.core.theme.FamiliaTheme
 import fr.familia.app.core.ui.ClaySpacing
+import fr.familia.app.core.ui.ErrorState
+import fr.familia.app.core.ui.FamButton
+import fr.familia.app.core.ui.FamButtonKind
+import fr.familia.app.core.ui.FamChoiceRow
+import fr.familia.app.core.ui.FamConfirmDialog
+import fr.familia.app.core.ui.FamTextButton
 import fr.familia.app.core.ui.FamiliaPreviews
 import fr.familia.app.core.ui.GlassButton
 import fr.familia.app.core.ui.GlassColors
@@ -78,6 +77,7 @@ import fr.familia.app.core.ui.GlassPage
 import fr.familia.app.core.ui.GlassSection
 import fr.familia.app.core.ui.LoadingState
 import fr.familia.app.core.ui.PickGroup
+import fr.familia.app.core.ui.UnsavedWork
 import fr.familia.app.core.ui.creamGlass
 import fr.familia.app.core.ui.form.FormHint
 import fr.familia.app.core.ui.form.PeopleRow
@@ -402,21 +402,23 @@ private fun Photos(state: CapsuleEditUiState.Editing, actions: CapsuleEditAction
                 modifier = Modifier.size(72.dp).clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.surfaceVariant),
             )
             if (!state.isSaving) {
-                OutlinedButton(onClick = { actions.onRemovePhoto(uri) }, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
-                    Text(stringResource(R.string.capsule_edit_photo_remove, index + 1))
-                }
+                FamButton(
+                    stringResource(R.string.capsule_edit_photo_remove, index + 1),
+                    onClick = { actions.onRemovePhoto(uri) },
+                    modifier = Modifier.fillMaxWidth(),
+                    kind = FamButtonKind.Secondary,
+                )
             }
         }
     }
     if (state.canAddPhotos && !state.isSaving) {
-        OutlinedButton(
+        FamButton(
+            stringResource(R.string.capsule_edit_add_photos, Capsule.MAX_PHOTOS - state.form.photos.size),
             onClick = { picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
-            modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
-        ) {
-            Icon(Icons.Outlined.AddAPhoto, contentDescription = null)
-            Spacer(Modifier.width(8.dp))
-            Text(stringResource(R.string.capsule_edit_add_photos, Capsule.MAX_PHOTOS - state.form.photos.size))
-        }
+            modifier = Modifier.fillMaxWidth(),
+            kind = FamButtonKind.Secondary,
+            icon = Icons.Outlined.AddAPhoto,
+        )
     }
 }
 
@@ -441,13 +443,16 @@ private fun OpenDayButton(day: LocalDate?, first: LocalDate, last: LocalDate, en
         DatePickerDialog(
             onDismissRequest = { open = false },
             confirmButton = {
-                TextButton(onClick = {
-                    pickerState.selectedDateMillis?.let { onPick(Instant.ofEpochMilli(it).atZone(ZoneOffset.UTC).toLocalDate()) }
-                    open = false
-                }, modifier = Modifier.heightIn(min = 56.dp)) { Text(stringResource(R.string.action_choose)) }
+                FamTextButton(
+                    stringResource(R.string.action_choose),
+                    onClick = {
+                        pickerState.selectedDateMillis?.let { onPick(Instant.ofEpochMilli(it).atZone(ZoneOffset.UTC).toLocalDate()) }
+                        open = false
+                    },
+                )
             },
             dismissButton = {
-                TextButton(onClick = { open = false }, modifier = Modifier.heightIn(min = 56.dp)) { Text(stringResource(R.string.action_cancel)) }
+                FamTextButton(stringResource(R.string.action_cancel), onClick = { open = false })
             },
         ) { DatePicker(state = pickerState) }
     }

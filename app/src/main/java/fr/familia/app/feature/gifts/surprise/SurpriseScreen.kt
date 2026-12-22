@@ -1,8 +1,5 @@
 package fr.familia.app.feature.gifts.surprise
 
-import fr.familia.app.core.ui.FamConfirmDialog
-import fr.familia.app.core.ui.elidedStringResource
-import fr.familia.app.core.ui.SkeletonList
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -29,7 +26,6 @@ import androidx.compose.material.icons.outlined.KeyboardArrowUp
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.StarOutline
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -74,9 +70,13 @@ import fr.familia.app.core.theme.themeBackground
 import fr.familia.app.core.ui.BackButton
 import fr.familia.app.core.ui.ClaySpacing
 import fr.familia.app.core.ui.EmptyState
+import fr.familia.app.core.ui.FamButton
+import fr.familia.app.core.ui.FamConfirmDialog
 import fr.familia.app.core.ui.FamiliaFab
 import fr.familia.app.core.ui.FamiliaFabDefaults
 import fr.familia.app.core.ui.FamiliaTopBar
+import fr.familia.app.core.ui.SkeletonList
+import fr.familia.app.core.ui.elidedStringResource
 import fr.familia.app.core.ui.form.FormHint
 import fr.familia.app.core.ui.rememberFabScroll
 import fr.familia.app.feature.gifts.surpriseAccent
@@ -219,12 +219,11 @@ private fun DayCard(name: String, onOffered: () -> Unit) {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text("🎉 " + stringResource(R.string.surprise_day_title), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = Brown)
             Text(stringResource(R.string.surprise_day_question, name), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Bold, color = Brown)
-            Button(
+            FamButton(
+                "🎁 " + stringResource(R.string.surprise_offered_action),
                 onClick = { asking = true },
-                shape = FamRadius.Circle,
-                colors = ButtonDefaults.buttonColors(containerColor = Brown, contentColor = Color.White),
                 modifier = Modifier.fillMaxWidth().heightIn(min = 72.dp),
-            ) { Text("🎁 " + stringResource(R.string.surprise_offered_action), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.ExtraBold) }
+            )
             Text(stringResource(R.string.surprise_day_hint), style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.SemiBold, color = Brown)
         }
     }
