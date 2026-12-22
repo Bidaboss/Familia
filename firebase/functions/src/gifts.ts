@@ -10,6 +10,7 @@ import { addDays, formatDay, Notice, parisDay, Profile } from './logic';
 import { notify, Sender } from './store';
 import { wasMarkedReceived, wasRevealed } from './wishesReveal';
 import { cleanedUp } from './singleList';
+import { withoutTestMembers } from './testHousehold';
 
 export interface GiftMember {
   id: string;
@@ -169,7 +170,10 @@ export const REMINDER_DELAYS = 'giftReminderDelays';
  */
 export async function sendBirthdayGiftReminders(db: Firestore, send: Sender, now: Date, alreadyTold: Set<string> = new Set()): Promise<number> {
   const today = parisDay(now);
-  const members = await loadGiftMembers(db);
+  const everyone = await loadGiftMembers(db);
+  // The foyer de test has no birthday to prepare: the family would discover its member there.
+  const real = await withoutTestMembers(db, everyone.map((m) => m.id));
+  const members = everyone.filter((m) => real.includes(m.id));
   const told = new Set(alreadyTold);
   let sent = 0;
   const reminders: { member: GiftMember; birthday: string; second: boolean; ids: string[]; delay?: DocumentSnapshot }[] = [];
