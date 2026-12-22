@@ -3587,3 +3587,4 @@ Sur un vrai téléphone, avec l'APK de publication (l'APK de test n'a pas la cl�
 2. « Nouveau voyage » : même globe, mêmes crédits.
 3. Ouvrir « Voyages », passer aussitôt sur une autre appli pendant 15 secondes, revenir. **Attendu :** le globe satellite, pas la Terre dessinée.
 4. Mode avion, puis ouvrir « Voyages ». **Attendu :** une Terre dessinée ou le paysage, et aucune ligne « TileError » dans Administration > Plantages : un réseau absent n'est pas un plantage.
+5. Carte d'un voyage, « Lancer le voyage » : mêmes images satellite, crédits juste au-dessus de la carte blanche ; le vol, la pause et les boutons ne changent pas.
