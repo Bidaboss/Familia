@@ -113,14 +113,14 @@ const aboutOther = (note: string, index: number) => OTHER_NUMBER.test(note.slice
 export function departureNumber(step: Pick<DepartureStep, 'type' | 'note'>): string | null {
   const note = step.note ?? '';
   if (step.type === 'flight') {
-    const named = [...note.matchAll(new RegExp(`\\b(?:[Vv]ol|VOL|[Ff]light)[ :]*(?:n° ?)?${FLIGHT}`, 'g'))];
+    const named = [...note.matchAll(new RegExp(`\\b(?:[Vv]ol|VOL|[Ff]light)[: ]*(?:n° ?)?${FLIGHT}`, 'g'))];
     const alone = [...note.matchAll(new RegExp(`\\b${FLIGHT}`, 'g'))].filter((m) => !aboutOther(note, m.index));
     const found = [...named, ...alone].find((m) => !NOT_AIRLINES.has(m[1] ?? m[3]));
     return found ? `${found[1] ?? found[3]} ${found[2] ?? found[4]}` : null;
   }
   const words = { train: 'train|tgv|inoui|ouigo|ter|intercités|eurostar|ice', bus: 'bus|flixbus|blablacar' }[step.type];
   if (!words) return null;
-  const found = note.match(new RegExp(`\\b(?:(?:${words})[ :]+)+(?:n° ?|numéro )?(\\d{3,5})\\b(?!\\s*(?:€|eur|km|min))`, 'i'));
+  const found = note.match(new RegExp(`\\b(?:(?:${words})[: ]+)+(?:n° ?|numéro )?(\\d{3,5})\\b(?!\\s*(?:€|eur|km|min))`, 'i'));
   return found && !aboutOther(note, found.index ?? 0) ? found[1] : null;
 }
 
