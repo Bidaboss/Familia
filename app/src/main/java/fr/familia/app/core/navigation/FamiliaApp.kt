@@ -27,23 +27,8 @@ import fr.familia.app.feature.all.AllFamiliaVeil
 import androidx.compose.ui.unit.coerceAtLeast
 import fr.familia.app.feature.all.AllModule
 import fr.familia.app.feature.all.ModuleSpec
-import androidx.compose.foundation.layout.RowScope
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.WindowInsetsSides
-import androidx.compose.foundation.layout.only
-import androidx.compose.foundation.layout.tappableElement
-import androidx.compose.foundation.layout.navigationBars
-import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.material3.NavigationBarDefaults
-import androidx.compose.ui.platform.LocalDensity
 import fr.familia.app.core.ui.ReadingColumn
 import fr.familia.app.core.ui.TABLET_WIDTH_DP
-import fr.familia.app.core.ui.FamiliaPicto
-import fr.familia.app.core.ui.ModuleEmoji
-import fr.familia.app.core.ui.Picto
-import fr.familia.app.core.ui.widthFor
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -94,13 +79,9 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Surface
 import fr.familia.app.core.ui.BackButton
 import fr.familia.app.core.theme.LocalClayColors
-import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -841,27 +822,17 @@ fun FamiliaApp(
                 if (onTab && !useRail && !detailOpen) Box {
                 Column {
                 Spacer(Modifier.height(ALL_ROUND_RISE))
-                CompactNavigationBar {
-                    tabs.forEachIndexed { index, destination ->
-                        // « Tout Familia » takes the center: 2 tabs on each side (DESIGN-55, variante A).
-                        if (index == tabs.size / 2) Box(Modifier.weight(1f))
-                        // The Planning opens as a page of the Accueil, which stays lit.
-                        val selected = currentDestination.isOn(destination) || (destination == TopLevelDestination.Home && onPlanningPage)
-                        NavigationBarItem(
-                            selected = selected,
-                            // A tab touched while Tout Familia is open closes it and opens the tab.
-                            onClick = {
-                                allOpen = false
-                                navController.navigateToTab(destination)
-                            },
-                            // R1 bis: the tab on shows in a yellow pill, its icon dark on it.
-                            colors = NavigationBarItemDefaults.colors(indicatorColor = LocalClayStyle.current.tabPill, selectedIconColor = Color(0xFF1B1B1B)),
-                            // The label below already names the tab: the picto is decorative.
-                            icon = { TabPicto(destination) },
-                            label = { TabLabel(stringResource(destination.labelFor(currentMember))) },
-                        )
-                    }
-                }
+                FamiliaTabBar(
+                    tabs = tabs,
+                    member = currentMember,
+                    // The Planning opens as a page of the Accueil, which stays lit.
+                    selected = { currentDestination.isOn(it) || (it == TopLevelDestination.Home && onPlanningPage) },
+                    // A tab touched while Tout Familia is open closes it and opens the tab.
+                    onTab = {
+                        allOpen = false
+                        navController.navigateToTab(it)
+                    },
+                )
                 }
                 AllFamiliaRound(
                     onClick = { allOpen = !allOpen },
@@ -1128,88 +1099,6 @@ private fun TabTopBar(
         },
     )
 }
-
-/**
- * A tab name always on one line and always whole: with a large font setting, a wide theme font or a
- * narrow phone, « Planning » used to break into « Plannin / g » and « Cadeaux » ended in « Cadea… ».
- * The text shrinks a little until it fits, never under 14 sp (AUDIT-25, TRA-02); past that, the tab
- * keeps its picto alone and TalkBack still says the whole name (audit design 19/12, AUDIT-1).
- */
-@Composable
-private fun TabLabel(text: String) {
-    val base = MaterialTheme.typography.labelMedium
-    var size by remember(text, base) { mutableStateOf(base.fontSize) }
-    var hidden by remember(text, base) { mutableStateOf(false) }
-    Text(
-        text = text,
-        style = base.copy(fontSize = size),
-        maxLines = 1,
-        softWrap = false,
-        overflow = TextOverflow.Clip,
-        modifier = if (hidden) Modifier.alpha(0f) else Modifier,
-        onTextLayout = { layout ->
-            if (layout.hasVisualOverflow) {
-                if (size.value > MIN_TAB_LABEL_SP) size = maxOf(size.value * 0.9f, MIN_TAB_LABEL_SP).sp else hidden = true
-            }
-        },
-    )
-}
-
-/** The smallest text of the app (FamSize.Note), also on the bottom bar. */
-private const val MIN_TAB_LABEL_SP = 14f
-
-/** The picto of a tab in the rail of a tablet (récit 120): an emoji in color, 24 sp, or the double one of Cadeaux and Voyages. */
-@Composable
-private fun TabEmoji(destination: TopLevelDestination) {
-    ModuleEmoji(destination.emoji, size = if (destination.double) 20.sp else 24.sp, double = destination.double)
-}
-
-/**
- * The picto of a tab of the bottom bar: an image of the app, the same on every phone, a little bigger
- * than the emoji was (TAB_PICTO_HEIGHT, rectificatif de l'admin 29/11). It still takes the place of an
- * icon of 24 dp, so the pill, the label and the round « Tout Familia » stay exactly where they were.
- */
-@Composable
-private fun TabPicto(destination: TopLevelDestination) {
-    val picto = Picto.of(destination.emoji) ?: return TabEmoji(destination)
-    Box(Modifier.size(24.dp), contentAlignment = Alignment.Center) {
-        FamiliaPicto(
-            picto,
-            TAB_PICTO_HEIGHT,
-            Modifier.requiredSize(picto.widthFor(TAB_PICTO_HEIGHT, destination.double), TAB_PICTO_HEIGHT),
-            double = destination.double,
-        )
-    }
-}
-
-private val TAB_PICTO_HEIGHT = 32.dp
-
-/**
- * The bottom bar of Material, shorter (retouche de l'admin 29/11, « moins d'espace blanc sous les
- * pictos »): 64 dp instead of 80, the labels right under the pictos, and under them only 8 dp when the
- * phone is swiped (gesture navigation lets the app be touched there). With the 3 buttons of Android,
- * the bar stays above them ([WindowInsets.tappableElement]).
- */
-@Composable
-private fun CompactNavigationBar(content: @Composable RowScope.() -> Unit) {
-    val density = LocalDensity.current
-    val buttons = with(density) { WindowInsets.tappableElement.getBottom(density).toDp() }
-    Surface(color = NavigationBarDefaults.containerColor, tonalElevation = NavigationBarDefaults.Elevation) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .windowInsetsPadding(WindowInsets.navigationBars.only(WindowInsetsSides.Horizontal))
-                .padding(bottom = maxOf(buttons, 8.dp))
-                .height(64.dp)
-                .selectableGroup(),
-            // No gap between the tabs: each takes a fifth of the width, so « Cadeaux » keeps its whole
-            // word at 14 sp on 360 dp (audit design 19/12, AUDIT-1); the 64 dp pills stay apart.
-            verticalAlignment = Alignment.CenterVertically,
-            content = content,
-        )
-    }
-}
-
 
 /**
  * The modules of « Tout Familia » (récit 120). Comptes stays out for the 21 (DESIGN); Entraide, Bons

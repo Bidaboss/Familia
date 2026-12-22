@@ -122,7 +122,7 @@ fun WelcomeAnimation(family: Family, me: Member, photos: Map<String, ImageBitmap
                 liveRegion = LiveRegionMode.Polite
                 onClick(label = skip) { done(); true }
             }
-            .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { done() },
+            .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClickLabel = skip) { done() },
     )
 }
 

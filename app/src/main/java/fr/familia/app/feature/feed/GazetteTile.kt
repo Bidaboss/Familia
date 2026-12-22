@@ -172,7 +172,7 @@ fun GazetteTile(
                 },
             )
             .photoTile(TileShape, palette.body)
-            .then(if (onOpen != null) Modifier.clickable(onClick = onOpen) else Modifier),
+            .then(if (onOpen != null) Modifier.clickable(onClickLabel = stringResource(R.string.feed_card_open), onClick = onOpen) else Modifier),
     ) {
         band()
         MaterialTheme(colorScheme = scheme, typography = MaterialTheme.typography, shapes = MaterialTheme.shapes) {

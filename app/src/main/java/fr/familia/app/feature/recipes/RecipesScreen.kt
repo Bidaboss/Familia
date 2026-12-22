@@ -447,7 +447,7 @@ private fun MemberEmpty(state: RecipesUiState.Ready) {
 private fun BookCard(onClick: () -> Unit) {
     GlassInk {
         Row(
-            modifier = Modifier.fillMaxWidth().creamGlass(20.dp).clickable(onClick = onClick).padding(10.dp),
+            modifier = Modifier.fillMaxWidth().creamGlass(20.dp).clickable(role = Role.Button, onClick = onClick).padding(10.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {

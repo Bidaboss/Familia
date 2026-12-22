@@ -4519,6 +4519,8 @@
     <string name="feed_comment_closed">Désactivé, réponds d’abord</string>
     <string name="feed_comments_answer_first">Réponds d’abord</string>
     <string name="feed_comments_open">Ouvrir les commentaires</string>
+    <!-- TalkBack: « Appuie deux fois pour… » on a card of the gazette. -->
+    <string name="feed_card_open">ouvrir</string>
     <string name="feed_social_reacted_spoken">Ta réaction : %1$s. Touche pour la retirer</string>
     <string name="feed_reaction_heart">Cœur</string>
     <string name="feed_reaction_laugh">Rire</string>

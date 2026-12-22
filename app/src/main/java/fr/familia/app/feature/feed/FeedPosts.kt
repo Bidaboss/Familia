@@ -521,7 +521,7 @@ internal fun FeedPhotos(paths: List<String>) {
                             .size(64.dp)
                             .clip(FamRadius.SmallShape)
                             .then(if (on) Modifier.border(2.dp, Color.White, FamRadius.SmallShape) else Modifier)
-                            .clickable { scope.launch { pager.animateScrollToPage(index) } },
+                            .clickable(role = Role.Button) { scope.launch { pager.animateScrollToPage(index) } },
                         contentScale = ContentScale.Crop,
                     )
                 }
