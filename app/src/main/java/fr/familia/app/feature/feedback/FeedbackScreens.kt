@@ -1,5 +1,6 @@
 package fr.familia.app.feature.feedback
 
+import fr.familia.app.core.ui.rememberLeaveGuard
 import fr.familia.app.core.ui.FamDialogButton
 import fr.familia.app.core.ui.frenchDateTime
 import fr.familia.app.core.ui.FamConfirmDialog
@@ -104,11 +105,19 @@ fun FeedbackFormScreen(
         if (uri != null) keepPhotoAccess(context, listOf(uri))
         if (uri != null) onScreenshot(uri.toString())
     }
+    // REG-108 (AUDIT-35): Retour or the arrow with a message written asks before losing it.
+    val guard = rememberLeaveGuard(
+        dirty = !state.sent && !state.isSending && (state.text.isNotBlank() || state.screenshot != null),
+        onLeave = onBack,
+        title = stringResource(R.string.feedback_discard_title),
+        body = null,
+        keep = stringResource(R.string.feedback_keep),
+    )
     Scaffold(
         modifier = Modifier.themeBackground(),
         containerColor = Color.Transparent,
         topBar = {
-            FamiliaTopBar(title = { Text(stringResource(R.string.feedback_title), maxLines = 2, overflow = TextOverflow.Ellipsis) }, navigationIcon = { BackButton(onClick = onBack) })
+            FamiliaTopBar(title = { Text(stringResource(R.string.feedback_title), maxLines = 2, overflow = TextOverflow.Ellipsis) }, navigationIcon = { BackButton(onClick = guard::leave) })
         },
         bottomBar = {
             if (!state.sent) StickyActionBar(stringResource(R.string.feedback_send), onClick = onSend, enabled = state.canSend)
@@ -197,7 +206,8 @@ fun FeedbackFormScreen(
             }
             state.failure?.let { failure ->
                 val text = if (failure == FeedbackFailure.Refused) R.string.feedback_refused_failed else R.string.feedback_failed
-                Text(stringResource(text), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
+                // Said by TalkBack as soon as it shows (REG-108).
+                Text(stringResource(text), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
             }
             Text(stringResource(R.string.feedback_context), style = MaterialTheme.typography.bodySmall)
             if (onOpenMine != null) {

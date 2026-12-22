@@ -13,10 +13,13 @@ import fr.familia.app.core.video.VideoPublisher
 import fr.familia.app.core.video.VideoTooBigException
 import fr.familia.app.core.video.VideoTooLongException
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 
@@ -39,7 +42,11 @@ data class StoryShareUiState(
     val problem: StoryShareProblem? = null,
     /** Set once shared: the screen closes. */
     val done: StoryShare? = null,
-)
+) {
+    /** Something would be lost by leaving; while it is being sent, leaving loses nothing. */
+    val dirty: Boolean
+        get() = !publishing && (caption.isNotBlank() || unticked.isNotEmpty() || videos.isNotEmpty() || preparing != null)
+}
 
 /**
  * « Ma story » (récit 142, écrans B et E): the photos of the day ticked, the videos « Du téléphone »,
@@ -55,6 +62,9 @@ class StoryShareViewModel(
     private val _uiState = MutableStateFlow(StoryShareUiState())
     val uiState: StateFlow<StoryShareUiState> = _uiState.asStateFlow()
 
+    /** The video being reduced. */
+    private var preparation: Job? = null
+
     val canAddVideos: Boolean get() = videos != null
 
     fun toggle(photoId: String) = _uiState.update { s ->
@@ -68,6 +78,17 @@ class StoryShareViewModel(
     /** After a share: a new « Ma story » starts empty. */
     fun reset() = _uiState.update { StoryShareUiState() }
 
+    /**
+     * Left without sharing: the next « Ma story » starts empty, and a video still being reduced does
+     * not come back into it. While it is being sent nothing changes: a failure keeps the word and the
+     * choice, and the story cannot be sent twice.
+     */
+    fun abandon() {
+        if (_uiState.value.publishing) return
+        preparation?.cancel()
+        reset()
+    }
+
     fun dismissProblem() = _uiState.update { it.copy(problem = null) }
 
     /** Reduces the video [source] on the phone; it joins the story once ready. */
@@ -75,9 +96,10 @@ class StoryShareViewModel(
         val publisher = videos ?: return
         if (_uiState.value.preparing != null) return
         _uiState.update { it.copy(preparing = 0f, problem = null) }
-        viewModelScope.launch {
+        preparation = viewModelScope.launch {
             val problem = try {
-                val prepared = publisher.prepare(source) { p -> _uiState.update { it.copy(preparing = p) } }
+                val prepared = publisher.prepare(source) { p -> if (isActive) _uiState.update { it.copy(preparing = p) } }
+                ensureActive()
                 _uiState.update { it.copy(videos = it.videos + StoryVideoDraft(StoryDay.newVideoId(), prepared)) }
                 null
             } catch (e: CancellationException) {

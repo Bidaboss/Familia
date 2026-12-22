@@ -1,5 +1,6 @@
 package fr.familia.app.feature.trips.voice
 
+import fr.familia.app.core.ui.rememberLeaveGuard
 import androidx.compose.ui.window.DialogProperties
 import fr.familia.app.core.ui.FamDialogButton
 import fr.familia.app.core.ui.elidedStringResource
@@ -152,11 +153,22 @@ fun VoiceNoteDialog(destination: String, onSend: (file: File, seconds: Int) -> U
     }
     val current = state
     val recording = current == Recording.On
+    // Once recorded (VOB-102, AUDIT-35), Retour asks « Jeter cette note ? » before losing it.
+    val guard = rememberLeaveGuard(
+        dirty = current is Recording.Done,
+        onLeave = onDismiss,
+        title = stringResource(R.string.voice_discard_title),
+        body = null,
+        discard = stringResource(R.string.voice_discard),
+        keep = stringResource(R.string.voice_keep),
+        handleBack = false,
+    )
     AlertDialog(
         // While it records, a touch beside the window or Retour no longer loses the note (VOB-14):
-        // « Arrêter » or « Annuler » say it. The window keeps its own layout, its buttons are the common ones.
-        onDismissRequest = { if (!recording) onDismiss() },
-        properties = DialogProperties(dismissOnClickOutside = !recording, dismissOnBackPress = !recording),
+        // « Arrêter » or « Annuler » say it. Recorded, a touch beside does nothing and Retour asks.
+        // The window keeps its own layout, its buttons are the common ones.
+        onDismissRequest = { if (!recording) guard.leave() },
+        properties = DialogProperties(dismissOnClickOutside = !recording && current !is Recording.Done, dismissOnBackPress = !recording),
         title = { Text(stringResource(R.string.voice_title, destination)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
