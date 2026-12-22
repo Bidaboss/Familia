@@ -1,13 +1,5 @@
 package fr.familia.app.feature.polls.edit
 
-import fr.familia.app.core.ui.FamTimePickerDialog
-import fr.familia.app.core.ui.form.oneLineField
-import fr.familia.app.core.ui.form.onOneLine
-import fr.familia.app.core.ui.form.oneLineFieldAction
-import fr.familia.app.core.ui.form.oneLineFieldMaxLines
-import fr.familia.app.core.ui.isLargeText
-import fr.familia.app.core.ui.UnsavedWork
-import fr.familia.app.core.ui.FamConfirmDialog
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
@@ -49,20 +41,19 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedIconButton
-import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberDatePickerState
-import androidx.compose.runtime.setValue
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -97,6 +88,9 @@ import fr.familia.app.core.theme.FamRadius
 import fr.familia.app.core.theme.FamiliaTheme
 import fr.familia.app.core.ui.ClaySpacing
 import fr.familia.app.core.ui.EmptyState
+import fr.familia.app.core.ui.FamConfirmDialog
+import fr.familia.app.core.ui.FamTextButton
+import fr.familia.app.core.ui.FamTimePickerDialog
 import fr.familia.app.core.ui.FamiliaPreviews
 import fr.familia.app.core.ui.GlassButton
 import fr.familia.app.core.ui.GlassColors
@@ -106,13 +100,19 @@ import fr.familia.app.core.ui.GlassSection
 import fr.familia.app.core.ui.HouseholdMemberPicker
 import fr.familia.app.core.ui.PickGroup
 import fr.familia.app.core.ui.SkeletonList
+import fr.familia.app.core.ui.UnsavedWork
 import fr.familia.app.core.ui.creamGlass
 import fr.familia.app.core.ui.form.ChipGroup
 import fr.familia.app.core.ui.form.FormChip
 import fr.familia.app.core.ui.form.FormHint
 import fr.familia.app.core.ui.form.StickyActionBar
+import fr.familia.app.core.ui.form.onOneLine
+import fr.familia.app.core.ui.form.oneLineField
+import fr.familia.app.core.ui.form.oneLineFieldAction
+import fr.familia.app.core.ui.form.oneLineFieldMaxLines
 import fr.familia.app.core.ui.formatDay
 import fr.familia.app.core.ui.formatTime
+import fr.familia.app.core.ui.isLargeText
 import fr.familia.app.feature.help.HelpButton
 import fr.familia.app.feature.help.ScreenHelp
 import fr.familia.app.feature.home.DayTone
@@ -468,7 +468,7 @@ private fun KindTile(kind: Poll.Kind, selected: Boolean, modifier: Modifier, onC
         modifier = modifier
             .heightIn(min = 72.dp)
             .clip(shape)
-            .background(if (selected) GlassColors.Cream else androidx.compose.ui.graphics.Color.White)
+            .background(if (selected) GlassColors.LilacPale else androidx.compose.ui.graphics.Color.White)
             .border(if (selected) 2.5.dp else 1.5.dp, if (selected) GlassColors.Brown else GlassColors.Line, shape)
             .selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
             .padding(horizontal = 8.dp, vertical = 10.dp),
@@ -478,7 +478,7 @@ private fun KindTile(kind: Poll.Kind, selected: Boolean, modifier: Modifier, onC
                 Poll.Kind.Date -> "${fr.familia.app.core.ui.Picto.Calendar.emoji} "
                 Poll.Kind.Choice -> "📋 "
                 Poll.Kind.Help -> "🤝 "
-            } + kindLabel(kind),
+            } + kindLabel(kind) + if (selected) " ✓" else "",
             color = GlassColors.Brown,
             fontWeight = FontWeight.ExtraBold,
             style = MaterialTheme.typography.bodyMedium,
@@ -543,12 +543,15 @@ internal fun DatesSection(
         DatePickerDialog(
             onDismissRequest = { dayPicker = null },
             confirmButton = {
-                TextButton(onClick = {
+                FamTextButton(
+                    stringResource(R.string.action_choose),
+                    onClick = {
                     pickerState.selectedDateMillis?.let { millis -> set(day) { it.copy(day = millis.toUtcDate()) } }
                     dayPicker = null
-                }, modifier = Modifier.heightIn(min = 56.dp)) { Text(stringResource(R.string.action_choose)) }
+                },
+                )
             },
-            dismissButton = { TextButton(onClick = { dayPicker = null }, modifier = Modifier.heightIn(min = 56.dp)) { Text(stringResource(R.string.action_cancel)) } },
+            dismissButton = { FamTextButton(stringResource(R.string.action_cancel), onClick = { dayPicker = null }) },
         ) { DatePicker(state = pickerState) }
     }
     val time = timePicker
@@ -748,9 +751,7 @@ internal fun AskedSection(state: PollEditUiState.Editing, onAsked: (Set<String>)
                 Text(stringResource(R.string.poll_asked_everyone), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = tone.text)
                 Text(stringResource(R.string.poll_asked_hint), style = MaterialTheme.typography.bodyMedium, color = tone.text)
             }
-            TextButton(onClick = { open = true }, modifier = Modifier.heightIn(min = 56.dp)) {
-                Text(stringResource(R.string.poll_asked_change), fontWeight = FontWeight.Bold, color = tone.text)
-            }
+            FamTextButton(stringResource(R.string.poll_asked_change), onClick = { open = true })
         }
     } else {
         FormHint(stringResource(R.string.poll_asked_hint))
@@ -799,12 +800,15 @@ private fun ClosesSection(form: PollForm, errors: Set<PollFormError>, today: Loc
         DatePickerDialog(
             onDismissRequest = { picker = false },
             confirmButton = {
-                TextButton(onClick = {
+                FamTextButton(
+                    stringResource(R.string.action_choose),
+                    onClick = {
                     pickerState.selectedDateMillis?.let { millis -> onChange { it.copy(closesOn = millis.toUtcDate()) } }
                     picker = false
-                }, modifier = Modifier.heightIn(min = 56.dp)) { Text(stringResource(R.string.action_choose)) }
+                },
+                )
             },
-            dismissButton = { TextButton(onClick = { picker = false }, modifier = Modifier.heightIn(min = 56.dp)) { Text(stringResource(R.string.action_cancel)) } },
+            dismissButton = { FamTextButton(stringResource(R.string.action_cancel), onClick = { picker = false }) },
         ) { DatePicker(state = pickerState) }
     }
 }

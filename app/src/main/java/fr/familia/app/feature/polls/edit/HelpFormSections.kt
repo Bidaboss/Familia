@@ -1,5 +1,6 @@
 package fr.familia.app.feature.polls.edit
 
+import fr.familia.app.core.ui.FamTextButton
 import fr.familia.app.core.ui.FamTimePickerDialog
 import androidx.compose.foundation.background
 import fr.familia.app.core.ui.elidedStringResource
@@ -7,7 +8,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
@@ -17,7 +17,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -148,12 +147,15 @@ internal fun HelpSections(
         DatePickerDialog(
             onDismissRequest = { dayPicker = false },
             confirmButton = {
-                TextButton(onClick = {
+                FamTextButton(
+                    stringResource(R.string.action_choose),
+                    onClick = {
                     pickerState.selectedDateMillis?.let { millis -> set { it.copy(day = millis.toUtcDate(), anyDay = false) } }
                     dayPicker = false
-                }, modifier = Modifier.heightIn(min = 56.dp)) { Text(stringResource(R.string.action_choose)) }
+                },
+                )
             },
-            dismissButton = { TextButton(onClick = { dayPicker = false }, modifier = Modifier.heightIn(min = 56.dp)) { Text(stringResource(R.string.action_cancel)) } },
+            dismissButton = { FamTextButton(stringResource(R.string.action_cancel), onClick = { dayPicker = false }) },
         ) { DatePicker(state = pickerState) }
     }
     val which = timePicker

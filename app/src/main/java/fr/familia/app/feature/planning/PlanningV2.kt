@@ -1,9 +1,6 @@
 package fr.familia.app.feature.planning
 
-import fr.familia.app.core.ui.isLargeText
 import androidx.compose.foundation.background
-import fr.familia.app.core.ui.SHORT_WEEK_DAYS
-import fr.familia.app.core.ui.elidedStringResource
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -12,6 +9,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
@@ -24,7 +22,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
@@ -41,17 +38,17 @@ import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.runtime.setValue
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -86,6 +83,8 @@ import fr.familia.app.core.model.Trip
 import fr.familia.app.core.model.custodyShortName
 import fr.familia.app.core.photo.CoverThumbnail
 import fr.familia.app.core.share.ShareButton
+import fr.familia.app.core.text.frenchAt
+import fr.familia.app.core.text.startingUpper
 import fr.familia.app.core.theme.Fam
 import fr.familia.app.core.theme.FamRadius
 import fr.familia.app.core.theme.FamSize
@@ -94,12 +93,16 @@ import fr.familia.app.core.theme.LocalPhotoTheme
 import fr.familia.app.core.theme.photoCard
 import fr.familia.app.core.theme.titleFontFamily
 import fr.familia.app.core.ui.ClaySpacing
+import fr.familia.app.core.ui.FamTextButton
 import fr.familia.app.core.ui.FamiliaFabDefaults
 import fr.familia.app.core.ui.FamiliaPreviews
 import fr.familia.app.core.ui.GlassColors
+import fr.familia.app.core.ui.SHORT_WEEK_DAYS
+import fr.familia.app.core.ui.elidedStringResource
+import fr.familia.app.core.ui.isLargeText
+import fr.familia.app.core.ui.isVeryLargeText
 import fr.familia.app.feature.custody.CustodyBand
 import fr.familia.app.feature.custody.CustodyGold
-import fr.familia.app.feature.custody.CustodyGoldInk
 import fr.familia.app.feature.custody.custodyBandText
 import fr.familia.app.feature.home.DayTone
 import fr.familia.app.feature.home.isFestive
@@ -193,7 +196,10 @@ fun PlanningV2(
                 } else {
                     WeekDays(weekStart(chosenDate), state.today, chosenDate, byDate, dots, custodyMarks, onChoose = { chosen = it.toEpochDay() })
                 }
-                PlanningLegend()
+                val month = YearMonth.from(chosenDate)
+                val first = if (mode == PlanningMode.Month) month.atDay(1) else weekStart(chosenDate)
+                val days = if (mode == PlanningMode.Month) month.lengthOfMonth() else 7
+                PlanningLegend(legendKinds((0L until days).flatMap { dots(first.plusDays(it)) }))
             }
         }
         if (custody != null) {
@@ -674,7 +680,7 @@ private fun DayCell(
     } else {
         pluralStringResource(R.plurals.home_r1_day_events, count, "$name ${date.dayOfMonth}", count)
     }
-    val spoken = placeName?.let { "$events, " + stringResource(R.string.custody_at, it) } ?: events
+    val spoken = placeName?.let { "$events, " + frenchAt(it).startingUpper() } ?: events
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = Modifier
@@ -763,24 +769,40 @@ internal enum class PlanningKind(val tint: Tint) {
 
 /**
  * « ● Anniversaire ● Fête, sortie ● Voyage ● Autre »: what the dots under the days mean (audit design
- * 21/12), in one line that wraps. Each dot as drawn under a day, its word in ink.
+ * 21/12), in one line that wraps. Only the [kinds] shown above. At 200 % its four lines hid the first
+ * event: there it is folded under « Que veulent dire les points ? » (PLA-107).
  */
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
-private fun PlanningLegend() {
+private fun PlanningLegend(kinds: List<PlanningKind>) {
+    if (kinds.isEmpty()) return
+    if (isVeryLargeText()) {
+        var unfolded by rememberSaveable { mutableStateOf(false) }
+        FamTextButton(
+            stringResource(if (unfolded) R.string.planning_legend_hide else R.string.planning_legend_ask),
+            onClick = { unfolded = !unfolded },
+            modifier = Modifier.fillMaxWidth(),
+        )
+        if (!unfolded) return
+    }
+    // The dot follows its word, up to 1.6 times.
+    val dot = 10.dp * LocalDensity.current.fontScale.coerceIn(1f, 1.6f)
     androidx.compose.foundation.layout.FlowRow(
         horizontalArrangement = Arrangement.spacedBy(14.dp, Alignment.CenterHorizontally),
         verticalArrangement = Arrangement.spacedBy(4.dp),
         modifier = Modifier.fillMaxWidth().padding(top = 10.dp),
     ) {
-        PlanningKind.entries.forEach { kind ->
+        kinds.forEach { kind ->
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                Box(Modifier.size(10.dp).clip(CircleShape).background(kind.tint.dot).clearAndSetSemantics { })
+                Box(Modifier.size(dot).clip(CircleShape).background(kind.tint.dot).clearAndSetSemantics { })
                 Text(stringResource(kind.legend), color = GlassColors.Brown, fontSize = FamSize.Note, fontWeight = FontWeight.Bold)
             }
         }
     }
 }
+
+/** The kinds of the legend: those among the dots [shown], once each, in the order of the dots. */
+internal fun legendKinds(shown: List<PlanningKind>): List<PlanningKind> = PlanningKind.entries.filter { it in shown }
 
 /** The word of a kind in the legend of the dots. */
 private val PlanningKind.legend: Int

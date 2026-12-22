@@ -1,5 +1,6 @@
 package fr.familia.app.feature.events.edit
 
+import fr.familia.app.core.ui.FamTextButton
 import fr.familia.app.core.ui.FamChoiceRow
 import fr.familia.app.core.ui.FamChoiceDialog
 import fr.familia.app.core.ui.FamDialogButton
@@ -11,7 +12,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -26,7 +26,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -119,9 +118,7 @@ internal fun RepeatSection(
                     color = MaterialTheme.colorScheme.onSecondaryContainer,
                     modifier = Modifier.weight(1f).padding(vertical = 10.dp),
                 )
-                TextButton(onClick = { ending = !ending }, modifier = Modifier.heightIn(min = 56.dp)) {
-                    Text(stringResource(R.string.event_for_whom_change), color = MaterialTheme.colorScheme.onSecondaryContainer)
-                }
+                FamTextButton(stringResource(R.string.event_for_whom_change), onClick = { ending = !ending })
             }
             if (ending || endInvalid) EndSection(form, endInvalid, onChange)
             if (form.repeat == RepeatChoice.MonthlyDate && offersLastDay(date)) {

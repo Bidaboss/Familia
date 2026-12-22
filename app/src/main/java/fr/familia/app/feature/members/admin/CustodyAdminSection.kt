@@ -1,14 +1,5 @@
 package fr.familia.app.feature.members.admin
 
-import fr.familia.app.core.ui.FamButtonKind
-import fr.familia.app.core.ui.FamButton
-import fr.familia.app.core.ui.form.FormOutlineButton
-import fr.familia.app.core.ui.FamConfirmDialog
-import fr.familia.app.core.ui.form.oneLineField
-import fr.familia.app.core.ui.form.onOneLine
-import fr.familia.app.core.ui.form.oneLineFieldAction
-import fr.familia.app.core.ui.form.oneLineFieldMaxLines
-import fr.familia.app.core.ui.formatTime
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -17,14 +8,14 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.runtime.setValue
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -45,16 +36,26 @@ import fr.familia.app.core.model.CustodyDays
 import fr.familia.app.core.model.Family
 import fr.familia.app.core.model.Member
 import fr.familia.app.core.model.custodyChildren
+import fr.familia.app.core.text.frenchAt
 import fr.familia.app.core.ui.ClayCardTitle
 import fr.familia.app.core.ui.ClaySpacing
+import fr.familia.app.core.ui.FamButton
+import fr.familia.app.core.ui.FamButtonKind
+import fr.familia.app.core.ui.FamConfirmDialog
 import fr.familia.app.core.ui.FormSubmitButton
+import fr.familia.app.core.ui.form.FormOutlineButton
+import fr.familia.app.core.ui.form.onOneLine
+import fr.familia.app.core.ui.form.oneLineField
+import fr.familia.app.core.ui.form.oneLineFieldAction
+import fr.familia.app.core.ui.form.oneLineFieldMaxLines
+import fr.familia.app.core.ui.formatTime
 import fr.familia.app.feature.trips.joinNames
-import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withTimeoutOrNull
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 
 /** A write that waits for the network still leaves by itself: past this, the screen goes on. */
 private const val WRITE_TIMEOUT_MILLIS = 4_000L
@@ -140,7 +141,7 @@ internal fun CustodyAdminSection(
         }.orEmpty()
         if (word.isNotBlank()) {
             val example = if (names.isEmpty()) {
-                stringResource(R.string.custody_band_alone, word.trim(), placeWith.trim())
+                stringResource(R.string.custody_band_alone, word.trim(), frenchAt(placeWith))
             } else {
                 stringResource(R.string.custody_band_with, joinNames(names), word.trim())
             }
@@ -148,7 +149,7 @@ internal fun CustodyAdminSection(
         }
         if (title.isNotBlank() && placeWith.isNotBlank() && placeWithout.isNotBlank()) {
             Text(
-                stringResource(R.string.custody_admin_rule, title.trim(), placeWith.trim(), placeWithout.trim()),
+                stringResource(R.string.custody_admin_rule, title.trim(), frenchAt(placeWith), frenchAt(placeWithout)),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

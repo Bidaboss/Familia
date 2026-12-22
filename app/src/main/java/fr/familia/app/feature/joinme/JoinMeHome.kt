@@ -1,25 +1,21 @@
 package fr.familia.app.feature.joinme
 
-import fr.familia.app.core.ui.FamButtonKind
-import fr.familia.app.core.ui.FamButton
-import fr.familia.app.core.ui.AppMessages
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -39,9 +35,13 @@ import fr.familia.app.core.place.directionsUri
 import fr.familia.app.core.place.streetViewUri
 import fr.familia.app.core.theme.FamiliaClay
 import fr.familia.app.core.theme.FamiliaTheme
+import fr.familia.app.core.ui.AppMessages
 import fr.familia.app.core.ui.ClayCard
-import fr.familia.app.core.ui.LocalClayCardTint
+import fr.familia.app.core.ui.FamButton
+import fr.familia.app.core.ui.FamButtonKind
 import fr.familia.app.core.ui.FamiliaPreviews
+import fr.familia.app.core.ui.LocalClayCardTint
+import fr.familia.app.core.ui.SideBySide
 import fr.familia.app.core.ui.formatTime
 import fr.familia.app.feature.goodnews.postedLabel
 import java.time.Instant
@@ -103,10 +103,10 @@ fun JoinMeHomeContent(
                 )
                 PlaceLines(share.place)
                 share.note?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
-                // Side by side when they fit, one under the other at a large font size.
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    DirectionsButton(directionsUri(share.place))
-                    StreetViewButton(streetViewUri(share.place))
+                // Side by side and of the same width, one under the other at a large font size (PLA-19).
+                SideBySide(Modifier.fillMaxWidth(), sameHeight = true) { item ->
+                    DirectionsButton(directionsUri(share.place), item)
+                    StreetViewButton(streetViewUri(share.place), item)
                 }
             }
         }

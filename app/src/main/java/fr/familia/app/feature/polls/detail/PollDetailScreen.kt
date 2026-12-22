@@ -1,16 +1,5 @@
 package fr.familia.app.feature.polls.detail
 
-import fr.familia.app.core.ui.FamInfoDialog
-import androidx.compose.foundation.text.KeyboardOptions
-import fr.familia.app.core.ui.form.oneLineField
-import fr.familia.app.core.ui.form.onOneLine
-import fr.familia.app.core.ui.form.oneLineFieldAction
-import fr.familia.app.core.ui.form.oneLineFieldMaxLines
-import fr.familia.app.core.ui.isLargeText
-import fr.familia.app.core.ui.rememberLeaveGuard
-import fr.familia.app.core.ui.FamConfirmDialog
-import fr.familia.app.core.ui.formatTime
-import fr.familia.app.core.ui.elidedStringResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -29,6 +18,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CheckCircle
@@ -40,12 +30,11 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.runtime.setValue
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -76,6 +65,9 @@ import fr.familia.app.core.ui.EmptyState
 import fr.familia.app.core.ui.ErrorState
 import fr.familia.app.core.ui.FamButton
 import fr.familia.app.core.ui.FamButtonKind
+import fr.familia.app.core.ui.FamConfirmDialog
+import fr.familia.app.core.ui.FamInfoDialog
+import fr.familia.app.core.ui.FamTextButton
 import fr.familia.app.core.ui.FamiliaPreviews
 import fr.familia.app.core.ui.GlassButton
 import fr.familia.app.core.ui.GlassColors
@@ -85,10 +77,18 @@ import fr.familia.app.core.ui.GlassSection
 import fr.familia.app.core.ui.SideBySide
 import fr.familia.app.core.ui.SkeletonList
 import fr.familia.app.core.ui.creamGlass
+import fr.familia.app.core.ui.elidedStringResource
 import fr.familia.app.core.ui.form.ChipGroup
 import fr.familia.app.core.ui.form.FormChip
 import fr.familia.app.core.ui.form.FormHint
 import fr.familia.app.core.ui.form.StickyActionBar
+import fr.familia.app.core.ui.form.onOneLine
+import fr.familia.app.core.ui.form.oneLineField
+import fr.familia.app.core.ui.form.oneLineFieldAction
+import fr.familia.app.core.ui.form.oneLineFieldMaxLines
+import fr.familia.app.core.ui.formatTime
+import fr.familia.app.core.ui.isLargeText
+import fr.familia.app.core.ui.rememberLeaveGuard
 import fr.familia.app.feature.polls.closingDayLabel
 import fr.familia.app.feature.polls.edit.shortDayLabel
 import fr.familia.app.feature.polls.kindLabel
@@ -592,9 +592,7 @@ private fun OutFolded(card: AnswerCard, onReopen: () -> Unit, enabled: Boolean) 
             color = GlassColors.Brown,
             modifier = Modifier.weight(1f),
         )
-        TextButton(onClick = onReopen, enabled = enabled, modifier = Modifier.heightIn(min = 56.dp)) {
-            Text(stringResource(R.string.poll_out_change), fontWeight = FontWeight.ExtraBold, color = GlassColors.Brown)
-        }
+        FamTextButton(stringResource(R.string.poll_out_change), onClick = onReopen, enabled = enabled)
     }
 }
 
@@ -683,7 +681,7 @@ private fun LeaderPill(chosen: Boolean) {
 /** Oui, Peut-être or Non: brown when chosen, white with a light edge otherwise. 56 dp high. */
 @Composable
 private fun AnswerButton(label: String, selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    val shape = FamRadius.CardShape
+    val shape = FamRadius.ButtonShape
     Box(
         contentAlignment = Alignment.Center,
         modifier = modifier

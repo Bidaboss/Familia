@@ -1,14 +1,13 @@
 package fr.familia.app.feature.events.bring
 
+import fr.familia.app.core.ui.FamTextButton
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -159,15 +158,11 @@ fun BringContent(
                 {
                     val joined = recipeId
                     if (joined == null) {
-                        TextButton(onClick = { picking = true }, modifier = Modifier.heightIn(min = 56.dp)) {
-                            Text("🍳  " + stringResource(R.string.bring_join_recipe))
-                        }
+                        FamTextButton("🍳  " + stringResource(R.string.bring_join_recipe), onClick = { picking = true })
                     } else {
                         Text(stringResource(R.string.bring_recipe_joined, recipeTitle), color = Fam.Ink, fontSize = FamSize.Text)
                         // A written label for every action, never an icon alone.
-                        TextButton(onClick = { recipeId = null }, modifier = Modifier.heightIn(min = 56.dp)) {
-                            Text(stringResource(R.string.bring_recipe_remove))
-                        }
+                        FamTextButton(stringResource(R.string.bring_recipe_remove), onClick = { recipeId = null })
                     }
                     if (picking) {
                         recipePicker(
