@@ -22,18 +22,19 @@ import fr.familia.app.feature.events.TestFamily
 import fr.familia.app.feature.events.detail.Answerer
 import fr.familia.app.feature.events.detail.EventDetailScreen
 import fr.familia.app.feature.events.detail.previewEventDetail
+import fr.familia.app.feature.events.detail.previewShortcuts
 import fr.familia.app.feature.feed.FeedContext
 import fr.familia.app.feature.feed.PollFeedCard
 import fr.familia.app.feature.home.MyDayBanner
 import fr.familia.app.feature.home.MyDayLine
 import fr.familia.app.feature.polls.FakePolls
 import fr.familia.app.feature.polls.poll
+import java.time.LocalDate
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
-import org.robolectric.RobolectricTestRunner
-import java.time.LocalDate
 
 /**
  * « Je viens · Peut-être · Non » on one line (AUDIT-3 of 19/12, maquette gazette-allegee-reponse-FIGE-v2,
@@ -74,7 +75,7 @@ class ReponseSurUneLigneScreenshotTest {
                 Answerer(member("d", "Lou"), RsvpStatus.No, isMe = false),
             ),
         )
-        EventDetailScreen(state, { _, _ -> }, {}, {}, {}, onAddToCalendar = {})
+        EventDetailScreen(state, { _, _ -> }, {}, {}, {}, onAddToCalendar = {}, shortcuts = previewShortcuts())
     }
 
     private fun capture(name: String, content: @Composable () -> Unit) {

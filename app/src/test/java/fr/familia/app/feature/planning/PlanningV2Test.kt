@@ -4,12 +4,12 @@ import fr.familia.app.core.model.Event
 import fr.familia.app.core.model.EventTarget
 import fr.familia.app.core.model.Trip
 import fr.familia.app.feature.home.DayTone
+import java.time.LocalDate
+import java.time.LocalTime
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.time.LocalDate
-import java.time.LocalTime
 
 class PlanningV2Test {
 
@@ -113,6 +113,9 @@ class PlanningV2Test {
         assertEquals(listOf(PlanningKind.Party, PlanningKind.Family), dayKinds(day, tripDay = false))
         assertEquals(listOf(PlanningKind.Trip), dayKinds(null, tripDay = true))
         assertEquals(emptyList<PlanningKind>(), dayKinds(null, tripDay = false))
+        // The 4 kinds of a full day all show (PLA-118).
+        val birthday = fr.familia.app.core.model.Birthday(fr.familia.app.feature.events.TestFamily.adult, today, 40)
+        assertEquals(PlanningKind.entries.toList(), dayKinds(day.copy(birthdays = listOf(birthday)), tripDay = true))
     }
 
     @Test

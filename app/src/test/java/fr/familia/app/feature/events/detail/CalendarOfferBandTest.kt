@@ -48,10 +48,20 @@ class CalendarOfferBandTest {
     fun `one touch opens the filled calendar`() {
         show(offer)
         compose.onNodeWithText(QUESTION).assertExists()
-        // The band's button, the second « Ajouter à mon agenda » of the page (the first is in the head).
-        compose.onAllNodesWithText(ADD).assertCountEquals(2)
-        compose.onAllNodesWithText(ADD)[1].assertHeightIsAtLeast(56.dp).performClick()
+        // The band's button, the only « Ajouter à mon agenda » while it is there (PLA-111).
+        compose.onAllNodesWithText(ADD).assertCountEquals(1)
+        compose.onNodeWithText(ADD).assertHeightIsAtLeast(56.dp).performClick()
         assertEquals(listOf("add"), done)
+    }
+
+    @Test
+    fun `« À apporter » and « Photos » are one touch away, under the title (PLA-09)`() {
+        compose.setContent {
+            FamiliaTheme { Surface { EventDetailScreen(previewEventDetail(), { _, _ -> }, {}, {}, {}, shortcuts = previewShortcuts { done += it }) } }
+        }
+        compose.onNodeWithText("À apporter").assertHeightIsAtLeast(56.dp).performClick()
+        compose.onNodeWithText("Photos").assertHeightIsAtLeast(56.dp).performClick()
+        assertEquals(listOf("À apporter", "Photos"), done)
     }
 
     @Test

@@ -1,5 +1,6 @@
 package fr.familia.app.core.ui
 
+import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.view.View
@@ -24,8 +25,13 @@ import androidx.compose.ui.test.junit4.ComposeContentTestRule
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.test.core.app.ApplicationProvider
+import coil.Coil
+import coil.ImageLoader
 import fr.familia.app.core.theme.FamiliaTheme
 import fr.familia.app.core.theme.FamiliaThemeId
+import java.io.IOException
+import okhttp3.Call
 import org.junit.Assert.assertTrue
 
 /** The WCAG contrast of two opaque colors, from 1:1 to 21:1. */
@@ -51,6 +57,7 @@ val allLooks: List<Look> = listOf(Look("Classique clair", FamiliaThemeId.Classic
  * found at least on a few pixels, that stands out most from it (the inside of the letters).
  */
 fun ComposeContentTestRule.checkContrast(look: Look, screens: List<Pair<String, @Composable () -> Unit>>) {
+    noNetworkPictures()
     var shown by mutableIntStateOf(0)
     // The clock moves only when told to: a slideshow or a spinner never stops, and would keep the test waiting.
     mainClock.autoAdvance = false
@@ -65,6 +72,16 @@ fun ComposeContentTestRule.checkContrast(look: Look, screens: List<Pair<String, 
     }
     mainClock.autoAdvance = true
     assertTrue("contraste trop faible :\n" + problems.joinToString("\n"), problems.isEmpty())
+}
+
+/**
+ * The photo of a theme comes from the network: whether it came in time changed the result from one run
+ * to the next. Here it never comes, and the gradient of the theme shows. A text written straight on a
+ * photo has its own test, on a light ground (ContrastCheckTest).
+ */
+private fun noNetworkPictures() {
+    val context = ApplicationProvider.getApplicationContext<Context>()
+    Coil.setImageLoader(ImageLoader.Builder(context).callFactory { Call.Factory { throw IOException("no network in a contrast test") } }.build())
 }
 
 private fun ComposeContentTestRule.lowContrast(): List<String> {

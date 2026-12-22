@@ -17,8 +17,11 @@ import fr.familia.app.core.model.pollViewers
 import fr.familia.app.core.model.tally
 import fr.familia.app.feature.polls.canAskPoll
 import fr.familia.app.feature.polls.canManagePoll
-import fr.familia.app.feature.polls.pollKinds
 import fr.familia.app.feature.polls.closesAtFor
+import fr.familia.app.feature.polls.pollKinds
+import java.time.Instant
+import java.time.LocalDate
+import java.time.LocalTime
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -26,9 +29,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
-import java.time.Instant
-import java.time.LocalDate
-import java.time.LocalTime
 
 /**
  * « Nouveau sondage » (PRD, récits 2 bis et 2 ter): a date poll or a free poll, asked to the whole
@@ -69,6 +69,12 @@ class PollEditViewModel(
     /** The draft of a new poll is kept across a stop of the app; a modification is read again. */
     private val draftState: SavedStateHandle? get() = savedState.takeIf { pollId == null }
 
+    /** The children without the app, left out of a « coup de main » (PLA-15). */
+    private var noApp: Set<String> = emptySet()
+
+    /** Those asked at first, whatever the kind of poll. */
+    private var everyoneAsked: Set<String>? = null
+
     init {
         viewModelScope.launch { load() }
     }
@@ -94,12 +100,13 @@ class PollEditViewModel(
         me = current
         val everyone = loaded.members.map { it.id }.toSet()
         val event = loadEvent()
+        noApp = loaded.members.filter { it.profile == MemberProfile.ChildWithoutApp }.map { it.id }.toSet()
         initialForm = PollForm(
             // A child with the app asks only a coup de main (PRODUIT, 30/11).
             kind = pollKinds(current).singleOrNull() ?: initialKind?.takeIf { event == null } ?: PollForm().kind,
             askedIds = eventGuests(loaded, event) ?: everyone,
             closesOn = defaultClosesInDays?.let { today().plusDays(it) },
-        )
+        ).let { it.askedFor(it.kind) }
         // My household first, then the others; in each, the adults then the children.
         val households = loaded.households.sortedWith(compareBy({ it.id != current.householdId }, { it.name.lowercase() }))
         val groups = households.mapNotNull { household ->
@@ -210,6 +217,8 @@ class PollEditViewModel(
     fun update(change: (PollForm) -> PollForm) {
         val state = _uiState.value as? PollEditUiState.Editing ?: return
         val form = change(state.form).let { changed ->
+            if (state.modify == null && changed.kind != state.form.kind) changed.askedFor(changed.kind) else changed
+        }.let { changed ->
             // Once someone answered, the question stays as it was asked (récit 127); the kind never changes.
             if (state.modify == null) changed else changed.copy(kind = initialForm.kind, question = if (state.modify.locked) initialForm.question else changed.question)
         }
@@ -220,6 +229,16 @@ class PollEditViewModel(
             hasChanges = form != initialForm,
             saveFailed = false,
         )
+    }
+
+    /**
+     * Who a new poll asks when nobody touched the list: a « coup de main » leaves out the children
+     * without the app, often those to look after (PLA-15). They can still be ticked by hand.
+     */
+    private fun PollForm.askedFor(kind: Poll.Kind): PollForm {
+        val all = everyoneAsked ?: askedIds.also { everyoneAsked = it }
+        val helpers = (all - noApp).ifEmpty { all }
+        return if (askedIds == all || askedIds == helpers) copy(askedIds = if (kind == Poll.Kind.Help) helpers else all) else this
     }
 
     /** The members asked, as the picker by household gives them. */

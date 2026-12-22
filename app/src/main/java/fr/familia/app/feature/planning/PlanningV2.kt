@@ -35,6 +35,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -97,6 +98,8 @@ import fr.familia.app.core.ui.FamTextButton
 import fr.familia.app.core.ui.FamiliaFabDefaults
 import fr.familia.app.core.ui.FamiliaPreviews
 import fr.familia.app.core.ui.GlassColors
+import fr.familia.app.core.ui.Picto
+import fr.familia.app.core.ui.PictoText
 import fr.familia.app.core.ui.SHORT_WEEK_DAYS
 import fr.familia.app.core.ui.elidedStringResource
 import fr.familia.app.core.ui.isLargeText
@@ -199,7 +202,8 @@ fun PlanningV2(
                 val month = YearMonth.from(chosenDate)
                 val first = if (mode == PlanningMode.Month) month.atDay(1) else weekStart(chosenDate)
                 val days = if (mode == PlanningMode.Month) month.lengthOfMonth() else 7
-                PlanningLegend(legendKinds((0L until days).flatMap { dots(first.plusDays(it)) }))
+                val shownDays = (0L until days).map(first::plusDays)
+                PlanningLegend(legendKinds(shownDays.flatMap(dots)), custodyDays = custodyMarks != null && shownDays.any(custodyMarks::gold))
             }
         }
         if (custody != null) {
@@ -617,9 +621,10 @@ private fun MonthDays(
     onChoose: (LocalDate) -> Unit,
 ) {
     BoxWithConstraints(Modifier.fillMaxWidth()) {
-        val gap = 3.dp
+        // 1 dp apart, so that each day is as wide to touch as a phone allows (PLA-08).
+        val gap = 1.dp
         val width: Dp = (maxWidth - gap * 6) / 7
-        Column(verticalArrangement = Arrangement.spacedBy(gap)) {
+        Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
             Row(horizontalArrangement = Arrangement.spacedBy(gap), modifier = Modifier.clearAndSetSemantics { }) {
                 // « L M M J V S D » in large text: « mamejeu » ran together (PLA-106, AUDIT-36).
                 val initials = isLargeText()
@@ -675,26 +680,31 @@ private fun DayCell(
 ) {
     val shape = RoundedCornerShape(if (showWeekday) 16.dp else 12.dp)
     val name = date.format(WEEKDAY).replaceFirstChar { it.titlecase(Locale.FRANCE) }
-    val events = if (count == 0) {
+    val number = if (count == 0) {
         stringResource(R.string.home_r1_day_none, "$name ${date.dayOfMonth}")
     } else {
         pluralStringResource(R.plurals.home_r1_day_events, count, "$name ${date.dayOfMonth}", count)
     }
+    // What the dots say, in words too (PLA-118).
+    val events = if (kinds.isEmpty()) number else number + "\u00A0: " + kinds.map { stringResource(it.legend).lowercase(Locale.FRANCE) }.joinToString(", ")
     val spoken = placeName?.let { "$events, " + frenchAt(it).startingUpper() } ?: events
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = Modifier
             .width(width)
             .heightIn(min = minHeight)
-            .clip(shape)
-            .background(if (chosen) Brown else if (gold) CustodyGold else Color.White)
-            // AUDIT-29 (PLA-32): the ring of today in the accent, 5,1:1 on white (2,0:1 in coral).
-            .then(if (date == today && !chosen) Modifier.border(2.dp, Fam.Accent, shape) else Modifier)
             .clickable(role = Role.Tab) { onChoose(date) }
             .semantics {
                 contentDescription = spoken
                 selected = chosen
             }
+            // The month touches edge to edge, its boxes stay apart (PLA-08).
+            .padding(horizontal = if (showWeekday) 0.dp else 1.dp)
+            .heightIn(min = minHeight)
+            .clip(shape)
+            .background(if (chosen) Brown else if (gold) CustodyGold else Color.White)
+            // AUDIT-29 (PLA-32): the ring of today in the accent, 5,1:1 on white (2,0:1 in coral).
+            .then(if (date == today && !chosen) Modifier.border(2.dp, Fam.Accent, shape) else Modifier)
             .padding(top = if (showWeekday) 6.dp else 4.dp, bottom = 5.dp),
     ) {
         if (showWeekday) {
@@ -718,7 +728,8 @@ private fun DayCell(
             modifier = Modifier.clearAndSetSemantics { },
         )
         Row(
-            horizontalArrangement = Arrangement.spacedBy(2.dp),
+            // The 4 kinds of a full day fit in a cell of a small phone (PLA-118).
+            horizontalArrangement = Arrangement.spacedBy(if (kinds.size > 3) 0.dp else 2.dp),
             modifier = Modifier.padding(top = 2.dp).height(9.dp).clearAndSetSemantics { },
         ) {
             // A white ring, so that each dot stands out on the brown day touched and the gold of custody.
@@ -774,8 +785,8 @@ internal enum class PlanningKind(val tint: Tint) {
  */
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
-private fun PlanningLegend(kinds: List<PlanningKind>) {
-    if (kinds.isEmpty()) return
+private fun PlanningLegend(kinds: List<PlanningKind>, custodyDays: Boolean) {
+    if (kinds.isEmpty() && !custodyDays) return
     if (isVeryLargeText()) {
         var unfolded by rememberSaveable { mutableStateOf(false) }
         FamTextButton(
@@ -798,6 +809,10 @@ private fun PlanningLegend(kinds: List<PlanningKind>) {
                 Text(stringResource(kind.legend), color = GlassColors.Brown, fontSize = FamSize.Note, fontWeight = FontWeight.Bold)
             }
         }
+        // The gold days and their 🏠 (PLA-108).
+        if (custodyDays) {
+            Text("🏠 " + stringResource(R.string.planning_legend_custody), color = GlassColors.Brown, fontSize = FamSize.Note, fontWeight = FontWeight.Bold)
+        }
     }
 }
 
@@ -818,7 +833,7 @@ internal data class Tint(val pale: Color, val ink: Color, val dot: Color)
 
 internal fun kindOf(event: Event): PlanningKind = if (eventTone(event) == DayTone.Party) PlanningKind.Party else PlanningKind.Family
 
-/** The dots under a day: one per kind present, in a fixed order, at most 3 (the box is narrow). */
+/** The dots under a day: one per kind present, in a fixed order. */
 internal fun dayKinds(day: PlanningDay?, tripDay: Boolean): List<PlanningKind> {
     val kinds = buildSet {
         if (day != null) {
@@ -828,7 +843,7 @@ internal fun dayKinds(day: PlanningDay?, tripDay: Boolean): List<PlanningKind> {
         }
         if (tripDay) add(PlanningKind.Trip)
     }
-    return PlanningKind.entries.filter { it in kinds }.take(3)
+    return PlanningKind.entries.filter { it in kinds }
 }
 
 /** The tile on the left of a card: its pale color, and inside the hour, a cake, or the day of a trip. */
@@ -868,19 +883,20 @@ private fun HourTile(time: LocalTime?, tint: Tint) {
     }
 }
 
-/** The middle of a card: the title, 📍 the place, a note, then what goes under it. */
+/** The middle of a card: the title, 📍 the place (or 🗓️ the dates of a trip), a note, then what goes under it. */
 @Composable
 private fun CardBody(
     title: String,
     place: String?,
     note: String?,
     modifier: Modifier = Modifier,
+    sign: String = "📍",
     footer: @Composable () -> Unit = {},
 ) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(3.dp)) {
         Text(title, style = MaterialTheme.typography.titleMedium, lineHeight = 22.sp, fontWeight = FontWeight.ExtraBold, color = Brown)
         if (!place.isNullOrBlank()) {
-            Text("📍 $place", fontSize = FamSize.Note, lineHeight = 17.sp, fontWeight = FontWeight.Bold, color = SoftInk)
+            PictoText("$sign $place", style = LocalTextStyle.current.copy(lineHeight = 17.sp), fontSize = FamSize.Note, fontWeight = FontWeight.Bold, color = SoftInk)
         }
         if (!note.isNullOrBlank()) {
             Text(note, style = MaterialTheme.typography.bodySmall, lineHeight = 17.sp, fontWeight = FontWeight.Bold, color = SoftInk)
@@ -992,6 +1008,7 @@ private fun TripCard(item: PlanningTrip, date: LocalDate, onClick: () -> Unit) {
             place = stringResource(R.string.planning_v2_trip_dates, from, to),
             note = item.participants.takeIf { it.isNotEmpty() }?.let { stringResource(R.string.trip_with, fr.familia.app.feature.trips.joinNames(it)) },
             modifier = Modifier.weight(1f),
+            sign = Picto.Calendar.emoji,
         ) {
             item.shownFamily?.let { fr.familia.app.feature.families.FamilyMark(it) }
         }

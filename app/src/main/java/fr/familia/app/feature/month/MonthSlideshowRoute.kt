@@ -38,6 +38,7 @@ import fr.familia.app.core.ui.ClayCard
 import fr.familia.app.core.ui.ClayCardTitle
 import fr.familia.app.core.ui.ClayLink
 import fr.familia.app.core.ui.ClaySpacing
+import fr.familia.app.core.ui.ErrorState
 import fr.familia.app.core.ui.FamiliaPreviews
 import fr.familia.app.core.ui.MemberAvatar
 import fr.familia.app.feature.help.HelpButton
@@ -81,12 +82,12 @@ fun MonthSlideshowRoute(container: AppContainer?, currentMember: Member, month: 
     val filmActions = remember(filmViewModel) {
         FilmActions(onMake = { filmViewModel.make(viewModel.uiState.value.photos) }, onCancel = filmViewModel::cancel)
     }
-    MonthSlideshowScreen(month, state, film, filmActions, onBack)
+    MonthSlideshowScreen(month, state, film, filmActions, onBack, onRetry = viewModel::retry)
 }
 
 /** Stateless. Nobody adds or removes a photo here: that happens in each album. */
 @Composable
-fun MonthSlideshowScreen(month: YearMonth, state: MonthSlideshowUiState, film: FilmState, filmActions: FilmActions, onBack: () -> Unit) {
+fun MonthSlideshowScreen(month: YearMonth, state: MonthSlideshowUiState, film: FilmState, filmActions: FilmActions, onBack: () -> Unit, onRetry: () -> Unit = {}) {
     AlbumScreen(
         title = stringResource(R.string.month_title, monthName(month)),
         // No member here, so the viewer offers no « Retirer ».
@@ -97,7 +98,9 @@ fun MonthSlideshowScreen(month: YearMonth, state: MonthSlideshowUiState, film: F
         top = {
             Column(verticalArrangement = Arrangement.spacedBy(ClaySpacing.between)) {
                 if (state.birthdays.isNotEmpty()) MonthBirthdays(state.birthdays)
-                if (!state.loading && state.photos.isEmpty()) {
+                if (state.failed) {
+                    ErrorState(onRetry = onRetry, inCard = true)
+                } else if (!state.loading && state.photos.isEmpty()) {
                     Text(stringResource(R.string.month_empty), style = MaterialTheme.typography.bodyLarge)
                     ClayLink(stringResource(R.string.empty_go_back), onClick = onBack)
                 } else {

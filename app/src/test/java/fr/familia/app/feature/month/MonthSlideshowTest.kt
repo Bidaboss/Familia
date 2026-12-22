@@ -2,6 +2,8 @@ package fr.familia.app.feature.month
 
 import fr.familia.app.core.album.AlbumPhoto
 import fr.familia.app.core.album.AlbumPhotoRepository
+import fr.familia.app.core.data.EventRepository
+import fr.familia.app.core.model.Event
 import fr.familia.app.core.model.EventTarget
 import fr.familia.app.core.model.Member
 import fr.familia.app.feature.events.FakeEvents
@@ -10,9 +12,15 @@ import fr.familia.app.feature.events.TestFamily
 import fr.familia.app.feature.trips.FakeTrips
 import fr.familia.app.feature.trips.TestTrips
 import fr.familia.app.testing.MainDispatcherRule
+import java.time.Instant
+import java.time.LocalDate
+import java.time.YearMonth
+import java.time.ZoneOffset
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.emitAll
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -23,10 +31,6 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
-import java.time.Instant
-import java.time.LocalDate
-import java.time.YearMonth
-import java.time.ZoneOffset
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class MonthSlideshowTest {
@@ -114,6 +118,29 @@ class MonthSlideshowTest {
 
         albums.photos.value = listOf(photo("trips/t1", 3, "2027-07-15T09:00:00Z"))
 
+        assertEquals(1, vm.uiState.value.photos.size)
+    }
+
+    @Test
+    fun `a month that cannot be read says so, then « Réessayer » reads it again (PLA-16)`() = runTest {
+        var broken = true
+        val fine = FakeEvents()
+        val events = object : EventRepository by fine {
+            override fun observeBetween(from: LocalDate, to: LocalDate): Flow<List<Event>> =
+                flow {
+                    if (broken) throw IllegalStateException("offline")
+                    emitAll(fine.observeBetween(from, to))
+                }
+        }
+        val albums = FakeAlbums(listOf(photo("trips/t1", 3, "2027-07-15T09:00:00Z")))
+        val vm = MonthSlideshowViewModel(FakeTrips(listOf(TestTrips.trip("t1"))), events, albums, FakeMembers(), "adult1", july, ZoneOffset.UTC)
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.uiState.collect {} }
+        assertTrue(vm.uiState.value.failed)
+
+        broken = false
+        vm.retry()
+
+        assertFalse(vm.uiState.value.failed)
         assertEquals(1, vm.uiState.value.photos.size)
     }
 }

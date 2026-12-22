@@ -24,6 +24,8 @@ import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.Event
 import androidx.compose.material.icons.outlined.Groups
 import androidx.compose.material.icons.outlined.Home
+import androidx.compose.material.icons.outlined.PhotoLibrary
+import androidx.compose.material.icons.outlined.ShoppingBasket
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -39,6 +41,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -105,6 +108,8 @@ fun EventDetailScreen(
     header: @Composable () -> Unit = {},
     /** The band right after my « Je viens » (récit 152); hidden when null. */
     calendarOffer: CalendarOffer? = null,
+    /** Straight to « À apporter » or to the photos, far below the answers (PLA-09). */
+    shortcuts: List<EventShortcut> = emptyList(),
     // Last, so a trailing lambda stays the album.
     album: @Composable () -> Unit = {},
 ) {
@@ -136,7 +141,7 @@ fun EventDetailScreen(
                     },
                 )
                 EventDetailUiState.Error -> ErrorState(onRetry = onRetry, title = stringResource(R.string.event_error_title))
-                is EventDetailUiState.Success -> Content(state, onAnswer, onAddToCalendar, album, header, calendarOffer)
+                is EventDetailUiState.Success -> Content(state, onAnswer, onAddToCalendar, album, header, calendarOffer, shortcuts)
             }
         }
     }
@@ -164,6 +169,7 @@ fun EventSectionTile(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun Content(
     state: EventDetailUiState.Success,
@@ -172,6 +178,7 @@ private fun Content(
     album: @Composable () -> Unit,
     header: @Composable () -> Unit,
     calendarOffer: CalendarOffer?,
+    shortcuts: List<EventShortcut>,
 ) {
     var showAnswers by rememberSaveable { mutableStateOf(false) }
     Column(
@@ -182,11 +189,22 @@ private fun Content(
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         header()
-        HeaderTile(state, onAddToCalendar)
+        // One « Ajouter à mon agenda » at a time: the band under my answer has its own (PLA-111).
+        HeaderTile(state, onAddToCalendar.takeIf { calendarOffer == null })
+        if (shortcuts.isNotEmpty()) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                shortcuts.forEach { FamButton(it.label, onClick = it.onClick, kind = FamButtonKind.Secondary, icon = it.icon) }
+            }
+        }
         FormTile(Icons.Outlined.Groups, stringResource(R.string.rsvp_title)) {
             // One line per person, 14 apart (AUDIT-3, rule 12).
-            Column(verticalArrangement = Arrangement.spacedBy(14.dp)) { state.answerers.forEach { AnswerRow(it, onAnswer) } }
-            calendarOffer?.let { CalendarOfferBand(it) }
+            Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                state.answerers.forEach { answerer ->
+                    AnswerRow(answerer, onAnswer)
+                    // Right under my own line, before the children (PLA-10).
+                    if (answerer.isMe) calendarOffer?.let { CalendarOfferBand(it) }
+                }
+            }
             if (state.sendFailed) {
                 Text(
                     stringResource(R.string.rsvp_send_failed),
@@ -289,6 +307,9 @@ private fun HeaderTile(
         }
     }
 }
+
+/** A section of the page reached at a touch, from under the title. */
+data class EventShortcut(val label: String, val icon: ImageVector, val onClick: () -> Unit)
 
 /** What the band after « Je viens » does (récit 152): each action closes it. */
 data class CalendarOffer(
@@ -436,6 +457,12 @@ private fun Summary(titleRes: Int, names: List<String>) {
         )
     }
 }
+
+/** The shortcuts of the page, for previews and screenshots. */
+internal fun previewShortcuts(onClick: (String) -> Unit = {}): List<EventShortcut> = listOf(
+    EventShortcut("À apporter", Icons.Outlined.ShoppingBasket) { onClick("À apporter") },
+    EventShortcut("Photos", Icons.Outlined.PhotoLibrary) { onClick("Photos") },
+)
 
 /** Fictional event for previews and screenshots. */
 internal fun previewEventDetail(canManage: Boolean = true): EventDetailUiState.Success {
