@@ -301,7 +301,7 @@ class FirebaseAppContainer(
         if (firebaseReady) FirebaseAuthRepository(FirebaseAuth.getInstance()) else null
     }
 
-    override val memberRepository: MemberRepository? by lazy { familyRoot?.let { FirestoreMemberRepository(it) } }
+    override val memberRepository: MemberRepository? by lazy { familyRoot?.let { FirestoreMemberRepository(it) { authRepository?.currentUser()?.email } } }
 
     /** Reads the preview of a link shared to « Mes envies » (récit 8 bis), from the phone. */
     override val linkPreviewRepository: LinkPreviewRepository by lazy { HttpLinkPreviewRepository() }

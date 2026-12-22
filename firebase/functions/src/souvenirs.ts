@@ -8,6 +8,7 @@ import { FieldValue, type Firestore } from 'firebase-admin/firestore';
 import type { Notice } from './logic';
 import { queueDigest } from './digest';
 import { notify, type Sender } from './store';
+import { realMembers } from './testHousehold';
 
 /** The counted gestures, kept in souvenirCounters/{memberId}, which only the server reads. */
 export type Counter = 'reactions' | 'helpGiven' | 'weeklyAnswers';
@@ -94,9 +95,9 @@ export async function countGesture(
 
 /** Un an dans Familia: a year after the member document was created. Run once a day. */
 export async function giveYearSouvenirs(db: Firestore, send: Sender, now: Date): Promise<string[]> {
-  const members = await db.collection('members').get();
+  const members = await realMembers(db);
   const given: string[] = [];
-  for (const m of members.docs) {
+  for (const m of members) {
     if (now.getTime() - m.createTime.toDate().getTime() < MS_PER_YEAR) continue;
     if (await giveSouvenir(db, send, m.id, 'oneYear', now)) given.push(m.id);
   }

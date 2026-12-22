@@ -191,6 +191,11 @@
         <item quantity="many">%d membres</item>
         <item quantity="other">%d membres</item>
     </plurals>
+    <plurals name="administration_test_household">
+        <item quantity="one">Foyer de test « %1$s » : %2$d membre. Caché à toute la famille, il se gère dans la console Firebase.</item>
+        <item quantity="many">Foyer de test « %1$s » : %2$d membres. Caché à toute la famille, il se gère dans la console Firebase.</item>
+        <item quantity="other">Foyer de test « %1$s » : %2$d membres. Caché à toute la famille, il se gère dans la console Firebase.</item>
+    </plurals>
     <string name="administration_household_add">Ajouter un foyer</string>
     <string name="administration_household_delete_action">Supprimer le foyer %1$s</string>
     <string name="administration_household_delete_title">Supprimer le foyer %1$s ?</string>

@@ -28,6 +28,7 @@
 import { FieldValue, type Firestore } from 'firebase-admin/firestore';
 import { inFamilyOf, ROOT_FAMILY, rootOf, scopedFirestore, servedFamily } from './familyScope';
 import type { Channel } from './logic';
+import { withoutTestMembers } from './testHousehold';
 
 export type Family = 'planning' | 'reminders' | 'gifts' | 'goodNews' | 'comments' | 'helpRequests' | 'trips' | 'weekly';
 
@@ -196,9 +197,9 @@ export function setClockForTests(next: () => Date): void {
   clock = next;
 }
 
-/** The single way out for a notice: filtered by each member's settings, held during quiet hours. */
+/** The single way out for a notice: filtered by each member's settings, held during quiet hours, never for the foyer de test. */
 export async function deliver<N extends Filtered>(db: Firestore, send: AnySender<N>, memberIds: string[], notice: N, now: Date = noticeTime()): Promise<number> {
-  const { now: ready, later } = await audience(db, memberIds, notice, now);
+  const { now: ready, later } = await audience(db, await withoutTestMembers(db, memberIds), notice, now);
   if (later.length > 0) await holdForMorning(db, later, notice, now);
   // What was held above for the night is not counted: it was not sent.
   const { go, wait } = burstCap && cappable(notice) ? await splitBurst(db, ready, now) : { go: ready, wait: [] };

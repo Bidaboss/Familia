@@ -96,12 +96,14 @@ Le compte de test n'a pas de mot de passe : le compte de service de la publicati
 
 ### Le mettre en place, une seule fois (depuis le téléphone)
 
-1. **Le foyer de test.** Ouvre console.firebase.google.com dans Chrome, projet Familia, puis **Firestore Database**. Ouvre la collection `households`. Si un foyer porte déjà le champ `isTest` à `true`, passe à l'étape 2. Sinon, touche le foyer qui servira aux essais (ou crée-le d'abord dans l'appli, Administration, foyers), puis **Ajouter un champ** : nom `isTest`, type **boolean**, valeur **true**, **Enregistrer**. Ses membres ne reçoivent plus de notification de bienvenue, comme prévu pour le foyer de test.
-2. **Le membre de test.** Dans l'appli, Administration, ajoute un adulte dans ce foyer, par exemple « Contrôle », avec une adresse inventée qui n'est pas un vrai compte Google, par exemple `controle.familia@example.com`. Personne ne se connectera avec.
-3. **Le secret.** Sur github.com, ouvre le dépôt Familia, puis **Settings**, **Secrets and variables**, **Actions**, **New repository secret**. Nom : `SMOKE_EMAIL`. Valeur : l'adresse de l'étape 2. **Add secret**.
+Attends d'abord que tous les téléphones aient la version qui cache le foyer de test (Administration, « Versions de l'appli ») : une appli plus ancienne le montrerait. L'ordre compte : une fois le foyer marqué, l'appli ne le montre plus, donc on crée tout avant de le marquer.
+
+1. **Le foyer et le membre de test.** Dans l'appli, Administration, Famille, **Ajouter un foyer**, par exemple « Essais ». Ajoute ensuite un adulte dans ce foyer, par exemple « Contrôle », avec une adresse inventée qui n'est pas un vrai compte Google, par exemple `controle.familia@example.com`. Personne ne se connectera avec. Ajoute-le comme suiveur d'un voyage qui a des photos : sans ça, les deux lectures de voyage sont sautées.
+2. **Le cacher, tout de suite après.** Ouvre console.firebase.google.com dans Chrome, projet Familia, puis **Firestore Database**, collection `households`. Touche le foyer de l'étape 1, puis **Ajouter un champ** : nom `isTest`, type **boolean**, valeur **true**, **Enregistrer**. **Attendu :** le foyer et son membre disparaissent de l'appli ; il reste une ligne « Foyer de test » dans Administration, Famille. Il ne reçoit aucune notification et personne ne l'attend. Pour le modifier plus tard, remets `isTest` à `false`, change ce qu'il faut dans l'appli, puis remets `true`.
+3. **Le secret.** Sur github.com, ouvre le dépôt Familia, puis **Settings**, **Secrets and variables**, **Actions**, **New repository secret**. Nom : `SMOKE_EMAIL`. Valeur : l'adresse de l'étape 1. **Add secret**.
 4. Lance « Publier Firebase ». **Attendu :** l'étape **Check the photos in production** est verte. Si elle dit « Le rôle Administrateur Firebase Authentication manque peut-être » : console.cloud.google.com, **IAM et administration**, **IAM**, crayon sur la ligne `github-deploy`, **Ajouter un autre rôle**, **Administrateur Firebase Authentication**, **Enregistrer**, puis relance.
 
-Une lecture n'a lieu que si un tel fichier existe en prod : si le membre de test ne suit aucun voyage, les deux lectures de voyage sont sautées. Pour les avoir, ajoute-le comme suiveur d'un voyage.
+Une lecture n'a lieu que si un tel fichier existe en prod : si le membre de test ne suit aucun voyage, les deux lectures de voyage sont sautées. Modifier ce voyage dans l'appli garde le membre de test parmi ses suiveurs.
 
 ## La page des liens partagés (récit 31)
 

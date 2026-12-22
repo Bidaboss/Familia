@@ -14,12 +14,13 @@ import { isWhoIsItRevealed, revealWhoIsItIfDue } from './albumIndex';
 import { Notice } from './logic';
 import { deliver } from './prefs';
 import { Sender } from './store';
+import { realMembers } from './testHousehold';
 
 const WHO_IS_IT = 'whoIsIt';
 /** The members with the app (a phone signed in), [authorId] left out. */
 async function playersOf(db: Firestore, authorId: string): Promise<string[]> {
-  const members = await db.collection('members').get();
-  return members.docs
+  const members = await realMembers(db);
+  return members
     .filter((m) => m.id !== authorId && typeof m.get('uid') === 'string' && m.get('uid') !== '')
     .map((m) => m.id);
 }

@@ -55,10 +55,39 @@ data class Household(
     val name: String,
     /** Coordonnées (récit 66): optional, set by who manages the household. */
     val address: String? = null,
+    /** The foyer de test of the admin principal (AUDIT-2, 22/12), set in the Firebase console only. */
+    val isTest: Boolean = false,
 )
 
 /**
  * Everything the Famille tab shows. [ownerId] is the admin principal (config/family), who has every
  * right; null while it cannot be read.
+ *
+ * [testHouseholds] and [testMembers] are the foyer de test, kept out of the two lists: only
+ * Administration names it. See [familySeenBy].
  */
-data class Family(val households: List<Household>, val members: List<Member>, val ownerId: String? = null)
+data class Family(
+    val households: List<Household>,
+    val members: List<Member>,
+    val ownerId: String? = null,
+    val testHouseholds: List<Household> = emptyList(),
+    val testMembers: List<Member> = emptyList(),
+) {
+    /** Those of [ids] who belong to the foyer de test: an edit made without seeing them keeps them. */
+    fun testMembersAmong(ids: Collection<String>): List<String> = testMembers.map { it.id }.filter { it in ids }
+}
+
+/**
+ * The family as the account [email] sees it: without the foyer de test (households/{id}.isTest) nor
+ * its members, so that nobody meets them in a list, the tree or a choice of people, and nothing
+ * waits for their answer. A member of the foyer de test sees everyone, themselves included:
+ * without themselves in the family, the app would not open.
+ */
+fun familySeenBy(email: String?, households: List<Household>, members: List<Member>, ownerId: String?): Family {
+    val testIds = households.filter { it.isTest }.map { it.id }.toSet()
+    if (testIds.isEmpty()) return Family(households, members, ownerId)
+    val (hidden, shown) = members.partition { it.householdId in testIds }
+    val me = email?.let(::normalizeEmail)
+    if (me != null && hidden.any { it.email?.let(::normalizeEmail) == me }) return Family(households, members, ownerId)
+    return Family(households.filterNot { it.isTest }, shown, ownerId, households.filter { it.isTest }, hidden)
+}

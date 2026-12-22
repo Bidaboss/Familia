@@ -333,6 +333,7 @@ private fun FamilyPage(
                 onDelete = { deleting = row.household.id },
             )
         }
+        state.testHouseholds.forEach { TestHouseholdLine(it) }
     }
     if (onShareApp != null) {
         AdminBlock(null) {
@@ -492,6 +493,18 @@ private fun HouseholdLine(row: HouseholdRow, onRename: (() -> Unit)?, onDelete: 
             }
         }
     }
+}
+
+/** The foyer de test: only here to be found again, it is managed in the Firebase console. */
+@Composable
+private fun TestHouseholdLine(row: HouseholdRow) {
+    AdminDivider()
+    Text(
+        pluralStringResource(R.plurals.administration_test_household, row.memberCount, row.household.name, row.memberCount),
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
+    )
 }
 
 @Composable

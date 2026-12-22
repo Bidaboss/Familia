@@ -94,6 +94,9 @@ class TripEditViewModel(
     private var showErrors = false
     private var familyIds: Set<String> = emptySet()
 
+    /** Followers of the foyer de test, not shown in the form: saving keeps them. */
+    private var testReaders: List<String> = emptyList()
+
     init {
         viewModelScope.launch { load() }
     }
@@ -117,6 +120,7 @@ class TripEditViewModel(
 
         me = current
         original = existing
+        testReaders = family.testMembersAmong(existing?.readerIds.orEmpty())
         familyIds = tripAudience(family).map { it.id }.toSet()
         // Kept with the draft: a trip saved just before Android stopped the app is not written twice.
         editedId = existing?.id ?: savedState.get<String>(DRAFT_ID) ?: tripRepo.newTripId().also { savedState[DRAFT_ID] = it }
@@ -223,7 +227,7 @@ class TripEditViewModel(
         val creatorId = original?.creatorId ?: author.id
         // Participants in the order of the form, the creator first; followers include them all.
         val participants = state.participants.map { it.id }.filter { it in form.participantIds || it == creatorId }
-        val readers = (participants + state.readers.map { it.id }.filter { it in form.readerIds }).distinct()
+        val readers = (participants + state.readers.map { it.id }.filter { it in form.readerIds } + testReaders).distinct()
         val trip = Trip(
             id = editedId,
             title = form.title.trim(),

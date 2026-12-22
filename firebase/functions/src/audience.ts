@@ -5,10 +5,11 @@
 // that it plugs in here.
 
 import type { Firestore, QueryDocumentSnapshot } from 'firebase-admin/firestore';
+import { realMembers } from './testHousehold';
 
-/** The member documents of the whole family: the only read of « tous les membres » of a sender. */
+/** The member documents of the whole family, the foyer de test left out: the only read of « tous les membres » of a sender. */
 export async function familyMembers(db: Firestore): Promise<QueryDocumentSnapshot[]> {
-  return (await db.collection('members').get()).docs;
+  return realMembers(db);
 }
 
 /** The ids of those of [docs] who have the app: a child without the app has no phone to tell. */

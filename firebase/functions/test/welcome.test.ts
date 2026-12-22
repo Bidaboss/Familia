@@ -57,13 +57,13 @@ describe('la bienvenue against the emulator', () => {
     await batch.commit();
   });
 
-  test('the family is told once, but not the newcomer nor a child without the app', async () => {
+  test('the family is told once, but not the newcomer, a child without the app nor the foyer de test', async () => {
     const { sent, send } = fakeSender();
-    assert.equal(await welcomeMember(db, send, 'noe', now), 4);
-    assert.deepEqual(sent.map((s) => s.token), ['token-camille', 'token-essai', 'token-ines', 'token-sansfoyer']);
+    assert.equal(await welcomeMember(db, send, 'noe', now), 3);
+    assert.deepEqual(sent.map((s) => s.token), ['token-camille', 'token-ines', 'token-sansfoyer']);
     assert.equal(sent[0].notice.title, 'Noé vient d\'arriver');
     assert.equal(await welcomeMember(db, send, 'noe', now), null);
-    assert.equal(sent.length, 4);
+    assert.equal(sent.length, 3);
   });
 
   test('never for a profile of the foyer de test, nor without a foyer', async () => {
@@ -80,7 +80,7 @@ describe('la bienvenue against the emulator', () => {
 
   test('at most one bienvenue every 30 min, the others told together and each newcomer of the others only', async () => {
     const { sent, send } = fakeSender();
-    assert.equal(await welcomeMember(db, send, 'camille', now), 4);
+    assert.equal(await welcomeMember(db, send, 'camille', now), 3);
     sent.length = 0;
     const soon = new Date(now.getTime() + 10 * 60 * 1000);
     assert.equal(await welcomeMember(db, send, 'ines', soon), 0);
@@ -88,10 +88,11 @@ describe('la bienvenue against the emulator', () => {
     assert.equal(sent.length, 0);
     assert.equal(await sendQueuedWelcomes(db, send, new Date(now.getTime() + 20 * 60 * 1000)), 0);
     const later = new Date(now.getTime() + 30 * 60 * 1000);
-    assert.equal(await sendQueuedWelcomes(db, send, later), 5);
+    assert.equal(await sendQueuedWelcomes(db, send, later), 4);
     const to = (token: string) => sent.find((s) => s.token === token)?.notice.title;
     assert.equal(to('token-camille'), "Inès et Noé viennent d'arriver");
-    assert.equal(to('token-essai'), "Inès et Noé viennent d'arriver");
+    assert.equal(to('token-sansfoyer'), "Inès et Noé viennent d'arriver");
+    assert.equal(to('token-essai'), undefined);
     assert.equal(to('token-ines'), "Noé vient d'arriver");
     assert.equal(to('token-noe'), "Inès vient d'arriver");
     assert.equal(to('token-lou'), undefined);
