@@ -3578,3 +3578,12 @@ Avec le compte d'un membre de deux familles, puis avec celui d'un membre d'une s
 2. « Pratique sur place » : les numéros d'urgence sont visibles tout de suite ; « Phrases utiles » et « Monnaie » s'ouvrent d'un geste. Un pays sans table de phrases : la ligne n'apparaît pas.
 3. « Découvrir … » : quatre lignes fermées, « Le saviez-vous ? » en dernier. Tourner le téléphone : une ligne ouverte reste ouverte. TalkBack dit « Ouvert » ou « Fermé ».
 4. Une étape en France : pas de « Pratique sur place ». Une étape sans mot publié : pas de commentaires.
+
+## Voyages : le globe ne reste plus sans images (TileError du 22/12)
+
+Sur un vrai téléphone, avec l'APK de publication (l'APK de test n'a pas la clé Mapbox).
+
+1. Ouvrir « Voyages ». **Attendu :** le globe montre la Terre en vue satellite, avec les mêmes images que la carte d'un voyage (Esri), et il les garde après 10 secondes. Les crédits « © Mapbox … Esri … » se lisent juste au-dessus de la feuille.
+2. « Nouveau voyage » : même globe, mêmes crédits.
+3. Ouvrir « Voyages », passer aussitôt sur une autre appli pendant 15 secondes, revenir. **Attendu :** le globe satellite, pas la Terre dessinée.
+4. Mode avion, puis ouvrir « Voyages ». **Attendu :** une Terre dessinée ou le paysage, et aucune ligne « TileError » dans Administration > Plantages : un réseau absent n'est pas un plantage.

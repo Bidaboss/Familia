@@ -82,6 +82,7 @@ import fr.familia.app.core.power.rememberBatterySaving
 import fr.familia.app.core.theme.Fam
 import fr.familia.app.core.theme.FamRadius
 import fr.familia.app.core.theme.FamSize
+import fr.familia.app.core.theme.inRunningFont
 import fr.familia.app.core.theme.FamiliaTheme
 import fr.familia.app.core.ui.BackButton
 import fr.familia.app.core.ui.ClayLink
@@ -246,6 +247,7 @@ fun TripsScreen(
             androidx.compose.foundation.layout.BoxWithConstraints(Modifier.padding(padding).fillMaxSize()) {
               val sheet = motion.height(maxHeight, level, sheeted = globeOn)
               if (globeOn && level < 2) {
+                GlobeCredit(Modifier.align(Alignment.BottomStart).padding(start = 16.dp, end = 72.dp, bottom = sheet + 8.dp))
                 GlobeAnimSwitch(
                     on = !globeStopped,
                     onToggle = { globeStopped = !globeStopped },
@@ -385,6 +387,20 @@ private fun TripsTitle(souvenirs: Boolean, onChoose: (Boolean) -> Unit, modifier
             }
         }
     }
+}
+
+/** The credit of Mapbox and of the Esri images, just above the sheet that covers the one of the map. */
+@Composable
+internal fun GlobeCredit(modifier: Modifier = Modifier) {
+    Text(
+        stringResource(R.string.trip_map_credit),
+        fontSize = FamSize.Note,
+        color = Fam.OnDark,
+        maxLines = 2,
+        overflow = TextOverflow.Ellipsis,
+        modifier = modifier,
+        style = androidx.compose.ui.text.TextStyle(shadow = androidx.compose.ui.graphics.Shadow(Fam.PhotoShade, androidx.compose.ui.geometry.Offset(0f, 1f), blurRadius = 4f)).inRunningFont(),
+    )
 }
 
 /**

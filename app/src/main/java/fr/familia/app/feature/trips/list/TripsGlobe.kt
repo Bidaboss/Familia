@@ -23,12 +23,14 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.currentStateAsState
+import androidx.lifecycle.repeatOnLifecycle
 import com.mapbox.common.MapboxOptions
 import com.mapbox.geojson.Feature
 import com.mapbox.geojson.FeatureCollection
 import com.mapbox.maps.CameraOptions
 import com.mapbox.maps.EdgeInsets
 import com.mapbox.maps.MapLoadingErrorType
+import com.mapbox.maps.MapInitOptions
 import com.mapbox.maps.MapView
 import com.mapbox.maps.RenderedQueryGeometry
 import com.mapbox.maps.RenderedQueryOptions
@@ -56,12 +58,15 @@ import com.mapbox.maps.CameraBoundsOptions
 import com.mapbox.maps.plugin.gestures.addOnMoveListener
 import com.mapbox.maps.plugin.gestures.addOnMapClickListener
 import com.mapbox.maps.plugin.gestures.gestures
+import fr.familia.app.feature.trips.map.ESRI_SOURCE
 import fr.familia.app.feature.trips.map.GeoPoint
 import fr.familia.app.feature.trips.map.GlobeHealth
 import fr.familia.app.feature.trips.map.MAP_STYLE_TIMEOUT_MS
 import fr.familia.app.feature.trips.map.MapFailureLog
 import fr.familia.app.feature.trips.map.MapUnavailable
+import fr.familia.app.feature.trips.map.isNetworkLoss
 import fr.familia.app.feature.trips.map.mapErrorLine
+import fr.familia.app.feature.trips.map.putEsriImagery
 import fr.familia.app.feature.trips.map.viewErrorLine
 import fr.familia.app.feature.trips.map.mapFailureReason
 import fr.familia.app.feature.trips.map.GlobeLook
@@ -100,7 +105,7 @@ data class GlobeFlight(val id: Int, val tripId: String, val point: GeoPoint)
 internal fun globeFrame(widthDp: Double, heightDp: Double, sheetDp: Double, lookZoom: Double): Double =
     minOf(lookZoom, wholeGlobeZoom(widthDp, heightDp - sheetDp))
 
-/** How long a satellite globe waits for its first image before it takes the drawn Earth. */
+/** How long a satellite globe on screen waits for its first image, once its style is there, before it takes the drawn Earth. */
 internal const val IMAGERY_WAIT_MS = 8_000L
 
 /** The Earth drawn by Mapbox (oceans, lands, relief), with no imagery to load. */
@@ -109,15 +114,40 @@ internal const val DRAWN_GLOBE_STYLE: String = Style.STANDARD
 /** Only the styles made of imagery need it to show an Earth. */
 internal fun globeNeedsImagery(styleUri: String): Boolean = styleUri == Style.SATELLITE || styleUri == Style.SATELLITE_STREETS
 
-/** Pure rule: the sources whose tiles are images (« raster »); not the elevation (« raster-dem »), not the vector map. */
-internal fun imagerySources(sources: List<Pair<String, String>>): Set<String> =
-    sources.filter { it.second == "raster" }.map { it.first }.toSet()
+/**
+ * Pure rule: the sources whose tiles are images (« raster »); not the elevation (« raster-dem »), not the
+ * vector map. Once Esri is there it is the only one: the Mapbox imagery of the style is hidden under it.
+ */
+internal fun imagerySources(sources: List<Pair<String, String>>): Set<String> {
+    val images = sources.filter { it.second == "raster" }.map { it.first }.toSet()
+    return if (ESRI_SOURCE in images) setOf(ESRI_SOURCE) else images
+}
 
 /** Pure rule: a tile event counts as imagery unless Mapbox says it is not loaded (it often leaves « loaded » out). */
 internal fun imageryTile(isTile: Boolean, loaded: Boolean?): Boolean = isTile && loaded != false
 
 /** Pure rule: the style is there but no image of it came in time, and the drawn Earth was not taken yet. */
 internal fun globeFallsBack(imageryCame: Boolean, styleReady: Boolean, fellBack: Boolean): Boolean = styleReady && !imageryCame && !fellBack
+
+/**
+ * Pure rule: the line of « Plantages » when no image came from [sources]. Null when it is the network of the
+ * phone that is missing: the globe takes the drawn Earth, there is nothing to report (l'admin, 02/12).
+ */
+internal fun missingImageryLine(sources: Set<String>, online: Boolean, networkLost: Boolean): String? {
+    if (!online || networkLost) return null
+    val from = if (ESRI_SOURCE in sources) "Esri" else "Mapbox"
+    return "globe : imagerie $from absente ${IMAGERY_WAIT_MS / 1000} s, Terre dessinée"
+}
+
+/**
+ * Runs [check] once the screen has been seen for [millis] without a break. Away from the screen the map
+ * loads nothing, so that time does not count: the wait starts again on coming back.
+ */
+internal suspend fun Lifecycle.onceSeenFor(millis: Long, check: () -> Unit) =
+    repeatOnLifecycle(Lifecycle.State.STARTED) {
+        delay(millis)
+        check()
+    }
 
 /** E-60: the flight is short (it was 2 s), and the trip opens while it goes on behind. */
 internal const val FLIGHT_MILLIS = 900L
@@ -191,7 +221,8 @@ fun TripsGlobe(
     val context = LocalContext.current
     val look = GlobeLook.LIST_DEFAULT
     val shownZoom = zoom ?: look.listZoom
-    val started = LocalLifecycleOwner.current.lifecycle.currentStateAsState().value.isAtLeast(Lifecycle.State.STARTED)
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    val started = lifecycle.currentStateAsState().value.isAtLeast(Lifecycle.State.STARTED)
     var powerSave by remember { mutableStateOf(powerSaveOn(context)) }
     DisposableEffect(context) {
         val receiver = object : BroadcastReceiver() {
@@ -211,17 +242,15 @@ fun TripsGlobe(
     var ready by remember { mutableStateOf(false) }
     // Kept, or Mapbox drops the subscription once nothing holds it (E-33, E-34: ready never came).
     val listeners = remember { arrayOfNulls<com.mapbox.common.Cancelable>(3) }
-    // The sources of the style, the sources a tile came from, whether the drawn Earth was taken,
-    // and the check of the imagery waiting to run (removed when the screen goes: B of #610).
+    // The image sources of the style, the sources a tile came from, whether the drawn Earth was taken and
+    // how to take it, and whether the network was lost while asking for the images.
     val styleSources = remember { arrayOf<Set<String>>(emptySet()) }
     val tileSources = remember { java.util.Collections.synchronizedSet(HashSet<String>()) }
     val fellBack = remember { booleanArrayOf(false) }
-    val imageryCheck = remember { arrayOfNulls<Runnable>(1) }
+    val drawnEarth = remember { arrayOfNulls<() -> Unit>(1) }
+    val networkLost = remember { booleanArrayOf(false) }
     DisposableEffect(Unit) {
-        onDispose {
-            listeners.forEach { it?.cancel() }
-            imageryCheck[0]?.let { check -> view?.removeCallbacks(check) }
-        }
+        onDispose { listeners.forEach { it?.cancel() } }
     }
     // The last error Mapbox gave, for « Plantages ».
     val lastError = remember { arrayOfNulls<String>(1) }
@@ -250,6 +279,21 @@ fun TripsGlobe(
     LaunchedEffect(Unit) {
         delay(MAP_STYLE_TIMEOUT_MS)
         if (globeGivesUp(ready)) giveUp(null)
+    }
+    // Retour du 24/11 soir (globe noir): a satellite globe whose imagery never comes takes the drawn Earth
+    // (oceans, lands, nothing written) instead of staying black.
+    LaunchedEffect(view, ready) {
+        if (view == null || !ready || !globeNeedsImagery(look.styleUri)) return@LaunchedEffect
+        lifecycle.onceSeenFor(IMAGERY_WAIT_MS) {
+            val tileCame = synchronized(tileSources) { tileSources.any { it in styleSources[0] } }
+            if (globeFallsBack(tileCame, ready, fellBack[0])) {
+                fellBack[0] = true
+                Log.w("TripsGlobe", "imagery missing, drawn globe")
+                missingImageryLine(styleSources[0], MapFailureLog.online(context), networkLost[0])
+                    ?.let { MapFailureLog.record(context, MapUnavailable.TileError(it)) }
+                runCatching { drawnEarth[0]?.invoke() }.onFailure { Log.w("TripsGlobe", "drawn globe refused", it) }
+            }
+        }
     }
     // E-65: the globe centred in the part above the sheet, and whole there, at every height of the
     // sheet; the sheet glides, so the globe follows it frame by frame.
@@ -324,7 +368,8 @@ fun TripsGlobe(
         factory = {
             runCatching {
                 MapboxOptions.accessToken = token
-                MapView(context).also { map ->
+                // No style of its own, as the map of a trip: a MapView loads Standard by default, for nothing.
+                MapView(context, MapInitOptions(context, styleUri = null)).also { map ->
                     // Règle 5 (E-25): nothing but the globe, no scale over « Voyages », no compass.
                     runCatching { map.compass.enabled = false; map.scalebar.enabled = false }
                     map.mapboxMap.setCamera(
@@ -333,6 +378,7 @@ fun TripsGlobe(
                     listeners[0] = map.mapboxMap.subscribeMapLoadingError { error ->
                         lastError[0] = mapErrorLine(error.type.toString(), error.message)
                         Log.w("TripsGlobe", "map error ${lastError[0]}")
+                        if (error.sourceId in styleSources[0]) networkLost[0] = isNetworkLoss(error.message)
                         recordTileError(context, "TripsGlobe", error.type.toString(), error.sourceId, error.message)
                         // A missing tile leaves the globe; only a style that cannot load is the end, and only before it showed.
                         if (error.type == MapLoadingErrorType.STYLE && !ready) giveUp(lastError[0])
@@ -345,6 +391,11 @@ fun TripsGlobe(
                                 configureSatelliteGlobe(style, globeLook)
                                 // E-66: no names, borders or roads on the globe of the list, drawn or not.
                                 cleanGlobe(style)
+                                // TileError du 22/12: Mapbox does not always send its satellite tiles; the images come
+                                // from Esri, as on the map of a trip. Refused, the imagery of the style stays.
+                                if (globeNeedsImagery(uri)) {
+                                    runCatching { putEsriImagery(style) }.onFailure { Log.w("TripsGlobe", "Esri imagery refused", it) }
+                                }
                                 // B1 of #613: the image sources only, read before the elevation is added;
                                 // neither its tiles nor those of the vector map count as imagery.
                                 styleSources[0] = runCatching { imagerySources(style.styleSources.map { it.id to it.type }) }.getOrDefault(emptySet())
@@ -373,26 +424,7 @@ fun TripsGlobe(
                         // Kept whatever the source: a tile may come before the sources of the style are read (C of #610).
                         if (imageryTile(event.type == SourceDataLoadedType.TILE, event.loaded)) tileSources.add(event.sourceId)
                     }
-                    // Retour du 24/11 soir (globe noir): a satellite globe whose imagery never comes takes
-                    // the drawn Earth (oceans, lands, nothing written) instead of staying black.
-                    fun armImageryCheck(uri: String) {
-                        imageryCheck[0]?.let(map::removeCallbacks)
-                        imageryCheck[0] = null
-                        if (!globeNeedsImagery(uri)) return
-                        val check = Runnable {
-                            val tileCame = synchronized(tileSources) { tileSources.any { it in styleSources[0] } }
-                            if (map.isAttachedToWindow && globeFallsBack(tileCame, ready, fellBack[0])) {
-                                fellBack[0] = true
-                                Log.w("TripsGlobe", "imagery missing, drawn globe")
-                                MapFailureLog.record(context, MapUnavailable.TileError("globe : imagerie absente ${IMAGERY_WAIT_MS / 1000} s (${tileSources.size} sources), Terre dessinée"))
-                                runCatching { drawGlobe(DRAWN_GLOBE_STYLE, GlobeLook.Standard) }
-                                    .onFailure { Log.w("TripsGlobe", "drawn globe refused", it) }
-                            }
-                        }
-                        imageryCheck[0] = check
-                        map.postDelayed(check, IMAGERY_WAIT_MS)
-                    }
-                    armImageryCheck(look.styleUri)
+                    drawnEarth[0] = { drawGlobe(DRAWN_GLOBE_STYLE, GlobeLook.Standard) }
                     // A touch on a dot opens its trip (with the flight); anywhere else, nothing.
                     map.gestures.addOnMapClickListener(
                         OnMapClickListener { point ->

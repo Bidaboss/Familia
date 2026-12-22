@@ -1,6 +1,7 @@
 package fr.familia.app.feature.trips.list
 
 import fr.familia.app.feature.trips.map.GlobeLook
+import fr.familia.app.feature.trips.map.ESRI_SOURCE
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -37,5 +38,12 @@ class GlobeReliefTest {
         )
         assertEquals(setOf("mapbox://mapbox.satellite"), images)
         assertFalse("globe-dem" in images)
+    }
+
+    // TileError du 22/12: the Mapbox imagery hidden under Esri never comes, or came before it; it says nothing.
+    @Test
+    fun `with Esri in place, only its images count`() {
+        val images = imagerySources(listOf("mapbox://mapbox.satellite" to "raster", "composite" to "vector", ESRI_SOURCE to "raster"))
+        assertEquals(setOf(ESRI_SOURCE), images)
     }
 }
