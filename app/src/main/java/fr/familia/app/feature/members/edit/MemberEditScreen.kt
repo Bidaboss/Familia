@@ -79,10 +79,8 @@ import fr.familia.app.core.ui.HouseholdMemberPicker
 import fr.familia.app.core.ui.MemberAvatar
 import fr.familia.app.core.ui.SkeletonList
 import fr.familia.app.core.ui.UnsavedWork
-import fr.familia.app.core.ui.elidedStringResource
 import fr.familia.app.core.ui.form.ChoiceTile
 import fr.familia.app.core.ui.form.ChoiceTiles
-import fr.familia.app.core.ui.form.FormDeleteButton
 import fr.familia.app.core.ui.form.FormHint
 import fr.familia.app.core.ui.form.FormLabel
 import fr.familia.app.core.ui.form.FormTile
@@ -104,7 +102,7 @@ import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import java.util.Locale
 
-/** Admin form for one member. Stateless: every change goes through [onChange]. */
+/** « Ajouter un membre ». Stateless: every change goes through [onChange]. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MemberEditScreen(
@@ -114,7 +112,6 @@ fun MemberEditScreen(
     onSave: () -> Unit,
     onBack: () -> Unit,
     today: LocalDate = familyToday(),
-    onRemove: () -> Unit = {},
     onInvite: (firstName: String, email: String) -> Unit = { _, _ -> },
 ) {
     // Leaving a changed form asks first, so a slip of the thumb does not lose what was typed.
@@ -144,13 +141,7 @@ fun MemberEditScreen(
     val editing = state as? MemberEditUiState.Editing
     // In glass like the other forms (AUDIT-12): the photo of the theme, « ← » and « ? » in cream rounds.
     GlassPage(
-        title = stringResource(
-            when {
-                state is MemberEditUiState.Added -> R.string.member_added_title
-                editing?.isNew == false -> R.string.member_edit_title
-                else -> R.string.member_add_title
-            },
-        ),
+        title = stringResource(if (state is MemberEditUiState.Added) R.string.member_added_title else R.string.member_add_title),
         onBack = back,
         actions = { HelpButton(ScreenHelp.Family) },
         bottomBar = {
@@ -161,7 +152,7 @@ fun MemberEditScreen(
     ) { padding ->
         Box(Modifier.padding(padding).fillMaxSize()) {
             when (state) {
-                MemberEditUiState.Loading, is MemberEditUiState.Saved ->
+                MemberEditUiState.Loading ->
                     SkeletonList(Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 16.dp), count = 3)
                 MemberEditUiState.NotFound -> EmptyState(
                     icon = Icons.Outlined.PersonOff,
@@ -169,7 +160,7 @@ fun MemberEditScreen(
                     body = stringResource(R.string.member_not_found_body),
                 )
                 is MemberEditUiState.Editing ->
-                    MemberFormContent(state, onChange, onAddHousehold, onSave, onRemove, onInvite, today)
+                    MemberFormContent(state, onChange, onAddHousehold, today)
                 is MemberEditUiState.Added -> AddedContent(state, onInvite, onBack)
             }
         }
@@ -181,9 +172,6 @@ private fun MemberFormContent(
     state: MemberEditUiState.Editing,
     onChange: ((MemberForm) -> MemberForm) -> Unit,
     onAddHousehold: (String) -> Unit,
-    @Suppress("UNUSED_PARAMETER") onSave: () -> Unit,
-    onRemove: () -> Unit,
-    onInvite: (firstName: String, email: String) -> Unit,
     today: LocalDate,
 ) {
     val form = state.form
@@ -234,17 +222,12 @@ private fun MemberFormContent(
                     shape = FamRadius.SmallShape,
                     isError = FormError.EmailInvalid in errors || FormError.EmailTaken in errors,
                     supportingText = errorText(errors, FormError.EmailInvalid, FormError.EmailTaken)
-                        ?: if (state.canEditEmail) helpText(stringResource(R.string.member_email_help_optional)) else null,
-                    enabled = state.canEditEmail,
+                        ?: helpText(stringResource(R.string.member_email_help_optional)),
                     singleLine = oneLineField(),
                     maxLines = oneLineFieldMaxLines(),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email, imeAction = oneLineFieldAction()),
                     modifier = Modifier.fillMaxWidth(),
                 )
-            }
-            // One sentence for every field this member cannot change, instead of one per field.
-            if (!state.canEditEmail && form.needsEmail || !state.canEditParents && form.needsParents) {
-                FormHint(stringResource(R.string.member_locked_fields))
             }
         }
 
@@ -253,7 +236,7 @@ private fun MemberFormContent(
             form.householdId,
             errors,
             onChange,
-            onAddHousehold = if (state.canAddHousehold) onAddHousehold else null,
+            onAddHousehold = onAddHousehold,
             modifier = part(MemberPart.Household),
         )
 
@@ -265,9 +248,8 @@ private fun MemberFormContent(
                     groups = pickGroups(state.adults, state.households, form.householdId),
                     selected = form.parentIds,
                     onChange = { ids -> onChange { it.copy(parentIds = ids) } },
-                    enabled = state.canEditParents,
                 )
-                errorText(errors, FormError.SoleParentOfChild, FormError.ParentsMissing, FormError.TooManyParents)?.invoke()
+                errorText(errors, FormError.ParentsMissing, FormError.TooManyParents)?.invoke()
             }
         }
 
@@ -277,19 +259,6 @@ private fun MemberFormContent(
                 color = MaterialTheme.colorScheme.error,
                 style = MaterialTheme.typography.bodyMedium,
             )
-        }
-        if (state.canInvite) {
-            FamButton(
-                stringResource(R.string.invite_send),
-                onClick = { onInvite(form.firstName.trim(), form.email.trim().lowercase()) },
-                modifier = Modifier.fillMaxWidth(),
-                kind = FamButtonKind.Secondary,
-            )
-        }
-        // « Retirer » at the very bottom, with a pale red outline (recette de la refonte, point 7).
-        if (state.canRemove) RemoveButton(form.firstName, state.soleParentOf, enabled = !state.isSaving, onRemove)
-        if (state.removeOwnerOnly) {
-            FormHint(stringResource(R.string.member_remove_owner_only, form.firstName))
         }
     }
 }
@@ -314,31 +283,6 @@ private fun AvatarHeader(form: MemberForm, onPickColor: (Int) -> Unit) {
                 FamTextButton(stringResource(R.string.member_color_change), onClick = { choosing = true })
             }
         }
-    }
-}
-
-@Composable
-private fun RemoveButton(firstName: String, soleParentOf: List<String>, enabled: Boolean, onRemove: () -> Unit) {
-    var confirm by rememberSaveable { mutableStateOf(false) }
-    val blocked = soleParentOf.isNotEmpty()
-    FormDeleteButton(stringResource(R.string.member_remove), onClick = { confirm = true }, enabled = enabled && !blocked)
-    if (blocked) {
-        Text(
-            stringResource(R.string.member_remove_blocked, soleParentOf.joinToString(", ")),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-    }
-    if (confirm) {
-        FamConfirmDialog(
-            title = stringResource(R.string.member_remove_title, firstName),
-            body = elidedStringResource(R.string.member_remove_body, firstName),
-            confirm = stringResource(R.string.dialog_remove_member),
-            dismiss = stringResource(R.string.action_keep),
-            danger = true,
-            onConfirm = { confirm = false; onRemove() },
-            onDismiss = { confirm = false },
-        )
     }
 }
 
@@ -379,8 +323,7 @@ private fun HouseholdSection(
     selectedId: String?,
     errors: Set<FormError>,
     onChange: ((MemberForm) -> MemberForm) -> Unit,
-    /** Null for a chef de famille: only the admin principal creates households. */
-    onAddHousehold: ((String) -> Unit)?,
+    onAddHousehold: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     var dialogOpen by rememberSaveable { mutableStateOf(false) }
@@ -393,18 +336,16 @@ private fun HouseholdSection(
                 modifier = tileModifier,
             )
         }
-        if (onAddHousehold != null) {
-            FamButton(
-                stringResource(R.string.member_household_new),
-                onClick = { dialogOpen = true },
-                modifier = Modifier.fillMaxWidth(),
-                kind = FamButtonKind.Secondary,
-                leading = "＋",
-            )
-        }
+        FamButton(
+            stringResource(R.string.member_household_new),
+            onClick = { dialogOpen = true },
+            modifier = Modifier.fillMaxWidth(),
+            kind = FamButtonKind.Secondary,
+            leading = "＋",
+        )
         errorText(errors, FormError.HouseholdMissing)?.invoke()
     }
-    if (dialogOpen && onAddHousehold != null) {
+    if (dialogOpen) {
         var name by rememberSaveable { mutableStateOf("") }
         FamConfirmDialog(
             title = stringResource(R.string.member_household_new),
@@ -592,23 +533,12 @@ internal fun previewEditState(errors: Set<FormError> = emptySet()) = MemberEditU
         parentIds = setOf("a"),
         colorIndex = 4,
     ),
-    isNew = true,
     households = listOf(Household("h1", "Foyer Martin"), Household("h2", "Foyer Bernard")),
     adults = listOf(
         Member("a", "Camille", null, null, "h1", MemberProfile.Adult, true, emptyList(), null),
         Member("b", "Sacha", null, null, "h1", MemberProfile.Adult, false, emptyList(), null),
     ),
     errors = errors,
-    canAddHousehold = true,
-)
-
-/** An existing member who has not signed in yet, and is the only responsible adult of a child. */
-internal fun previewExistingState() = previewEditState().copy(
-    form = MemberForm(firstName = "Sacha", email = "sacha@example.com", householdId = "h1", colorIndex = 2),
-    isNew = false,
-    canRemove = true,
-    soleParentOf = listOf("Noé"),
-    canInvite = true,
 )
 
 @FamiliaPreviews
@@ -617,16 +547,6 @@ private fun MemberEditScreenPreview() {
     FamiliaTheme {
         Surface {
             MemberEditScreen(previewEditState(), {}, {}, {}, {}, today = LocalDate.of(2026, 11, 14))
-        }
-    }
-}
-
-@FamiliaPreviews
-@Composable
-private fun MemberEditExistingPreview() {
-    FamiliaTheme {
-        Surface {
-            MemberEditScreen(previewExistingState(), {}, {}, {}, {}, today = LocalDate.of(2026, 11, 14))
         }
     }
 }

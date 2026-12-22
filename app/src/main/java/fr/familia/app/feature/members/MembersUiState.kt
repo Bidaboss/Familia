@@ -7,7 +7,7 @@ import fr.familia.app.core.model.Member
 sealed interface MembersUiState {
     data object Loading : MembersUiState
     /**
-     * The rights are read live, so a chef whose role is removed loses the edit buttons at once
+     * The rights are read live, so a chef whose role is removed loses the pencil at once
      * (PRD, « Périmètre d'un chef de famille »).
      */
     data class Success(
@@ -17,10 +17,6 @@ sealed interface MembersUiState {
         val ownerId: String? = null,
         /** The admin principal: sees the Administration menu. */
         val isOwner: Boolean = false,
-        /** The admin principal or a chef de famille: sees the add button. */
-        val canAddMembers: Boolean = false,
-        /** Members whose row opens the form. */
-        val editableMemberIds: Set<String> = emptySet(),
         /** Households that get the rename pencil. */
         val renamableHouseholdIds: Set<String> = emptySet(),
     ) : MembersUiState

@@ -1,6 +1,5 @@
 package fr.familia.app.feature.members.edit
 
-import fr.familia.app.core.ui.Confirmation
 import fr.familia.app.core.data.MemberRepository
 import fr.familia.app.core.model.Family
 import fr.familia.app.core.model.Household
@@ -31,15 +30,14 @@ class MemberEditViewModelTest {
     // admin1 is the admin principal (and chef of h1).
     private val family = Family(listOf(Household("h1", "Foyer")), listOf(admin, adult), ownerId = "admin1")
 
-    private fun vm(repo: FakeMembers, memberId: String? = null, me: Member = admin) =
-        MemberEditViewModel(repo, me, memberId, today = { LocalDate.of(2026, 11, 14) })
+    private fun vm(repo: FakeMembers, me: Member = admin) =
+        MemberEditViewModel(repo, me, today = { LocalDate.of(2026, 11, 14) })
 
     private fun MemberEditViewModel.editing() = uiState.value as MemberEditUiState.Editing
 
     @Test
     fun `a new member starts empty in the only household`() {
         val state = vm(FakeMembers(family)).editing()
-        assertTrue(state.isNew)
         assertEquals("h1", state.form.householdId)
         assertEquals(listOf("Camille", "Sacha"), state.adults.map { it.firstName })
     }
@@ -71,85 +69,28 @@ class MemberEditViewModelTest {
     }
 
     @Test
-    fun `editing keeps the linked account and passes the old email`() {
+    fun `the form never makes a chef, which lives in the Administration menu`() {
         val repo = FakeMembers(family)
-        val viewModel = vm(repo, memberId = "adult1")
-        assertFalse(viewModel.editing().isNew)
-        viewModel.update { it.copy(email = "new@example.com") }
+        val viewModel = vm(repo)
+        viewModel.update { it.copy(firstName = "Sam", isAdmin = true) }
         viewModel.save()
-        val (saved, previous) = repo.saved.single()
-        assertEquals("uid-b", saved.uid)
-        assertEquals("adult1@example.com", previous)
-    }
-
-    @Test
-    fun `the form never changes the chef flag, which lives in the Administration menu`() {
-        val repo = FakeMembers(family)
-        val viewModel = vm(repo, memberId = "admin1")
-        viewModel.update { it.copy(isAdmin = false) }
-        viewModel.save()
-        assertTrue(repo.saved.single().first.isAdmin)
+        assertFalse(repo.saved.single().first.isAdmin)
     }
 
     @Test
     fun `the form knows when it differs from what was opened`() {
-        val viewModel = vm(FakeMembers(family), memberId = "adult1")
+        val viewModel = vm(FakeMembers(family))
         assertFalse(viewModel.editing().hasChanges)
-        viewModel.update { it.copy(firstName = "Sasha") }
+        viewModel.update { it.copy(firstName = "Sam") }
         assertTrue(viewModel.editing().hasChanges)
-        viewModel.update { it.copy(firstName = "Sacha") }
+        viewModel.update { it.copy(firstName = "") }
         assertFalse(viewModel.editing().hasChanges)
     }
 
     @Test
-    fun `removing a parent keeps the child with the other responsible adult`() {
-        val kid = Member("kid1", "Noé", null, null, "h1", MemberProfile.ChildWithoutApp, false, listOf("adult1", "admin1"), null)
-        val repo = FakeMembers(family.copy(members = family.members + kid))
-        val viewModel = vm(repo, memberId = "adult1")
-        assertTrue(viewModel.editing().canRemove)
-        assertEquals(emptyList<String>(), viewModel.editing().soleParentOf)
-
-        viewModel.remove()
-        assertEquals(MemberEditUiState.Saved(Confirmation.MemberRemoved), viewModel.uiState.value)
-        val (removed, children) = repo.removed.single()
-        assertEquals("adult1", removed.id)
-        assertEquals(listOf("admin1"), children.single().parentIds)
-    }
-
-    @Test
-    fun `the only responsible adult of a child cannot be removed`() {
-        val kid = Member("kid1", "Noé", null, null, "h1", MemberProfile.ChildWithoutApp, false, listOf("adult1"), null)
-        val repo = FakeMembers(family.copy(members = family.members + kid))
-        val viewModel = vm(repo, memberId = "adult1")
-        assertEquals(listOf("Noé"), viewModel.editing().soleParentOf)
-        viewModel.remove()
-        assertTrue(repo.removed.isEmpty())
-    }
-
-    @Test
-    fun `nobody can remove themselves, and a new member has nothing to remove`() {
-        assertFalse(vm(FakeMembers(family), memberId = "admin1").editing().canRemove)
-        assertFalse(vm(FakeMembers(family)).editing().canRemove)
-    }
-
-    @Test
-    fun `the invitation is offered until the member has signed in`() {
-        val invited = adult.copy(id = "adult2", email = "adult2@example.com", uid = null)
-        val repo = FakeMembers(family.copy(members = family.members + invited))
-        assertTrue(vm(repo, memberId = "adult2").editing().canInvite)
-        assertFalse(vm(repo, memberId = "adult1").editing().canInvite)
-    }
-
-    @Test
-    fun `a member who is no longer chef cannot open the form`() {
-        val demoted = admin.copy(isAdmin = false)
-        val repo = FakeMembers(Family(family.households, listOf(demoted, adult)))
+    fun `someone who is no longer the admin principal cannot open the form`() {
+        val repo = FakeMembers(family.copy(ownerId = "adult1"))
         assertEquals(MemberEditUiState.NotFound, vm(repo, me = admin).uiState.value)
-    }
-
-    @Test
-    fun `a member that no longer exists shows the not found state`() {
-        assertEquals(MemberEditUiState.NotFound, vm(FakeMembers(family), memberId = "gone").uiState.value)
     }
 
     @Test
@@ -195,34 +136,6 @@ class MemberEditViewModelTest {
     }
 
     @Test
-    fun `a chef no longer opens the form of anyone, their household included (récit 114, C2)`() {
-        assertEquals(MemberEditUiState.NotFound, vm(FakeMembers(twoHouseholds), memberId = "adult2", me = chef).uiState.value)
-        assertEquals(MemberEditUiState.NotFound, vm(FakeMembers(twoHouseholds), memberId = "chef2", me = chef).uiState.value)
-        assertEquals(MemberEditUiState.NotFound, vm(FakeMembers(twoHouseholds), memberId = "adult1", me = chef).uiState.value)
-        assertEquals(MemberEditUiState.NotFound, vm(FakeMembers(twoHouseholds), memberId = "admin1", me = chef).uiState.value)
-    }
-
-    @Test
-    fun `the admin principal opens and removes anyone`() {
-        val otherChef = neighbour.copy(isAdmin = true)
-        val family = twoHouseholds.copy(members = listOf(admin, adult, chef, otherChef))
-        val state = vm(FakeMembers(family), memberId = "adult2", me = admin).editing()
-        assertTrue(state.canRemove)
-        assertTrue(state.canEditEmail)
-        assertTrue(state.canEditParents)
-    }
-
-    @Test
-    fun `the surnom is kept when the admin principal saves the rest of the member`() {
-        val named = adult.copy(nickname = "Mamie")
-        val repo = FakeMembers(family.copy(members = listOf(admin, named)))
-        val viewModel = vm(repo, memberId = "adult1")
-        viewModel.update { it.copy(firstName = "Sasha") }
-        viewModel.save()
-        assertEquals("Mamie", repo.saved.single().first.nickname)
-    }
-
-    @Test
     fun `a chef cannot create a household even if asked`() {
         val repo = FakeMembers(twoHouseholds)
         val viewModel = vm(repo, me = chef)
@@ -246,11 +159,7 @@ class MemberEditViewModelTest {
             if (hang) awaitCancellation()
             saved += member to previousEmail
         }
-        val removed = mutableListOf<Pair<Member, List<Member>>>()
-        override suspend fun removeMember(member: Member, updatedChildren: List<Member>) {
-            failWith?.let { throw it }
-            removed += member to updatedChildren
-        }
+        override suspend fun removeMember(member: Member, updatedChildren: List<Member>) = Unit
         override fun newHouseholdId(): String = "h-new"
         override suspend fun saveHousehold(household: Household) {
             households += household
@@ -262,10 +171,10 @@ class MemberEditViewModelTest {
     fun `a member draft comes back after Android closed the app in the background`() {
         val handle = androidx.lifecycle.SavedStateHandle()
         val repo = FakeMembers(family)
-        val first = MemberEditViewModel(repo, admin, null, today = { LocalDate.of(2026, 11, 14) }, savedState = handle)
+        val first = MemberEditViewModel(repo, admin, today = { LocalDate.of(2026, 11, 14) }, savedState = handle)
         first.update { it.copy(firstName = "Lou", email = "lou@example.com", birthDate = LocalDate.of(1990, 5, 2), colorIndex = 7) }
 
-        val again = MemberEditViewModel(repo, admin, null, today = { LocalDate.of(2026, 11, 14) }, savedState = handle)
+        val again = MemberEditViewModel(repo, admin, today = { LocalDate.of(2026, 11, 14) }, savedState = handle)
         val form = again.editing().form
         assertEquals("Lou", form.firstName)
         assertEquals("lou@example.com", form.email)

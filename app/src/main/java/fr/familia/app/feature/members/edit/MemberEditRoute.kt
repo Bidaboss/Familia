@@ -3,7 +3,6 @@ package fr.familia.app.feature.members.edit
 import android.content.Context
 import android.content.Intent
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -17,39 +16,29 @@ import fr.familia.app.core.data.AppContainer
 import fr.familia.app.core.model.Member
 import fr.familia.app.core.share.installedApkUri
 import fr.familia.app.core.share.sendWithApk
-import fr.familia.app.core.ui.Confirmation
 
-/**
- * Connects the member form to its ViewModel and sends invitations. [onDone] closes it once saved,
- * with the message to show; [onBack] closes it without one.
- */
+/** Connects « Ajouter un membre » to its ViewModel and sends invitations. */
 @Composable
 fun MemberEditRoute(
     container: AppContainer?,
     currentMember: Member,
-    memberId: String?,
-    onDone: (Confirmation) -> Unit,
     onBack: () -> Unit,
 ) {
     val viewModel: MemberEditViewModel = viewModel(
         factory = viewModelFactory {
             initializer {
-                MemberEditViewModel(container?.memberRepository, currentMember, memberId, savedState = createSavedStateHandle())
+                MemberEditViewModel(container?.memberRepository, currentMember, savedState = createSavedStateHandle())
             }
         },
     )
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
-    LaunchedEffect(state) {
-        (state as? MemberEditUiState.Saved)?.let { onDone(it.confirmation) }
-    }
     MemberEditScreen(
         state = state,
         onChange = viewModel::update,
         onAddHousehold = viewModel::addHousehold,
         onSave = viewModel::save,
         onBack = onBack,
-        onRemove = viewModel::remove,
         onInvite = { firstName, email -> shareInvitation(context, firstName, email) },
     )
 }
