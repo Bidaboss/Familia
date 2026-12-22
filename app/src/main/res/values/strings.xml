@@ -2770,7 +2770,7 @@
     <string name="help_screen_trip_edit_title">Préparer un voyage</string>
     <string name="help_screen_trip_edit_body">• Un nom et des dates\n• Coche qui part, tous foyers confondus\n• Toute la famille suit le voyage par défaut : décoche ceux qui ne doivent pas le voir\n• Ceux qui partent le suivent toujours</string>
     <string name="help_screen_trip_step_title">Une étape</string>
-    <string name="help_screen_trip_step_body">• Choisis le type, le lieu, le départ et l’arrivée prévue\n• Avec une heure d’arrivée : rappel 3\u00A0h après si tu n’as pas dit « Bien arrivé »\n• Vol, train, bus, bateau : ceux qui partent sont prévenus la veille au soir et le matin</string>
+    <string name="help_screen_trip_step_body">• Choisis le type, le lieu, le départ et l’arrivée prévue\n• Avec une heure d’arrivée : rappel 3\u00A0h après si tu n’as pas dit « Bien arrivé »\n• Vol, train, bus, bateau : ceux qui partent sont prévenus la veille à 19\u00A0h, puis 3\u00A0h avant le départ (sauf départ avant 9\u00A0h)</string>
     <string name="help_screen_event_album_title">Les photos de l’événement</string>
     <string name="help_screen_event_album_body">• Les plus récentes en premier\n• Tu viens ? Ajoute jusqu’à 30 photos dès le jour de l’événement\n• Touche une photo pour la voir en grand\n• « Faire le film » : une vidéo sur ton téléphone, à regarder ou à partager</string>
     <string name="help_screen_month_title">Le diaporama du mois</string>
