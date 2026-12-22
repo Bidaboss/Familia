@@ -2776,7 +2776,7 @@
     <string name="appearance_reading_title">Mieux lire</string>
     <string name="appearance_photo_title">Photo et couleurs</string>
     <string name="appearance_photo_hidden">« Contraste fort » est allumé : la photo est cachée. Touche une photo pour la retrouver.</string>
-    <string name="appearance_more_themes">Voir les %1$d autres thèmes</string>
+    <string name="appearance_more_themes">Voir les autres thèmes</string>
     <string name="appearance_less_themes">Voir moins de thèmes</string>
     <string name="appearance_surprises_title">Petites surprises</string>
     <string name="app_icon_ask_title">Changer l’icône de l’appli ?</string>

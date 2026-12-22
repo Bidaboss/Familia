@@ -67,7 +67,7 @@ fun FormChip(
     // Habillage v2 (30/11): white with a thin beige edge, brown when chosen.
     Surface(
         shape = FamRadius.ButtonShape,
-        color = if (selected) LocalFormChipChosen.current else Fam.OnDark,
+        color = if (selected) LocalFormChipChosen.current else Fam.Surface,
         contentColor = if (selected) Fam.OnDark else GlassColors.Brown,
         border = if (selected) null else BorderStroke(1.5.dp, ChipEdge),
         modifier = modifier

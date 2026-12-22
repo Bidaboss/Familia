@@ -179,12 +179,12 @@ class AccueilEtatsScreenshotTest {
     }
 
     @Test
-    fun smallPhone() = home("accueil_etat_lac", FamiliaThemeId.Alps, listOf(Look.Narrow))
+    fun smallPhone() = home("accueil_etat_petit_ecran", FamiliaThemeId.Alps, listOf(Look.Narrow))
 
     @Test
     @Config(qualifiers = "w840dp-h1100dp-xhdpi")
-    fun tablet() = captureRoboImage("build/outputs/roborazzi/accueil_etat_lac_tablette.png") {
-        FamiliaTheme(theme = FamiliaThemeId.Alps, seeds = true) { Home(FamiliaThemeId.Lake) }
+    fun tablet() = captureRoboImage("build/outputs/roborazzi/accueil_etat_tablette.png") {
+        FamiliaTheme(theme = FamiliaThemeId.Alps, seeds = true) { Home(FamiliaThemeId.Alps) }
     }
 
     @Test
