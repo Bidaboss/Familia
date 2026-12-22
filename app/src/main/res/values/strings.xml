@@ -253,7 +253,7 @@
     <string name="families_title">Familles</string>
     <string name="families_switch">Ouvrir la gazette de %1$s</string>
     <string name="families_open">Ouverte</string>
-    <string name="families_hint_title">Tu as %1$d familles</string>
+    <string name="families_hint_title">Tu as %1$d familles</string>
     <string name="families_hint_two">Touche l’arbre pour passer de l’une à l’autre.</string>
     <string name="families_hint_more">Touche l’arbre pour passer à la suivante.</string>
     <string name="families_hint_ok">J’ai compris</string>
@@ -2756,16 +2756,23 @@
     <string name="help_topic_home_body">• Le fil de la famille : photos, mots, événements, étapes de voyage\n• Plusieurs photos : une mosaïque ; touche pour ouvrir la publication\n• « ＋ Publier » pour partager\n• « À la une » : ce que tu as à faire aujourd’hui</string>
     <!-- Thèmes au choix (DESIGN-7) -->
     <string name="appearance_title">Apparence</string>
+    <string name="appearance_reading_title">Mieux lire</string>
+    <string name="appearance_photo_title">Photo et couleurs</string>
+    <string name="appearance_photo_hidden">« Contraste fort » est allumé : la photo est cachée. Touche une photo pour la retrouver.</string>
+    <string name="appearance_more_themes">Voir les %1$d autres thèmes</string>
+    <string name="appearance_less_themes">Voir moins de thèmes</string>
+    <string name="appearance_surprises_title">Petites surprises</string>
+    <string name="app_icon_ask_title">Changer l’icône de l’appli ?</string>
+    <string name="app_icon_ask_body">Si Familia est sur ton écran d’accueil, son icône peut disparaître de cet endroit. Tu la retrouveras dans la liste des applis.</string>
+    <string name="app_icon_ask_confirm">Changer l’icône</string>
     <string name="appearance_theme_title">Thème</string>
-    <string name="appearance_theme_help">Une photo et ses deux couleurs, sur ce téléphone. « Selon la saison » change de photo à chaque saison.</string>
     <string name="app_icon_title">Icône de l’appli</string>
-    <string name="app_icon_help">Choisis l’arbre qui ouvre Familia sur ce téléphone.</string>
+    <string name="app_icon_help">L’arbre qui ouvre Familia sur ce téléphone.</string>
     <string name="app_icon_olivier">Olivier</string>
     <string name="app_icon_terre">Terre</string>
     <string name="app_icon_or">Or</string>
-    <string name="app_icon_changed">L’icône change dans quelques secondes. Si elle était sur ton écran d’accueil, elle peut disparaître de cet endroit : retrouve-la dans la liste des applis.</string>
     <string name="appearance_opening_title">Animation d’ouverture</string>
-    <string name="appearance_opening_help">Ce qui s’affiche à chaque ouverture de l’appli, sur ce téléphone. Touche l’écran pour passer l’animation.</string>
+    <string name="appearance_opening_help">Touche l’écran pour passer l’animation.</string>
     <string name="appearance_opening_long_title">Longue</string>
     <string name="appearance_opening_long_sub">La bienvenue, 8 s</string>
     <string name="appearance_opening_short_title">Courte</string>
@@ -2811,13 +2818,10 @@
     <string name="theme_greeting_animals">Coucou %1$s 🐾</string>
     <string name="theme_greeting_pirate">Ohé, %1$s</string>
     <string name="theme_calm_pirate">Mer calme : rien à l’horizon.</string>
-    <string name="theme_contrast_help">Fond uni, sans photo, textes plus marqués. Pour mieux lire.</string>
+    <string name="theme_contrast_help">Fond uni, sans photo, textes plus marqués.</string>
     <string name="appearance_extent_title">Étendue de la photo</string>
     <string name="appearance_extent_full">Tout l’écran</string>
     <string name="appearance_extent_top">Le haut seulement</string>
-    <string name="appearance_extent_help">Sur l’accueil : la photo derrière tout l’écran, ou seulement en haut, avec des cartes blanches en dessous.</string>
-    <string name="appearance_current_photo">Photo actuelle : %1$s</string>
-    <string name="appearance_current_photo_contrast">Pas de photo de fond : « Contraste fort » est allumé. Touche une photo ou éteins-le pour la retrouver.</string>
     <string name="appearance_credits">Crédits des photos</string>
     <string name="appearance_credits_open">Ouvert</string>
     <string name="appearance_credits_closed">Fermé</string>
@@ -2825,16 +2829,15 @@
     <string name="appearance_credit_license">Licence Unsplash</string>
     <string name="appearance_credit_open">Ouvre la page de la photo %1$s</string>
     <string name="appearance_title_font_title">Police des titres</string>
-    <string name="appearance_title_font_help">Pour les titres des écrans, des cartes et des jours, sur ce téléphone.</string>
     <string name="appearance_title_font_round">Ronde</string>
     <string name="appearance_title_font_elegant">Élégante</string>
     <string name="appearance_title_font_sober">Sobre</string>
     <string name="appearance_body_font_title">Police du texte</string>
-    <string name="appearance_body_font_help">Pour tout le reste du texte, sur ce téléphone. « Très lisible » distingue bien les lettres et les chiffres.</string>
+    <string name="appearance_body_font_help">« Très lisible » distingue bien les lettres et les chiffres.</string>
     <string name="appearance_body_font_normal">Normale</string>
     <string name="appearance_body_font_legible">Très lisible</string>
     <string name="help_topic_appearance_title">Changer l’apparence</string>
-    <string name="help_topic_appearance_body">• Ta photo en haut à droite, puis « Apparence »\n• Choisis un thème, la police des titres, celle du texte, l’icône de l’appli\n• Ça ne change que ce téléphone\n• Les plus lisibles : « Contraste fort » et la police « Très lisible »</string>
+    <string name="help_topic_appearance_body">• Ta photo en haut à droite, puis « Apparence »\n• Pour mieux lire : « Contraste fort » et la police « Très lisible »\n• « Voir les autres thèmes » ouvre toutes les photos ; « Selon la saison » change de photo à chaque saison\n• « Le haut seulement » garde la photo en haut de l’Accueil, avec des cartes blanches en dessous\n• Change aussi la police des titres, l’icône de l’appli et l’animation d’ouverture\n• Ça ne change que ce téléphone</string>
 
     <!-- Consommation (PRD, récit 1 sexies) -->
     <string name="consumption_waiting">Le premier relevé arrive demain matin, vers 8 h.</string>

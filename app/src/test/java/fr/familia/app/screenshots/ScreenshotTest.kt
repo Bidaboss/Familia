@@ -378,7 +378,7 @@ class ScreenshotTest {
     /** « Icône de l'appli », with the message shown once the icon changed. */
     @Test
     fun appIconChoice() = capture("apparence_icone") {
-        Surface { IconSection(AppIcon.Terre, changed = true, onChoose = {}) }
+        Surface { IconSection(AppIcon.Terre, onChoose = {}) }
     }
 
     @Test

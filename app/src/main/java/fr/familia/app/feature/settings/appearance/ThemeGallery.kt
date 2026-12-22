@@ -54,6 +54,8 @@ import fr.familia.app.core.theme.ThemeChoice
 import fr.familia.app.core.theme.ThemePhotoImage
 import fr.familia.app.core.theme.ThemePhotos
 import fr.familia.app.core.theme.specialLook
+import fr.familia.app.core.ui.FamButton
+import fr.familia.app.core.ui.FamButtonKind
 import fr.familia.app.core.ui.elidedStringResource
 import fr.familia.app.core.ui.isLargeText
 import java.time.LocalDate
@@ -64,15 +66,34 @@ import java.time.LocalDate
  * under it, its name and a dot of its accent. A tap applies the theme at once. The row « Photos »,
  * then « Thèmes spéciaux » with the same thumbnails (planche 6 du 20/12); once an animal of « Animaux »
  * is chosen, the four animals in a row of the same thumbnails under it.
+ * Folded at first to a few themes, the one chosen first (AUDIT-39).
  */
 @Composable
-internal fun ThemeGallery(current: ThemeChoice, today: LocalDate, onChoose: (ThemeChoice) -> Unit) {
+internal fun ThemeGallery(current: ThemeChoice, today: LocalDate, startOpen: Boolean = false, onChoose: (ThemeChoice) -> Unit) {
     // 2 columns in large text, so that the names keep their words (AUDIT-25, REG-12).
     val columns = if (isLargeText()) 2 else GALLERY_COLUMNS
     val animal = (current as? ThemeChoice.Photo)?.theme?.takeIf { it.isAnimal }
     // « Animaux » shows the animal chosen, else the first one; a tap on it keeps the animal chosen.
     val specials = ThemeChoice.specials.map { choice ->
         if (animal != null && (choice as? ThemeChoice.Photo)?.theme?.isAnimal == true) ThemeChoice.Photo(animal) else choice
+    }
+    var open by rememberSaveable { mutableStateOf(startOpen) }
+    if (!open) {
+        val few = fewThemes(current, if (isLargeText()) 4 else GALLERY_COLUMNS)
+        val others = ThemeChoice.photos.size + ThemeChoice.specials.size - few.size
+        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                ThumbRows(few, columns, current, today, onChoose)
+            }
+            FamButton(
+                stringResource(R.string.appearance_more_themes, others),
+                onClick = { open = true },
+                kind = FamButtonKind.Secondary,
+                icon = Icons.Outlined.ExpandMore,
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
+        return
     }
     Column(Modifier.fillMaxWidth().selectableGroup(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         GalleryTitle(R.string.theme_photos_title)
@@ -83,8 +104,21 @@ internal fun ThemeGallery(current: ThemeChoice, today: LocalDate, onChoose: (The
             GalleryTitle(R.string.theme_animal_title)
             ThumbRows(ThemeChoice.animals, columns, current, today, onChoose)
         }
+        FamButton(
+            stringResource(R.string.appearance_less_themes),
+            onClick = { open = false },
+            kind = FamButtonKind.Secondary,
+            icon = Icons.Outlined.ExpandLess,
+            modifier = Modifier.fillMaxWidth(),
+        )
     }
 }
+
+/** The [count] themes of the folded gallery: the one chosen first, then a few photos (AUDIT-39). */
+internal fun fewThemes(current: ThemeChoice, count: Int): List<ThemeChoice> =
+    (listOf(current, ThemeChoice.Season) + FEW.map(ThemeChoice::Photo) + ThemeChoice.photos).distinct().take(count)
+
+private val FEW = listOf(FamiliaThemeId.Sunset, FamiliaThemeId.Lavender, FamiliaThemeId.Coast)
 
 private const val GALLERY_COLUMNS = 3
 
@@ -168,23 +202,6 @@ private fun ThemeThumb(choice: ThemeChoice, selected: Boolean, today: LocalDate,
             )
         }
     }
-}
-
-/**
- * « Photo actuelle » (A3 §3): the photo shown now, useful when « Selon la saison » is on. With
- * « Contraste fort », no photo is shown at all: the line says so, and how to get it back.
- */
-@Composable
-internal fun CurrentPhotoLine(current: ThemeChoice, today: LocalDate, highContrast: Boolean = false) {
-    Text(
-        if (highContrast) {
-            stringResource(R.string.appearance_current_photo_contrast)
-        } else {
-            stringResource(R.string.appearance_current_photo, stringResource(current.on(today).labelRes))
-        },
-        style = MaterialTheme.typography.bodyMedium,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-    )
 }
 
 /**
