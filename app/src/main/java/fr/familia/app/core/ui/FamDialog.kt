@@ -240,7 +240,8 @@ private const val DIAL_MIN_HEIGHT = 640
 /**
  * The common window: cream, corners of 24 dp, the title in the font of the buttons, then the
  * [buttons] one under the other. When it is taller than the screen, the title and the [content]
- * scroll and the buttons stay in sight.
+ * scroll and the buttons stay in sight. The [content] has no height of its own: a limit here hid the
+ * end of a long list. A lazy list gives its own (`heightIn(max = …)`), as the recipe picker does.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -255,8 +256,6 @@ internal fun FamWindow(
         GlassInk {
             Surface(color = Fam.Cream, contentColor = Fam.Ink, shape = FamRadius.LargeShape, shadowElevation = 6.dp) {
                 Column(Modifier.padding(horizontal = 24.dp, vertical = 20.dp)) {
-                    // A finite height for what a caller puts here (a lazy list), inside a scroll.
-                    val tallest = LocalConfiguration.current.screenHeightDp.dp
                     Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         Text(
                             title,
@@ -266,7 +265,7 @@ internal fun FamWindow(
                         )
                         if (content != null) {
                             ProvideTextStyle(MaterialTheme.typography.bodyMedium) {
-                                Column(Modifier.fillMaxWidth().heightIn(max = tallest), verticalArrangement = Arrangement.spacedBy(12.dp), content = content)
+                                Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp), content = content)
                             }
                         }
                     }
