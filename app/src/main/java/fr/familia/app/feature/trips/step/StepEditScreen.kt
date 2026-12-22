@@ -73,6 +73,7 @@ import fr.familia.app.core.ui.form.oneLineField
 import fr.familia.app.core.ui.form.oneLineFieldAction
 import fr.familia.app.core.ui.form.oneLineFieldMaxLines
 import fr.familia.app.core.ui.isLargeText
+import fr.familia.app.core.ui.isVeryLargeText
 import fr.familia.app.feature.help.ScreenHelp
 import fr.familia.app.feature.trips.TripDayBox
 import fr.familia.app.feature.trips.TripFormColors
@@ -140,7 +141,7 @@ fun StepEditScreen(
         subtitle = editing?.takeIf { it.isNew }?.let { listOfNotNull(stepTypeLabel(it.form.type), it.trip?.title).joinToString(" · ") },
     ) {
         when (state) {
-            StepEditUiState.Loading, StepEditUiState.Done -> SkeletonList(Modifier.padding(16.dp), count = 3)
+            StepEditUiState.Loading, is StepEditUiState.Done -> SkeletonList(Modifier.padding(16.dp), count = 3)
             StepEditUiState.Unavailable -> CompositionLocalProvider(LocalContentColor provides TripPathColors.Ink) {
                 EmptyState(
                     icon = Icons.Outlined.CardTravel,
@@ -191,6 +192,8 @@ private fun FormContent(
                 // E-64 (b): the ways on one line up to four (two by two in big text), cream edges, the chosen one dark;
                 // five with « Bateau » (récit 125): three then two, the tiles keep their size.
                 columns = when {
+                    // One a line at 200 % (VOA-31): no word cut in two.
+                    isVeryLargeText() -> 1
                     isLargeText() -> 2
                     state.typeOptions.size > 4 -> 3
                     else -> state.typeOptions.size

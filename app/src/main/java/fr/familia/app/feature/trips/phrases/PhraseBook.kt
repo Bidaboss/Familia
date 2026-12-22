@@ -13,6 +13,9 @@ data class Phrase(val french: String, val local: String, val pronunciation: Stri
 enum class PhraseLanguage(val frenchName: String, val locale: Locale) {
     Spanish("espagnol", Locale("es", "ES")),
     Portuguese("portugais", Locale("pt", "PT")),
+
+    /** Its own voice and its own words: « Não entendo », not « Não percebo » (VOB-26). */
+    Brazilian("portugais du Brésil", Locale("pt", "BR")),
     Italian("italien", Locale("it", "IT")),
     German("allemand", Locale("de", "DE")),
     English("anglais", Locale("en", "GB")),
@@ -26,7 +29,8 @@ object PhraseBook {
     /** The language spoken in a country (ISO 3166 code, any case), or null: France, or no table yet. */
     fun languageOf(countryCode: String?): PhraseLanguage? = when (countryCode?.uppercase(Locale.ROOT)) {
         "ES", "MX", "AR", "CO", "PE", "CL", "UY", "EC", "CU", "DO", "GT", "CR", "PA", "BO", "PY", "VE" -> PhraseLanguage.Spanish
-        "PT", "BR" -> PhraseLanguage.Portuguese
+        "PT" -> PhraseLanguage.Portuguese
+        "BR" -> PhraseLanguage.Brazilian
         "IT", "SM", "VA" -> PhraseLanguage.Italian
         "DE", "AT", "LI" -> PhraseLanguage.German
         "GB", "IE", "US", "AU", "NZ", "MT" -> PhraseLanguage.English
@@ -41,9 +45,13 @@ object PhraseBook {
     fun abroad(codes: List<String>): List<String> =
         codes.map { it.uppercase(Locale.ROOT) }.filter { it != "FR" && languageOf(it) != null }.distinct()
 
+    /** The countries of [codes] where another language is spoken and that have no table yet, once each, in order. */
+    fun withoutTable(codes: List<String>): List<String> = codes.mapNotNull(::stepWithoutPhrases).distinct()
+
     fun phrases(language: PhraseLanguage): List<Phrase> = when (language) {
         PhraseLanguage.Spanish -> SPANISH
         PhraseLanguage.Portuguese -> PORTUGUESE
+        PhraseLanguage.Brazilian -> BRAZILIAN
         PhraseLanguage.Italian -> ITALIAN
         PhraseLanguage.German -> GERMAN
         PhraseLanguage.English -> ENGLISH
@@ -79,6 +87,19 @@ object PhraseBook {
         Phrase("Je ne comprends pas", "Não percebo", "nan per-sé-bou"),
         Phrase("À l'aide !", "Socorro!", "sou-co-rrou"),
         Phrase("Une table pour deux", "Uma mesa para dois", "ou-ma mé-za pa-ra doïch"),
+    )
+
+    private val BRAZILIAN = listOf(
+        Phrase("Bonjour", "Bom dia", "bon dji-a"),
+        Phrase("Merci", "Obrigado / Obrigada", "o-bri-ga-dou / o-bri-ga-da"),
+        Phrase("S'il vous plaît", "Por favor", "por fa-vor"),
+        Phrase("Excusez-moi", "Desculpe", "dis-coul-pi"),
+        Phrase("Combien ça coûte ?", "Quanto custa?", "couan-tou cous-ta"),
+        Phrase("L'addition, s'il vous plaît", "A conta, por favor", "a con-ta, por fa-vor"),
+        Phrase("Où est… ?", "Onde fica…?", "on-dji fi-ca"),
+        Phrase("Je ne comprends pas", "Não entendo", "nan en-ten-dou"),
+        Phrase("À l'aide !", "Socorro!", "so-co-hou"),
+        Phrase("Une table pour deux", "Uma mesa para dois", "ou-ma mé-za pa-ra doïs"),
     )
 
     private val ITALIAN = listOf(

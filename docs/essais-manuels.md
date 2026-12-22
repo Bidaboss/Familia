@@ -421,7 +421,7 @@ Avec le module « Vœux d'anniversaire » allumé, un membre dont c'est l'annive
 2. Touche la notification. **Attendu :** la fiche de la personne s'ouvre, avec « Cartes de vœux » et « Écris un mot à … ».
 3. Écris un mot et touche « Envoyer ma carte ». **Attendu :** la carte s'affiche, signée « De … ». Aucun nombre de cartes nulle part.
 4. Sur le téléphone de la personne fêtée. **Attendu :** une notification « … t'a envoyé une carte de vœux. » ; après une deuxième carte, une seule notification avec les deux prénoms.
-5. Change ta carte, puis retire-la. **Attendu :** le texte change, puis la carte disparaît.
+5. Change ta carte, puis touche « Retirer ma carte ». **Attendu :** le texte change, puis la carte disparaît tout de suite, avec « Annuler » pour la remettre. Un mot commencé et pas envoyé est encore là quand on rouvre la fiche.
 6. Le lendemain, rouvre la fiche. **Attendu :** les cartes sont toujours là, mais plus de champ pour écrire.
 7. Réglages > Notifications : coupe « Vœux d'anniversaire ». **Attendu :** plus d'avis de vœux pour ce compte.
 8. Ouvre les Actualités. **Attendu :** « 🎂 Joyeux anniversaire … ! » de Familia, avec un gâteau à la place de la photo de profil. Touche-la : les mêmes cartes de vœux s'affichent sous la nouvelle, avec le champ pour écrire le jour même.

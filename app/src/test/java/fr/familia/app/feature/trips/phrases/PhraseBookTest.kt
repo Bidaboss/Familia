@@ -2,12 +2,12 @@ package fr.familia.app.feature.trips.phrases
 
 import fr.familia.app.core.model.StepType
 import fr.familia.app.core.model.TripStep
+import java.time.LocalDate
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.time.LocalDate
 
 class PhraseBookTest {
     @Test
@@ -42,7 +42,8 @@ class PhraseBookTest {
     @Test
     fun countriesMapToTheirLanguage() {
         assertEquals(PhraseLanguage.Spanish, PhraseBook.languageOf("es"))
-        assertEquals(PhraseLanguage.Portuguese, PhraseBook.languageOf("BR"))
+        assertEquals(PhraseLanguage.Portuguese, PhraseBook.languageOf("PT"))
+        assertEquals(PhraseLanguage.Brazilian, PhraseBook.languageOf("BR"))
         assertEquals(PhraseLanguage.German, PhraseBook.languageOf("AT"))
         assertEquals(PhraseLanguage.Norwegian, PhraseBook.languageOf("no"))
         // VOY-1 (21/12): Greece and Cyprus speak Greek, Croatia Croatian, with the voice of their country.
@@ -102,10 +103,15 @@ class PhraseBookTest {
         assertEquals("ES", spain.country)
         assertEquals(PhraseLanguage.Spanish, spain.language)
         assertEquals(PhraseBook.phrases(PhraseLanguage.Spanish).take(STEP_PHRASES_SHOWN), spain.phrases)
-        assertEquals(PhraseLanguage.Portuguese, stepPhrases("BR")?.language)
+        assertEquals(PhraseLanguage.Brazilian, stepPhrases("BR")?.language)
         assertNull(stepPhrases("FR"))
         assertNull(stepPhrases(null))
         // A country abroad without a table yet (Japan) shows nothing rather than a wrong language.
         assertNull(stepPhrases("JP"))
+    }
+
+    @Test
+    fun `a country without a table is said, France and a known country are not`() {
+        assertEquals(listOf("JP"), PhraseBook.withoutTable(listOf("fr", "jp", "ES", "JP", "BE")))
     }
 }

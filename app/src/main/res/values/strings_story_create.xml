@@ -42,6 +42,7 @@
         <item quantity="other">%1$d éléments</item>
     </plurals>
     <string name="stories_mine_hint">✕ retire l’élément de la story. Les photos restent dans l’album du voyage.</string>
+    <string name="stories_removed_mine">Retiré de la story</string>
     <string name="stories_remove_mine">Retirer de la story</string>
     <string name="stories_menu">Plus d’options sur la story du jour</string>
     <string name="stories_edit_caption">✎ Modifier la légende</string>

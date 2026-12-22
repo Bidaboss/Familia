@@ -257,7 +257,7 @@ internal fun GuestTripScreen(
                                 } else {
                                     StorageImage(
                                         photo.thumbnailPath,
-                                        null,
+                                        stringResource(R.string.guest_trip_photo, stills.indexOf(photo.photoPath) + 1, stills.size),
                                         tile.opensFullScreen(fullScreen, stills, stills.indexOf(photo.photoPath).coerceAtLeast(0)),
                                     )
                                 }

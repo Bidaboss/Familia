@@ -1,8 +1,5 @@
 package fr.familia.app.feature.trips.edit
 
-import fr.familia.app.BuildConfig
-import fr.familia.app.core.model.TripLandscape
-import kotlinx.coroutines.CancellationException
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -12,22 +9,28 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.catch
-import kotlinx.coroutines.flow.flowOf
-import fr.familia.app.feature.trips.PlaceCover
-import fr.familia.app.feature.trips.map.GeoPoint
-import fr.familia.app.feature.trips.map.TripMapBackdrop
-import fr.familia.app.core.place.Place
+import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import fr.familia.app.BuildConfig
+import fr.familia.app.R
 import fr.familia.app.core.data.AppContainer
 import fr.familia.app.core.model.Member
+import fr.familia.app.core.model.TripLandscape
+import fr.familia.app.core.place.Place
+import fr.familia.app.core.ui.AppMessages
+import fr.familia.app.feature.trips.PlaceCover
+import fr.familia.app.feature.trips.map.GeoPoint
+import fr.familia.app.feature.trips.map.TripMapBackdrop
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.launch
 
 /**
  * Connects the trip form to its ViewModel. [onSaved] gets the trip to show (a new one opens at
@@ -72,9 +75,13 @@ fun TripEditRoute(
     var chosen by rememberSaveable(stateSaver = PlaceSaver) { mutableStateOf<Place?>(null) }
     var search by remember { mutableStateOf<DestinationSearch>(DestinationSearch.Idle) }
     val scope = rememberCoroutineScope()
+    val context = LocalContext.current
     LaunchedEffect(state) {
         val done = state as? TripEditUiState.Done ?: return@LaunchedEffect
-        if (done.deleted) onDeleted() else done.tripId?.let { onSaved(it, chosen?.let(::destinationName)) }
+        if (done.deleted) {
+            AppMessages.say(context.getString(R.string.trip_deleted))
+            onDeleted()
+        } else done.tripId?.let { onSaved(it, chosen?.let(::destinationName)) }
     }
     // DESIGN-103 A: the places come while the member types, after a short pause; a new letter cancels the question.
     LaunchedEffect(query, asking) {

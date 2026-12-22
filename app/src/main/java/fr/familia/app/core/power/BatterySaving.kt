@@ -6,12 +6,6 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.os.BatteryManager
 import android.os.PowerManager
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.compositionLocalOf
@@ -20,15 +14,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.liveRegion
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.unit.dp
-import fr.familia.app.R
 
 /** Below this level, unplugged, the trips save the battery (récit 112, règle 46). */
 const val BATTERY_SAVING_PERCENT = 20
@@ -109,44 +95,4 @@ fun rememberBatterySaving(): Boolean = LocalBatterySaving.current
 fun rememberBatterySavingAtOpening(): Boolean {
     val now = LocalBatterySaving.current
     return rememberSaveable { now }
-}
-
-/** E-58: why the trips save the battery: Android's saver, or the level of the battery (null when unknown). */
-sealed interface SavingReason {
-    data object SystemSaver : SavingReason
-    data class Level(val percent: Int?) : SavingReason
-}
-
-/** Pure rule: Android's saver first (it saves at any level), else the level. */
-fun savingReason(levelPercent: Int?, systemPowerSave: Boolean): SavingReason =
-    if (systemPowerSave) SavingReason.SystemSaver else SavingReason.Level(levelPercent)
-
-private fun readReason(context: Context): SavingReason {
-    val battery = runCatching { context.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED)) }.getOrNull()
-    val level = battery?.getIntExtra(BatteryManager.EXTRA_LEVEL, -1) ?: -1
-    val scale = battery?.getIntExtra(BatteryManager.EXTRA_SCALE, -1) ?: -1
-    val powerSave = (context.getSystemService(Context.POWER_SERVICE) as? PowerManager)?.isPowerSaveMode == true
-    return savingReason(if (level >= 0 && scale > 0) level * 100 / scale else null, powerSave)
-}
-
-/** The line that says why the map and the animations are gone, and the reason (E-58). */
-@Composable
-fun BatterySavingBanner(modifier: Modifier = Modifier) {
-    val context = LocalContext.current
-    val reason = remember(context) { readReason(context) }
-    val why = when (reason) {
-        SavingReason.SystemSaver -> stringResource(R.string.battery_saving_reason_saver)
-        is SavingReason.Level -> reason.percent?.let { stringResource(R.string.battery_saving_reason_level, it) }
-    }
-    Text(
-        listOfNotNull(why, stringResource(R.string.battery_saving_banner, BATTERY_SAVING_PERCENT)).joinToString(" "),
-        style = MaterialTheme.typography.bodyMedium,
-        color = MaterialTheme.colorScheme.onSecondaryContainer,
-        modifier = modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp))
-            .background(MaterialTheme.colorScheme.secondaryContainer)
-            .padding(horizontal = 16.dp, vertical = 12.dp)
-            .semantics { liveRegion = LiveRegionMode.Polite },
-    )
 }

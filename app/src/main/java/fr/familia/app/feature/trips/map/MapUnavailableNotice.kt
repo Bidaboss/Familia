@@ -20,13 +20,14 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import fr.familia.app.R
 import fr.familia.app.core.ui.FamTextButton
+import fr.familia.app.core.ui.LocalIsOwner
 import fr.familia.app.feature.trips.detail.TripPathColors
 import fr.familia.app.feature.trips.detail.TripSheetColors
 
 /**
  * Where the map should be, when it did not come (retour d'essai du 24/11): never a silent cut.
  * A discreet line, « Carte indisponible », and « Réessayer » (56 dp), on the sky of the trip; the
- * sheet below keeps its heights. The reason shows small under it, and goes to « Plantages » for the admin.
+ * sheet below keeps its heights. The admin also reads the reason, small, under it.
  */
 @Composable
 fun MapUnavailableNotice(onRetry: () -> Unit, modifier: Modifier = Modifier, reason: String? = null) {
@@ -37,8 +38,8 @@ fun MapUnavailableNotice(onRetry: () -> Unit, modifier: Modifier = Modifier, rea
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             Text(stringResource(R.string.trip_map_unavailable), style = MaterialTheme.typography.bodyLarge, color = TripSheetColors.InkSoft)
-            // The reason, small, so that a screenshot is enough to say why (no waiting for « Plantages »).
-            reason?.let { Text(stringResource(R.string.trip_map_unavailable_reason, it), style = MaterialTheme.typography.bodySmall, color = TripSheetColors.InkSoft) }
+            // The reason, small, for the admin only (VOA-23): a screenshot is enough to say why.
+            reason?.takeIf { LocalIsOwner.current }?.let { Text(stringResource(R.string.trip_map_unavailable_reason, it), style = MaterialTheme.typography.bodySmall, color = TripSheetColors.InkSoft) }
             FamTextButton(stringResource(R.string.trip_map_retry), onClick = onRetry)
         }
     }

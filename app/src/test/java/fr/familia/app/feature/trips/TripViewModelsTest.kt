@@ -4,8 +4,9 @@ import androidx.lifecycle.SavedStateHandle
 import fr.familia.app.core.model.StepType
 import fr.familia.app.core.model.TripArrival
 import fr.familia.app.core.model.TripItem
+import fr.familia.app.core.place.Place
+import fr.familia.app.core.place.PlaceLocator
 import fr.familia.app.feature.events.FakeMembers
-import fr.familia.app.feature.events.TestFamily
 import fr.familia.app.feature.trips.detail.TripDetailUiState
 import fr.familia.app.feature.trips.detail.TripDetailViewModel
 import fr.familia.app.feature.trips.edit.TripEditUiState
@@ -14,11 +15,14 @@ import fr.familia.app.feature.trips.edit.TripFormError
 import fr.familia.app.feature.trips.list.TripsUiState
 import fr.familia.app.feature.trips.list.TripsViewModel
 import fr.familia.app.feature.trips.step.StepEditUiState
-import fr.familia.app.core.place.Place
-import fr.familia.app.core.place.PlaceLocator
 import fr.familia.app.feature.trips.step.StepEditViewModel
 import fr.familia.app.feature.trips.step.StepFormError
 import fr.familia.app.testing.MainDispatcherRule
+import java.io.IOException
+import java.time.Instant
+import java.time.LocalDate
+import java.time.LocalTime
+import java.time.ZoneId
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
@@ -30,11 +34,6 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
-import java.io.IOException
-import java.time.Instant
-import java.time.LocalDate
-import java.time.LocalTime
-import java.time.ZoneId
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class TripViewModelsTest {
@@ -303,7 +302,7 @@ class TripViewModelsTest {
         val vm = StepEditViewModel(trips, FakeMembers(), "adult2", "t1", null, zone = paris, now = beforeTrip)
         vm.update { it.copy(place = " Ajaccio ", departTime = LocalTime.of(8, 15), arriveTime = LocalTime.of(9, 40)) }
         vm.save()
-        assertEquals(StepEditUiState.Done, vm.uiState.value)
+        assertEquals(StepEditUiState.Done(), vm.uiState.value)
         val (step, isNew, remindAt) = trips.savedSteps.single()
         assertTrue(isNew)
         assertEquals("Ajaccio", step.place)
@@ -339,7 +338,7 @@ class TripViewModelsTest {
         val vm = StepEditViewModel(trips, FakeMembers(), "adult2", "t1", null, zone = paris, now = beforeTrip, locator = FakeLocator(null))
         vm.update { it.copy(place = "Chez Mamie") }
         vm.save()
-        assertEquals(StepEditUiState.Done, vm.uiState.value)
+        assertEquals(StepEditUiState.Done(), vm.uiState.value)
         val step = trips.savedSteps.single().first
         assertNull(step.lat)
         assertFalse(step.hasPosition)

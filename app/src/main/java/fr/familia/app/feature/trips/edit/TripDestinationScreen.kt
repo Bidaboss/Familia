@@ -30,14 +30,14 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
-import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Place
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.Button
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.RadioButton
+import androidx.compose.material3.RadioButtonDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -288,9 +288,9 @@ private fun PlaceRow(place: Place, selected: Boolean, onPick: () -> Unit) {
     ) {
         Box(Modifier.size(36.dp).clip(CircleShape).background(PinBackground), contentAlignment = Alignment.Center) {
             Icon(
-                if (selected) Icons.Filled.Check else Icons.Filled.Place,
+                Icons.Filled.Place,
                 contentDescription = null,
-                tint = if (selected) TripPathColors.Ink else PinRed,
+                tint = PinRed,
                 modifier = Modifier.size(20.dp),
             )
         }
@@ -300,7 +300,8 @@ private fun PlaceRow(place: Place, selected: Boolean, onPick: () -> Unit) {
                 Text(subtitle, fontSize = FamSize.Note, color = TripPathColors.Ink.copy(alpha = 0.75f), maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
-        Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, contentDescription = null, tint = Fam.Edge)
+        // One choice among the places, not a door to another page (VOA-15).
+        RadioButton(selected = selected, onClick = null, colors = RadioButtonDefaults.colors(selectedColor = TripPathColors.Ink, unselectedColor = Fam.Edge))
     }
 }
 

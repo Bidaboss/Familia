@@ -1,11 +1,5 @@
 package fr.familia.app.feature.trips.word
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Place
 import androidx.compose.material3.MaterialTheme
@@ -16,15 +10,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import fr.familia.app.R
 import fr.familia.app.core.place.PlaceArticle
 import fr.familia.app.core.place.PlaceArticles
-import fr.familia.app.core.theme.FamRadius
 import fr.familia.app.core.ui.FamTextButton
 import fr.familia.app.core.ui.form.FormHint
 import fr.familia.app.feature.trips.TripTile
@@ -64,13 +54,8 @@ private fun ArticleTile(place: String, articles: PlaceArticles?, title: String, 
     }
     val uri = LocalUriHandler.current
     when (val current = state) {
-        ArticleState.None -> Unit
-        ArticleState.Loading -> TripTile(Icons.Outlined.Place, title) {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                repeat(3) { Box(Modifier.fillMaxWidth().height(14.dp).clip(FamRadius.SmallShape).background(MaterialTheme.colorScheme.surfaceVariant)) }
-            }
-            FormHint(stringResource(R.string.place_article_loading))
-        }
+        // Nothing while it looks (VOB-36): grey bars that go away when there is no article made the page jump.
+        ArticleState.None, ArticleState.Loading -> Unit
         is ArticleState.Found -> TripTile(Icons.Outlined.Place, title) {
             Text(current.article.extract, style = MaterialTheme.typography.bodyLarge)
             FamTextButton(stringResource(R.string.place_article_more), onClick = { runCatching { uri.openUri(current.article.url) } })

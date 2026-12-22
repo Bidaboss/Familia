@@ -88,7 +88,7 @@ private fun rememberBatteryNow(): BatteryNow {
 /**
  * The line of the trips list in économie d'énergie (maquette economie-energie-v3, piste B, validée
  * le 04/12): « 🔋 18 % · économie d'énergie » and a round « i », 48 dp, green. A touch anywhere on it
- * opens the cream sheet « Mode éco » ([EcoSheet]). Replaces the big [BatterySavingBanner] on the list only.
+ * opens the cream sheet « Mode éco » ([EcoSheet]). Also at the top of the sheet of a trip (VOA-38).
  */
 @Composable
 fun EcoLine(modifier: Modifier = Modifier) {

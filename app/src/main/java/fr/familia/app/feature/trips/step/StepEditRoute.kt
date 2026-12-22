@@ -4,14 +4,17 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
-import fr.familia.app.core.data.AppContainer
 import fr.familia.app.BuildConfig
+import fr.familia.app.R
+import fr.familia.app.core.data.AppContainer
 import fr.familia.app.core.model.Member
+import fr.familia.app.core.ui.AppMessages
 import fr.familia.app.feature.trips.map.TripMapBackdrop
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.catch
@@ -48,8 +51,11 @@ fun StepEditRoute(
         },
     )
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val context = LocalContext.current
     LaunchedEffect(state) {
-        if (state == StepEditUiState.Done) onDone()
+        val done = state as? StepEditUiState.Done ?: return@LaunchedEffect
+        if (done.deleted) AppMessages.say(context.getString(R.string.trip_step_deleted))
+        onDone()
     }
     // The map of the trip stays open above the form (règles 4, 6, 23), the step chosen on it.
     val trip by remember(tripId) {

@@ -79,11 +79,13 @@ fun TripPhrasesRoute(container: AppContainer?, currentMember: Member, tripId: St
     val state by detail.uiState.collectAsStateWithLifecycle()
     val steps = (state as? TripDetailUiState.Success)?.steps.orEmpty()
     // Null while the phone looks for the countries (VOB-19): a skeleton, never « aucune phrase » first.
-    val abroad = rememberAbroadCountriesOrNull(container, steps)?.let(PhraseBook::abroad)
-    val countries = if (country == null) abroad else PhraseBook.abroad(listOf(country))
+    val abroad = rememberAbroadCountriesOrNull(container, steps)
+    val asked = if (country == null) abroad else listOf(country)
+    val countries = asked?.let(PhraseBook::abroad)
     TripPhrasesScreen(
         loading = state !is TripDetailUiState.Success || countries == null,
         countries = countries.orEmpty(),
+        withoutTable = asked?.let(PhraseBook::withoutTable).orEmpty(),
         speaker = rememberSpeaker(),
         onBack = onBack,
         tripTitle = (state as? TripDetailUiState.Success)?.trip?.title,
@@ -103,6 +105,8 @@ fun TripPhrasesScreen(
     /** The trip while [loading]: its skeleton, its error or « plus disponible » (VOB-04). */
     tripState: TripDetailUiState = TripDetailUiState.Loading,
     onRetryTrip: () -> Unit = {},
+    /** The countries whose language has no table yet, each said (VOB-26). */
+    withoutTable: List<String> = emptyList(),
 ) {
     // The name of the trip under the title (outils A).
     TripPage(title = stringResource(R.string.phrases_title), subtitle = tripTitle, onBack = onBack) {
@@ -115,20 +119,25 @@ fun TripPhrasesScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Text(stringResource(R.string.phrases_intro), fontSize = FamSize.Text, color = TripPathColors.Ink.copy(alpha = 0.8f))
-            if (countries.isEmpty()) {
+            if (countries.isEmpty() && withoutTable.isEmpty()) {
                 Text(stringResource(R.string.phrases_none), fontSize = FamSize.Body)
             }
             // Two countries that speak the same language show it once.
             countries.groupBy { PhraseBook.languageOf(it) }.forEach { (language, codes) ->
                 if (language != null) LanguageBlock(language, codes, speaker)
             }
+            withoutTable.forEach { code ->
+                Text(stringResource(R.string.phrases_not_yet_in, countryName(code)), fontSize = FamSize.Body)
+            }
         }
     }
 }
 
+private fun countryName(code: String): String = Locale("", code).getDisplayCountry(Locale.FRANCE).replaceFirstChar { it.titlecase(Locale.FRANCE) }
+
 @Composable
 private fun LanguageBlock(language: PhraseLanguage, codes: List<String>, speaker: Speaker?) {
-    val countries = codes.joinToString(", ") { code -> Locale("", code).getDisplayCountry(Locale.FRANCE).replaceFirstChar { it.titlecase(Locale.FRANCE) } }
+    val countries = codes.joinToString(", ", transform = ::countryName)
     // A round flag before the language (outils A); the flag is drawn only, the name says the country.
     Row(Modifier.padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         Box(
@@ -145,6 +154,26 @@ private fun LanguageBlock(language: PhraseLanguage, codes: List<String>, speaker
             modifier = Modifier.semantics { heading() },
         )
     }
+    VoiceMissingNote(language, speaker)
+    Surface(shape = FamRadius.CardShape, color = Color.White, contentColor = TripPathColors.Ink, modifier = Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(horizontal = 14.dp)) {
+            PhraseBook.phrases(language).forEachIndexed { index, phrase ->
+                if (index > 0) HorizontalDivider(color = TripPathColors.Ink.copy(alpha = 0.08f))
+                PhraseRow(phrase, language, speaker)
+            }
+        }
+    }
+}
+
+/** The cream of the speaker (fiche F3). */
+private val SpeakerCream = FamPastels[4]
+
+/** The cream box of a voice that is not installed (outils A). */
+private val VoiceCream = FamPastels[4]
+
+/** « La voix en grec n'est pas installée · Installer »; nothing while it is there, or not known yet (VOB-26: under a step and in « À savoir » too). */
+@Composable
+internal fun VoiceMissingNote(language: PhraseLanguage, speaker: Speaker?) {
     // Règle 44: a missing voice is said, never just a speaker that is not there.
     if (speaker != null && voiceMissing(speaker.checked, speaker.available, language)) {
         val context = LocalContext.current
@@ -173,21 +202,7 @@ private fun LanguageBlock(language: PhraseLanguage, codes: List<String>, speaker
             }
         }
     }
-    Surface(shape = FamRadius.CardShape, color = Color.White, contentColor = TripPathColors.Ink, modifier = Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(horizontal = 14.dp)) {
-            PhraseBook.phrases(language).forEachIndexed { index, phrase ->
-                if (index > 0) HorizontalDivider(color = TripPathColors.Ink.copy(alpha = 0.08f))
-                PhraseRow(phrase, language, speaker)
-            }
-        }
-    }
 }
-
-/** The cream of the speaker (fiche F3). */
-private val SpeakerCream = FamPastels[4]
-
-/** The cream box of a voice that is not installed (outils A). */
-private val VoiceCream = FamPastels[4]
 
 /**
  * A phrase in the language of the country in bold, then « French · pronunciation », with its cream

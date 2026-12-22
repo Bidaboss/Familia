@@ -402,6 +402,8 @@
     <string name="voice_title">Note vocale à %1$s</string>
     <string name="voice_ready">Touche « Enregistrer » et parle. %1$s au plus.</string>
     <string name="voice_needs_mic">Familia a besoin du micro pour enregistrer ta note, %1$s au plus. Rien n’est enregistré sans toi.</string>
+    <string name="voice_mic_refused">Le micro est refusé pour Familia. Ouvre les réglages du téléphone, touche Autorisations puis Micro, et reviens ici.</string>
+    <string name="voice_open_settings">Ouvrir les réglages du téléphone</string>
     <string name="voice_recording">Enregistrement… %1$s sur %2$s</string>
     <string name="voice_done">Note de %1$s prête à envoyer.</string>
     <string name="voice_failed">L’enregistrement n’a pas marché. Réessaie.</string>
@@ -417,7 +419,7 @@
     <string name="voice_delete">Supprimer la note vocale</string>
     <string name="voice_delete_confirm">Supprimer cette note vocale ?</string>
     <string name="voice_delete_yes">Supprimer</string>
-    <string name="quick_add_quiet">Rangé sous la destination du jour. Les photos sont annoncées une seule fois, toutes ensemble.</string>
+    <string name="quick_add_quiet">Ça se range sous l’étape du jour. La famille est prévenue une seule fois pour toutes tes photos.</string>
     <string name="timeline_photo_add">Ajouter des photos à %1$s</string>
     <plurals name="timeline_photos_without_step">
         <item quantity="one">%d photo sans étape</item>
@@ -486,7 +488,6 @@
     <string name="step_cover_sheet_auto">Remettre la photo automatique</string>
     <string name="step_cover_pick">Mettre cette photo sur l’étape</string>
     <string name="trip_cover_own_failed">La photo n’a pas pu être envoyée. Réessaie avec du réseau.</string>
-    <string name="place_article_loading">On cherche des infos sur ce lieu…</string>
     <string name="place_article_more">Lire la suite</string>
     <string name="place_article_source">Source : Wikivoyage · CC BY-SA</string>
     <string name="place_anecdote_title">Le saviez-vous ?</string>
@@ -1720,7 +1721,7 @@
     <string name="destination_departure">Départ</string>
     <string name="destination_departure_a11y">Départ : %1$s. Toucher pour changer les nuits.</string>
     <string name="destination_departure_title">Départ de %1$s</string>
-    <string name="destination_arrival_first">Le début suit les dates du voyage : touche-les en haut pour les changer.</string>
+    <string name="destination_arrival_first">Le début suit les dates du voyage : pour les changer, touche le crayon à côté des dates, sur la page du voyage.</string>
     <string name="destination_arrival_follows">L’arrivée suit l’étape d’avant ; le départ change les nuits et décale la suite.</string>
     <string name="destination_lodging">Hébergement</string>
     <string name="destination_restaurants">Restaurants</string>
@@ -2737,9 +2738,6 @@
     <string name="trip_step_type_flight">Vol</string>
     <string name="trip_step_type_train">Train</string>
     <string name="trip_step_type_bus">Bus</string>
-    <string name="battery_saving_reason_saver">Économiseur de batterie d’Android activé.</string>
-    <string name="battery_saving_reason_level">Batterie à %1$d %%.</string>
-    <string name="battery_saving_banner">Économie de batterie : sous %1$d %% ou en mode économie, la carte satellite, le globe et les animations sont coupés. Ils reviennent une fois le téléphone branché.</string>
     <!-- Voyages en économie d'énergie (maquette economie-energie-v3, validée le 04/12) -->
     <string name="battery_eco_line_level">%1$d %% · économie d’énergie</string>
     <string name="battery_eco_line">Économie d’énergie</string>
@@ -4149,6 +4147,7 @@
     <string name="phrases_step_title">Phrases utiles en %1$s</string>
     <string name="phrases_step_all">Les %1$d phrases</string>
     <string name="phrases_not_yet">Pas encore de phrases pour ce pays.</string>
+    <string name="phrases_not_yet_in">%1$s : pas encore de phrases pour ce pays.</string>
     <string name="safety_step_title">Sécurité : %1$s</string>
     <string name="safety_call">%1$s : %2$s. Touche pour l’afficher dans le téléphone.</string>
     <string name="money_step_title">Monnaie : %1$s (%2$s)</string>
@@ -4193,6 +4192,7 @@
     <string name="documents_kind_booking">Réservation</string>
     <string name="documents_kind_paper">Papier (passeport, visa…)</string>
     <string name="documents_by">Ajouté par %1$s · %2$s</string>
+    <string name="documents_opening">Ouverture en cours</string>
     <string name="documents_open">Ouvrir %1$s</string>
     <string name="documents_add_title">Nouveau document</string>
     <string name="documents_name">Nom du document</string>
@@ -4249,6 +4249,8 @@
     <string name="packing_add">Ajouter un objet</string>
     <string name="packing_add_label">Objet</string>
     <string name="packing_add_confirm">Ajouter</string>
+    <string name="packing_add_done">Terminé</string>
+    <string name="packing_added">Ajouté : %1$s</string>
     <string name="packing_remove_action">Retirer %1$s de la valise</string>
     <string name="packing_remove_title">Retirer « %1$s » de la valise ?</string>
     <string name="packing_remove_confirm">Retirer</string>
@@ -4924,7 +4926,10 @@
     <!-- Page d'un voyage, refonte 1 : le haut de la page (01/12) -->
     <string name="trip_dates_arrow">%1$s → %2$s</string>
     <string name="trip_cover_departure">Départ de %1$s</string>
-    <string name="trip_enrich_pill_short">Avec l’IA</string>
+    <string name="trip_enrich_pill_short">Compléter avec l’IA</string>
+    <string name="trip_deleted">Voyage supprimé</string>
+    <string name="trip_step_deleted">Étape supprimée</string>
+    <string name="guest_trip_photo">Photo %1$d sur %2$d</string>
     <string name="trip_quick_packing">🧳 Valise</string>
     <string name="trip_quick_documents">📄 Documents</string>
     <string name="trip_quick_map">🗺️ Carte</string>

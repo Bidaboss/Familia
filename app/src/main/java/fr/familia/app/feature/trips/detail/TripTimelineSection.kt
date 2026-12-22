@@ -57,14 +57,15 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.LineBreak
-import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -187,7 +188,11 @@ internal fun placesByStep(places: List<TripPlace>): Map<String, List<TripPlace>>
         list.sortedWith(compareBy<TripPlace>({ it.kind.ordinal }, { it.arriveTime ?: LocalTime.MAX }, { it.name.lowercase() }))
     }
 
-private const val UNDO_MILLIS = 5_000L
+/** « Annuler » after a change of nights: time enough to read the band, then to touch it (VOA-11). */
+private const val UNDO_MILLIS = 10_000L
+
+/** A change of nights that may be taken back: the stay touched, its name, the steps as they were. */
+private class NightsUndo(val stayId: String, val name: String, val before: List<TripStep>)
 
 /** « 🚗 320 km » between two stops of a road trip (récit 125), on the thread. */
 @Composable
@@ -204,7 +209,8 @@ private fun RoadLeg(km: Int) {
 /**
  * « Le trajet » (règles 7, 16, 18, DESIGN-68 A): « Le voyage commence », the destinations numbered
  * 1 to n with their dates and their nights (− and + for those who go), the transports between
- * with their distance, « Le voyage se termine ». After a change of nights, « Annuler » for 5 s.
+ * with their distance, « Le voyage se termine ». After a change of nights, « Annuler » for 10 s,
+ * under the destination touched.
  */
 @Composable
 fun TripTimelineSection(trip: Trip, steps: List<TripStep>, actions: TimelineActions, modifier: Modifier = Modifier, today: LocalDate = LocalDate.now()) {
@@ -212,7 +218,7 @@ fun TripTimelineSection(trip: Trip, steps: List<TripStep>, actions: TimelineActi
     // Plusieurs destinations (page d'un voyage v1): the ones the person opened or closed, kept while in the trip.
     val opened = remember(line, today) { openedByDefault(line.destinations, today) }
     var flipped by rememberSaveable(trip.id) { mutableStateOf(emptyList<String>()) }
-    var undo by remember { mutableStateOf<Pair<String, List<TripStep>>?>(null) }
+    var undo by remember { mutableStateOf<NightsUndo?>(null) }
     var blocked by remember { mutableStateOf<Pair<String, NightsBlock>?>(null) }
     LaunchedEffect(undo) {
         if (undo != null) {
@@ -240,18 +246,6 @@ fun TripTimelineSection(trip: Trip, steps: List<TripStep>, actions: TimelineActi
             headingText = title,
             trailing = { PlannedPill(line.planned, line.total) },
         )
-        undo?.let { (name, before) ->
-            Row(
-                Modifier.fillMaxWidth().clip(FamRadius.SmallShape).background(Deep).padding(start = 12.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(elidedStringResource(R.string.timeline_changed, name), color = Color.White, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
-                // On the dark band: neither the words of a link nor their edge would show there.
-                TextButton(onClick = { actions.onUndo(before); undo = null }, modifier = Modifier.heightIn(min = 56.dp)) {
-                    Text(stringResource(R.string.timeline_undo), color = TripSheetColors.Highlight, fontWeight = FontWeight.Bold)
-                }
-            }
-        }
         if (line.rows.isEmpty()) {
             Text(
                 stringResource(R.string.timeline_empty),
@@ -287,11 +281,14 @@ fun TripTimelineSection(trip: Trip, steps: List<TripStep>, actions: TimelineActi
                     onChange = { delta ->
                         val onNights = actions.onNights ?: return@DestinationRow
                         when (val change = onNights(row.step.id, delta)) {
-                            is NightsChange.Steps -> { undo = placeName(row.step) to change.changed; blocked = null }
+                            is NightsChange.Steps -> { undo = NightsUndo(row.step.id, placeName(row.step), change.changed); blocked = null }
                             is NightsChange.Blocked -> blocked = row.step.id to change.why
                         }
                     },
                     )
+                    undo?.takeIf { it.stayId == id }?.let { change ->
+                        NightsUndoBand(change.name) { actions.onUndo(change.before); undo = null }
+                    }
                 }
                 is TimelineRow.Move -> PlusAndMove(spots.getOrNull(index), row, actions, hasDestination)
             }
@@ -303,6 +300,21 @@ fun TripTimelineSection(trip: Trip, steps: List<TripStep>, actions: TimelineActi
             FamTextButton("$label ›", onClick = actions.onSeePhotos, modifier = Modifier.padding(start = ROUND_SIZE))
         }
         EndRow(text = stringResource(R.string.timeline_end), day = trip.endDate, icon = Icons.Outlined.Flag, round = EndRound, trailing = {})
+    }
+}
+
+/** « Nuits de Bergen changées · Annuler », under the destination touched, where the eyes are (VOA-11). */
+@Composable
+private fun NightsUndoBand(name: String, onUndo: () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().clip(FamRadius.SmallShape).background(Deep).padding(start = 12.dp).semantics { liveRegion = LiveRegionMode.Polite },
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(elidedStringResource(R.string.timeline_changed, name), color = Color.White, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+        // On the dark band: neither the words of a link nor their edge would show there.
+        TextButton(onClick = onUndo, modifier = Modifier.heightIn(min = 56.dp)) {
+            Text(stringResource(R.string.timeline_undo), color = TripSheetColors.Highlight, fontWeight = FontWeight.Bold)
+        }
     }
 }
 
@@ -521,7 +533,7 @@ private fun DestinationRow(
                 Text("$name ›", style = MaterialTheme.typography.titleMedium.copy(fontSize = FamSize.Title), fontWeight = FontWeight.Bold, color = Ink, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 Text(
                     stringResource(R.string.timeline_dates, shortDay(row.start), shortDay(row.end)),
-                    style = MaterialTheme.typography.labelMedium.copy(fontSize = FamSize.Note, textDecoration = TextDecoration.Underline),
+                    style = MaterialTheme.typography.labelMedium.copy(fontSize = FamSize.Note),
                     fontWeight = FontWeight.Bold,
                     color = InkSoft,
                     // The day of leaving was cut from 130 % (VOA-104, AUDIT-36).

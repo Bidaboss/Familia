@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.EditNote
 import androidx.compose.material.icons.outlined.Mic
 import androidx.compose.material.icons.outlined.PhotoCamera
@@ -47,20 +48,21 @@ class QuickAdd(
     val onVoice: (() -> Unit)? = null,
 )
 
-/** The round camera button, above « Ajouter une étape », and its sheet: Photo, Mot court. */
+/** The round « + », above « Ajouter une étape », and its sheet: Photo, Mot court. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun QuickAddButton(quick: QuickAdd) {
     var open by rememberSaveable { mutableStateOf(false) }
     val label = stringResource(R.string.quick_add_title, quick.destination)
-    // Fiche F1 §5.3: a white round with a shadow, the camera in dark ink.
+    // Fiche F1 §5.3: a white round with a shadow, the sign in dark ink.
     FloatingActionButton(
         onClick = { open = true },
         shape = androidx.compose.foundation.shape.CircleShape,
         containerColor = androidx.compose.ui.graphics.Color.White,
         contentColor = Fam.Ink,
     ) {
-        Icon(Icons.Outlined.PhotoCamera, contentDescription = label)
+        // « + »: a photo, a voice note or a word, not the camera alone (VOA-113).
+        Icon(Icons.Outlined.Add, contentDescription = label)
     }
     if (open) {
         ModalBottomSheet(onDismissRequest = { open = false }) {

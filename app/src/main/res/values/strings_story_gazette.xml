@@ -23,5 +23,7 @@
     <string name="story_viewer_next">Suivante</string>
     <string name="story_viewer_previous">Précédente</string>
     <string name="story_viewer_sound_off">Couper le son</string>
+    <string name="story_viewer_liked">Le tien aussi</string>
+    <string name="story_viewer_not_liked">Pas encore le tien</string>
     <string name="story_viewer_sound_on">Remettre le son</string>
 </resources>
