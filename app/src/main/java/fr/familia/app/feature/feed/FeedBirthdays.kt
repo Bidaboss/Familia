@@ -10,11 +10,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -42,6 +39,7 @@ import fr.familia.app.core.model.upcomingBirthdays
 import fr.familia.app.core.theme.Fam
 import fr.familia.app.core.theme.FamRadius
 import fr.familia.app.core.theme.dayHeaderTextStyle
+import fr.familia.app.core.ui.FamButton
 import fr.familia.app.core.ui.MemberAvatar
 import fr.familia.app.core.ui.frenchDate
 import fr.familia.app.feature.secrets.BirthdayCake
@@ -154,13 +152,7 @@ class BirthdayFeedCard(val birthday: Birthday, private val wishes: Boolean) : Fe
                         }
                     }
                     if (wishes && !mine && !context.readOnly) {
-                        Button(
-                            onClick = wish,
-                            colors = ButtonDefaults.buttonColors(containerColor = BirthdayInk, contentColor = Color.White),
-                            modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
-                        ) {
-                            Text(stringResource(R.string.feed_birthday_wish), fontWeight = FontWeight.Bold)
-                        }
+                        FamButton(stringResource(R.string.feed_birthday_wish), onClick = wish, modifier = Modifier.fillMaxWidth())
                     }
                 }
             }

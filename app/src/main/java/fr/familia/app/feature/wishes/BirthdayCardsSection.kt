@@ -1,30 +1,23 @@
 package fr.familia.app.feature.wishes
 
-import fr.familia.app.core.ui.AppMessages
 import androidx.compose.foundation.layout.Arrangement
-import fr.familia.app.core.ui.elidedStringResource
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Cake
 import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.outlined.Cake
 import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconToggleButton
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.ui.semantics.contentDescription
-import fr.familia.app.core.ui.form.FormTile
-import fr.familia.app.feature.gifts.giftAccent
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -34,7 +27,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -47,14 +42,16 @@ import fr.familia.app.core.model.BirthdayCard
 import fr.familia.app.core.model.Member
 import fr.familia.app.core.theme.ClayTint
 import fr.familia.app.core.theme.FamiliaClay
+import fr.familia.app.core.ui.AppMessages
 import fr.familia.app.core.ui.ClayCard
+import fr.familia.app.core.ui.FamButton
+import fr.familia.app.core.ui.FamTextButton
+import fr.familia.app.core.ui.elidedStringResource
+import fr.familia.app.core.ui.form.FormTile
 import fr.familia.app.core.viewas.LocalViewAs
+import fr.familia.app.feature.gifts.giftAccent
 import java.time.LocalDate
 import java.time.ZoneId
-import androidx.compose.ui.semantics.liveRegion
-import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
 
 /** « Cartes de vœux » on a member's page (récit 36), while its module is on. Shows nothing on an ordinary day. */
 @Composable
@@ -174,23 +171,14 @@ private fun Composer(state: BirthdayCardsState, firstName: String, onSend: (Stri
         // FlowRow: at 200 % the two buttons go one under the other instead of squeezing, the main one first.
         FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             // Dark like the main action of the redone screens.
-            Button(
+            FamButton(
+                stringResource(if (state.mine == null) R.string.wishes_send else R.string.wishes_change),
                 onClick = { onSend(text) },
                 enabled = text.isNotBlank() && !state.saving && text.trim() != state.mine?.text,
-                shape = RoundedCornerShape(18.dp),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = MaterialTheme.colorScheme.inverseSurface,
-                    contentColor = MaterialTheme.colorScheme.inverseOnSurface,
-                ),
-                modifier = Modifier.heightIn(min = 56.dp),
-            ) {
-                Text(stringResource(if (state.mine == null) R.string.wishes_send else R.string.wishes_change))
-            }
+            )
             // After the main action (CAD-22): at 200 % it no longer comes first.
             if (state.mine != null) {
-                TextButton(onClick = onRemove, enabled = !state.saving, modifier = Modifier.heightIn(min = 56.dp)) {
-                    Text(stringResource(R.string.wishes_remove))
-                }
+                FamTextButton(stringResource(R.string.wishes_remove), onClick = onRemove, enabled = !state.saving)
             }
         }
     }

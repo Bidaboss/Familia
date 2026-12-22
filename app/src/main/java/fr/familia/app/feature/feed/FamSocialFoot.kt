@@ -185,13 +185,13 @@ private fun FootSummary(state: FootState, iconsOnly: Boolean, ink: Color, onWho:
     FlowRow(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween,
-        verticalArrangement = Arrangement.Center,
+        verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         if (state.reactionCount > 0) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier
-                    .heightIn(min = 56.dp)
+                    .slimLine(REACTORS_LINE, 56.dp)
                     .clip(FootShape)
                     .then(if (onWho != null) Modifier.clickable(onClickLabel = whoTitle, role = Role.Button, onClick = onWho) else Modifier)
                     .padding(horizontal = 8.dp)
@@ -207,33 +207,36 @@ private fun FootSummary(state: FootState, iconsOnly: Boolean, ink: Color, onWho:
         } else {
             Spacer(Modifier.width(1.dp))
         }
-        when {
-            closed -> Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.heightIn(min = 56.dp).padding(horizontal = 8.dp),
-            ) {
-                ModuleEmoji("🔒", FamSize.Note)
-                Spacer(Modifier.width(4.dp))
-                Text(stringResource(R.string.feed_comments_answer_first), style = style)
-            }
-            comments -> Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier
-                    .heightIn(min = 56.dp)
-                    .clip(FootShape)
-                    .then(if (onComments != null) Modifier.clickable(onClickLabel = openComments, role = Role.Button, onClick = onComments) else Modifier)
-                    .padding(horizontal = 8.dp)
-                    .clearAndSetSemantics {
-                        contentDescription = "$commentsWord, $openComments"
-                        if (onComments != null) role = Role.Button
-                    },
-            ) {
-                if (iconsOnly) {
-                    ModuleEmoji("💬", FamSize.Note)
+        // The rest of the line, its words on the right, on a second line too (GAZ-108).
+        Box(Modifier.weight(1f), contentAlignment = Alignment.CenterEnd) {
+            when {
+                closed -> Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.slimLine(REACTORS_LINE, 56.dp).padding(horizontal = 8.dp),
+                ) {
+                    ModuleEmoji("🔒", FamSize.Note)
                     Spacer(Modifier.width(4.dp))
-                    Text("${state.commentCount}", style = style)
-                } else {
-                    Text(commentsWord, style = style)
+                    Text(stringResource(R.string.feed_comments_answer_first), style = style)
+                }
+                comments -> Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier
+                        .slimLine(REACTORS_LINE, 56.dp)
+                        .clip(FootShape)
+                        .then(if (onComments != null) Modifier.clickable(onClickLabel = openComments, role = Role.Button, onClick = onComments) else Modifier)
+                        .padding(horizontal = 8.dp)
+                        .clearAndSetSemantics {
+                            contentDescription = "$commentsWord, $openComments"
+                            if (onComments != null) role = Role.Button
+                        },
+                ) {
+                    if (iconsOnly) {
+                        ModuleEmoji("💬", FamSize.Note)
+                        Spacer(Modifier.width(4.dp))
+                        Text("${state.commentCount}", style = style)
+                    } else {
+                        Text(commentsWord, style = style)
+                    }
                 }
             }
         }

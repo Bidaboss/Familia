@@ -13,6 +13,7 @@ import fr.familia.app.core.model.GazettePost
 import fr.familia.app.feature.events.FakeMembers
 import fr.familia.app.feature.goodnews.FakeUploader
 import fr.familia.app.testing.MainDispatcherRule
+import java.time.Instant
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -26,7 +27,6 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
-import java.time.Instant
 
 /**
  * The grimaces in « Publier » (récit 160, PRD 160 bis): the original stays, the copy with grimaces
@@ -126,6 +126,31 @@ class GrimacesPublishTest {
         advanceUntilIdle()
         assertEquals(listOf("content://g/a", "file:///grimaces/copy1.jpg", "content://g/b"), editing(vm).form.photos)
         assertEquals(listOf("file:///grimaces/copy0.jpg"), studio.forgotten)
+    }
+
+    @Test
+    fun `Ne pas garder gives back what the photo wore when the editor opened`() = runTest {
+        val studio = FakeStudio()
+        val vm = newPublication(studio)
+        advanceUntilIdle()
+        vm.openGrimaces("content://g/a")
+        advanceUntilIdle()
+        vm.toggleGrimace(Grimace.RED_NOSE)
+        vm.finishGrimaces()
+        advanceUntilIdle()
+        vm.openGrimaces("content://g/a")
+        vm.toggleGrimace(Grimace.MOUSTACHE)
+        vm.chooseGrimacePhoto("content://g/b")
+        advanceUntilIdle()
+        vm.toggleGrimace(Grimace.CAT_EARS)
+        vm.dropGrimaces()
+        advanceUntilIdle()
+        val s = editing(vm)
+        assertNull(s.grimaceEditor)
+        assertEquals(setOf("content://g/a"), s.grimaces.outfits().keys)
+        assertFalse(s.grimaces.getValue("content://g/a").outfit.isTicked(Grimace.MOUSTACHE, GrimaceTarget.Everyone, 3))
+        assertEquals(listOf("content://g/a", "file:///grimaces/copy0.jpg", "content://g/b"), s.form.photos)
+        assertEquals(1, studio.made.size)
     }
 
     @Test

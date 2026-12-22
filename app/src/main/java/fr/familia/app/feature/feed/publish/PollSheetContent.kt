@@ -34,16 +34,18 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
@@ -61,20 +63,22 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import fr.familia.app.R
-import fr.familia.app.core.theme.Fam
 import fr.familia.app.core.data.familyToday
 import fr.familia.app.core.model.Event
 import fr.familia.app.core.model.Member
 import fr.familia.app.core.model.Poll
+import fr.familia.app.core.theme.Fam
 import fr.familia.app.core.theme.FamSize
 import fr.familia.app.core.theme.inRunningFont
 import fr.familia.app.core.ui.EmptyState
+import fr.familia.app.core.ui.FamTextButton
 import fr.familia.app.core.ui.SkeletonList
 import fr.familia.app.core.ui.form.FormHint
-import fr.familia.app.core.ui.form.oneLineField
 import fr.familia.app.core.ui.form.onOneLine
+import fr.familia.app.core.ui.form.oneLineField
 import fr.familia.app.core.ui.form.oneLineFieldAction
 import fr.familia.app.core.ui.form.oneLineFieldMaxLines
+import fr.familia.app.core.ui.isLargeText
 import fr.familia.app.feature.polls.closingDayLabel
 import fr.familia.app.feature.polls.edit.AskShortcut
 import fr.familia.app.feature.polls.edit.AskedSection
@@ -89,10 +93,6 @@ import fr.familia.app.feature.polls.edit.toUtcDate
 import fr.familia.app.feature.polls.edit.toUtcMillis
 import fr.familia.app.feature.polls.kindLabel
 import java.time.LocalDate
-import androidx.compose.runtime.remember
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
-import fr.familia.app.core.ui.isLargeText
 
 /** What the poll drawn in the sheet does: the same callbacks as « Nouveau sondage ». */
 class PollSheetActions(
@@ -443,12 +443,15 @@ private fun ClosesPills(form: PollForm, errors: Set<PollFormError>, today: Local
         DatePickerDialog(
             onDismissRequest = { picker = false },
             confirmButton = {
-                TextButton(onClick = {
+                FamTextButton(
+                    stringResource(R.string.action_choose),
+                    onClick = {
                     pickerState.selectedDateMillis?.let { millis -> onChange { it.copy(closesOn = millis.toUtcDate()) } }
                     picker = false
-                }, modifier = Modifier.heightIn(min = 56.dp)) { Text(stringResource(R.string.action_choose)) }
+                },
+                )
             },
-            dismissButton = { TextButton(onClick = { picker = false }, modifier = Modifier.heightIn(min = 56.dp)) { Text(stringResource(R.string.action_cancel)) } },
+            dismissButton = { FamTextButton(stringResource(R.string.action_cancel), onClick = { picker = false }) },
         ) { DatePicker(state = pickerState) }
     }
 }

@@ -1,10 +1,5 @@
 package fr.familia.app.feature.albums
 
-import androidx.compose.material.icons.filled.PlayArrow
-import fr.familia.app.core.ui.elidedStringResource
-import androidx.compose.ui.text.style.TextOverflow
-import fr.familia.app.core.video.videoDurationLabel
-import androidx.compose.foundation.layout.Row
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
@@ -16,6 +11,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -30,6 +26,7 @@ import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Lock
@@ -42,9 +39,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import fr.familia.app.feature.feed.publish.LocalAddGrimaces
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -63,6 +58,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -79,6 +75,8 @@ import fr.familia.app.core.theme.FamRadius
 import fr.familia.app.core.ui.ClayLink
 import fr.familia.app.core.ui.ClaySpacing
 import fr.familia.app.core.ui.EmptyState
+import fr.familia.app.core.ui.FamButtonTone
+import fr.familia.app.core.ui.FamTextButton
 import fr.familia.app.core.ui.FamiliaFab
 import fr.familia.app.core.ui.FamiliaFabDefaults
 import fr.familia.app.core.ui.FormSubmitButton
@@ -89,9 +87,12 @@ import fr.familia.app.core.ui.GlassPage
 import fr.familia.app.core.ui.SkeletonGrid
 import fr.familia.app.core.ui.WriteSent
 import fr.familia.app.core.ui.creamGlass
+import fr.familia.app.core.ui.elidedStringResource
 import fr.familia.app.core.ui.rememberFabScroll
 import fr.familia.app.core.ui.sendWrite
+import fr.familia.app.core.video.videoDurationLabel
 import fr.familia.app.feature.feed.FeedSocialEnv
+import fr.familia.app.feature.feed.publish.LocalAddGrimaces
 import java.time.LocalDate
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
@@ -427,10 +428,7 @@ fun AlbumGridScreen(
         actions = {
             when {
                 choosingCover -> Unit
-                selecting -> TextButton(
-                    onClick = { selectedKeys = state.photos.filter { actions.rights(it).any }.map { it.key } },
-                    modifier = Modifier.heightIn(min = 56.dp),
-                ) { Text(stringResource(R.string.album_select_all), fontWeight = FontWeight.ExtraBold) }
+                selecting -> FamTextButton(stringResource(R.string.album_select_all), tone = FamButtonTone.Family, onClick = { selectedKeys = state.photos.filter { actions.rights(it).any }.map { it.key } })
                 album != null && (actions.onRename != null || actions.onDeleteAlbum != null || (actions.onSetCover != null && album.photoCount > 0)) ->
                     AlbumMenu(
                         onRename = actions.onRename?.let { { renaming = true } },

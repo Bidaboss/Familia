@@ -151,8 +151,8 @@ class TaleContestScreenshotTest {
         Column(Modifier.fillMaxWidth().background(Fam.Cream).padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Caption("L · Dévoilée, au repos")
             TaleRevealedTile(revealed, family.members, today, inDetail = false, onReadAll = {})
-            Caption("M · Les autres fins dépliées")
-            TaleRevealedTile(revealed, family.members, today, inDetail = false, onReadAll = {}, openedAtFirst = setOf(TALE_END_OPEN, TALE_OTHER_ENDS_OPEN, TALE_OTHER_ENDS_OPEN + 2))
+            Caption("M · Dans le détail, les autres fins dépliées")
+            TaleRevealedTile(revealed.copy(lines = revealed.lines.take(3)), family.members, today, inDetail = true, onReadAll = null, openedAtFirst = setOf(TALE_END_OPEN, TALE_OTHER_ENDS_OPEN, TALE_OTHER_ENDS_OPEN + 2))
         }
     }
 

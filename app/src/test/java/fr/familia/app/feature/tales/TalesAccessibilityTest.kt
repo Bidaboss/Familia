@@ -3,6 +3,7 @@ package fr.familia.app.feature.tales
 import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithText
 import fr.familia.app.core.model.Family
 import fr.familia.app.core.model.Household
 import fr.familia.app.core.model.Member
@@ -105,10 +106,22 @@ class TalesAccessibilityTest {
     fun `a revealed story, its sentences and its other ends opened`() = check {
         Column {
             TaleRevealedTile(
-                revealed, family.members, today, inDetail = false, onReadAll = {},
+                revealed, family.members, today, inDetail = true, onReadAll = null,
                 openedAtFirst = setOf(1, TALE_END_OPEN, TALE_OTHER_ENDS_OPEN),
             )
         }
+    }
+
+    @Test
+    fun `a revealed story in the gazette`() = check {
+        Column { TaleRevealedTile(revealed, family.members, today, inDetail = false, onReadAll = {}) }
+    }
+
+    @Test
+    fun `the end of a story is only read after its last sentence`() {
+        compose.setContent { PaperTheme { Column { TaleRevealedTile(revealed, family.members, today, inDetail = false, onReadAll = {}) } } }
+        compose.onNodeWithText("Lire l’histoire et sa fin ›").assertExists()
+        compose.onNodeWithText(revealed.end!!.text, substring = true).assertDoesNotExist()
     }
 
     @Test

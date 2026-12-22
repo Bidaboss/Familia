@@ -4,13 +4,11 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Celebration
-import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -23,30 +21,31 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import fr.familia.app.R
-import fr.familia.app.core.ui.ErrorState
-import fr.familia.app.core.ui.form.FormChip
-import fr.familia.app.core.ui.form.ChipGroup
-import fr.familia.app.core.ui.FamiliaTopBar
 import fr.familia.app.core.model.Reaction
 import fr.familia.app.core.photo.LocalOnline
 import fr.familia.app.core.theme.FamiliaTheme
 import fr.familia.app.core.ui.ClayLink
 import fr.familia.app.core.ui.ClaySpacing
 import fr.familia.app.core.ui.EmptyState
+import fr.familia.app.core.ui.ErrorState
+import fr.familia.app.core.ui.FamButton
+import fr.familia.app.core.ui.FamiliaFab
+import fr.familia.app.core.ui.FamiliaFabDefaults
 import fr.familia.app.core.ui.FamiliaPreviews
+import fr.familia.app.core.ui.FamiliaTopBar
 import fr.familia.app.core.ui.LoadingState
+import fr.familia.app.core.ui.form.ChipGroup
+import fr.familia.app.core.ui.form.FormChip
+import fr.familia.app.core.ui.rememberFabScroll
 import fr.familia.app.feature.goodnews.GoodNewsActionFailedDialog
 import fr.familia.app.feature.goodnews.GoodNewsCard
 import fr.familia.app.feature.goodnews.RemoveGoodNewsDialog
 import fr.familia.app.feature.goodnews.previewGoodNewsItems
 import java.time.Instant
-import androidx.compose.ui.input.nestedscroll.nestedScroll
-import fr.familia.app.core.ui.FamiliaFab
-import fr.familia.app.core.ui.FamiliaFabDefaults
-import fr.familia.app.core.ui.rememberFabScroll
 
 /** All the good news, newest first (PRD, récit 32). Stateless. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -97,7 +96,7 @@ fun GoodNewsFeedScreen(
                             title = stringResource(R.string.goodnews_empty_title),
                             body = stringResource(R.string.goodnews_empty_body),
                             action = {
-                                Button(onClick = onPublish, modifier = Modifier.heightIn(min = 56.dp)) { Text(stringResource(R.string.goodnews_empty_action)) }
+                                FamButton(stringResource(R.string.goodnews_empty_action), onClick = onPublish)
                             },
                         )
                     } else {

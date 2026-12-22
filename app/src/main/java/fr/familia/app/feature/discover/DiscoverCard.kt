@@ -4,12 +4,9 @@ import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
@@ -22,6 +19,8 @@ import fr.familia.app.R
 import fr.familia.app.core.theme.FamiliaTheme
 import fr.familia.app.core.ui.ClayCard
 import fr.familia.app.core.ui.ClayCardTitle
+import fr.familia.app.core.ui.FamButton
+import fr.familia.app.core.ui.FamTextButton
 
 /** The module of the week on the Accueil; [onLater] is null in « Voir comme », where nothing is kept. */
 class DiscoverHome(val module: DiscoverModule, val onTry: () -> Unit, val onLater: (() -> Unit)?, val forChild: Boolean = false) {
@@ -49,13 +48,9 @@ fun DiscoverCard(discover: DiscoverHome, modifier: Modifier = Modifier) {
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Button(onClick = discover.onTry, modifier = Modifier.heightIn(min = 56.dp)) {
-                Text(stringResource(R.string.discover_try))
-            }
+            FamButton(stringResource(R.string.discover_try), onClick = discover.onTry)
             discover.onLater?.let { later ->
-                TextButton(onClick = later, modifier = Modifier.heightIn(min = 56.dp)) {
-                    Text(stringResource(R.string.discover_later))
-                }
+                FamTextButton(stringResource(R.string.discover_later), onClick = later)
             }
         }
     }

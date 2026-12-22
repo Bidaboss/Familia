@@ -3,7 +3,6 @@ package fr.familia.app.feature.feed.publish
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.AnimationVector1D
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -66,18 +65,19 @@ import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
-import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -103,15 +103,17 @@ import fr.familia.app.core.theme.FamSize
 import fr.familia.app.core.ui.BackButton
 import fr.familia.app.core.ui.FamButton
 import fr.familia.app.core.ui.FamButtonKind
+import fr.familia.app.core.ui.FamConfirmDialog
+import fr.familia.app.core.ui.FamDialogAction
 import fr.familia.app.core.ui.FamiliaTopBar
-import fr.familia.app.core.ui.SideBySide
 import fr.familia.app.core.ui.animationsOff
 import fr.familia.app.core.ui.isLargeText
-import kotlinx.coroutines.delay
+import fr.familia.app.core.ui.isVeryLargeText
 import java.util.Locale
 import kotlin.math.hypot
 import kotlin.math.min
 import kotlin.math.roundToInt
+import kotlinx.coroutines.delay
 
 /** What the editor of grimaces does (récit 160): everything goes through the ViewModel of « Publier ». */
 class GrimaceActions(
@@ -124,6 +126,8 @@ class GrimaceActions(
     val onUndo: () -> Unit,
     val onUndoOver: () -> Unit,
     val onFinish: () -> Unit,
+    /** « Ne pas garder »: closes without the grimaces put on since the editor opened. */
+    val onDrop: () -> Unit = {},
     /** A touch on a grimace of the photo, or on nothing (null). */
     val onPick: (GrimacePick?) -> Unit = {},
     /** A drag (dx, dy in the pixels of the scan) or a pinch (scale) on the grimace touched. */
@@ -145,23 +149,38 @@ private const val RING = 1.22f
 /**
  * The editor of grimaces, over the whole screen above « Publier » (maquette grimaces-FIGE-v3): the
  * photo on its dark stage with a ring and a number on each face, then the cream panel: « POUR QUI ? »,
- * « CHOISIS UNE GRIMACE », « Tout enlever » and « Terminé ». « retour », « ‹ » and « Terminé » all
- * go back to « Publier », keeping what is on.
+ * « CHOISIS UNE GRIMACE », « Tout enlever ». « Terminé », always in sight at the top, goes back to
+ * « Publier » keeping what is on; « retour » and « ‹ » ask first when something changed (GAZ-116).
  */
 @Composable
 fun GrimaceEditorDialog(state: PostEditUiState.Editing, actions: GrimaceActions) {
     val editor = state.grimaceEditor ?: return
+    var asking by rememberSaveable { mutableStateOf(false) }
+    val leave = {
+        when {
+            editor.finishing -> Unit
+            state.grimaces.outfits() == editor.before -> actions.onFinish()
+            else -> asking = true
+        }
+    }
     Dialog(
-        onDismissRequest = actions.onFinish,
+        onDismissRequest = leave,
         properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
     ) {
-        GrimaceEditorScreen(state, editor, actions)
+        GrimaceEditorScreen(state, editor, actions, onBack = leave)
+        if (asking) {
+            KeepGrimacesQuestion(
+                onKeep = { asking = false; actions.onFinish() },
+                onDrop = { asking = false; actions.onDrop() },
+                onStay = { asking = false },
+            )
+        }
     }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun GrimaceEditorScreen(state: PostEditUiState.Editing, editor: GrimaceEditor, actions: GrimaceActions) {
+internal fun GrimaceEditorScreen(state: PostEditUiState.Editing, editor: GrimaceEditor, actions: GrimaceActions, onBack: () -> Unit = actions.onFinish) {
     val originals = state.originalPhotos
     val number = originals.indexOf(editor.photo) + 1
     val work = state.grimaces[editor.photo] ?: PhotoGrimaces()
@@ -182,28 +201,25 @@ internal fun GrimaceEditorScreen(state: PostEditUiState.Editing, editor: Grimace
                     Text(stringResource(R.string.grimaces_photo_of, number, originals.size), fontSize = FamSize.Note, fontWeight = FontWeight.Bold)
                 }
             },
-            navigationIcon = { BackButton(onClick = actions.onFinish) },
+            navigationIcon = { BackButton(onClick = onBack) },
             actions = {
                 val helpLabel = stringResource(R.string.grimaces_help)
                 IconButton(onClick = { help = true }, modifier = Modifier.size(56.dp).semantics { contentDescription = helpLabel }) {
                     Text("?", color = Fam.Ink, fontSize = FamSize.Title, fontWeight = FontWeight.Bold, modifier = Modifier.clearAndSetSemantics { })
                 }
-                // « Valider » always in sight at the top (l'admin, 20/12: the back arrow was not obvious).
-                val waits = waitsForRoom(editor.photo, state.form.photos, state.form.videos.size, state.grimaces, state.keepOriginals)
-                Surface(
-                    onClick = { if (!editor.finishing) actions.onFinish() },
-                    enabled = !waits,
-                    shape = RoundedCornerShape(28.dp),
-                    color = if (waits) Fam.Sand else Fam.Spotlight,
-                    modifier = Modifier.padding(start = 4.dp, end = 8.dp).heightIn(min = 56.dp),
-                ) {
-                    Box(Modifier.heightIn(min = 56.dp).padding(horizontal = 16.dp), contentAlignment = Alignment.Center) {
-                        Text(stringResource(R.string.grimaces_validate), color = Fam.Ink, fontSize = FamSize.Body, fontWeight = FontWeight.Bold)
-                    }
-                }
+                // Always in sight at the top (l'admin, 20/12: the back arrow was not obvious), and the only one.
+                FamButton(
+                    stringResource(R.string.grimaces_done),
+                    onClick = actions.onFinish,
+                    enabled = !waitsForRoom(editor.photo, state.form.photos, state.form.videos.size, state.grimaces, state.keepOriginals),
+                    busy = editor.finishing,
+                    modifier = Modifier.padding(start = 4.dp, end = 8.dp),
+                )
             },
             containerColor = Fam.PhotoStage,
             contentColor = Color.White,
+            // « ? » and « Terminé » leave « Grimaces » 60 dp on a phone of 320 dp.
+            titleBelow = LocalConfiguration.current.screenWidthDp < NARROW,
         )
         // In large text the photo gives way to the panel, so that the grimaces show (audit design 20/12, P1).
         val stageMin = if (isLargeText()) STAGE_MIN_LARGE else STAGE_MIN
@@ -235,6 +251,9 @@ internal fun GrimaceEditorScreen(state: PostEditUiState.Editing, editor: Grimace
 /** The least height of the photo; in large text, less, so that the grid of grimaces stays in sight. */
 private val STAGE_MIN = 200.dp
 private val STAGE_MIN_LARGE = 150.dp
+
+/** Under this width in dp, the title goes under the bar. */
+private const val NARROW = 340
 
 /** The 8 drawings, read once for the stage. */
 @Composable
@@ -431,7 +450,7 @@ private fun UndoBanner(onUndo: () -> Unit, modifier: Modifier = Modifier) {
     }
 }
 
-/** The cream panel under the photo, its top corners round (26). It scrolls; the two buttons stay at its bottom. */
+/** The cream panel under the photo, its top corners round (26). It scrolls to « Tout enlever ». */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun Panel(
@@ -444,16 +463,6 @@ private fun Panel(
     modifier: Modifier = Modifier,
 ) {
     val waitsForRoom = waitsForRoom(editor.photo, state.form.photos, state.form.videos.size, state.grimaces, state.keepOriginals)
-    val large = isLargeText()
-    val clear: @Composable (Modifier) -> Unit = { item ->
-        FamButton(
-            stringResource(R.string.grimaces_clear),
-            onClick = actions.onClear,
-            kind = FamButtonKind.Secondary,
-            enabled = !work.outfit.isEmpty && !editor.finishing,
-            modifier = item,
-        )
-    }
     Column(
         modifier
             .fillMaxWidth()
@@ -471,29 +480,41 @@ private fun Panel(
             val ready = work.scan != null
             val found = work.scan?.found ?: 0
             val target = effectiveTarget(editor.target, faces.size)
-            PublishSectionTitle(stringResource(R.string.grimaces_for_who))
-            // One row that slides sideways: never « 3 » alone on a second line that pushes the grid down.
-            Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                if (faces.isNotEmpty()) {
-                    TargetPill(stringResource(R.string.grimaces_everyone), target == GrimaceTarget.Everyone, ready, wide = true) {
-                        actions.onTarget(GrimaceTarget.Everyone)
+            val forWho: @Composable () -> Unit = {
+                PublishSectionTitle(stringResource(R.string.grimaces_for_who))
+                // One row that slides sideways: never « 3 » alone on a second line that pushes the grid down.
+                Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    if (faces.isNotEmpty()) {
+                        TargetPill(stringResource(R.string.grimaces_everyone), target == GrimaceTarget.Everyone, ready, wide = true) {
+                            actions.onTarget(GrimaceTarget.Everyone)
+                        }
                     }
-                }
-                faces.indices.forEach { index ->
-                    val chosen = target == GrimaceTarget.Face(index)
-                    TargetPill("${index + 1}", chosen, ready, wide = false, description = stringResource(R.string.grimaces_face, index + 1)) {
-                        actions.onTarget(GrimaceTarget.Face(index))
+                    faces.indices.forEach { index ->
+                        val chosen = target == GrimaceTarget.Face(index)
+                        TargetPill("${index + 1}", chosen, ready, wide = false, description = stringResource(R.string.grimaces_face, index + 1)) {
+                            actions.onTarget(GrimaceTarget.Face(index))
+                        }
                     }
-                }
-                // « À la main »: alone without a face, or for the faces left out beyond 6.
-                if (ready && (faces.isEmpty() || found > faces.size)) {
-                    TargetPill(stringResource(R.string.grimaces_by_hand), target == GrimaceTarget.ByHand, ready, wide = true) {
-                        actions.onTarget(GrimaceTarget.ByHand)
+                    // « À la main »: alone without a face, or for the faces left out beyond 6.
+                    if (ready && (faces.isEmpty() || found > faces.size)) {
+                        TargetPill(stringResource(R.string.grimaces_by_hand), target == GrimaceTarget.ByHand, ready, wide = true) {
+                            actions.onTarget(GrimaceTarget.ByHand)
+                        }
                     }
                 }
             }
-            PublishSectionTitle(stringResource(R.string.grimaces_choose))
-            GrimaceGrid(work.outfit, target, faces.size, ready, actions.onToggle)
+            val choose: @Composable () -> Unit = {
+                PublishSectionTitle(stringResource(R.string.grimaces_choose))
+                GrimaceGrid(work.outfit, target, faces.size, ready, actions.onToggle)
+            }
+            // At 200 % the grimaces come first, or none shows without scrolling (GAZ-117); a touch on a face of the photo also chooses it.
+            if (isVeryLargeText()) {
+                choose()
+                forWho()
+            } else {
+                forWho()
+                choose()
+            }
             val picked = editor.picked?.let { pick -> work.outfit.grimaceOf(pick) }
             if (picked != null) MoveControls(picked, actions)
             val face = (target as? GrimaceTarget.Face)?.index
@@ -506,19 +527,13 @@ private fun Panel(
                     modifier = Modifier.fillMaxWidth(),
                 )
             }
-            // In large text « Tout enlever » ends the list (with its « Annuler »), « Terminé » alone stays below.
-            if (large) clear(Modifier.fillMaxWidth().padding(bottom = 4.dp))
-        }
-        val done: @Composable (Modifier) -> Unit = { item ->
-            DoneButton(enabled = !waitsForRoom, busy = editor.finishing, onClick = actions.onFinish, modifier = item)
-        }
-        if (large) {
-            done(Modifier.fillMaxWidth().padding(16.dp))
-        } else {
-            SideBySide(Modifier.fillMaxWidth().padding(16.dp)) { item ->
-                clear(item)
-                done(item)
-            }
+            FamButton(
+                stringResource(R.string.grimaces_clear),
+                onClick = actions.onClear,
+                kind = FamButtonKind.Secondary,
+                enabled = !work.outfit.isEmpty && !editor.finishing,
+                modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp),
+            )
         }
     }
 }
@@ -762,40 +777,18 @@ private fun PhotoChoice(state: PostEditUiState.Editing, editor: GrimaceEditor, o
     }
 }
 
-/** « Terminé »: dark brown with its orange round ✓, like « Publier ». */
+/** « Garder les grimaces ? », when leaving by « ‹ » or « retour » with something changed. A touch beside it stays in the editor. */
 @Composable
-private fun DoneButton(enabled: Boolean, busy: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    val on = enabled || busy
-    Surface(
-        onClick = { if (!busy) onClick() },
-        enabled = enabled,
-        shape = RoundedCornerShape(28.dp),
-        color = if (on) Fam.Ink else Fam.Sand,
-        border = BorderStroke(2.dp, if (on) Fam.Spotlight else Fam.Filet),
-        modifier = modifier.heightIn(min = 56.dp),
-    ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.Center,
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
-        ) {
-            if (busy) {
-                CircularProgressIndicator(Modifier.size(24.dp), color = Color.White, strokeWidth = 2.dp)
-            } else {
-                Box(Modifier.size(32.dp).clip(CircleShape).background(if (on) Fam.Spotlight else Fam.Filet), contentAlignment = Alignment.Center) {
-                    Text("✓", color = Fam.Ink, fontSize = FamSize.Body, fontWeight = FontWeight.Bold)
-                }
-                Text(
-                    stringResource(R.string.grimaces_done),
-                    color = if (on) Color.White else Fam.InkSoft,
-                    fontSize = FamSize.Lead,
-                    fontWeight = FontWeight.Bold,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.padding(start = 10.dp),
-                )
-            }
-        }
-    }
+internal fun KeepGrimacesQuestion(onKeep: () -> Unit, onDrop: () -> Unit, onStay: () -> Unit) {
+    FamConfirmDialog(
+        title = stringResource(R.string.grimaces_keep_title),
+        body = stringResource(R.string.grimaces_keep_body),
+        confirm = stringResource(R.string.grimaces_keep),
+        onConfirm = onKeep,
+        onDismiss = onStay,
+        dismiss = null,
+        other = FamDialogAction(stringResource(R.string.grimaces_keep_not), onDrop),
+    )
 }
 
 /**

@@ -4397,7 +4397,6 @@
     <string name="feed_help_poll_answer">Ta réponse : %1$s</string>
     <string name="feed_help_poll_can_spoken">Je peux</string>
     <string name="feed_help_poll_see_answers">Voir les réponses</string>
-    <string name="feed_help_poll_me">Moi</string>
     <!-- Tuile envies (04/12) : « + 4 autres envies », sous les deux premières. -->
     <plurals name="feed_wishes_more">
         <item quantity="one">+ %1$d autre envie</item>
@@ -4515,7 +4514,7 @@
     <string name="feed_year_ago_again">Revoir l’album</string>
     <!-- « Notre année » dans la gazette, le 31/12 (récit 154) -->
     <string name="feed_year_tile_text">Revivez votre année en photos</string>
-    <string name="feed_year_tile_see">Voir</string>
+    <string name="feed_year_tile_see">Voir notre année</string>
     <string name="feed_recipe_origin">La recette de %1$s</string>
     <!-- « Le mot de l'étape » (récit 88) -->
     <string name="word_title">Le mot de l’étape</string>

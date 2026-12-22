@@ -1,24 +1,11 @@
 package fr.familia.app.feature.feed
 
-import fr.familia.app.core.theme.FamGazetteShapes
-import fr.familia.app.core.ui.elidedStringResource
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.ui.unit.sp
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.size
-import androidx.compose.material3.Button
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.pluralStringResource
@@ -26,16 +13,20 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import fr.familia.app.R
 import fr.familia.app.core.data.CapsuleRepository
-import fr.familia.app.core.data.YearTileRepository
-import fr.familia.app.core.data.gazetteThreadId
 import fr.familia.app.core.data.FAMILY_ZONE
+import fr.familia.app.core.data.YearTileRepository
 import fr.familia.app.core.data.familyToday
+import fr.familia.app.core.data.gazetteThreadId
 import fr.familia.app.core.model.Capsule
 import fr.familia.app.core.photo.StorageImage
-import fr.familia.app.core.theme.FamRadius
+import fr.familia.app.core.theme.FamGazetteShapes
 import fr.familia.app.core.theme.FamSize
+import fr.familia.app.core.ui.FamButton
+import fr.familia.app.core.ui.FamButtonKind
+import fr.familia.app.core.ui.elidedStringResource
 import fr.familia.app.feature.yearago.MemoryAlbum
 import fr.familia.app.feature.yearago.YearAgoMemory
 import fr.familia.app.feature.yearago.yearAgoTitle
@@ -207,7 +198,7 @@ class YearTileFeedCard(val year: Int) : FeedCard {
         ) {
             Text(stringResource(R.string.feed_year_tile_text), style = GazettePostStyle.copy(fontSize = FamSize.Title, lineHeight = 24.sp))
             Spacer(Modifier.height(10.dp))
-            GazetteAnswer(stringResource(R.string.feed_year_tile_see), onClick = open)
+            FamButton(stringResource(R.string.feed_year_tile_see), onClick = open, modifier = Modifier.fillMaxWidth(), kind = FamButtonKind.Secondary)
         }
     }
 }

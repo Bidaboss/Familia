@@ -12,17 +12,21 @@ import fr.familia.app.core.grimace.GrimacePick
 import fr.familia.app.core.grimace.GrimaceStudio
 import fr.familia.app.core.grimace.GrimaceTarget
 import fr.familia.app.core.model.GazettePost
-import fr.familia.app.core.model.gazetteMentionCandidates
 import fr.familia.app.core.model.PostPlace
+import fr.familia.app.core.model.gazetteMentionCandidates
 import fr.familia.app.core.photo.PhotoRefusedException
-import fr.familia.app.core.place.PlaceLocator
 import fr.familia.app.core.photo.PhotoUploader
+import fr.familia.app.core.place.PlaceLocator
 import fr.familia.app.core.ui.pickGroups
 import fr.familia.app.core.video.PreparedVideo
 import fr.familia.app.core.video.VideoNotReadableException
 import fr.familia.app.core.video.VideoPublisher
 import fr.familia.app.core.video.VideoTooBigException
 import fr.familia.app.core.video.VideoTooLongException
+import java.io.IOException
+import java.time.LocalDate
+import java.time.YearMonth
+import java.time.ZoneId
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -36,10 +40,6 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
-import java.io.IOException
-import java.time.LocalDate
-import java.time.YearMonth
-import java.time.ZoneId
 
 /**
  * « Publier dans la gazette » (récit 117, fiche M1), or « Modifier le texte » of one's own
@@ -199,7 +199,7 @@ class PostEditViewModel(
             val target = photo?.let { originalOf(it, s.grimaces) } ?: originals.firstOrNull()
             if (!s.isNew || target == null || target !in originals) return@edit s
             studio.markOpened()
-            s.copy(grimaceEditor = GrimaceEditor(target), grimacesHighlighted = false)
+            s.copy(grimaceEditor = GrimaceEditor(target, before = s.grimaces.outfits()), grimacesHighlighted = false)
         }
         scanEditorPhoto()
     }
@@ -207,7 +207,7 @@ class PostEditViewModel(
     /** « Photo 2 sur 3 »: another photo in the editor. */
     fun chooseGrimacePhoto(photo: String) {
         editGrimaces { s, editor ->
-            if (photo !in originalsOf(s.form.photos, s.grimaces)) s else s.copy(grimaceEditor = GrimaceEditor(photo))
+            if (photo !in originalsOf(s.form.photos, s.grimaces)) s else s.copy(grimaceEditor = GrimaceEditor(photo, before = editor.before))
         }
         scanEditorPhoto()
     }
@@ -307,8 +307,16 @@ class PostEditViewModel(
     /** The 6 s of « Annuler » are over. */
     fun forgetGrimacesUndo() = editGrimaces { s, editor -> s.copy(grimaceEditor = editor.copy(undo = null)) }
 
+    /** « Ne pas garder »: each photo wears again what it wore when the editor opened. */
+    fun dropGrimaces() = editGrimaces { s, editor ->
+        s.copy(
+            grimaces = s.grimaces.mapValues { (photo, work) -> work.copy(outfit = editor.before[photo] ?: GrimaceOutfit()) },
+            grimaceEditor = null,
+        )
+    }
+
     /**
-     * « Terminé », « ‹ » or « retour »: back to « Publier », keeping what is on. Each original wearing
+     * « Terminé », or « ‹ » and « retour » with nothing changed: back to « Publier », keeping what is on. Each original wearing
      * grimaces gets its copy just after it (drawn again only when its grimaces changed); one with none
      * left loses its copy. New copies are added in the order of the photos while there is room (6
      * photos at most); the others wait.

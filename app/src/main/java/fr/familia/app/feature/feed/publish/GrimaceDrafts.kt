@@ -30,7 +30,12 @@ data class GrimaceEditor(
     val finishing: Boolean = false,
     /** The grimace touched on the photo, to move and resize (PR 3); null: none. */
     val picked: GrimacePick? = null,
+    /** The grimaces of each photo when the editor opened, given back by « Ne pas garder ». */
+    val before: Map<String, GrimaceOutfit> = emptyMap(),
 )
+
+/** What each photo wears, those without a grimace left out. */
+fun Map<String, PhotoGrimaces>.outfits(): Map<String, GrimaceOutfit> = mapValues { it.value.outfit }.filterValues { !it.isEmpty }
 
 /** The copies with grimaces among [photos]. */
 fun Map<String, PhotoGrimaces>.copies(): Set<String> = values.mapNotNull { it.copy }.toSet()

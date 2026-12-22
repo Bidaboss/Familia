@@ -1,18 +1,15 @@
 package fr.familia.app.feature.feed.publish
 
-import fr.familia.app.core.ui.UnsavedWork
-import fr.familia.app.core.ui.FamConfirmDialog
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.activity.compose.BackHandler
 import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -20,6 +17,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringArrayResource
@@ -32,19 +30,21 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import fr.familia.app.FamiliaApplication
 import fr.familia.app.R
-import fr.familia.app.core.theme.Fam
 import fr.familia.app.core.data.AppContainer
 import fr.familia.app.core.grimace.AndroidGrimaceStudio
 import fr.familia.app.core.model.Member
+import fr.familia.app.core.model.Poll
 import fr.familia.app.core.place.AndroidPlaceLocator
+import fr.familia.app.core.theme.Fam
 import fr.familia.app.core.theme.PaperTheme
+import fr.familia.app.core.ui.FamConfirmDialog
+import fr.familia.app.core.ui.UnsavedWork
 import fr.familia.app.core.ui.rememberTick
 import fr.familia.app.core.video.AndroidVideoPublisher
-import fr.familia.app.core.model.Poll
+import fr.familia.app.core.viewas.ViewAsContainer
 import fr.familia.app.feature.polls.edit.PollEditUiState
 import fr.familia.app.feature.polls.edit.PollEditViewModel
 import fr.familia.app.feature.polls.rememberPlanned
-import fr.familia.app.core.viewas.ViewAsContainer
 import fr.familia.app.feature.tales.TaleSheetActions
 import fr.familia.app.feature.tales.TaleSheetScreen
 import fr.familia.app.feature.tales.TaleSheetUiState
@@ -271,6 +271,7 @@ fun PostEditSheet(
                             onUndo = viewModel::undoClearGrimaces,
                             onUndoOver = viewModel::forgetGrimacesUndo,
                             onFinish = viewModel::finishGrimaces,
+                            onDrop = viewModel::dropGrimaces,
                             onPick = viewModel::pickGrimace,
                             onAdjust = viewModel::adjustGrimace,
                             onNudge = viewModel::nudgeGrimace,

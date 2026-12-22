@@ -14,6 +14,10 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
@@ -29,6 +33,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Brush
@@ -51,35 +56,32 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import fr.familia.app.R
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import fr.familia.app.R
 import fr.familia.app.core.data.TaleRepository
+import fr.familia.app.core.model.Member
+import fr.familia.app.core.model.Tale
+import fr.familia.app.core.model.TaleBallotEnd
+import fr.familia.app.core.model.TaleMine
+import fr.familia.app.core.model.TaleStatus
+import fr.familia.app.core.model.taleWait
+import fr.familia.app.core.theme.Fam
+import fr.familia.app.core.theme.FamSize
+import fr.familia.app.core.ui.FamButton
+import fr.familia.app.core.ui.FamButtonKind
+import fr.familia.app.core.ui.FamConfirmDialog
+import fr.familia.app.core.ui.SkeletonList
 import fr.familia.app.core.ui.frenchCount
+import fr.familia.app.feature.feed.publish.PublishButton
+import fr.familia.app.feature.feed.publish.PublishHeader
+import fr.familia.app.feature.feed.publish.PublishSectionTitle
+import fr.familia.app.feature.feed.publish.PublishTileShape
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
-import fr.familia.app.core.model.Member
-import fr.familia.app.core.model.Tale
-import fr.familia.app.core.model.TaleMine
-import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.ui.draw.drawBehind
-import fr.familia.app.core.model.TaleBallotEnd
-import fr.familia.app.core.model.TaleStatus
-import fr.familia.app.core.model.taleWait
-import fr.familia.app.core.theme.Fam
-import fr.familia.app.core.theme.FamSize
-import fr.familia.app.core.ui.FamConfirmDialog
-import fr.familia.app.core.ui.SkeletonList
-import fr.familia.app.feature.feed.publish.PublishButton
-import fr.familia.app.feature.feed.publish.PublishHeader
-import fr.familia.app.feature.feed.publish.PublishSectionTitle
-import fr.familia.app.feature.feed.publish.PublishTileShape
 
 /*
  * Le volet de « L'histoire sans fin » (maquette FIGE-v6, B à G): like the poll, the sheet of Publier
@@ -153,7 +155,7 @@ fun TaleSheetScreen(
             ) {
                 val button = Modifier.padding(start = 16.dp, end = 16.dp, top = 10.dp, bottom = 22.dp)
                 if (waiting || ready.closed) {
-                    PublishButton(stringResource(R.string.tale_close), on = true, busy = false, onClick = onClose, modifier = button)
+                    FamButton(stringResource(R.string.tale_close), onClick = onClose, modifier = button.fillMaxWidth(), kind = FamButtonKind.Secondary)
                 } else {
                     val kid = ready.children.firstOrNull { it.id == ready.forId }?.firstName
                     PublishButton(
