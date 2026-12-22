@@ -152,6 +152,20 @@ class GrimacesScreenshotTest {
         GrimaceEditorScreen(s, s.grimaceEditor!!, actions)
     }
 
+    @Test
+    @Config(fontScale = 2f)
+    fun hugeFont() = capture("grimaces_police_200") {
+        val s = state(dressed)
+        GrimaceEditorScreen(s, s.grimaceEditor!!, actions)
+    }
+
+    @Test
+    @Config(qualifiers = "+w320dp")
+    fun smallPhone() = capture("grimaces_320dp") {
+        val s = state(dressed)
+        GrimaceEditorScreen(s, s.grimaceEditor!!, actions)
+    }
+
     private fun capture(name: String, content: @Composable () -> Unit) {
         captureRoboImage("build/outputs/roborazzi/$name.png") {
             FamiliaTheme(darkTheme = false) {

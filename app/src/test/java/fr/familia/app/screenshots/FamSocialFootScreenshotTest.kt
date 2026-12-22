@@ -60,7 +60,7 @@ class FamSocialFootScreenshotTest {
         val picker: Boolean = false,
     )
 
-    private fun word(name: String = "Camille") = @Composable { GazetteMemberBand(null, name, "a publié un mot · 18 h 12", "✍️") }
+    private fun word(name: String = "Camille") = @Composable { GazetteMemberBand(null, name, "a publié un mot · 18\u00A0h\u00A012", "✍️") }
 
     private val normal = FootState(null, false, emptyList(), "", 0, 0, FootComments.Open, readOnly = false)
     private val counted = normal.copy(reactions = listOf("❤️", "😮"), reactors = "Noé et 3 autres", reactionCount = 4, commentCount = 2)
@@ -73,20 +73,20 @@ class FamSocialFootScreenshotTest {
         Case("C_deja_aime", word(), beach, counted.copy(mine = "❤️", reactors = "Toi, Noé et 3 autres"), nice),
         Case(
             "D_autre_reaction",
-            { GazetteMemberBand(null, "Noé", "a publié 3 photos · 17 h 40", "📷") },
+            { GazetteMemberBand(null, "Noé", "a publié 3 photos · 17\u00A0h\u00A040", "📷") },
             "Le sapin est prêt",
             normal.copy(mine = "😂", reactions = listOf("😂", "❤️"), reactors = "Toi et Lou", reactionCount = 2),
         ),
         Case(
             "E_deja_commente",
-            { GazetteMemberBand(null, "Camille", "a ajouté une recette · 13 h", "🍳") },
+            { GazetteMemberBand(null, "Camille", "a ajouté une recette · 13\u00A0h", "🍳") },
             "Tarte aux pommes",
             normal.copy(commented = true, reactions = listOf("❤️"), reactors = "Lou", reactionCount = 1, commentCount = 1),
             FeedCommentLine("Toi", "Je la fais dimanche !"),
         ),
         Case(
             "F_aime_et_commente",
-            { GazetteMemberBand(null, "Noé", "a planifié un événement · 10 h", "📅") },
+            { GazetteMemberBand(null, "Noé", "a planifié un événement · 10\u00A0h", "📅") },
             "Raclette, dimanche 19 h",
             FootState("🎉", true, listOf("🎉", "❤️"), "Toi, Inès et 4 autres", 6, 3, FootComments.Open, readOnly = false),
             FeedCommentLine("Toi", "On apporte le fromage"),
@@ -100,7 +100,7 @@ class FamSocialFootScreenshotTest {
         ),
         Case(
             "J_qui_est_ce_ferme",
-            { GazetteMemberBand(null, "Noé", "lance un Qui est-ce ? · 11 h", "🕵️") },
+            { GazetteMemberBand(null, "Noé", "lance un Qui est-ce ? · 11\u00A0h", "🕵️") },
             "Un mariage, au printemps",
             normal.copy(reactions = listOf("❤️", "😮"), reactors = "Lou et 3 autres", reactionCount = 4, commentCount = 5, comments = FootComments.Closed),
         ),

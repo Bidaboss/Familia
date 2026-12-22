@@ -56,6 +56,14 @@ class PollTileScreenshotTest {
     @Config(fontScale = 1.3f)
     fun pollTileFontScale130() = capture("gazette_tuile_sondage_police_130")
 
+    @Test
+    @Config(fontScale = 2f)
+    fun pollTileFontScale200() = capture("gazette_tuile_sondage_police_200")
+
+    @Test
+    @Config(qualifiers = "+w320dp")
+    fun pollTile320() = capture("gazette_tuile_sondage_320dp")
+
     private fun capture(name: String) {
         captureRoboImage("build/outputs/roborazzi/$name.png") { FamiliaTheme { tiles() } }
     }
