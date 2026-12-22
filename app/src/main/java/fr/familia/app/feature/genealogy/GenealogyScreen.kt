@@ -1,12 +1,9 @@
 package fr.familia.app.feature.genealogy
 
-import fr.familia.app.core.ui.ErrorState
-import fr.familia.app.core.ui.FamConfirmDialog
-import fr.familia.app.core.ui.elidedStringResource
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.rememberTransformableState
 import androidx.compose.foundation.gestures.transformable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -31,10 +28,8 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -54,12 +49,11 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import fr.familia.app.R
@@ -76,15 +70,21 @@ import fr.familia.app.core.ui.BackButton
 import fr.familia.app.core.ui.ClayCard
 import fr.familia.app.core.ui.ClayLink
 import fr.familia.app.core.ui.EmptyState
+import fr.familia.app.core.ui.ErrorState
+import fr.familia.app.core.ui.FamButton
+import fr.familia.app.core.ui.FamButtonKind
+import fr.familia.app.core.ui.FamConfirmDialog
+import fr.familia.app.core.ui.FamRoundButton
+import fr.familia.app.core.ui.FamTextButton
 import fr.familia.app.core.ui.FamiliaTopBar
 import fr.familia.app.core.ui.KinAvatar
 import fr.familia.app.core.ui.LoadingState
 import fr.familia.app.core.ui.LocalMemberPhotos
-import fr.familia.app.feature.members.photo.MemberPhotoViewer
 import fr.familia.app.core.ui.MemberAvatar
-import fr.familia.app.core.ui.FamRoundButton
+import fr.familia.app.core.ui.elidedStringResource
 import fr.familia.app.feature.help.HelpButton
 import fr.familia.app.feature.help.ScreenHelp
+import fr.familia.app.feature.members.photo.MemberPhotoViewer
 import fr.familia.app.feature.members.profileLine
 import java.time.LocalDate
 
@@ -207,16 +207,10 @@ private fun ReadyTree(
             // An empty tree still shows nobody: « Relier deux membres » picks the first one by name.
             Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 if (state.joinable.size > 1) {
-                    Button(onClick = { pickFirst = true }, modifier = Modifier.heightIn(min = 56.dp)) {
-                        Text(stringResource(R.string.genealogy_join_members))
-                    }
-                    OutlinedButton(onClick = { editKin = NEW_KIN }, modifier = Modifier.heightIn(min = 56.dp)) {
-                        Text(stringResource(R.string.genealogy_kin_add))
-                    }
+                    FamButton(stringResource(R.string.genealogy_join_members), onClick = { pickFirst = true })
+                    FamButton(stringResource(R.string.genealogy_kin_add), onClick = { editKin = NEW_KIN }, kind = FamButtonKind.Secondary)
                 } else {
-                    Button(onClick = { editKin = NEW_KIN }, modifier = Modifier.heightIn(min = 56.dp)) {
-                        Text(stringResource(R.string.genealogy_kin_add))
-                    }
+                    FamButton(stringResource(R.string.genealogy_kin_add), onClick = { editKin = NEW_KIN })
                 }
             }
         }
@@ -244,10 +238,12 @@ private fun ReadyTree(
             TreeOfLifeView(state, onOpen = { open = it }, onAddKin = editing?.let { { editKin = NEW_KIN } }, onPhoto = inFamilyTab && LocalPhotoTheme.current != null)
         } else {
             if (editing != null) {
-                OutlinedButton(
+                FamButton(
+                    stringResource(R.string.genealogy_kin_add),
                     onClick = { editKin = NEW_KIN },
-                    modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 8.dp).heightIn(min = 56.dp),
-                ) { Text(stringResource(R.string.genealogy_kin_add)) }
+                    modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 8.dp),
+                    kind = FamButtonKind.Secondary,
+                )
             }
             // Three rounds of 56 dp, their word spoken: words in three equal buttons broke in the middle
             // (« Réduir / e », « Agran / dir ») even at 100 % (AUDIT-25, FAM-02).
@@ -554,30 +550,30 @@ internal fun PersonCard(
                     .forEach { (link, other) -> LinkRow(person, link, other, words, onRemoveLink?.takeIf { canEditLink(link) }?.let { { confirm = link } }) }
             }
         }
-        if (onWord != null) {
-            OutlinedButton(onClick = onWord, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
-                Text(stringResource(R.string.genealogy_word_action, person.firstName))
-            }
-        }
-        if (onAddLink != null) {
-            OutlinedButton(onClick = onAddLink, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
-                Text(stringResource(R.string.genealogy_link_add))
-            }
-        }
+        // One main action, the others lighter, the one that deletes in red (FAM-106).
         val onProfile = onEditKin ?: onOpenProfile
         if (onProfile != null) {
-            OutlinedButton(onClick = onProfile, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
-                Text(stringResource(if (onEditKin != null || profileEditable) R.string.genealogy_kin_edit else R.string.genealogy_open_profile))
-            }
+            FamButton(
+                stringResource(if (onEditKin != null || profileEditable) R.string.genealogy_kin_edit else R.string.genealogy_open_profile),
+                onClick = onProfile,
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
+        if (onWord != null) {
+            FamButton(
+                stringResource(R.string.genealogy_word_action, person.firstName),
+                onClick = onWord,
+                modifier = Modifier.fillMaxWidth(),
+                kind = FamButtonKind.Secondary,
+            )
+        }
+        if (onAddLink != null) {
+            FamButton(stringResource(R.string.genealogy_link_add), onClick = onAddLink, modifier = Modifier.fillMaxWidth(), kind = FamButtonKind.Secondary)
         }
         if (onRemoveKin != null) {
-            TextButton(onClick = onRemoveKin, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
-                Text(stringResource(R.string.genealogy_kin_remove), color = MaterialTheme.colorScheme.error)
-            }
+            FamButton(stringResource(R.string.genealogy_kin_remove), onClick = onRemoveKin, modifier = Modifier.fillMaxWidth(), kind = FamButtonKind.Danger)
         }
-        OutlinedButton(onClick = onClose, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
-            Text(stringResource(R.string.genealogy_close))
-        }
+        FamTextButton(stringResource(R.string.genealogy_close), onClick = onClose, modifier = Modifier.fillMaxWidth())
     }
     confirm?.let { link ->
         val otherId = if (link.aId == person.id) link.bId else link.aId
@@ -609,13 +605,12 @@ private fun LinkRow(person: TreePerson, link: KinLink, other: TreePerson, words:
             modifier = Modifier.weight(1f),
         )
         if (onRemove != null) {
-            TextButton(onClick = onRemove, modifier = Modifier.heightIn(min = 56.dp).semantics { contentDescription = removeLabel }) {
-                Text(
-                    stringResource(R.string.genealogy_link_remove),
-                    color = MaterialTheme.colorScheme.error,
-                    textDecoration = TextDecoration.Underline,
-                )
-            }
+            FamTextButton(
+                stringResource(R.string.genealogy_link_remove),
+                onClick = onRemove,
+                modifier = Modifier.semantics { contentDescription = removeLabel },
+                danger = true,
+            )
         }
     }
 }

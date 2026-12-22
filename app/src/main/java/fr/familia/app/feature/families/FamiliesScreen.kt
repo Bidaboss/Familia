@@ -1,11 +1,5 @@
 package fr.familia.app.feature.families
 
-import fr.familia.app.core.ui.FamInfoDialog
-import fr.familia.app.core.ui.KeptWords
-import fr.familia.app.core.ui.WordsBeside
-import androidx.compose.ui.text.style.LineBreak
-import fr.familia.app.core.ui.elidedStringResource
-import fr.familia.app.core.ui.FamConfirmDialog
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -28,7 +22,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -45,18 +38,27 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.unit.dp
 import fr.familia.app.R
 import fr.familia.app.core.family.FamilyCard
 import fr.familia.app.core.theme.MemberColors
 import fr.familia.app.core.ui.ClaySpacing
 import fr.familia.app.core.ui.ErrorState
+import fr.familia.app.core.ui.FamButton
+import fr.familia.app.core.ui.FamButtonKind
+import fr.familia.app.core.ui.FamConfirmDialog
+import fr.familia.app.core.ui.FamInfoDialog
+import fr.familia.app.core.ui.FamTextButton
 import fr.familia.app.core.ui.FamiliaFab
 import fr.familia.app.core.ui.FamiliaFabDefaults
 import fr.familia.app.core.ui.GlassPage
+import fr.familia.app.core.ui.KeptWords
+import fr.familia.app.core.ui.WordsBeside
 import fr.familia.app.core.ui.creamGlass
-import fr.familia.app.core.ui.form.oneLineField
+import fr.familia.app.core.ui.elidedStringResource
 import fr.familia.app.core.ui.form.onOneLine
+import fr.familia.app.core.ui.form.oneLineField
 import fr.familia.app.core.ui.form.oneLineFieldAction
 import fr.familia.app.core.ui.form.oneLineFieldMaxLines
 import fr.familia.app.core.ui.memberColorName
@@ -109,9 +111,7 @@ fun FamiliesScreen(
                     Column(Modifier.fillMaxWidth().creamGlass().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(stringResource(R.string.families_name_root_title), style = MaterialTheme.typography.titleMedium)
                         Text(stringResource(R.string.families_empty), style = MaterialTheme.typography.bodyMedium)
-                        Button(onClick = { editingId = ROOT_ID }, modifier = Modifier.heightIn(min = 56.dp)) {
-                            Text(stringResource(R.string.families_name_root_title))
-                        }
+                        FamButton(stringResource(R.string.families_name_root_title), onClick = { editingId = ROOT_ID })
                     }
                 }
                 families.forEach { card ->
@@ -121,15 +121,8 @@ fun FamiliesScreen(
                         onOpen = { if (card.id != openFamilyId) openingId = card.id },
                         onRename = { editingId = card.id },
                         onDelete = if (onDelete != null && !card.isRoot && card.id != openFamilyId) ({ deletingId = card.id }) else null,
+                        onAddExisting = onAddExisting?.takeIf { families.size > 1 }?.let { add -> { add(card) } },
                     )
-                    if (onAddExisting != null && families.size > 1) {
-                        // A white button (20/12): the brown text alone was lost on the photo of the theme.
-                        fr.familia.app.core.ui.GlassButton(
-                            stringResource(R.string.families_add_existing, card.name),
-                            onClick = { onAddExisting(card) },
-                            modifier = Modifier.fillMaxWidth(),
-                        )
-                    }
                 }
             }
             if (root != null) {
@@ -195,46 +188,52 @@ fun FamiliesScreen(
 }
 
 @Composable
-private fun FamilyRow(card: FamilyCard, isOpen: Boolean, onOpen: () -> Unit, onRename: () -> Unit, onDelete: (() -> Unit)? = null) {
+private fun FamilyRow(card: FamilyCard, isOpen: Boolean, onOpen: () -> Unit, onRename: () -> Unit, onDelete: (() -> Unit)?, onAddExisting: (() -> Unit)?) {
     val color = familyColor(card.colorIndex)
+    val shownName = if (isOpen) card.name else "${card.name} ›"
     val nameStyle = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold, lineBreak = LineBreak.Heading)
     val frame = Modifier
         .fillMaxWidth()
         .heightIn(min = 72.dp)
         .creamGlass()
-        .clickable(role = Role.Button, onClick = onOpen)
+        // The open family has nothing to open: no button said for nothing (FAM-110).
+        .then(if (isOpen) Modifier else Modifier.clickable(role = Role.Button, onClickLabel = stringResource(R.string.families_open_this), onClick = onOpen))
         .padding(horizontal = 16.dp, vertical = 12.dp)
-    // The name never breaks in a word: when its longest word has no room beside « Renommer » and
-    // « Supprimer », the two actions go under it, as in large text (AUDIT-25 FAM-31, audit 19/12 AUDIT-1).
-    WordsBeside(
-        words = listOf(KeptWords(card.name, nameStyle)),
-        modifier = frame,
-        lead = FAMILY_DOT + FAMILY_DOT_GAP,
-        gap = 0.dp,
-        stackedIndent = FAMILY_DOT + FAMILY_DOT_GAP - 12.dp,
-        start = {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.size(FAMILY_DOT).background(color, CircleShape))
-                Spacer(Modifier.width(FAMILY_DOT_GAP))
-                Column {
-                    Text(card.name, style = nameStyle)
-                    if (isOpen) Text(stringResource(R.string.families_open), style = MaterialTheme.typography.bodySmall, color = color)
+    Column(frame, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        // The name never breaks in a word: when its longest word has no room beside « Renommer » and
+        // « Supprimer », the two actions go under it, as in large text (AUDIT-25 FAM-31, audit 19/12 AUDIT-1).
+        WordsBeside(
+            words = listOf(KeptWords(shownName, nameStyle)),
+            modifier = Modifier.fillMaxWidth(),
+            lead = FAMILY_DOT + FAMILY_DOT_GAP,
+            gap = 0.dp,
+            stackedIndent = FAMILY_DOT + FAMILY_DOT_GAP - 12.dp,
+            start = {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Box(Modifier.size(FAMILY_DOT).background(color, CircleShape))
+                    Spacer(Modifier.width(FAMILY_DOT_GAP))
+                    Column {
+                        Text(shownName, style = nameStyle, modifier = Modifier.semantics { contentDescription = card.name })
+                        if (isOpen) Text(stringResource(R.string.families_open), style = MaterialTheme.typography.bodySmall, color = color)
+                    }
                 }
+            },
+        ) {
+            FamTextButton(stringResource(R.string.families_rename), onClick = onRename)
+            if (onDelete != null) {
+                // In the red of deleting (audit design 21/12): told apart from « Modifier » before the confirmation.
+                FamButton(stringResource(R.string.families_delete_action), onClick = onDelete, kind = FamButtonKind.Danger)
             }
-        },
-    ) {
-        TextButton(onClick = onRename, modifier = Modifier.heightIn(min = 56.dp)) {
-            Text(stringResource(R.string.families_rename))
         }
-        if (onDelete != null) {
-            // In the red of deleting (audit design 21/12): told apart from « Modifier » before the confirmation.
-            TextButton(
-                onClick = onDelete,
-                colors = androidx.compose.material3.ButtonDefaults.textButtonColors(contentColor = fr.familia.app.core.theme.Fam.Danger),
-                modifier = Modifier.heightIn(min = 56.dp),
-            ) {
-                Text(stringResource(R.string.families_delete_action))
-            }
+        if (onAddExisting != null) {
+            // In the card of its family (planche AUDIT-32); TalkBack still says which one.
+            val spoken = stringResource(R.string.families_add_existing, card.name)
+            FamButton(
+                stringResource(R.string.families_add_existing_short),
+                onClick = onAddExisting,
+                modifier = Modifier.fillMaxWidth().semantics { contentDescription = spoken },
+                kind = FamButtonKind.Secondary,
+            )
         }
     }
 }

@@ -1,5 +1,7 @@
 package fr.familia.app.screenshots
 
+import fr.familia.app.feature.families.AddExistingMemberDialog
+import fr.familia.app.feature.families.ExistingCandidate
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.semantics.SemanticsActions
@@ -230,6 +232,12 @@ class FamilleEtatsScreenshotTest {
     }
 
     @Test
+    fun addExisting() = captureWindowLooks("familles_membre_existant_fenetre", height = 1100) {
+        val someone = listOf(ExistingCandidate("f2", "Famille Martin", camille))
+        AddExistingMemberDialog("Famille Lefèvre-Durand", someone, listOf(Household("h1", "Foyer Durand"), Household("h2", "Foyer Lefèvre")), emptyList(), { _, _, _ -> }, {})
+    }
+
+    @Test
     fun familyWindows() {
         val families = listOf(FamilyCard(FamilyRoot.ROOT_FAMILY, "Famille Martin", 0), FamilyCard("f2", "Famille Lefèvre-Durand", 4))
         val screen: @Composable () -> Unit = {
@@ -244,7 +252,7 @@ class FamilleEtatsScreenshotTest {
         )
         window("familles_nouvelle_fenetre", hasContentDescription("Nouvelle famille"))
         window("familles_modifier_fenetre", hasText("Modifier"))
-        window("familles_ouvrir_fenetre", hasText("Famille Lefèvre-Durand"))
+        window("familles_ouvrir_fenetre", hasContentDescription("Famille Lefèvre-Durand"))
         window("familles_supprimer_fenetre", hasText("Supprimer"))
     }
 }

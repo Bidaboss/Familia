@@ -1,14 +1,10 @@
 package fr.familia.app.feature.members.admin
 
-import fr.familia.app.core.ui.FamConfirmDialog
-import fr.familia.app.core.ui.elidedStringResource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -30,6 +26,10 @@ import fr.familia.app.core.model.Member
 import fr.familia.app.core.model.MemberProfile
 import fr.familia.app.core.ui.ClayCardTitle
 import fr.familia.app.core.ui.ClaySpacing
+import fr.familia.app.core.ui.FamButton
+import fr.familia.app.core.ui.FamButtonKind
+import fr.familia.app.core.ui.FamConfirmDialog
+import fr.familia.app.core.ui.elidedStringResource
 import fr.familia.app.core.ui.pickGroups
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
@@ -69,11 +69,13 @@ internal fun CalendarLinksSection(family: Family, repository: CalendarFeedReposi
         pickGroups(adults, family).forEach { group ->
             Text(group.name, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
             group.members.forEach { adult ->
-                OutlinedButton(
+                FamButton(
+                    elidedStringResource(R.string.calendar_links_cut, adult.firstName),
                     onClick = { confirming = adult.id },
+                    modifier = Modifier.fillMaxWidth(),
                     enabled = !busy,
-                    modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
-                ) { Text(elidedStringResource(R.string.calendar_links_cut, adult.firstName)) }
+                    kind = FamButtonKind.Secondary,
+                )
             }
         }
         result?.let { shown ->

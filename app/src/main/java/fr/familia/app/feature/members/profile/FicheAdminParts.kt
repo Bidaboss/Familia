@@ -1,14 +1,11 @@
 package fr.familia.app.feature.members.profile
 
-import fr.familia.app.core.ui.FamConfirmDialog
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -23,12 +20,15 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import fr.familia.app.R
 import fr.familia.app.core.model.MemberProfile
+import fr.familia.app.core.ui.FamButton
+import fr.familia.app.core.ui.FamButtonKind
+import fr.familia.app.core.ui.FamConfirmDialog
 import fr.familia.app.core.ui.HouseholdMemberPicker
 import fr.familia.app.core.ui.form.ChoiceTile
 import fr.familia.app.core.ui.form.ChoiceTiles
 import fr.familia.app.core.ui.form.FormDeleteButton
-import fr.familia.app.core.ui.form.oneLineField
 import fr.familia.app.core.ui.form.onOneLine
+import fr.familia.app.core.ui.form.oneLineField
 import fr.familia.app.core.ui.form.oneLineFieldAction
 import fr.familia.app.core.ui.form.oneLineFieldMaxLines
 import fr.familia.app.core.ui.pickGroups
@@ -94,9 +94,12 @@ internal fun HouseholdEdit(edit: FicheEdit, onDraft: (FicheDraft) -> Unit, onAdd
                     modifier = tileModifier,
                 )
             }
-            OutlinedButton(onClick = { adding = true }, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
-                Text("+ " + stringResource(R.string.member_household_new))
-            }
+            FamButton(
+                "+ " + stringResource(R.string.member_household_new),
+                onClick = { adding = true },
+                modifier = Modifier.fillMaxWidth(),
+                kind = FamButtonKind.Secondary,
+            )
             errorText(errors, FormError.HouseholdMissing)?.invoke()
             if (form.needsParents) {
                 Text(stringResource(R.string.member_parents), style = MaterialTheme.typography.titleMedium)
