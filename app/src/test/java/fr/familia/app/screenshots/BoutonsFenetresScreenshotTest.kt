@@ -18,6 +18,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.github.takahirom.roborazzi.captureRoboImage
 import com.github.takahirom.roborazzi.captureScreenRoboImage
+import fr.familia.app.core.model.Recipe
+import fr.familia.app.core.model.RecipeCategory
 import fr.familia.app.core.theme.Fam
 import fr.familia.app.core.theme.FamiliaTheme
 import fr.familia.app.core.ui.FamButton
@@ -31,7 +33,10 @@ import fr.familia.app.core.ui.FamInfoDialog
 import fr.familia.app.core.ui.FamTextButton
 import fr.familia.app.core.ui.FamTimePickerDialog
 import fr.familia.app.core.ui.LocalFamTone
-import java.time.LocalTime
+import fr.familia.app.feature.recipes.RecipeGroup
+import fr.familia.app.feature.recipes.RecipePickerContent
+import fr.familia.app.feature.recipes.RecipeRow
+import fr.familia.app.feature.recipes.RecipesUiState
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
@@ -39,6 +44,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import java.time.LocalTime
 
 /** The four buttons and the five windows of Familia (planche AUDIT-32), at 100, 130 and 200 %, and on 320 dp. */
 @RunWith(RobolectricTestRunner::class)
@@ -144,4 +150,12 @@ class BoutonsFenetresScreenshotTest {
     @Test
     @Config(fontScale = 2f)
     fun form200() = window("fenetre_saisie_police_200", form)
+
+    /** The recipe picker keeps its own scrolling list inside the window. */
+    @Test
+    fun recipes() {
+        val rows = (1..30).map { RecipeRow(Recipe("r$it", "Recette $it.", "", null, null, "", "", emptyList(), "m1", "", null), null) }
+        val state = RecipesUiState.Ready(listOf(RecipeGroup(RecipeCategory.Divers, rows)), "", rows.size)
+        captureWindowLooks("fenetre_recettes", looks = listOf(Look.Normal, Look.Text200)) { RecipePickerContent(state, {}, {}, {}) }
+    }
 }
