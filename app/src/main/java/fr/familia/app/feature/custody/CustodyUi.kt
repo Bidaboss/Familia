@@ -267,4 +267,4 @@ fun CustodyDaysRow(custody: Custody, dates: List<LocalDate>, today: LocalDate, n
 }
 
 private val LETTER = DateTimeFormatter.ofPattern("EEE", Locale.FRANCE)
-private val LONG_DAY = DateTimeFormatter.ofPattern("EEEE d MMMM", Locale.FRANCE)
+private val LONG_DAY = DateTimeFormatter.ofPattern("EEEE d\u00A0MMMM", Locale.FRANCE)

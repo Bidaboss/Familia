@@ -56,11 +56,11 @@ class PhotoBookTest {
 
     @Test
     fun `dates captions and file names read well`() {
-        assertEquals("4 août 2026", bookDates(LocalDate.of(2026, 8, 4)))
-        assertEquals("du 3 au 9 août 2026", bookDates(LocalDate.of(2026, 8, 3), LocalDate.of(2026, 8, 9)))
-        assertEquals("du 30 juillet au 2 août 2026", bookDates(LocalDate.of(2026, 7, 30), LocalDate.of(2026, 8, 2)))
-        assertEquals("du 30 décembre 2026 au 2 janvier 2027", bookDates(LocalDate.of(2026, 12, 30), LocalDate.of(2027, 1, 2)))
-        assertEquals("Adult1, 4 août 2026", bookCaption(photo(TestFamily.adult, 1), ZoneOffset.UTC))
+        assertEquals("4\u00A0août 2026", bookDates(LocalDate.of(2026, 8, 4)))
+        assertEquals("du 3 au 9\u00A0août 2026", bookDates(LocalDate.of(2026, 8, 3), LocalDate.of(2026, 8, 9)))
+        assertEquals("du 30\u00A0juillet au 2\u00A0août 2026", bookDates(LocalDate.of(2026, 7, 30), LocalDate.of(2026, 8, 2)))
+        assertEquals("du 30\u00A0décembre 2026 au 2\u00A0janvier 2027", bookDates(LocalDate.of(2026, 12, 30), LocalDate.of(2027, 1, 2)))
+        assertEquals("Adult1, 4\u00A0août 2026", bookCaption(photo(TestFamily.adult, 1), ZoneOffset.UTC))
         assertEquals("Adult1", bookCaption(photo(TestFamily.adult, 1, minute = null)))
         assertEquals("livre-photo-vacances-a-la-mer-ete.pdf", photoBookFileName("Vacances à la mer, été !"))
         assertEquals("livre-photo.pdf", photoBookFileName("  ?? "))
@@ -69,7 +69,7 @@ class PhotoBookTest {
     @Test
     fun `the book takes every photo of the album, children's ones too, oldest first`() = runTest {
         val album = FakeAlbum(listOf(photo(TestFamily.adult, 2), photo(TestFamily.otherKid, 3), photo(TestFamily.adult, 1)))
-        val vm = PhotoBookViewModel(album, source = { BookSource("trips/t1", "Vacances", "du 3 au 9 août 2026") }, print = { null })
+        val vm = PhotoBookViewModel(album, source = { BookSource("trips/t1", "Vacances", "du 3 au 9\u00A0août 2026") }, print = { null })
         val state = vm.uiState.value as PhotoBookUiState.Choosing
         assertEquals(listOf("adult1_1", "adult1_2", "kid2_3"), state.photos.map { it.photo.id })
         assertEquals("adult1_1", state.coverId)
@@ -82,7 +82,7 @@ class PhotoBookTest {
         var printed: PhotoBookContent? = null
         val vm = PhotoBookViewModel(
             album,
-            source = { BookSource("trips/t1", "Vacances", "4 août 2026", listOf(BookStep("Train", "Gare", LocalDate.of(2026, 8, 4)))) },
+            source = { BookSource("trips/t1", "Vacances", "4\u00A0août 2026", listOf(BookStep("Train", "Gare", LocalDate.of(2026, 8, 4)))) },
             print = { printed = it; File("livre.pdf") },
         )
         vm.toggle("adult1_1")
@@ -116,7 +116,7 @@ class PhotoBookTest {
         val figures = listOf(BookFigure("2", "Étapes"))
         val vm = PhotoBookViewModel(
             album,
-            source = { BookSource("trips/t1", "Vacances", "4 août 2026", emptyList(), words, figures) },
+            source = { BookSource("trips/t1", "Vacances", "4\u00A0août 2026", emptyList(), words, figures) },
             print = { printed = it; File("livre.pdf") },
         )
         val state = vm.uiState.value as PhotoBookUiState.Choosing

@@ -48,7 +48,7 @@ fun StepMoneyTile(container: AppContainer?, step: TripStep, onOpen: ((String) ->
         val perEuro = rates?.perEuro(currency.code)
         if (rates != null && perEuro != null) {
             Text(stringResource(R.string.money_rate_value, number(perEuro), currency.code), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-            Source(rates.date.format(DateTimeFormatter.ofPattern("d MMMM yyyy", Locale.FRANCE)))
+            Source(rates.date.format(DateTimeFormatter.ofPattern("d\u00A0MMMM yyyy", Locale.FRANCE)))
         }
         if (onOpen != null) {
             FamButton(

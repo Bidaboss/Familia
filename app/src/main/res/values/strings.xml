@@ -48,6 +48,8 @@
     </plurals>
     <string name="planning_all_day">Journée</string>
     <string name="planning_for">Pour %1$s</string>
+    <string name="planning_for_me">Pour moi</string>
+    <string name="planning_for_household">Pour le foyer %1$s</string>
     <string name="planning_by">Ajouté par %1$s</string>
     <string name="planning_birthday_of">Anniversaire de %1$s</string>
     <string name="planning_open_action">voir</string>
@@ -352,7 +354,7 @@
     <string name="trip_destination_hint">Jusqu’à 5 propositions pendant que tu écris.</string>
     <string name="trip_destination_continue">Continuer</string>
     <string name="trip_destination_type_name">Je tape un nom</string>
-    <string name="trip_destination_placeholder">Recherchez un lieu</string>
+    <string name="trip_destination_placeholder">Cherche un lieu</string>
     <string name="trip_destination_sheet_raise">Agrandir le panneau</string>
     <string name="trip_destination_sheet_lower">Réduire le panneau sur le globe</string>
     <string name="nearby_title">Autour de l’étape</string>
@@ -431,9 +433,9 @@
     </plurals>
     <string name="timeline_title">Le trajet</string>
     <plurals name="timeline_nights_word">
-        <item quantity="one">nuitée</item>
-        <item quantity="many">nuitées</item>
-        <item quantity="other">nuitées</item>
+        <item quantity="one">nuit</item>
+        <item quantity="many">nuits</item>
+        <item quantity="other">nuits</item>
     </plurals>
     <string name="timeline_add_destination">Ajouter une destination</string>
     <string name="timeline_add_transport">Ajouter un transport</string>
@@ -441,7 +443,7 @@
     <string name="timeline_add_spot">Ajouter un spot</string>
     <string name="timeline_add_restaurant">Ajouter un restaurant</string>
     <string name="timeline_add_enrich">Enrichir ici avec une IA</string>
-    <string name="add_destination_search">Recherchez un lieu</string>
+    <string name="add_destination_search">Cherche un lieu</string>
     <string name="add_destination_cities">Villes</string>
     <string name="add_destination_regions">Régions</string>
     <string name="add_destination_countries">Pays</string>
@@ -454,9 +456,9 @@
     <string name="timeline_start">Le voyage commence</string>
     <string name="timeline_end">Le voyage se termine</string>
     <plurals name="timeline_planned">
-        <item quantity="one">%1$d/%2$d nuit planifiée</item>
-        <item quantity="many">%1$d/%2$d nuits planifiées</item>
-        <item quantity="other">%1$d/%2$d nuits planifiées</item>
+        <item quantity="one">%1$d nuit sur %2$d</item>
+        <item quantity="many">%1$d nuits sur %2$d</item>
+        <item quantity="other">%1$d nuits sur %2$d</item>
     </plurals>
     <plurals name="timeline_planned_a11y">
         <item quantity="one">%1$d nuit planifiée sur %2$d</item>
@@ -643,7 +645,7 @@
     <string name="member_parents_help">Ils voient et gèrent ce qui concerne l’enfant. Coche au moins une personne.</string>
     <string name="member_color_change">Changer la couleur</string>
     <string name="member_color_hint">Sa couleur, sur son rond, dans l’arbre et les voyages</string>
-    <string name="member_tile_who">Qui est-ce ?</string>
+    <string name="member_tile_who">Type de membre</string>
     <string name="member_tile_household">Son foyer</string>
     <string name="member_locked_fields">Les champs grisés ne peuvent être changés que par l’admin principal.</string>
     <string name="member_color_n">Couleur %1$d</string>
@@ -850,7 +852,7 @@
     <string name="members_f1_owner">Admin principal</string>
     <string name="members_f1_child">Enfant</string>
     <string name="members_f1_child_without_app">Enfant sans l’appli</string>
-    <string name="members_f1_chef">chef de foyer</string>
+    <string name="members_f1_chef">chef de foyer</string>
     <string name="members_f1_with">%1$s · %2$s</string>
     <string name="members_f1_birthday_today">🎂 Aujourd’hui</string>
     <plurals name="members_f1_birthday">
@@ -941,7 +943,7 @@
     <string name="update_banner_title">Une nouvelle version est prête</string>
     <string name="update_later">Plus tard</string>
     <!-- Maquette mise-a-jour v2 (17/12) : le pop-up (une fois par version, rappel à 7 jours), puis le point jaune et la ligne du compte. -->
-    <string name="update_sheet_kicker">NOUVELLE VERSION · %1$s</string>
+    <string name="update_sheet_kicker">VERSION %1$s</string>
     <string name="update_sheet_see_changes">Voir ce qui change</string>
     <string name="update_sheet_hide_changes">Masquer</string>
     <string name="update_sheet_fixes_line">Des corrections pour que tout marche mieux.</string>
@@ -961,7 +963,7 @@
     <string name="update_account_sub">%1$s · environ 2 min</string>
     <string name="update_sheet_line">Ça prend 2 minutes. Tes photos, tes listes et ton planning ne bougent pas.</string>
     <string name="update_sheet_action">Mettre à jour</string>
-    <string name="update_check_title">Vérifier les mises à jour</string>
+    <string name="update_check_title">Vérifier les mises à jour</string>
     <string name="update_check_installed">Version installée : %1$s</string>
     <string name="update_check_in_progress">Vérification en cours…</string>
     <string name="update_check_up_to_date">Tu as la dernière version.</string>
@@ -1056,7 +1058,7 @@
     <string name="help_topic_reserve_title">Réserver un cadeau</string>
     <string name="help_topic_reserve_body">• Sur la liste d’un autre, touche « Je le prends »\n• Les autres voient qu’elle est prise : personne n’achète deux fois\n• La personne fêtée ne voit jamais les réservations\n• Si elle change ou retire l’idée, tu es prévenu</string>
     <string name="help_topic_updates_title">Mettre à jour l’appli</string>
-    <string name="help_topic_updates_body">• Familia cherche une nouvelle version à chaque retour dans l’appli\n• Elle la télécharge et l’installe elle-même, sans quitter l’appli\n• À la main : ta photo en haut à droite, « Quoi de neuf ? », puis « Vérifier les mises à jour »</string>
+    <string name="help_topic_updates_body">• Familia cherche une nouvelle version à chaque retour dans l’appli\n• Elle la télécharge et l’installe elle-même, sans quitter l’appli\n• À la main : ta photo en haut à droite, « Quoi de neuf ? », puis « Vérifier les mises à jour »</string>
     <string name="help_topic_invite_title">Réservé à l’admin principal : inviter un membre</string>
     <string name="help_topic_invite_body">• Onglet Famille, « Gérer », puis « Ajouter un membre »\n• L’adresse Google peut attendre : ajoute-la quand tu veux l’inviter\n• Envoie-lui l’invitation par WhatsApp ou SMS</string>
     <string name="help_topic_export_title">Réservé à l’admin principal : sauvegarder les données</string>
@@ -1067,7 +1069,7 @@
     <string name="gifts_error_title">Les cadeaux ne s’affichent pas</string>
     <string name="gifts_error_body">L’appli n’a pas pu lire les cadeaux. Réessaie, et si ça continue, préviens un chef de foyer.</string>
     <string name="gifts_open_list">ouvrir la liste</string>
-    <string name="gifts_wishes_none">Pas encore d’envie</string>
+    <string name="gifts_wishes_none">Aucune envie</string>
     <plurals name="gifts_wishes_preview">
         <item quantity="one">%1$d envie : %2$s</item>
         <item quantity="many">%1$d envies : %2$s</item>
@@ -1181,7 +1183,7 @@
     <string name="surprise_part_save">Mettre %1$d €</string>
     <string name="surprise_validate_title">Valider ma participation</string>
     <string name="surprise_validate_body">« Valider » dit aux autres que tu as bien fait ta part : tu as pris un cadeau (« Je le prends ») ou mis une part sur un cadeau commun. Tu peux encore changer ta participation après. Quand tout le monde a validé, la surprise est prête.</string>
-    <string name="surprise_validate_reminders">Si tu n’as pas validé à l’approche de la date, tu seras prévenu·e : 14 jours, 7 jours, 3 jours avant, puis la veille.</string>
+    <string name="surprise_validate_reminders">Si tu n’as pas validé à l’approche de la date, un rappel te préviendra : 14 jours, 7 jours, 3 jours avant, puis la veille.</string>
     <string name="surprise_validate_action">Valider ma participation</string>
     <string name="surprise_validate_first">Prends un cadeau ou mets une part pour pouvoir valider.</string>
     <string name="surprise_validated">Tu as validé ta participation</string>
@@ -1333,9 +1335,9 @@
     <string name="notebook_idea_delete_title">Retirer « %1$s » ?</string>
     <string name="notebook_idea_unavailable_title">Idée introuvable</string>
     <string name="notebook_idea_unavailable_body">Elle a été retirée entre-temps.</string>
-    <string name="notebook_idea_lock">🔒 Toi seul·e verras cette idée. %1$s et les autres ne la voient pas.</string>
-    <string name="notebook_idea_lock_nobody">🔒 Toi seul·e verras cette idée.</string>
-    <string name="notebook_idea_lock_surprise">🔒 Toi seul·e verras cette idée tant que tu ne l’ajoutes pas à la surprise. %1$s ne la voit jamais.</string>
+    <string name="notebook_idea_lock">🔒 Personne d’autre que toi ne verra cette idée, pas même %1$s.</string>
+    <string name="notebook_idea_lock_nobody">🔒 Personne d’autre que toi ne verra cette idée.</string>
+    <string name="notebook_idea_lock_surprise">🔒 Personne d’autre que toi ne verra cette idée tant que tu ne l’ajoutes pas à la surprise. %1$s ne la voit jamais.</string>
     <string name="notebook_idea_name">Nom de l’idée</string>
     <string name="notebook_idea_note">Note pour moi (facultatif)</string>
     <string name="notebook_idea_note_hint">Taille, couleur…</string>
@@ -1360,10 +1362,10 @@
     <string name="gift_change_share">Changer ma part</string>
     <string name="gift_leave_share">Ne plus participer</string>
     <string name="gift_shares_title">Les parts</string>
+    <string name="gift_shares_hint">Coche les parts que tu as reçues.</string>
     <string name="gift_my_share_title">Ta part</string>
     <string name="gift_share_line">%1$s : %2$s</string>
     <string name="gift_share_received">%1$s, reçue</string>
-    <string name="gift_share_received_label">%1$s (reçue si cochée)</string>
     <string name="gift_share_dialog_title">Ta part</string>
     <string name="gift_share_amount">Montant en euros</string>
     <string name="gift_share_hint">Rien n’est payé dans l’appli : c’est juste pour faire les comptes.</string>
@@ -1651,7 +1653,7 @@
     <string name="goodnews_photo_remove">Retirer la photo %1$d</string>
     <string name="goodnews_error_no_photo">Ajoute au moins une photo</string>
     <string name="goodnews_photos_fixed">Les photos ne se changent pas. Pour en mettre d’autres, retire cette actualité et publies-en une nouvelle.</string>
-    <string name="goodnews_for">De qui est cette nouvelle ?</string>
+    <string name="goodnews_for">De qui est cette actualité ?</string>
     <string name="goodnews_for_me">Moi</string>
     <string name="goodnews_tile_more">En plus</string>
     <string name="goodnews_mentions">Pour nommer quelqu’un, écris « @ » puis son prénom.</string>
@@ -1747,7 +1749,7 @@
     <string name="day_choose_a11y">Choisir le jour de %1$s</string>
     <string name="day_choose_failed">Le jour n’a pas pu être enregistré. Réessaie avec du réseau.</string>
     <string name="destination_all_about">Tout savoir sur %1$s</string>
-    <string name="destination_bar_label">%1$d · %2$s · %3$d sur %4$d</string>
+    <string name="destination_bar_label">%1$s · %2$d sur %3$d</string>
     <string name="destination_bar_previous">Destination d’avant : %1$s</string>
     <string name="destination_bar_next">Destination d’après : %1$s</string>
     <string name="destination_programme">Au programme</string>
@@ -1880,7 +1882,7 @@
     <string name="album_photos_refused">Familia n’a pas accepté cette photo. Réessayer ne changera rien : choisis-en une autre, ou dis-le dans « Une idée ? Un souci ? ».</string>
     <string name="album_photos_too_many">%1$d photos par personne au plus : seules les premières ont été gardées.</string>
     <string name="album_photos_remove_failed">La photo n’a pas pu être retirée. Vérifie ta connexion, puis réessaie.</string>
-    <string name="album_photos_ok">OK</string>
+    <string name="album_photos_ok">Fermer</string>
     <string name="album_photo_by">Photo de %1$s</string>
     <string name="album_photo_open">Agrandir</string>
     <string name="album_photo_close">Fermer</string>
@@ -2172,12 +2174,12 @@
     <string name="recipe_chapter_boisson">Boissons</string>
     <string name="recipe_chapter_sauce">Sauces</string>
     <string name="recipe_chapter_divers">Divers</string>
-    <string name="recipes_search_member">Recette ou ingrédient</string>
+    <string name="recipes_search_member">Chercher une recette ou un ingrédient</string>
     <!-- Liste des recettes v2 (30/11, design/recettes/v2/) -->
     <string name="recipes_search_hint">Chercher…</string>
     <string name="recipes_clear">Tout effacer</string>
     <string name="recipes_all">Toutes</string>
-    <string name="recipe_pill_aperitif">Apéros</string>
+    <string name="recipe_pill_aperitif">Apéritifs</string>
     <string name="recipes_who">Par qui</string>
     <string name="recipes_who_count">Qui · %1$d</string>
     <string name="recipes_who_description">Choisir de qui sont les recettes</string>
@@ -2310,7 +2312,7 @@
     <string name="profile_v2_call_name">Appeler %1$s</string>
     <!-- La fiche posée sur la photo (brief Famille-recettes, F6 à F8, lot E). -->
     <string name="profile_v2_nickname">« %1$s »</string>
-    <string name="profile_v2_birthday_line">anniversaire le %1$s</string>
+    <string name="profile_v2_birthday_line">Anniversaire le %1$s</string>
     <string name="profile_v2_now">En ce moment</string>
     <string name="profile_v2_now_write">Dis aux autres ce que tu fais</string>
     <string name="profile_v2_now_change">Changer</string>
@@ -2331,7 +2333,7 @@
     <string name="profile_v2_tastes_edit">Modifier les goûts et passions</string>
     <string name="profile_v2_wishes_open">Voir la liste</string>
     <string name="profile_v2_wishes_first">Ajoute ta première envie</string>
-    <string name="profile_v2_wishes_none">Pas encore d’envie</string>
+    <string name="profile_v2_wishes_none">Aucune envie</string>
     <string name="profile_v2_surprise">Préparer une surprise</string>
     <string name="profile_v2_surprise_hidden">%1$s ne la verra jamais</string>
     <string name="profile_v2_recipes">Recettes</string>
@@ -2521,9 +2523,9 @@
     <string name="share_poll_text">Sondage dans Familia : %1$s Réponds ici :</string>
     <string name="share_trip_text">%1$s, %2$s. Le carnet de voyage est dans Familia :</string>
     <string name="share_goodnews_title">Actualité de %1$s</string>
-    <string name="share_goodnews_tag">🎉 Bonne nouvelle</string>
-    <string name="share_goodnews_card_title">Une bonne nouvelle de %1$s</string>
-    <string name="share_goodnews_card_title_vowel">Une bonne nouvelle d’%1$s</string>
+    <string name="share_goodnews_tag">🎉 Actualité</string>
+    <string name="share_goodnews_card_title">Une actualité de %1$s</string>
+    <string name="share_goodnews_card_title_vowel">Une actualité d’%1$s</string>
     <string name="share_goodnews_button">Lis la suite</string>
     <string name="share_goodnews_text">%1$s : « %2$s » Viens réagir dans Familia :</string>
     <string name="share_birthday_text">Anniversaire de %1$s : %2$s le %3$s. On se retrouve dans Familia :</string>
@@ -2587,6 +2589,7 @@
     <string name="trip_unavailable_body">Il a été supprimé, ou seul son créateur peut le modifier.</string>
     <string name="trip_step_open_action">ouvrir l’étape</string>
     <string name="trip_step_depart">Départ : %1$s</string>
+    <string name="trip_stay_arrive">Arrivée : %1$s</string>
     <string name="trip_step_arrive">Arrivée prévue : %1$s</string>
     <string name="trip_day_time">%1$s, %2$s</string>
     <string name="trip_arrived_action">Bien arrivé</string>
@@ -2596,22 +2599,23 @@
     <string name="trip_not_arrived">Pas encore signalé.</string>
     <string name="trip_arrival_failed">Ce changement n’est pas passé. Vérifie ta connexion, puis réessaie. Si ça recommence, dis-le dans « Une idée ? Un souci ? ».</string>
     <string name="trip_add_title">Nouveau voyage</string>
-    <string name="trip_edit_title">Le voyage</string>
+    <string name="trip_edit_title">Modifier le voyage</string>
     <string name="trip_field_title">Nom du voyage</string>
-    <string name="trip_tile_trip">Le voyage</string>
+    <string name="trip_tile_trip">Nom et dates</string>
     <string name="trip_ship_name">Nom du navire (facultatif)</string>
     <string name="trip_aboard">À bord</string>
     <string name="trip_aboard_ship">À bord · %1$s</string>
     <string name="trip_title_hint">Il deviendra le nom du voyage pour toute la famille : en haut du voyage, dans la liste et dans la gazette. Tu pourras le changer plus tard.</string>
+    <string name="trip_title_hint_edit">C’est le nom du voyage pour toute la famille : en haut du voyage, dans la liste et dans la gazette.</string>
     <string name="trip_form_no_night">Aller-retour dans la journée</string>
     <string name="trip_past_days_title">Combien de jours ?</string>
     <string name="trip_past_days_less">Un jour de moins</string>
     <string name="trip_past_days_more">Un jour de plus</string>
     <string name="trip_past_days_hint">Pour un voyage déjà fait : la date de retour suit le nombre de jours.</string>
     <plurals name="trip_form_nights">
-        <item quantity="one">%1$d nuitée</item>
-        <item quantity="many">%1$d nuitées</item>
-        <item quantity="other">%1$d nuitées</item>
+        <item quantity="one">%1$d nuit</item>
+        <item quantity="many">%1$d nuits</item>
+        <item quantity="other">%1$d nuits</item>
     </plurals>
     <string name="trip_start_label">Départ</string>
     <string name="trip_end_label">Retour</string>
@@ -2641,7 +2645,7 @@
     <string name="trip_save_failed">Le voyage n’est pas enregistré. Vérifie ta connexion, puis réessaie. Si ça recommence, dis-le dans « Une idée ? Un souci ? ».</string>
     <string name="trip_leave_title">Quitter sans enregistrer ?</string>
     <string name="trip_leave_body">Tes changements seront perdus.</string>
-    <string name="trip_leave_keep">Continuer</string>
+    <string name="trip_leave_keep">Rester</string>
     <string name="trip_delete">Supprimer le voyage</string>
     <string name="trip_delete_title">Supprimer « %1$s » ?</string>
     <string name="trip_delete_body">Le voyage, ses étapes et ses photos seront supprimés pour tout le monde.</string>
@@ -3187,13 +3191,13 @@
     <string name="poll_help_complete">Complet</string>
     <string name="poll_help_section_ask">La demande</string>
     <plurals name="poll_help_found">
-        <item quantity="one">%1$d sur %2$d trouvée</item>
-        <item quantity="many">%1$d sur %2$d trouvées</item>
-        <item quantity="other">%1$d sur %2$d trouvées</item>
+        <item quantity="one">%1$d personne trouvée sur %2$d</item>
+        <item quantity="many">%1$d personnes trouvées sur %2$d</item>
+        <item quantity="other">%1$d personnes trouvées sur %2$d</item>
     </plurals>
     <string name="poll_help_can">🙋 Je peux</string>
     <string name="poll_help_cannot">Je ne peux pas</string>
-    <string name="poll_help_said_yes">✓ Tu as dit oui. Tu peux changer d’avis tant que ce n’est pas complet.</string>
+    <string name="poll_help_said_yes">✓ Tu as dit « Je peux ». Tu peux changer d’avis tant que ce n’est pas complet.</string>
     <string name="poll_help_said_no">Réponse envoyée : pas cette fois.</string>
     <string name="poll_help_section_withdraw">Un empêchement ?</string>
     <string name="poll_help_withdraw_hint">Si tu ne peux plus, la personne qui a demandé est prévenue, et tu sors de l’événement.</string>
@@ -3540,9 +3544,9 @@
     <!-- Nouvel onglet Cadeaux (PRODUIT-119 et 120) -->
     <string name="gifts_v2_my_wishes_none">Aucune envie pour l’instant</string>
     <plurals name="gifts_v2_my_wishes_line">
-        <item quantity="one">%d envie · ma fiche</item>
-        <item quantity="many">%d envies · ma fiche</item>
-        <item quantity="other">%d envies · ma fiche</item>
+        <item quantity="one">%d envie dans ma liste</item>
+        <item quantity="many">%d envies dans ma liste</item>
+        <item quantity="other">%d envies dans ma liste</item>
     </plurals>
     <string name="gifts_v2_add_wish">Ajouter une envie</string>
     <string name="gifts_v2_family">Toute la famille</string>
@@ -3561,7 +3565,7 @@
         <item quantity="many">dans %d jours</item>
         <item quantity="other">dans %d jours</item>
     </plurals>
-    <string name="gifts_next_no_wish">Pas encore d’envie</string>
+    <string name="gifts_next_no_wish">Aucune envie</string>
     <plurals name="gifts_wishes_count">
         <item quantity="one">%d envie</item>
         <item quantity="many">%d envies</item>
@@ -3622,7 +3626,7 @@
     <string name="capsules_opened">Déjà ouvertes</string>
     <string name="capsules_to_read">À lire</string>
     <string name="capsules_sealed">Mes capsules scellées</string>
-    <string name="capsules_sealed_hint">Toi seul peux les lire jusqu’à leur jour.</string>
+    <string name="capsules_sealed_hint">Personne d’autre que toi ne peut les lire avant leur jour.</string>
     <string name="capsules_empty_title">Écris à la famille de demain</string>
     <string name="capsules_empty_body">Un mot pour un anniversaire, des souhaits pour dans dix ans… Touche « Nouvelle capsule » : elle restera scellée jusqu’au jour que tu choisis.</string>
     <string name="capsules_error_title">Les capsules ne s’affichent pas</string>
@@ -3722,9 +3726,9 @@
     <string name="capsule_edit_no_recipient">Choisis au moins une personne.</string>
     <string name="capsule_edit_when">Quand l’ouvrir ?</string>
     <string name="capsule_edit_pick_day">Choisir le jour</string>
-    <string name="capsule_edit_when_hint">Entre le %1$s et le %2$s. Elle s’ouvre ce jour-là.</string>
+    <string name="capsule_edit_when_hint">Choisis un jour entre le %1$s et le %2$s : la capsule s’ouvrira ce jour-là.</string>
     <string name="capsule_edit_no_date">Choisis un jour entre un mois et cinq ans d’ici.</string>
-    <string name="capsule_edit_add_photos">Ajouter des photos (encore %1$d)</string>
+    <string name="capsule_edit_add_photos">Ajouter des photos · encore %1$d</string>
     <string name="capsule_edit_photo_remove">Retirer la photo %1$d</string>
     <string name="capsule_edit_sealed_note">Une fois scellée, la capsule ne se modifie plus. Tu pourras la supprimer tant qu’elle n’est pas ouverte.</string>
     <string name="capsule_edit_needs_network">Les photos ont besoin d’Internet. Reconnecte-toi, puis réessaie.</string>
@@ -3789,7 +3793,7 @@
     <string name="notifications_level_essential_help">Seulement le planning et les rappels.</string>
     <string name="notifications_level_minimal">Presque rien</string>
     <string name="notifications_level_minimal_help">Seulement ce qui te concerne directement : un « Rejoins-moi », un coup de main que tu as pris, une réponse pour toi.</string>
-    <string name="notifications_families_title">Dans le détail</string>
+    <string name="notifications_families_title">Sujet par sujet</string>
     <string name="notifications_family_planning">Planning</string>
     <string name="notifications_family_planning_help">Un événement ajouté, modifié ou supprimé.</string>
     <string name="notifications_family_reminders">Rappels</string>
@@ -3807,12 +3811,12 @@
     <!-- Récit 153: « Nouvelles publications », apart from « Commentaires ». -->
     <string name="notifications_new_posts_title">Nouvelles publications</string>
     <string name="notifications_new_posts_all">Toutes</string>
-    <string name="notifications_new_posts_all_help">Je suis prévenu à chaque publication de la gazette.</string>
+    <string name="notifications_new_posts_all_help">Un message à chaque publication de la gazette.</string>
     <string name="notifications_new_posts_daily">Une fois par jour</string>
     <string name="notifications_new_posts_daily_help">Un seul message à 18\u00A0h avec ce qui s’est publié dans la journée.</string>
     <string name="notifications_quiet_hours">Calme la nuit</string>
     <string name="notifications_quiet_hours_help">Entre 22 h et 8 h, rien ne sonne. Ce qui arrive la nuit t’attend à 8 h, regroupé. Ce qui te concerne directement arrive toujours.</string>
-    <string name="notifications_details_title">Précisions</string>
+    <string name="notifications_details_title">Réglages fins</string>
     <!-- À découvrir (AVIS-19) -->
     <!-- Quoi de neuf ? (PRD, récit 6 septies) -->
     <string name="whats_new_title">Quoi de neuf ?</string>
@@ -4128,12 +4132,12 @@
     <string name="planning_v2_trip_of">sur %1$d</string>
     <string name="planning_v2_trip_day_spoken">Jour %1$d sur %2$d</string>
     <string name="planning_v2_trip_dates">du %1$s au %2$s</string>
-    <string name="planning_v2_you_go">Tu y vas</string>
+    <string name="planning_v2_you_go">Tu viens</string>
     <string name="planning_v2_added_by_you">Ajouté par toi</string>
     <plurals name="planning_v2_going">
-        <item quantity="one">%d y va</item>
-        <item quantity="many">%d y vont</item>
-        <item quantity="other">%d y vont</item>
+        <item quantity="one">%d vient</item>
+        <item quantity="many">%d viennent</item>
+        <item quantity="other">%d viennent</item>
     </plurals>
     <string name="planning_v3_empty_today">Rien de prévu aujourd’hui</string>
     <string name="planning_v3_empty_day">Rien de prévu ce jour-là</string>
@@ -4158,7 +4162,7 @@
     <string name="phrases_step_all">Les %1$d phrases</string>
     <string name="phrases_not_yet">Pas encore de phrases pour ce pays.</string>
     <string name="phrases_not_yet_in">%1$s : pas encore de phrases pour ce pays.</string>
-    <string name="safety_step_title">Sécurité : %1$s</string>
+    <string name="safety_step_title">Urgences : %1$s</string>
     <string name="safety_call">%1$s : %2$s. Touche pour l’afficher dans le téléphone.</string>
     <string name="money_step_title">Monnaie : %1$s (%2$s)</string>
     <string name="money_step_open">Convertir</string>
@@ -4180,7 +4184,7 @@
     <string name="money_convert_hint">Tape un montant dans l’un des deux champs : l’autre se calcule.</string>
     <string name="money_search_none">Aucune monnaie ne correspond à « %1$s ».</string>
     <string name="money_close">Fermer</string>
-    <string name="money_sheet_intro">La monnaie du pays où vous partez. Le taux du jour se lit tout seul, avec sa date, pour convertir en euros.</string>
+    <string name="money_sheet_intro">La monnaie du pays où tu pars. Le taux du jour se lit tout seul, avec sa date, pour convertir en euros.</string>
     <string name="money_sheet_search">Rechercher une monnaie (nom ou code)</string>
     <string name="money_save">Enregistrer</string>
 
@@ -4208,14 +4212,14 @@
     <string name="documents_name">Nom du document</string>
     <string name="documents_send">Envoyer</string>
     <string name="documents_cancel">Annuler</string>
-    <string name="documents_ok">OK</string>
+    <string name="documents_ok">Fermer</string>
     <string name="documents_delete_title">Supprimer ce document ?</string>
     <string name="documents_delete_body">« %1$s » ne sera plus visible par personne.</string>
     <string name="documents_delete_confirm">Supprimer</string>
     <string name="documents_too_big">Ce fichier dépasse 5 Mo.</string>
     <string name="documents_wrong_type">Seuls les PDF, JPEG et PNG sont acceptés.</string>
-    <string name="documents_add_failed">Le document n’a pas pu être envoyé. Réessayez.</string>
-    <string name="documents_open_failed">Le document n’a pas pu être ouvert. Vérifiez la connexion.</string>
+    <string name="documents_add_failed">Le document n’a pas pu être envoyé. Réessaie.</string>
+    <string name="documents_open_failed">Le document n’a pas pu être ouvert. Vérifie ta connexion.</string>
     <string name="documents_offline_ready">✓ Disponible sans réseau</string>
     <string name="documents_offline_preparing">En préparation</string>
     <string name="documents_offline_keep">Garder sans réseau</string>
@@ -4224,7 +4228,7 @@
     <string name="documents_offline_kept_hint">Gardés sans réseau : ils sont copiés sur ton téléphone dès qu’il a du réseau.</string>
     <string name="documents_not_offline_yet">Ce document n’est pas encore sur ton téléphone. Ouvre-le avec du réseau, ou attends le Wi-Fi.</string>
     <string name="documents_no_viewer">Aucune application du téléphone ne sait ouvrir ce fichier.</string>
-    <string name="documents_delete_failed">Le document n’a pas pu être supprimé. Réessayez.</string>
+    <string name="documents_delete_failed">Le document n’a pas pu être supprimé. Réessaie.</string>
     <!-- DESIGN-105 : un document est privé par défaut, ou partagé avec les voyageurs choisis. -->
     <string name="documents_who">Qui le voit ?</string>
     <string name="documents_private_choice">Privé : toi seul</string>
@@ -4241,7 +4245,7 @@
     <string name="documents_share">Partager…</string>
     <string name="documents_share_title">Qui voit « %1$s » ?</string>
     <string name="documents_share_save">Enregistrer</string>
-    <string name="documents_share_failed">Le partage n’a pas pu être changé. Vérifiez la connexion.</string>
+    <string name="documents_share_failed">Le partage n’a pas pu être changé. Vérifie ta connexion.</string>
     <string name="packing_round_ready">Valise, tout est prêt</string>
     <plurals name="packing_round_todo">
         <item quantity="one">Valise, %1$d chose à faire</item>
@@ -4560,7 +4564,7 @@
     <string name="feed_capsule_open">Ouvrir</string>
     <string name="feed_year_ago_again">Revoir l’album</string>
     <!-- « Notre année » dans la gazette, le 31/12 (récit 154) -->
-    <string name="feed_year_tile_text">Revivez votre année en photos</string>
+    <string name="feed_year_tile_text">Revis ton année en photos</string>
     <string name="feed_year_tile_see">Voir notre année</string>
     <string name="feed_recipe_origin">La recette de %1$s</string>
     <!-- « Le mot de l'étape » (récit 88) -->
@@ -4750,7 +4754,7 @@
     <string name="wishlist_theirs_notice">Liste créée par %1$s depuis sa fiche. %1$s ne voit pas qui réserve.</string>
     <string name="wishlist_theirs_empty">Pas encore d’envie. Tu peux déjà lui préparer des idées.</string>
     <string name="wishlist_edit_a11y">Ouvrir %1$s</string>
-    <string name="wishlist_ideas_private">Seul·e toi vois tes idées pour %1$s. %1$s et les autres ne les voient pas.</string>
+    <string name="wishlist_ideas_private">Personne d’autre que toi ne voit tes idées pour %1$s.</string>
     <string name="wishlist_idea_only_me">Seulement toi</string>
     <string name="wishlist_already_bought">Déjà acheté · participation souhaitée</string>
     <string name="wishlist_new">nouveau</string>
@@ -4853,7 +4857,7 @@
     <string name="custody_change">Changer</string>
     <string name="custody_mine_title">Ma position</string>
     <string name="custody_mine_button">Je suis à…</string>
-    <string name="custody_mine_hint">Corrige l’agenda jusqu’à minuit, puis l’agenda reprend.</string>
+    <string name="custody_mine_hint">Ce choix vaut jusqu’à ce soir minuit. Demain, l’agenda de garde reprend.</string>
     <string name="custody_sheet_title">Aujourd’hui, je suis à…</string>
     <string name="custody_sheet_back">Revenir à l’agenda</string>
     <string name="custody_sheet_valid">Valable jusqu’à minuit.</string>
@@ -4877,7 +4881,7 @@
     <string name="custody_admin_with_label">Lieu les jours de garde</string>
     <string name="custody_admin_without_label">Lieu les autres jours</string>
     <string name="custody_admin_word_label">Mot affiché dans le Planning</string>
-    <string name="custody_admin_rule">Jour « %1$s » = %2$s. Tous les autres jours = %3$s.</string>
+    <string name="custody_admin_rule">Les jours « %1$s », les enfants sont %2$s. Les autres jours, ils sont %3$s.</string>
     <string name="custody_admin_save">Enregistrer</string>
     <string name="custody_admin_read_now">Lire maintenant</string>
     <string name="custody_admin_remove">Retirer l’adresse</string>
@@ -4912,7 +4916,6 @@
         <item quantity="other">arrivée · %1$d nuits</item>
     </plurals>
     <string name="day_lodging_departure">départ</string>
-    <string name="timeline_nights_label">Nuits</string>
     <!-- Page d'un voyage, refonte 4 : plusieurs destinations repliées (01/12) -->
     <string name="day_mark_arrival">Arrivée</string>
     <string name="day_mark_departure">Départ</string>
@@ -4946,7 +4949,7 @@
     <string name="trip_quick_about">🌍 À savoir</string>
     <string name="about_places_description">À savoir : urgences, langue, monnaie et anecdote de chaque destination</string>
     <string name="about_places_title">À savoir</string>
-    <string name="about_places_emergency">Urgences · %1$s</string>
+    <string name="about_places_emergency">Urgences : %1$s</string>
     <string name="about_places_language">Langue · %1$s</string>
     <string name="about_places_language_unknown">Langue</string>
     <string name="about_places_money">Monnaie · %1$s</string>
@@ -4955,7 +4958,6 @@
     <string name="about_places_rate_hint">Cours à titre indicatif, gardé sur le téléphone.</string>
     <string name="about_places_convert">Convertir un montant</string>
     <string name="about_places_nothing">Rien de particulier à savoir ici pour l’instant.</string>
-    <string name="timeline_planned_done">%1$d/%2$d</string>
     <!-- Page d'un voyage, refonte 5 : la fiche d'un lieu (01/12) -->
     <string name="place_add_lodging">Ajouter l’hébergement</string>
     <string name="place_add_restaurant">Ajouter le restaurant</string>

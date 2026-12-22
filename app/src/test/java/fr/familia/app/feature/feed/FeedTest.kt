@@ -68,24 +68,24 @@ class FeedTest {
     @Test
     fun `the day says today and yesterday with the date, then the weekday, and the year only when it is not this one`() {
         val today = LocalDate.of(2026, 11, 18)
-        assertEquals("Aujourd'hui · mer. 18 nov.", feedDayLabel(today, today, "Aujourd'hui", "Hier"))
-        assertEquals("Hier · mar. 17 nov.", feedDayLabel(today.minusDays(1), today, "Aujourd'hui", "Hier"))
-        assertEquals("Lundi 16 novembre", feedDayLabel(today.minusDays(2), today, "Aujourd'hui", "Hier"))
-        assertEquals("Lundi 1er décembre 2025", feedDayLabel(LocalDate.of(2025, 12, 1), today, "Aujourd'hui", "Hier"))
+        assertEquals("Aujourd'hui · mer. 18\u00A0nov.", feedDayLabel(today, today, "Aujourd'hui", "Hier"))
+        assertEquals("Hier · mar. 17\u00A0nov.", feedDayLabel(today.minusDays(1), today, "Aujourd'hui", "Hier"))
+        assertEquals("Lundi 16\u00A0novembre", feedDayLabel(today.minusDays(2), today, "Aujourd'hui", "Hier"))
+        assertEquals("Lundi 1er\u00A0décembre 2025", feedDayLabel(LocalDate.of(2025, 12, 1), today, "Aujourd'hui", "Hier"))
         assertEquals(listOf("☀️", "🌙", "🗓️"), (0L..2L).map { feedDayEmoji(today.minusDays(it), today) })
     }
 
     @Test
     fun `a day pill too narrow falls back on the short date then 14 sp, never less`() {
         val today = LocalDate.of(2026, 11, 30)
-        assertEquals("lun. 30 nov.", feedDayShortLabel(today, today))
-        assertEquals("dim. 30 nov. 2025", feedDayShortLabel(LocalDate.of(2025, 11, 30), today))
-        val label = "Aujourd'hui · lun. 30 nov."
-        assertEquals(DayLabelFit(label, 16), dayLabelFit(0, label, "lun. 30 nov."))
-        assertEquals(DayLabelFit("lun. 30 nov.", 16), dayLabelFit(1, label, "lun. 30 nov."))
-        assertEquals(DayLabelFit("lun. 30 nov.", 14), dayLabelFit(2, label, "lun. 30 nov."))
+        assertEquals("lun. 30\u00A0nov.", feedDayShortLabel(today, today))
+        assertEquals("dim. 30\u00A0nov.\u00A02025", feedDayShortLabel(LocalDate.of(2025, 11, 30), today))
+        val label = "Aujourd'hui · lun. 30\u00A0nov."
+        assertEquals(DayLabelFit(label, 16), dayLabelFit(0, label, "lun. 30\u00A0nov."))
+        assertEquals(DayLabelFit("lun. 30\u00A0nov.", 16), dayLabelFit(1, label, "lun. 30\u00A0nov."))
+        assertEquals(DayLabelFit("lun. 30\u00A0nov.", 14), dayLabelFit(2, label, "lun. 30\u00A0nov."))
         // Never under 14 sp (AUDIT-25): past the last step, the pill ends with « … ».
-        assertEquals(DayLabelFit("lun. 30 nov.", 14), dayLabelFit(DAY_LABEL_LAST_STEP + 1, label, "lun. 30 nov."))
+        assertEquals(DayLabelFit("lun. 30\u00A0nov.", 14), dayLabelFit(DAY_LABEL_LAST_STEP + 1, label, "lun. 30\u00A0nov."))
         assertEquals(DayLabelFit(label, 14), dayLabelFit(2, label, null))
     }
 

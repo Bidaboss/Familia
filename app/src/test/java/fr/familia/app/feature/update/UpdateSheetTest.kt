@@ -51,7 +51,7 @@ class UpdateSheetTest {
         compose.setContent {
             FamiliaTheme { UpdateSheetContent("1.0.12", SAMPLE_UPDATE_CHANGES, onUpdate = { done += "update" }, onLater = { done += "later" }) }
         }
-        compose.onNodeWithText("NOUVELLE VERSION · 1.0.12").assertExists()
+        compose.onNodeWithText("VERSION\u00A01.0.12").assertExists()
         compose.onNodeWithText("Une nouvelle version est prête").assertExists()
         compose.onNodeWithText("Mettre à jour").performScrollTo().performClick()
         compose.onNodeWithText("Plus tard").performScrollTo().performClick()

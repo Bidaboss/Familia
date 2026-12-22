@@ -136,7 +136,7 @@ class WishListScreenTest {
             }
         }
         compose.onNodeWithText("Mes idées").performClick()
-        assertEquals(1, count("Seul·e toi vois tes idées pour Adult1."))
+        assertEquals(1, count("Personne d’autre que toi ne voit tes idées pour Adult1."))
         assertEquals(1, count("Un carnet"))
         assertEquals(1, count("Seulement toi"))
         assertEquals(0, count("Un casque"))

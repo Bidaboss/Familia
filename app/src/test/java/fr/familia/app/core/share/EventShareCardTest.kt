@@ -53,7 +53,7 @@ class EventShareCardTest {
         val content = eventShare(context, event("Judo de Noé", LocalTime.of(14, 0), "Gymnase Jean-Moulin"), LocalDate.of(2026, 12, 1))
         assertEquals(LocalDate.of(2026, 12, 2), content.festiveDate)
         assertEquals(listOf("🕑 14 h", "📍 Gymnase Jean-Moulin"), content.lines)
-        assertTrue(content.text.startsWith("Judo de Noé, mercredi 2 décembre à 14 h, Gymnase Jean-Moulin."))
+        assertTrue(content.text.startsWith("Judo de Noé, mercredi 2\u00A0décembre à 14 h, Gymnase Jean-Moulin."))
         assertFalse(content.text.contains("note"))
         assertEquals("https://familia-93286.web.app/o/event/e1", content.link)
     }

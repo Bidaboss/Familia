@@ -85,7 +85,7 @@ class ThisDayTest {
 
     @Test
     fun `the sticker says the day in capitals`() {
-        assertEquals("MERCREDI 2 DÉC.", stickerDate(today))
+        assertEquals("MERCREDI 2\u00A0DÉC.", stickerDate(today))
     }
 
     @Test

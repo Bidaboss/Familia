@@ -128,7 +128,7 @@ class MemberProfileV2DesignTest {
     @Test
     fun `an adult's age is not written`() {
         show(TestFamily.otherAdult.copy(birthDate = LocalDate.of(1985, 2, 3)), isMe = false)
-        assertEquals(1, count("anniversaire le 3 février"))
+        assertEquals(1, count("Anniversaire le 3\u00A0février"))
         assertEquals(0, count("41\u00A0ans"))
     }
 

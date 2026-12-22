@@ -115,7 +115,7 @@ class GiftsTabV2Test {
         )
         show(state)
         assertEquals(1, count("6\u00A0envies"))
-        assertTrue(count("Pas encore d’envie") > 0)
+        assertTrue(count("Aucune envie") > 0)
         assertEquals(0, count("idée"))
         assertEquals(0, count("réserv"))
         assertEquals(0, count("Réserv"))

@@ -108,7 +108,7 @@ class ThisDayFeedCard(val day: ThisDay) : FeedCard {
 
 /** « MERCREDI 2 DÉC. » */
 internal fun stickerDate(day: LocalDate): String =
-    DateTimeFormatter.ofPattern("EEEE d MMM", Locale.FRENCH).format(day).uppercase(Locale.FRENCH)
+    DateTimeFormatter.ofPattern("EEEE d\u00A0MMM", Locale.FRENCH).format(day).uppercase(Locale.FRENCH)
 
 /** « Photo : Jean Exemple · CC BY-SA 4.0 · Wikimedia Commons », what is known of it. */
 @Composable

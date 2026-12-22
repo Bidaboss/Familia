@@ -1,5 +1,6 @@
 package fr.familia.app.feature.polls.detail
 
+import fr.familia.app.feature.polls.pollCountsLabel
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -703,8 +704,7 @@ private fun AnswerButton(label: String, selected: Boolean, onClick: () -> Unit, 
 }
 
 @Composable
-private fun countsLabel(result: OptionResult): String =
-    listOf(stringResource(R.string.poll_count_yes, result.yesNames.size), stringResource(R.string.poll_count_maybe, result.maybeNames.size)).joinToString(" · ")
+private fun countsLabel(result: OptionResult): String = pollCountsLabel(result.yesNames.size, result.maybeNames.size)
 
 /** How many can answer, for the width of the bars: everyone asked, or null when unknown. */
 private fun askedCount(poll: Poll): Int? = poll.askedIds.size.takeIf { it > 0 }

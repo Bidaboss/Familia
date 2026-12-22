@@ -301,7 +301,7 @@ private fun PostHeader(post: GazettePost, context: FeedContext, onMenu: (() -> U
         name = name,
         action = what,
         emoji = emoji,
-        time = listOfNotNull(time, edited.takeIf { post.isEdited }, pending.takeIf { post.pending }).joinToString(" · "),
+        time = listOfNotNull(time, edited.takeIf { post.isEdited }, pending.takeIf { post.pending }).joinToString("\u00A0· "),
         trailing = onMenu?.let { menu ->
             {
                 IconButton(onClick = menu, modifier = Modifier.size(56.dp)) {
@@ -327,7 +327,7 @@ private fun postSubtitle(post: GazettePost): String {
     val time = formatTime((post.createdAt ?: Instant.now()).atZone(FAMILY_ZONE).toLocalTime())
     val edited = stringResource(R.string.gazette_post_edited)
     val pending = stringResource(R.string.gazette_post_pending)
-    return listOfNotNull(postWhat(post), time, edited.takeIf { post.isEdited }, pending.takeIf { post.pending }).joinToString(" · ")
+    return listOfNotNull(postWhat(post), time, edited.takeIf { post.isEdited }, pending.takeIf { post.pending }).joinToString("\u00A0· ")
 }
 
 /** The emoji of the band (spec §3): ✍️ a word, 📷 photos, 🎬 videos, 📍 a place. */

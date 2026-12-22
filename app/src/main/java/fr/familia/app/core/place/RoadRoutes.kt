@@ -86,6 +86,6 @@ fun parseRoadRoute(json: String): RoadRoute? = runCatching {
 /** « 45 min », « 4 h », « 4 h 35 ». */
 fun roadTime(minutes: Int): String = when {
     minutes < 60 -> "$minutes min"
-    minutes % 60 == 0 -> "${minutes / 60} h"
-    else -> String.format(Locale.FRANCE, "%d h %02d", minutes / 60, minutes % 60)
+    minutes % 60 == 0 -> "${minutes / 60}\u00A0h"
+    else -> String.format(Locale.FRANCE, "%d\u00A0h\u00A0%02d", minutes / 60, minutes % 60)
 }

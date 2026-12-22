@@ -15,29 +15,29 @@ class ExcursionTest {
     @Test
     fun `a length is read in hours, hours and minutes, or minutes`() {
         assertEquals(180, parseDuration("3"))
-        assertEquals(180, parseDuration("3 h"))
-        assertEquals(150, parseDuration("2 h 30"))
+        assertEquals(180, parseDuration("3\u00A0h"))
+        assertEquals(150, parseDuration("2\u00A0h\u00A030"))
         assertEquals(150, parseDuration("2h30"))
         assertEquals(150, parseDuration("2,5"))
         assertEquals(45, parseDuration("45 min"))
-        assertEquals(1440, parseDuration("24 h"))
+        assertEquals(1440, parseDuration("24\u00A0h"))
         assertNull(parseDuration(""))
         assertNull(parseDuration("0"))
-        assertNull(parseDuration("25 h"))
-        assertNull(parseDuration("2 h 75"))
+        assertNull(parseDuration("25\u00A0h"))
+        assertNull(parseDuration("2\u00A0h\u00A075"))
         assertNull(parseDuration("longtemps"))
     }
 
     @Test
     fun `a length is said in French`() {
-        assertEquals("3 h", durationText(180))
-        assertEquals("2 h 30", durationText(150))
+        assertEquals("3\u00A0h", durationText(180))
+        assertEquals("2\u00A0h\u00A030", durationText(150))
         assertEquals("45 min", durationText(45))
     }
 
     @Test
     fun `an excursion keeps its length, who organises it and where to meet, what it is and its booking, another kind does not`() {
-        val form = PlaceForm(name = " Le fjord en bateau ", arriveTime = LocalTime.of(9, 0), cost = "79", day = LocalDate.of(2027, 9, 2), duration = "3 h", byShip = false, meetingPoint = " Quai 3 ", presentation = "Le fjord vu du pont.", bookingNumber = "4521")
+        val form = PlaceForm(name = " Le fjord en bateau ", arriveTime = LocalTime.of(9, 0), cost = "79", day = LocalDate.of(2027, 9, 2), duration = "3\u00A0h", byShip = false, meetingPoint = " Quai 3 ", presentation = "Le fjord vu du pont.", bookingNumber = "4521")
         val excursion = form.toPlace("e1", "s1", TripPlaceKind.Excursion)
         assertEquals("Le fjord en bateau", excursion.name)
         assertEquals(180, excursion.durationMinutes)
@@ -55,7 +55,7 @@ class ExcursionTest {
         assertNull(spot.bookingNumber)
         // Back in the form, as typed.
         val again = PlaceForm.from(excursion)
-        assertEquals("3 h", again.duration)
+        assertEquals("3\u00A0h", again.duration)
         assertFalse(again.byShip)
         assertEquals("Quai 3", again.meetingPoint)
         assertEquals("4521", again.bookingNumber)

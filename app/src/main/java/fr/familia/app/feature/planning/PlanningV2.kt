@@ -353,21 +353,21 @@ private fun DayPill(date: LocalDate, today: LocalDate) {
 
 /** The French words of the pill, without the resources: tested in [PlanningV2Test]. */
 internal fun dayPillLabel(date: LocalDate, today: LocalDate): String = when (date) {
-    today -> "Aujourd'hui · " + date.format(SHORT_DAY)
-    today.plusDays(1) -> "Demain · " + date.format(SHORT_DAY)
+    today -> "Aujourd’hui\u00A0· " + date.format(SHORT_DAY)
+    today.plusDays(1) -> "Demain\u00A0· " + date.format(SHORT_DAY)
     else -> date.format(if (date.year == today.year) LONG_DAY else LONG_DAY_YEAR).replaceFirstChar { it.titlecase(Locale.FRANCE) }
 }
 
 /** What is left of the pill when the whole label does not fit: « Aujourd'hui », « Demain » or « dim. 29 nov. ». */
 internal fun dayPillShort(date: LocalDate, today: LocalDate): String = when (date) {
-    today -> "Aujourd'hui"
+    today -> "Aujourd’hui"
     today.plusDays(1) -> "Demain"
     else -> date.format(SHORT_DAY)
 }
 
 /** « Demain, lundi 30 » or « Jeudi 3 décembre »: when the next event is, under an empty day. */
 internal fun nextDayLabel(date: LocalDate, today: LocalDate): String = when (date) {
-    today -> "Aujourd'hui, " + date.format(WEEKDAY_DAY)
+    today -> "Aujourd’hui, " + date.format(WEEKDAY_DAY)
     today.plusDays(1) -> "Demain, " + date.format(WEEKDAY_DAY)
     else -> date.format(if (date.year == today.year) LONG_DAY else LONG_DAY_YEAR).replaceFirstChar { it.titlecase(Locale.FRANCE) }
 }
@@ -928,7 +928,7 @@ private fun EventCard(item: PlanningItem, cards: PlanningCards, onClick: () -> U
     val tint = kindOf(event).tint
     CardRow(onClick, stringResource(R.string.planning_open_action)) {
         HourTile(event.time, tint)
-        val forWhom = if (event.target is EventTarget.ForFamily) null else stringResource(R.string.planning_for, fr.familia.app.feature.events.edit.targetLabel(item.target))
+        val forWhom = if (event.target is EventTarget.ForFamily) null else forWhomLabel(fr.familia.app.feature.events.edit.targetLabel(item.target))
         CardBody(
             title = event.title,
             place = listOfNotNull(event.place?.takeIf { it.isNotBlank() }, forWhom).joinToString(" · ").ifEmpty { null },
@@ -946,7 +946,15 @@ private fun EventCard(item: PlanningItem, cards: PlanningCards, onClick: () -> U
     }
 }
 
-/** The green pill « Tu y vas » or « 6 y vont » (maquette). */
+/** « Pour moi », « Pour le foyer Martin », « Pour Jules »: the word as it reads inside a sentence (PLA-24). */
+@Composable
+private fun forWhomLabel(target: String): String = when {
+    target == stringResource(R.string.event_for_me) -> stringResource(R.string.planning_for_me)
+    target.startsWith("Foyer ") -> stringResource(R.string.planning_for_household, target.removePrefix("Foyer "))
+    else -> stringResource(R.string.planning_for, target)
+}
+
+/** The green pill « Tu viens » or « 6 viennent », the words of the answer (PLA-115). */
 @Composable
 private fun Going(comers: List<Member>, meId: String?) {
     if (comers.isEmpty()) return
@@ -1027,17 +1035,17 @@ private val GlassCream = Fam.Glass
 private val LineCream = Fam.Line
 private val PillShape = FamRadius.LargeShape
 
-private val SHORT_DAY = DateTimeFormatter.ofPattern("EEE d MMM", Locale.FRANCE)
-private val LONG_DAY = DateTimeFormatter.ofPattern("EEEE d MMMM", Locale.FRANCE)
-private val LONG_DAY_YEAR = DateTimeFormatter.ofPattern("EEEE d MMMM yyyy", Locale.FRANCE)
+private val SHORT_DAY = DateTimeFormatter.ofPattern("EEE d\u00A0MMM", Locale.FRANCE)
+private val LONG_DAY = DateTimeFormatter.ofPattern("EEEE d\u00A0MMMM", Locale.FRANCE)
+private val LONG_DAY_YEAR = DateTimeFormatter.ofPattern("EEEE d\u00A0MMMM yyyy", Locale.FRANCE)
 private val WEEKDAY_DAY = DateTimeFormatter.ofPattern("EEEE d", Locale.FRANCE)
 private val WEEKDAY = DateTimeFormatter.ofPattern("EEEE", Locale.FRANCE)
 private val SHORT_WEEKDAY = DateTimeFormatter.ofPattern("EEE", Locale.FRANCE)
 
 private val MONTH = DateTimeFormatter.ofPattern("MMMM yyyy", Locale.FRANCE)
-private val DAY_MONTH = DateTimeFormatter.ofPattern("d MMMM", Locale.FRANCE)
-private val DAY_MONTH_YEAR = DateTimeFormatter.ofPattern("d MMMM yyyy", Locale.FRANCE)
-private val SHORT_DAY_MONTH = DateTimeFormatter.ofPattern("d MMM", Locale.FRANCE)
+private val DAY_MONTH = DateTimeFormatter.ofPattern("d\u00A0MMMM", Locale.FRANCE)
+private val DAY_MONTH_YEAR = DateTimeFormatter.ofPattern("d\u00A0MMMM yyyy", Locale.FRANCE)
+private val SHORT_DAY_MONTH = DateTimeFormatter.ofPattern("d\u00A0MMM", Locale.FRANCE)
 
 /** The color of an event: terracotta for a party, violet otherwise, as in the frise of the Accueil. */
 internal fun eventTone(event: Event): DayTone = if (isFestive(event.title)) DayTone.Party else DayTone.Organise

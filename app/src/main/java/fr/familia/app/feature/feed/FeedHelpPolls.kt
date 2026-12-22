@@ -196,7 +196,7 @@ class HelpPollFeedCard(val poll: Poll, private val polls: PollRepository?) : Fee
 }
 
 private val DayShort = DateTimeFormatter.ofPattern("EEE", Locale.FRANCE)
-private val LongDay = DateTimeFormatter.ofPattern("EEEE d MMMM", Locale.FRANCE)
+private val LongDay = DateTimeFormatter.ofPattern("EEEE d\u00A0MMMM", Locale.FRANCE)
 private val CalendarShape = RoundedCornerShape(12.dp)
 private val CompleteShape = RoundedCornerShape(14.dp)
 private val SeeShape = RoundedCornerShape(28.dp)
@@ -237,12 +237,11 @@ private fun HelpWhen(poll: Poll) {
 
 /**
  * The bar of 10 ([Fam.Filet], filled [Fam.Success]), then the faces of 24 of who said yes, overlapped in a
- * cream rim, and « 1 sur 2 trouvées · Jules » (rule 5). TalkBack reads the sentence at once, not the faces.
+ * cream rim, and « 1 personne trouvée sur 2 · Jules » (rule 5). TalkBack reads the sentence at once, not the faces.
  */
 @Composable
 private fun HelpFound(count: Int, wanted: Int, faces: List<Pair<Member?, String>>, names: List<String>) {
-    // The plural follows the number wanted: « 0 sur 1 trouvée », « 1 sur 2 trouvées » (passe design du 21/12, P3).
-    val label = pluralStringResource(R.plurals.poll_help_found, wanted, count, wanted)
+    val label = pluralStringResource(R.plurals.poll_help_found, count, count, wanted)
     val who = names.takeIf { it.isNotEmpty() }?.joinToString(", ")
     val spoken = listOfNotNull(label, who).joinToString(" · ")
     Column(Modifier.clearAndSetSemantics { contentDescription = spoken }, verticalArrangement = Arrangement.spacedBy(8.dp)) {

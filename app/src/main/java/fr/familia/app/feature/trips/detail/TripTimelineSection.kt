@@ -454,7 +454,7 @@ internal fun PlannedPill(planned: Int, total: Int) {
         if (done) {
             Icon(Icons.Outlined.Check, contentDescription = null, tint = PlannedGreen, modifier = Modifier.size(18.dp))
             Text(
-                stringResource(R.string.timeline_planned_done, planned, total),
+                pluralStringResource(R.plurals.timeline_planned, planned, planned, total),
                 style = MaterialTheme.typography.labelLarge.copy(fontSize = FamSize.Note),
                 color = PlannedGreen,
                 fontWeight = FontWeight.ExtraBold,
@@ -470,7 +470,7 @@ internal fun PlannedPill(planned: Int, total: Int) {
             trackColor = TripSheetColors.Track,
         )
         Text(
-            pluralStringResource(R.plurals.timeline_planned, total, planned, total),
+            pluralStringResource(R.plurals.timeline_planned, planned, planned, total),
             style = MaterialTheme.typography.labelLarge.copy(fontSize = FamSize.Note),
             color = Ink,
             fontWeight = FontWeight.ExtraBold,
@@ -571,7 +571,7 @@ private fun DestinationRow(
             }
         }
         if (expanded) Row(Modifier.fillMaxWidth().padding(start = 74.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(stringResource(R.string.timeline_nights_label), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = InkSoft, modifier = Modifier.weight(1f))
+            Spacer(Modifier.weight(1f)) // The word « nuits » is under the figure (VOA-26).
             val canChange = actions.onNights != null
             if (canChange) {
                 NightsButton("−", stringResource(R.string.timeline_less_a11y, name), enabled = row.nights > 1) { onChange(-1) }

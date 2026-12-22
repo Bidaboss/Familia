@@ -85,7 +85,7 @@ fun allAppVersionRows(families: List<FamilyVersions>, latestVersionCode: Long?):
     return AllAppVersions(lines, behind)
 }
 
-private val seenDay = DateTimeFormatter.ofPattern("d MMMM", Locale.FRANCE)
+private val seenDay = DateTimeFormatter.ofPattern("d\u00A0MMMM", Locale.FRANCE)
 
 /** « Versions de l'appli », in Administration, « Suivi »: by household, as every list of members. */
 @Composable

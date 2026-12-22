@@ -134,7 +134,7 @@ class IdeaFormTest {
     fun `from a member, « Nouvelle idée » for them, only I see it, no choice of person`() {
         compose.setContent { FamiliaTheme { NotebookIdeaScreen(fromMember(), {}, {}, {}, {}) } }
         assertEquals(1, count("Nouvelle idée"))
-        assertEquals(1, count("Toi seul·e verras cette idée. Adult2 et les autres ne la voient pas."))
+        assertEquals(1, count("Personne d’autre que toi ne verra cette idée, pas même Adult2."))
         assertEquals(1, count("Lien du cadeau"))
         assertEquals(1, count("Où trouver le cadeau\u00A0?"))
         assertEquals(1, count("Note pour moi"))

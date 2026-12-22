@@ -332,7 +332,7 @@ private fun RateBlock(currency: TripCurrency, rates: RatesState, onRetry: () -> 
             } else {
                 Text(stringResource(R.string.money_rate_value, number(perEuro), currency.code), fontSize = FamSize.Large, fontWeight = FontWeight.ExtraBold)
                 Source(
-                    rates.table.date.format(DateTimeFormatter.ofPattern("d MMMM yyyy", Locale.FRANCE)),
+                    rates.table.date.format(DateTimeFormatter.ofPattern("d\u00A0MMMM yyyy", Locale.FRANCE)),
                     color = TripPathColors.Ink.copy(alpha = 0.8f),
                     underline = true,
                 )

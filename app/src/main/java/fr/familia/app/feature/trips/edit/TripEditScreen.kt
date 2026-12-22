@@ -219,7 +219,7 @@ private fun FormContent(
                 modifier = Modifier.fillMaxWidth().semantics { contentDescription = titleLabel },
             )
             val titleError = errorMessage(errors, TripFormError.TitleMissing, TripFormError.TitleTooLong)
-            FormHint(titleError ?: stringResource(R.string.trip_title_hint), isError = titleError != null)
+            FormHint(titleError ?: stringResource(if (state.isNew) R.string.trip_title_hint else R.string.trip_title_hint_edit), isError = titleError != null)
             // « Type de voyage » (demande de l'admin du 29/11): the pills of the forms (DESIGN-50),
             // 56 dp, one radio group for TalkBack, going to the line with large text.
             FormLabel(stringResource(R.string.trip_field_kind))

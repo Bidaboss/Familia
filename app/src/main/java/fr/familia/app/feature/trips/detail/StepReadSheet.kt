@@ -1,5 +1,6 @@
 package fr.familia.app.feature.trips.detail
 
+import fr.familia.app.core.model.StepType
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -58,10 +59,10 @@ internal fun StepReadSheet(step: TripStep, today: LocalDate, onDismiss: () -> Un
                 color = Fam.Ink,
                 modifier = Modifier.semantics { heading() },
             )
-            Text(stringResource(R.string.trip_step_depart, readWhen(step.departDate, step.departTime, today)), style = MaterialTheme.typography.bodyLarge, color = Fam.Ink)
+            Text(stringResource(stepStartLabel(step.type), readWhen(step.departDate, step.departTime, today)), style = MaterialTheme.typography.bodyLarge, color = Fam.Ink)
             if (step.arriveDate != null || step.arriveTime != null) {
                 Text(
-                    stringResource(R.string.trip_step_arrive, readWhen(step.arriveDate ?: step.departDate, step.arriveTime, today)),
+                    stringResource(stepEndLabel(step.type), readWhen(step.arriveDate ?: step.departDate, step.arriveTime, today)),
                     style = MaterialTheme.typography.bodyLarge,
                     color = Fam.Ink,
                 )
@@ -77,3 +78,8 @@ private fun readWhen(day: LocalDate, time: LocalTime?, today: LocalDate): String
     val date = formatDay(day, today).lowercase(Locale.FRANCE)
     return if (time == null) date else stringResource(R.string.trip_day_time, date, formatTime(time))
 }
+
+/** A transport leaves then arrives; at a lodging one arrives first, then leaves (VOA-10). */
+internal fun stepStartLabel(type: StepType): Int = if (type == StepType.Lodging) R.string.trip_stay_arrive else R.string.trip_step_depart
+
+internal fun stepEndLabel(type: StepType): Int = if (type == StepType.Lodging) R.string.trip_step_depart else R.string.trip_step_arrive

@@ -133,9 +133,9 @@ private val Ends = Fam.Ink
 private val FieldEdge = Fam.Ink
 private val SaveDisabled = Fam.Edge
 
-private val headerDate = DateTimeFormatter.ofPattern("EEE d MMM yyyy", Locale.FRANCE)
+private val headerDate = DateTimeFormatter.ofPattern("EEE d\u00A0MMM yyyy", Locale.FRANCE)
 private val monthName = DateTimeFormatter.ofPattern("MMMM yyyy", Locale.FRANCE)
-private val spokenDay = DateTimeFormatter.ofPattern("EEEE d MMMM yyyy", Locale.FRANCE)
+private val spokenDay = DateTimeFormatter.ofPattern("EEEE d\u00A0MMMM yyyy", Locale.FRANCE)
 
 /**
  * « Dates du voyage » (fiche F4): the whole screen, the months one under the other, the trip from the

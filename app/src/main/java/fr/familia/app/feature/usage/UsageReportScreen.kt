@@ -320,7 +320,7 @@ private fun lastVisit(day: LocalDate?, today: LocalDate): String = when {
     else -> stringResource(R.string.usage_last_on, shortDate(day))
 }
 
-private val shortDateFormat = DateTimeFormatter.ofPattern("d MMMM", Locale.FRENCH)
+private val shortDateFormat = DateTimeFormatter.ofPattern("d\u00A0MMMM", Locale.FRENCH)
 
 private fun shortDate(day: LocalDate): String = day.format(shortDateFormat)
 

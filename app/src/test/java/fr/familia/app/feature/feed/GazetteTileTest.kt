@@ -48,7 +48,7 @@ class GazetteTileTest {
                         androidx.compose.foundation.layout.Box(Modifier.testTag("member")) {
                             GazetteMemberBand(null, "Camille", "a écrit un long message pour toute la famille", "✍️")
                         }
-                        GazetteLightBand("Image du jour du vendredi", "VEN. 4 DÉC.", "🖼️", GazetteBand.Auto)
+                        GazetteLightBand("Image du jour du vendredi", "VEN. 4\u00A0DÉC.", "🖼️", GazetteBand.Auto)
                     }
                 }
             }
@@ -62,8 +62,8 @@ class GazetteTileTest {
         val lines = subLayout.first()
         assertTrue("subtitle on ${lines.lineCount} lines", lines.lineCount >= 2)
         assertTrue((0 until lines.lineCount).none { lines.isLineEllipsized(it) })
-        compose.onNodeWithText("VEN. 4 DÉC.", substring = false, useUnmergedTree = true).assertIsDisplayed()
-        val label = compose.onNodeWithText("VEN. 4 DÉC.", useUnmergedTree = true).fetchSemanticsNode()
+        compose.onNodeWithText("VEN. 4\u00A0DÉC.", substring = false, useUnmergedTree = true).assertIsDisplayed()
+        val label = compose.onNodeWithText("VEN. 4\u00A0DÉC.", useUnmergedTree = true).fetchSemanticsNode()
         val layout = mutableListOf<androidx.compose.ui.text.TextLayoutResult>()
         label.config[androidx.compose.ui.semantics.SemanticsActions.GetTextLayoutResult].action?.invoke(layout)
         // One line, not cut: the label is drawn as wide as its whole text.
@@ -112,7 +112,7 @@ class GazetteTileTest {
             social = FeedSocialEnv(threads, null, me, false),
         )
         compose.setContent { FamiliaTheme { FeedList(state, onPublish = {}) } }
-        compose.onNodeWithText("a publié un mot · 18\u00A0h\u00A012").assertIsDisplayed()
+        compose.onNodeWithText("a publié un mot\u00A0· 18\u00A0h\u00A012").assertIsDisplayed()
         // TalkBack reads the thin band at once (AUDIT-2, rule 7).
         compose.onNodeWithContentDescription("Camille a publié un mot, 18\u00A0h\u00A012").assertIsDisplayed()
         compose.onNodeWithText("Premier bain de mer").assertIsDisplayed()
@@ -123,7 +123,7 @@ class GazetteTileTest {
 
     @Test
     fun `the menu of my publication is a touch of 56`() {
-        compose.setContent { FamiliaTheme { GazetteMemberBand(null, "Camille", "a publié un mot · 18 h 12", "✍️", onMenu = {}) } }
+        compose.setContent { FamiliaTheme { GazetteMemberBand(null, "Camille", "a publié un mot\u00A0· 18 h 12", "✍️", onMenu = {}) } }
         val node = compose.onNodeWithContentDescription("Options de la publication").fetchSemanticsNode()
         val side = minOf(node.size.width, node.size.height) / compose.density.density
         assertTrue("touch of $side dp", side >= 56f)
@@ -131,14 +131,14 @@ class GazetteTileTest {
 
     @Test
     fun `TalkBack reads the thin band at once, a comma for each dot`() {
-        assertEquals("Camille a publié un mot, 18\u00A0h\u00A012", gazetteBandSpoken("Camille", "a publié un mot · 18\u00A0h\u00A012"))
+        assertEquals("Camille a publié un mot, 18\u00A0h\u00A012", gazetteBandSpoken("Camille", "a publié un mot\u00A0· 18\u00A0h\u00A012"))
         assertEquals("Noé a ajouté 23 photos à l’album, 14 h 30", gazetteBandSpoken("Noé", "a ajouté 23 photos à l’album · 14 h 30"))
     }
 
     @Test
     fun `the yellow labels say the day, the month, a day of another year`() {
-        assertEquals("VEN. 4 DÉC.", gazetteDayLabel(java.time.LocalDate.of(2026, 12, 4)))
+        assertEquals("VEN. 4\u00A0DÉC.", gazetteDayLabel(java.time.LocalDate.of(2026, 12, 4)))
         assertEquals("DÉCEMBRE", gazetteMonthLabel(java.time.YearMonth.of(2026, 12)))
-        assertEquals("3 DÉC. 2025", gazetteDateLabel(java.time.LocalDate.of(2025, 12, 3)))
+        assertEquals("3\u00A0DÉC.\u00A02025", gazetteDateLabel(java.time.LocalDate.of(2025, 12, 3)))
     }
 }

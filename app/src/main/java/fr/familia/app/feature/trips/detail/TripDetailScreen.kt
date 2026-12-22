@@ -639,13 +639,13 @@ private fun StepCard(
         }
         Spacer(Modifier.height(8.dp))
         Text(
-            stringResource(R.string.trip_step_depart, whenLabel(step.departDate, step.departTime, today)),
+            stringResource(stepStartLabel(step.type), whenLabel(step.departDate, step.departTime, today)),
             style = MaterialTheme.typography.bodyMedium,
             color = variant,
         )
         if (step.arriveDate != null || step.arriveTime != null) {
             Text(
-                stringResource(R.string.trip_step_arrive, whenLabel(step.arriveDate ?: step.departDate, step.arriveTime, today)),
+                stringResource(stepEndLabel(step.type), whenLabel(step.arriveDate ?: step.departDate, step.arriveTime, today)),
                 style = MaterialTheme.typography.bodyMedium,
                 color = variant,
             )

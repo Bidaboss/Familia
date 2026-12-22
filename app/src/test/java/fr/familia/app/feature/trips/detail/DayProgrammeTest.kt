@@ -34,7 +34,7 @@ class DayProgrammeTest {
     @Test
     fun `an excursion says its length and its price after its kind`() {
         val excursion = TripPlace("e1", "s1", TripPlaceKind.Excursion, "Le fjord", null, null, null, null, null, cost = 79.0, durationMinutes = 180, byShip = true)
-        assertEquals("Excursion · 3 h · 79 €", placeLineDetail(excursion, "Excursion", "€"))
+        assertEquals("Excursion · 3\u00A0h · 79 €", placeLineDetail(excursion, "Excursion", "€"))
         assertEquals("Excursion", placeLineDetail(excursion.copy(cost = null, durationMinutes = null), "Excursion", "€"))
         // A spot keeps its kind alone, even with a cost.
         assertEquals("Spot", placeLineDetail(excursion.copy(kind = TripPlaceKind.Spot), "Spot", "€"))

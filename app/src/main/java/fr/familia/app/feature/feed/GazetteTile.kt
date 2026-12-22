@@ -285,7 +285,7 @@ fun GazetteMemberBand(
 }
 
 /** « Camille a publié un mot, 18 h 12 »: what TalkBack reads of a thin band (AUDIT-2, rule 7). */
-internal fun gazetteBandSpoken(name: String, subtitle: String): String = "$name ${subtitle.replace(" · ", ", ")}"
+internal fun gazetteBandSpoken(name: String, subtitle: String): String = "$name ${subtitle.replace("\u00A0· ", ", ").replace(" · ", ", ")}"
 
 /** The picto of the kind in 18, decorative: FamiliaPicto (récit 128), the emoji only when the set has none. */
 @Composable
@@ -530,14 +530,14 @@ fun GazetteMosaic(paths: List<String>, modifier: Modifier = Modifier) {
 
 /** « VEN. 4 DÉC. »: the yellow label of a day (spec §4). */
 fun gazetteDayLabel(day: java.time.LocalDate): String =
-    java.time.format.DateTimeFormatter.ofPattern("EEE d MMM", java.util.Locale.FRENCH).format(day).uppercase(java.util.Locale.FRENCH)
+    java.time.format.DateTimeFormatter.ofPattern("EEE d\u00A0MMM", java.util.Locale.FRENCH).format(day).uppercase(java.util.Locale.FRENCH)
 
 /** « DÉCEMBRE », « 3 DÉC. 2025 »: the yellow label of a month, of a day of another year. */
 fun gazetteMonthLabel(month: java.time.YearMonth): String =
     month.month.getDisplayName(java.time.format.TextStyle.FULL, java.util.Locale.FRENCH).uppercase(java.util.Locale.FRENCH)
 
 fun gazetteDateLabel(day: java.time.LocalDate): String =
-    java.time.format.DateTimeFormatter.ofPattern("d MMM yyyy", java.util.Locale.FRENCH).format(day).uppercase(java.util.Locale.FRENCH)
+    java.time.format.DateTimeFormatter.ofPattern("d\u00A0MMM\u00A0yyyy", java.util.Locale.FRENCH).format(day).uppercase(java.util.Locale.FRENCH)
 
 /**
  * An automatic tile (spec §4, §5, §6): the light band of [band] with [title], the yellow [label]

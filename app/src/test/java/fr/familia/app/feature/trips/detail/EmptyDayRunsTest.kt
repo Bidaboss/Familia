@@ -37,7 +37,7 @@ class EmptyDayRunsTest {
 
     @Test
     fun `the dates of a run say the month once`() {
-        assertEquals("15" to "19 mars", emptyRunDates(LocalDate.of(2027, 3, 15), LocalDate.of(2027, 3, 19)))
-        assertEquals("30 mars" to "2 avril", emptyRunDates(LocalDate.of(2027, 3, 30), LocalDate.of(2027, 4, 2)))
+        assertEquals("15" to "19\u00A0mars", emptyRunDates(LocalDate.of(2027, 3, 15), LocalDate.of(2027, 3, 19)))
+        assertEquals("30\u00A0mars" to "2\u00A0avril", emptyRunDates(LocalDate.of(2027, 3, 30), LocalDate.of(2027, 4, 2)))
     }
 }

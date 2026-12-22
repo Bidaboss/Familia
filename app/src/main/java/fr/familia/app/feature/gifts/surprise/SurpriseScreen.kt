@@ -343,9 +343,10 @@ internal fun Hint(text: String) {
 /** A section that opens and closes, as « Mes idées (n) » and « Déjà offert à X (n) ». */
 @Composable
 internal fun Foldable(text: String, open: Boolean, onToggle: () -> Unit) {
+    val state = stringResource(if (open) R.string.home_banner_unfolded else R.string.home_banner_folded)
     Row(
         Modifier.fillMaxWidth().heightIn(min = 56.dp).clickable(role = Role.Button, onClick = onToggle).padding(top = 8.dp)
-            .semantics { heading(); stateDescription = if (open) "ouvert" else "fermé" },
+            .semantics { heading(); stateDescription = state },
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(text, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))

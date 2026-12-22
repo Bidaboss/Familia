@@ -1,5 +1,6 @@
 package fr.familia.app.feature.polls.edit
 
+import fr.familia.app.feature.polls.pollCountsLabel
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
@@ -677,17 +678,17 @@ internal fun plannedText(planned: List<Event>, free: String): String {
     return "⚠ " + listOfNotNull(first.title, hour).joinToString(" · ") + more
 }
 
-/** « 7 oui, 1 peut-être », what a date kept already has. */
+/** « 7 oui · 1 peut-être », what a date kept already has. */
 @Composable
 private fun countsText(count: OptionCount): String =
-    stringResource(R.string.poll_count_yes, count.yes) + ", " + stringResource(R.string.poll_count_maybe, count.maybe)
+    pollCountsLabel(count.yes, count.maybe)
 
 /** « Sam. 19 déc. », the short day of a proposed date. */
 internal fun shortDayLabel(day: LocalDate): String =
     // Non-breaking spaces: « Sam. 19 déc. » never breaks in two (AUDIT-25, PLA-01).
     day.format(SHORT_DAY).replaceFirstChar { it.titlecase(java.util.Locale.FRANCE) }.replace(' ', '\u00A0')
 
-private val SHORT_DAY = java.time.format.DateTimeFormatter.ofPattern("EEE d MMM", java.util.Locale.FRANCE)
+private val SHORT_DAY = java.time.format.DateTimeFormatter.ofPattern("EEE d\u00A0MMM", java.util.Locale.FRANCE)
 
 @Composable
 private fun ChoicesSection(

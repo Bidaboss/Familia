@@ -109,7 +109,7 @@ internal fun LinkDialog(
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Relation.entries.forEach { r ->
-                        Choice(stringResource(relationLabel(r), person.firstName), selected = relation == r) { relation = r }
+                        Choice(elidedStringResource(relationLabel(r), person.firstName), selected = relation == r) { relation = r }
                     }
                 }
                 Text(

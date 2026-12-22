@@ -497,7 +497,7 @@ private val DoneGreen = Fam.Success
 private val DoneGreenText = Fam.Success
 private const val MAX_PROMPT_CHARS = 20_000
 
-private val DAY: DateTimeFormatter = DateTimeFormatter.ofPattern("d MMMM", Locale.FRANCE)
+private val DAY: DateTimeFormatter = DateTimeFormatter.ofPattern("d\u00A0MMMM", Locale.FRANCE)
 
 private fun day(date: LocalDate?): String = date?.format(DAY).orEmpty()
 
