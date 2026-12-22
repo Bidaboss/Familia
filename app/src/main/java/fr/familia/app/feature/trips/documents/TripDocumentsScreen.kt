@@ -545,7 +545,7 @@ private fun AddDocumentDialog(suggested: String, groups: List<PickGroup>, onConf
         onConfirm = { onConfirm(title.trim(), kind, if (shared) selected.toSet() else emptySet()) },
         onDismiss = onDismiss,
         content = {
-            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(
                     value = title,
                     onValueChange = { title = it.onOneLine().take(TripDocuments.TITLE_MAX) },
@@ -578,7 +578,7 @@ private fun ShareDialog(title: String, groups: List<PickGroup>, initial: Set<Str
         onConfirm = { onConfirm(if (shared) selected.toSet() else emptySet()) },
         onDismiss = onDismiss,
         content = {
-            Column(Modifier.verticalScroll(rememberScrollState())) {
+            Column {
                 SharingChoice(groups, shared, { shared = it }, selected.toSet(), { selected = it.toList() })
             }
         },

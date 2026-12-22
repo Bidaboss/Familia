@@ -1,8 +1,10 @@
 package fr.familia.app.feature.members.admin
 
+import fr.familia.app.core.ui.FamChoiceRow
+import fr.familia.app.core.ui.FamChoiceDialog
+import fr.familia.app.core.ui.FamInfoDialog
 import fr.familia.app.core.ui.FamConfirmDialog
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -14,8 +16,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.text.KeyboardOptions
@@ -24,7 +24,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AdminPanelSettings
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Edit
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -32,7 +31,6 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -207,16 +205,7 @@ fun AdministrationScreen(
         NewHouseholdDialog(onConfirm = { name -> onAddHousehold(name); adding = false }, onDismiss = { adding = false })
     }
     if (actionFailed) {
-        AlertDialog(
-            onDismissRequest = onFailureShown,
-            title = { Text(stringResource(R.string.administration_failed_title)) },
-            text = { Text(stringResource(R.string.administration_failed_body)) },
-            confirmButton = {
-                TextButton(onClick = onFailureShown, modifier = Modifier.heightIn(min = 56.dp)) {
-                    Text(stringResource(R.string.action_close))
-                }
-            },
-        )
+        FamInfoDialog(stringResource(R.string.administration_failed_title), stringResource(R.string.administration_failed_body), onDismiss = onFailureShown)
     }
 }
 
@@ -555,32 +544,11 @@ private fun AdministrationScreenPreview() {
 /** « Voir comme… »: one line per member, the app opens as that member sees it. */
 @Composable
 private fun ViewAsDialog(members: List<Member>, onPick: (Member) -> Unit, onDismiss: () -> Unit) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.view_as_title)) },
-        text = {
-            LazyColumn(Modifier.heightIn(max = 420.dp)) {
-                items(members, key = { "view-as-${it.id}" }) { member ->
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clickable(role = Role.Button, onClick = { onPick(member) })
-                            .heightIn(min = 56.dp)
-                            .padding(vertical = 8.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        MemberAvatar(member)
-                        Spacer(Modifier.width(16.dp))
-                        Text(member.firstName, style = MaterialTheme.typography.titleMedium)
-                    }
-                }
-            }
-        },
-        confirmButton = {},
-        dismissButton = {
-            TextButton(onClick = onDismiss, modifier = Modifier.heightIn(min = 56.dp)) { Text(stringResource(R.string.action_cancel)) }
-        },
-    )
+    FamChoiceDialog(stringResource(R.string.view_as_title), onDismiss) {
+        members.forEach { member ->
+            FamChoiceRow(member.firstName, { onPick(member) }, lead = { MemberAvatar(member, size = 40.dp) })
+        }
+    }
 }
 
 /** Utilisation et facturation du projet Firebase : la consommation, le forfait et l'alerte de budget. */

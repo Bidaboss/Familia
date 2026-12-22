@@ -11,12 +11,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
@@ -108,7 +106,7 @@ internal fun LinkDialog(
         onConfirm = { picked?.let { onPick(relation, it) } },
         onDismiss = onDismiss,
         content = {
-            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Relation.entries.forEach { r ->
                         Choice(stringResource(relationLabel(r), person.firstName), selected = relation == r) { relation = r }
@@ -150,7 +148,7 @@ internal fun PickPersonDialog(
         onConfirm = { picked?.let(onPick) },
         onDismiss = onDismiss,
         content = {
-            Column(Modifier.verticalScroll(rememberScrollState()).selectableGroup(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 people.forEach { p -> Choice(label(p), selected = picked == p.id) { picked = p.id } }
             }
         },
@@ -231,7 +229,7 @@ internal fun KinDialog(kin: Kin?, onSave: (Kin, KinPhotoChange?) -> Unit, onDism
                 },
         onDismiss = onDismiss,
         content = {
-            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(
                     value = firstName,
                     onValueChange = { firstName = it.onOneLine().take(Kin.MAX_NAME) },

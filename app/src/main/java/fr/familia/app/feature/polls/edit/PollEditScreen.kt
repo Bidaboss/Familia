@@ -1,5 +1,6 @@
 package fr.familia.app.feature.polls.edit
 
+import fr.familia.app.core.ui.FamTimePickerDialog
 import fr.familia.app.core.ui.form.oneLineField
 import fr.familia.app.core.ui.form.onOneLine
 import fr.familia.app.core.ui.form.oneLineFieldAction
@@ -41,7 +42,6 @@ import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.Poll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -55,9 +55,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TimePicker
 import androidx.compose.material3.rememberDatePickerState
-import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -556,21 +554,16 @@ internal fun DatesSection(
     val time = timePicker
     if (time != null) {
         val initial = form.dates.getOrNull(time)?.time ?: LocalTime.of(12, 0)
-        val pickerState = rememberTimePickerState(initialHour = initial.hour, initialMinute = initial.minute, is24Hour = true)
-        AlertDialog(
-            onDismissRequest = { timePicker = null },
-            text = { TimePicker(state = pickerState) },
-            confirmButton = {
-                TextButton(onClick = {
-                    set(time) { it.copy(time = LocalTime.of(pickerState.hour, pickerState.minute)) }
-                    timePicker = null
-                }, modifier = Modifier.heightIn(min = 56.dp)) { Text(stringResource(R.string.action_choose)) }
+        FamTimePickerDialog(
+            initial = initial,
+            onPick = { picked ->
+                set(time) { it.copy(time = picked) }
+                timePicker = null
             },
-            dismissButton = {
-                TextButton(onClick = {
-                    set(time) { it.copy(time = null) }
-                    timePicker = null
-                }, modifier = Modifier.heightIn(min = 56.dp)) { Text(stringResource(R.string.event_no_time)) }
+            onDismiss = { timePicker = null },
+            onNone = {
+                set(time) { it.copy(time = null) }
+                timePicker = null
             },
         )
     }

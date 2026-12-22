@@ -65,6 +65,7 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import fr.familia.app.R
+import fr.familia.app.core.ui.FamChoiceRow
 import fr.familia.app.core.model.Capsule
 import fr.familia.app.core.photo.keepPhotoAccess
 import fr.familia.app.core.theme.FamiliaTheme
@@ -281,7 +282,7 @@ private fun DayStep(state: CapsuleEditUiState.Editing, actions: CapsuleEditActio
     GlassSection(stringResource(R.string.capsule_edit_when)) {
         val shortcuts = CapsuleShortcut.entries.associateWith { shortcutDay(it, state.today) }
         shortcuts.forEach { (shortcut, shortcutDay) ->
-            GlassButton(
+            FamChoiceRow(
                 stringResource(
                     when (shortcut) {
                         CapsuleShortcut.NextChristmas -> R.string.capsule_shortcut_christmas
@@ -291,8 +292,7 @@ private fun DayStep(state: CapsuleEditUiState.Editing, actions: CapsuleEditActio
                 ),
                 onClick = { actions.onShortcut(shortcut) },
                 enabled = enabled,
-                strong = day == shortcutDay,
-                modifier = Modifier.fillMaxWidth(),
+                selected = day == shortcutDay,
             )
         }
         OpenDayButton(day, first, last, enabled, chosen = day != null && day !in shortcuts.values, onPick = actions.onOpenAt)
@@ -425,7 +425,7 @@ private fun Photos(state: CapsuleEditUiState.Editing, actions: CapsuleEditAction
 @Composable
 private fun OpenDayButton(day: LocalDate?, first: LocalDate, last: LocalDate, enabled: Boolean, chosen: Boolean, onPick: (LocalDate) -> Unit) {
     var open by rememberSaveable { mutableStateOf(false) }
-    GlassButton(stringResource(R.string.capsule_shortcut_pick), onClick = { open = true }, enabled = enabled, strong = chosen, modifier = Modifier.fillMaxWidth())
+    FamChoiceRow(stringResource(R.string.capsule_shortcut_pick), onClick = { open = true }, enabled = enabled, selected = chosen)
     if (open) {
         val firstMillis = first.toUtcMillis()
         val lastMillis = last.toUtcMillis()

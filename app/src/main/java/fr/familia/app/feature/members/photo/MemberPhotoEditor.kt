@@ -1,5 +1,6 @@
 package fr.familia.app.feature.members.photo
 
+import fr.familia.app.core.ui.FamInfoDialog
 import androidx.compose.ui.semantics.Role
 import android.content.ActivityNotFoundException
 import fr.familia.app.core.ui.elidedStringResource
@@ -34,7 +35,6 @@ import androidx.compose.material.icons.outlined.PhotoCamera
 import androidx.compose.material.icons.outlined.PhotoLibrary
 import androidx.compose.material.icons.outlined.ZoomIn
 import androidx.compose.material.icons.outlined.ZoomOut
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -45,7 +45,6 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -209,16 +208,7 @@ private fun PhotoCropDialog(uri: Uri, onConfirm: (ByteArray) -> Unit, onDismiss:
         if (decoded == null) unreadable = true else bitmap = decoded
     }
     if (unreadable) {
-        AlertDialog(
-            onDismissRequest = onDismiss,
-            title = { Text(stringResource(R.string.photo_unreadable_title)) },
-            text = { Text(stringResource(R.string.photo_unreadable_body)) },
-            confirmButton = {
-                TextButton(onClick = onDismiss, modifier = Modifier.heightIn(min = 56.dp)) {
-                    Text(stringResource(R.string.action_close))
-                }
-            },
-        )
+        FamInfoDialog(stringResource(R.string.photo_unreadable_title), stringResource(R.string.photo_unreadable_body), onDismiss = onDismiss)
         return
     }
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {

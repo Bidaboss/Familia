@@ -1,8 +1,8 @@
 package fr.familia.app.core.ui.form
 
+import fr.familia.app.core.ui.FamTimePickerDialog
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
-import fr.familia.app.core.ui.FamDialogButton
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -13,13 +13,10 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TimePicker
-import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -96,18 +93,10 @@ fun TimeBox(
         }
     }
     if (clock) {
-        val start = time ?: initial
-        val pickerState = rememberTimePickerState(initialHour = start.hour, initialMinute = start.minute, is24Hour = true)
-        AlertDialog(
-            onDismissRequest = { clock = false },
-            text = { TimePicker(state = pickerState) },
-            confirmButton = {
-                FamDialogButton(stringResource(R.string.action_choose), onClick = {
-                    onPick(LocalTime.of(pickerState.hour, pickerState.minute))
-                    clock = false
-                }, strong = true)
-            },
-            dismissButton = { FamDialogButton(stringResource(R.string.action_cancel), onClick = { clock = false }) },
+        FamTimePickerDialog(
+            initial = time ?: initial,
+            onPick = { picked -> onPick(picked); clock = false },
+            onDismiss = { clock = false },
         )
     }
 }

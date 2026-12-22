@@ -13,7 +13,6 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
@@ -254,20 +253,13 @@ fun InAppUpdateDialogs(
 
     when (val step = updater.step) {
         UpdateStep.Idle -> Unit
-        is UpdateStep.AskPermission -> AlertDialog(
-            onDismissRequest = updater::dismiss,
-            title = { Text(stringResource(R.string.update_permission_title)) },
-            text = { Text(stringResource(R.string.update_permission_body)) },
-            confirmButton = {
-                TextButton(onClick = updater::openSetting, modifier = Modifier.heightIn(min = 56.dp)) {
-                    Text(stringResource(R.string.update_permission_open))
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = updater::dismiss, modifier = Modifier.heightIn(min = 56.dp)) {
-                    Text(stringResource(R.string.update_later))
-                }
-            },
+        is UpdateStep.AskPermission -> FamConfirmDialog(
+            title = stringResource(R.string.update_permission_title),
+            body = stringResource(R.string.update_permission_body),
+            confirm = stringResource(R.string.update_permission_open),
+            onConfirm = updater::openSetting,
+            onDismiss = updater::dismiss,
+            dismiss = stringResource(R.string.update_later),
         )
         is UpdateStep.Downloaded -> Unit
         is UpdateStep.Downloading -> if (!updater.inBackground) AlertDialog(

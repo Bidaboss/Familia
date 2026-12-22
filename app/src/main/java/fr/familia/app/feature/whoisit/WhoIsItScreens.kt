@@ -558,7 +558,6 @@ fun WhoIsItEditScreen(
                     stringResource(if (state.form.photo == null) R.string.who_is_it_pick_photo else R.string.who_is_it_change_photo),
                     { picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
                     enabled = !state.sending,
-                    strong = state.form.photo == null,
                 )
                 if (WhoIsItFormError.PhotoMissing in state.errors) FormHint(stringResource(R.string.who_is_it_photo_missing), isError = true)
             }

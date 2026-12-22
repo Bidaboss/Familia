@@ -1,6 +1,7 @@
 package fr.familia.app.feature.gifts.notebook
 
-import fr.familia.app.core.ui.FamDialogButton
+import fr.familia.app.core.ui.FamDialogAction
+import fr.familia.app.core.ui.FamConfirmDialog
 import fr.familia.app.core.ui.ErrorState
 import fr.familia.app.core.ui.SkeletonList
 import fr.familia.app.core.ui.form.ChipGroup
@@ -12,7 +13,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -26,7 +26,6 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CardGiftcard
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.LinearProgressIndicator
@@ -340,12 +339,19 @@ private fun PersonCard(person: NotebookPerson, onOpen: (NotebookEntry) -> Unit, 
 /** The budget for one person: an amount, or nothing to remove it. */
 @Composable
 private fun BudgetDialog(name: String, initial: Double?, onConfirm: (Double?) -> Unit, onDismiss: () -> Unit) {
-    var text by rememberSaveable { mutableStateOf(initial?.let { formatEuros(it).replace("€", "").trim() } ?: "") }
+    val before = initial?.let { formatEuros(it).replace("€", "").trim() }.orEmpty()
+    var text by rememberSaveable { mutableStateOf(before) }
     val amount = parseEuros(text)?.takeIf { it > 0 && it <= 100_000 }
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.notebook_budget_title, name)) },
-        text = {
+    FamConfirmDialog(
+        title = stringResource(R.string.notebook_budget_title, name),
+        // An empty field removes the budget.
+        confirm = stringResource(R.string.dialog_save_budget),
+        onConfirm = { if (text.isBlank()) onConfirm(null) else amount?.let(onConfirm) },
+        onDismiss = onDismiss,
+        confirmEnabled = text.isBlank() || amount != null,
+        other = if (initial != null) FamDialogAction(stringResource(R.string.notebook_remove_budget), { onConfirm(null) }, danger = true) else null,
+        dirty = text != before,
+        content = {
             OutlinedTextField(
                 value = text,
                 onValueChange = { text = it },
@@ -355,24 +361,8 @@ private fun BudgetDialog(name: String, initial: Double?, onConfirm: (Double?) ->
                 supportingText = { Text(stringResource(R.string.notebook_budget_hint)) },
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                modifier = Modifier.fillMaxWidth(),
             )
-        },
-        confirmButton = {
-            // An empty field removes the budget.
-            FamDialogButton(
-                stringResource(R.string.dialog_save_budget),
-                onClick = { if (text.isBlank()) onConfirm(null) else amount?.let(onConfirm) },
-                enabled = text.isBlank() || amount != null,
-                strong = true,
-            )
-        },
-        dismissButton = {
-            Row {
-                if (initial != null) {
-                    FamDialogButton(stringResource(R.string.notebook_remove_budget), onClick = { onConfirm(null) }, danger = true)
-                }
-                FamDialogButton(stringResource(R.string.action_cancel), onClick = onDismiss)
-            }
         },
     )
 }

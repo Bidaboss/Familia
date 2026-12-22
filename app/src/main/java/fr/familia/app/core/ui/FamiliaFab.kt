@@ -1,13 +1,8 @@
 package fr.familia.app.core.ui
 
 import androidx.compose.foundation.border
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Button
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.FloatingActionButtonDefaults
@@ -128,8 +123,8 @@ fun rememberFabScroll(): FabScroll = remember { FabScroll() }
 
 /**
  * The main button at the bottom of every form (« Envoyer le sondage », « Enregistrer », « Ajouter
- * l'envie »…): the same style D as [FamiliaFab], across the width (DESIGN-GAZETTE-4, l'admin 29/11,
- * maquette design/sondages/boutons-envoi.png, option A). [busy] shows a wheel while it sends.
+ * l'envie »…): the filled [FamButton] across the width (DESIGN-1, 22/12, in place of the cream of the
+ * 29/11). [busy] shows a wheel while it sends.
  */
 @Composable
 fun FormSubmitButton(
@@ -138,30 +133,6 @@ fun FormSubmitButton(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     busy: Boolean = false,
-    /** The edge of the button: the one of [FamiliaFab]; the navy of the trips in their forms (AUDIT-12). */
-    edge: Color = FamiliaFabDefaults.Edge,
-    /** The text of the button, the navy of the trips with [edge] in their forms (AUDIT-12). */
-    ink: Color = FamiliaFabDefaults.Content,
 ) {
-    val on = enabled && !busy
-    Button(
-        onClick = onClick,
-        enabled = on,
-        shape = FamiliaFabDefaults.Shape,
-        colors = ButtonDefaults.buttonColors(
-            containerColor = FamiliaFabDefaults.Container,
-            contentColor = ink,
-            disabledContainerColor = FamiliaFabDefaults.Container.copy(alpha = 0.6f),
-            disabledContentColor = ink.copy(alpha = 0.45f),
-        ),
-        elevation = ButtonDefaults.buttonElevation(defaultElevation = 6.dp, pressedElevation = 3.dp, disabledElevation = 0.dp),
-        border = BorderStroke(FamiliaFabDefaults.EdgeWidth, edge.copy(alpha = if (on || busy) 1f else 0.35f)),
-        modifier = modifier.fillMaxWidth().heightIn(min = FamiliaFabDefaults.Height),
-    ) {
-        if (busy) {
-            CircularProgressIndicator(Modifier.size(24.dp), color = ink, strokeWidth = 2.dp)
-        } else {
-            Text(text, fontSize = FamiliaFabDefaults.TextSize, fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center)
-        }
-    }
+    FamButton(text, onClick, modifier.fillMaxWidth(), enabled = enabled, busy = busy)
 }

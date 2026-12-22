@@ -1,6 +1,6 @@
 package fr.familia.app.feature.events.carpool
 
-import fr.familia.app.core.ui.FamDialogButton
+import fr.familia.app.core.ui.FamInfoDialog
 import fr.familia.app.core.ui.elidedStringResource
 import fr.familia.app.core.ui.FamConfirmDialog
 import androidx.compose.foundation.BorderStroke
@@ -20,7 +20,6 @@ import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.DirectionsCar
 import androidx.compose.material.icons.outlined.Remove
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -40,7 +39,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -206,13 +204,7 @@ fun CarpoolContent(
         )
     }
     if (state.failed) {
-        AlertDialog(
-            onDismissRequest = onDismissError,
-            text = { Text(stringResource(R.string.carpool_failed)) },
-            confirmButton = {
-                FamDialogButton(stringResource(R.string.action_close), onClick = onDismissError, strong = true)
-            },
-        )
+        FamInfoDialog(stringResource(R.string.action_failed_title), stringResource(R.string.carpool_failed), onDismiss = onDismissError)
     }
 }
 

@@ -9,7 +9,7 @@ import java.io.File
  * buttons of 56 dp and a red button for a deletion. The windows written screen by screen
  * (`AlertDialog(` outside core/ui) may only go down, module by module: Voyages, Cadeaux,
  * Événements, Membres, Sondages, then the rest. In a part already passed ([DONE]), no window of its
- * own is left, except the ones that keep their layout ([KEPT]: a choice of several, a picker),
+ * own is left, except [KEPT],
  * and every TextButton is 56 dp high.
  */
 class DialogsTest {
@@ -67,36 +67,12 @@ class DialogsTest {
 
     companion object {
         /** Goes down with each module passed; never up. */
-        const val DIALOG_CEILING = 24
+        const val DIALOG_CEILING = 1
 
         /** The parts passed, as a piece of their path under the source root: since the last module, the whole app. */
         val DONE = listOf("fr/familia/app/")
 
-        /** Windows that keep their own layout (a picker, a recorder, a list to choose from, a message without title), with how many; their buttons through FamDialogButton or at 56 dp. */
-        val KEPT = mapOf(
-            "fr/familia/app/core/ui/form/TimeBox.kt" to 1,
-            "fr/familia/app/feature/auth/GalleryCopyIntroDialog.kt" to 1,
-            "fr/familia/app/feature/crashes/CrashesScreen.kt" to 1,
-            "fr/familia/app/feature/events/bring/BringPanel.kt" to 1,
-            "fr/familia/app/feature/events/carpool/CarpoolSection.kt" to 1,
-            "fr/familia/app/feature/events/edit/EventRepeatSection.kt" to 1,
-            "fr/familia/app/feature/families/FamiliesScreen.kt" to 1,
-            "fr/familia/app/feature/feedback/FeedbackScreens.kt" to 1,
-            "fr/familia/app/feature/firststeps/FirstStepsHomeCard.kt" to 1,
-            "fr/familia/app/feature/gifts/notebook/NotebookScreen.kt" to 1,
-            "fr/familia/app/feature/gifts/surprise/admin/OfferedSurprisesScreen.kt" to 1,
-            "fr/familia/app/feature/members/MembersScreen.kt" to 1,
-            "fr/familia/app/feature/members/admin/AdministrationScreen.kt" to 2,
-            "fr/familia/app/feature/members/manage/ManageFamilyScreen.kt" to 1,
-            "fr/familia/app/feature/members/photo/MemberPhotoEditor.kt" to 1,
-            "fr/familia/app/feature/polls/detail/PollDetailScreen.kt" to 1,
-            "fr/familia/app/feature/polls/edit/HelpFormSections.kt" to 1,
-            "fr/familia/app/feature/polls/edit/PollEditScreen.kt" to 1,
-            "fr/familia/app/feature/recipes/RecipePicker.kt" to 1,
-            "fr/familia/app/feature/trips/TripPickers.kt" to 1,
-            "fr/familia/app/feature/trips/enrich/TripEnrichScreen.kt" to 1,
-            "fr/familia/app/feature/trips/voice/VoiceNotes.kt" to 1,
-            "fr/familia/app/feature/update/InAppUpdate.kt" to 2,
-        )
+        /** The one window with its own drawing (« Mise à jour en cours », the round of the family), kept by the planche AUDIT-32. */
+        val KEPT = mapOf("fr/familia/app/feature/update/InAppUpdate.kt" to 1)
     }
 }

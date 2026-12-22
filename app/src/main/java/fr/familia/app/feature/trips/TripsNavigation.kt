@@ -1,5 +1,11 @@
 package fr.familia.app.feature.trips
 
+import fr.familia.app.core.ui.FamButtonTone
+import fr.familia.app.core.ui.LocalFamTone
+import androidx.navigation.NavBackStackEntry
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.Composable
+import androidx.compose.animation.AnimatedContentScope
 import androidx.compose.ui.window.DialogProperties
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
@@ -43,7 +49,7 @@ fun NavGraphBuilder.tripsGraph(
     viewingAs: Boolean,
     onAccount: () -> Unit,
 ) {
-    composable<TripsDestination> {
+    tripScreen<TripsDestination> {
         TripsRoute(
             container = container,
             currentMember = currentMember,
@@ -58,11 +64,11 @@ fun NavGraphBuilder.tripsGraph(
             onOpenGuestTrip = { familyId, id -> navController.navigate(fr.familia.app.feature.trips.guest.GuestTripDestination(familyId, id)) },
         )
     }
-    composable<fr.familia.app.feature.trips.guest.GuestTripDestination> { entry ->
+    tripScreen<fr.familia.app.feature.trips.guest.GuestTripDestination> { entry ->
         val guest = entry.toRoute<fr.familia.app.feature.trips.guest.GuestTripDestination>()
         fr.familia.app.feature.trips.guest.GuestTripRoute(container, currentMember, guest.familyId, guest.tripId, onBack = { navController.popBackStack() })
     }
-    composable<TripDetailDestination> { entry ->
+    tripScreen<TripDetailDestination> { entry ->
         val tripId = entry.toRoute<TripDetailDestination>().tripId
         TripDetailRoute(
             container = container,
@@ -99,7 +105,7 @@ fun NavGraphBuilder.tripsGraph(
         )
     }
     // Récit 151, écran E: « Mon tracé » of a day, a screen of its own (its map is the trace).
-    composable<TripTraceDestination> { entry ->
+    tripScreen<TripTraceDestination> { entry ->
         val route = entry.toRoute<TripTraceDestination>()
         val day = runCatching { java.time.LocalDate.parse(route.day) }.getOrNull()
         if (day == null) {
@@ -108,7 +114,7 @@ fun NavGraphBuilder.tripsGraph(
             fr.familia.app.feature.trips.trace.TraceRoute(container, currentMember, route.tripId, day, onBack = { navController.popBackStack() })
         }
     }
-    composable<TripPackingDestination> { entry ->
+    tripScreen<TripPackingDestination> { entry ->
         val route = entry.toRoute<TripPackingDestination>()
         // Règle 8 (récit 111): the screens of a trip pull up over its map, like its home.
         TripScreenOverMap(container, route.tripId) {
@@ -116,7 +122,7 @@ fun NavGraphBuilder.tripsGraph(
         }
     }
     // Récit 142: « Stories » of a trip, over its map like its other screens.
-    composable<TripStoriesDestination> { entry ->
+    tripScreen<TripStoriesDestination> { entry ->
         val route = entry.toRoute<TripStoriesDestination>()
         TripScreenOverMap(container, route.tripId) {
             fr.familia.app.feature.trips.story.TripStoriesRoute(
@@ -126,7 +132,7 @@ fun NavGraphBuilder.tripsGraph(
             )
         }
     }
-    composable<TripPhrasesDestination> { entry ->
+    tripScreen<TripPhrasesDestination> { entry ->
         val route = entry.toRoute<TripPhrasesDestination>()
         TripScreenOverMap(container, route.tripId) {
             TripPhrasesRoute(container = container, currentMember = currentMember, tripId = route.tripId, onBack = { navController.popBackStack() }, country = route.country)
@@ -138,20 +144,20 @@ fun NavGraphBuilder.tripsGraph(
         TripMoneyRoute(container = container, currentMember = currentMember, tripId = route.tripId, onBack = { navController.popBackStack() }, stepCurrency = route.currency)
     }
     // Règle 8: « Enrichir avec une IA » pulls up over the map too, like the other screens of the trip.
-    composable<TripEnrichDestination> { entry ->
+    tripScreen<TripEnrichDestination> { entry ->
         val tripId = entry.toRoute<TripEnrichDestination>().tripId
         TripScreenOverMap(container, tripId) {
             TripEnrichRoute(container = container, currentMember = currentMember, tripId = tripId, onBack = { navController.popBackStack() })
         }
     }
     // Récit 103: the page of an accommodation, a restaurant or a spot of a destination.
-    composable<TripPlaceDestination> { entry ->
+    tripScreen<TripPlaceDestination> { entry ->
         val route = entry.toRoute<TripPlaceDestination>()
         TripScreenOverMap(container, route.tripId) {
             PlaceEditRoute(container, currentMember, route.tripId, route.placeId, onDone = { navController.popBackStack() })
         }
     }
-    composable<TripPlaceAddDestination> { entry ->
+    tripScreen<TripPlaceAddDestination> { entry ->
         val route = entry.toRoute<TripPlaceAddDestination>()
         // Retour du 02/12: a new excursion opens with the sheet pulled all the way up.
         val excursion = route.kind == TripPlaceKind.Excursion.name
@@ -169,17 +175,17 @@ fun NavGraphBuilder.tripsGraph(
             )
         }
     }
-    composable<TripCarnetDestination> {
+    tripScreen<TripCarnetDestination> {
         CarnetRoute(container = container, currentMember = currentMember, onBack = { navController.popBackStack() })
     }
-    composable<TripDocumentsDestination> { entry ->
+    tripScreen<TripDocumentsDestination> { entry ->
         val tripId = entry.toRoute<TripDocumentsDestination>().tripId
         TripScreenOverMap(container, tripId) {
             TripDocumentsRoute(container = container, currentMember = currentMember, tripId = tripId, onBack = { navController.popBackStack() })
         }
     }
     // « À savoir » (retour d'essai du 03/12): pulled up over the map, like « Documents ».
-    composable<TripAboutDestination> { entry ->
+    tripScreen<TripAboutDestination> { entry ->
         val tripId = entry.toRoute<TripAboutDestination>().tripId
         TripScreenOverMap(container, tripId) {
             fr.familia.app.feature.trips.detail.TripAboutRoute(
@@ -195,7 +201,7 @@ fun NavGraphBuilder.tripsGraph(
             )
         }
     }
-    composable<TripMapDestination> { entry ->
+    tripScreen<TripMapDestination> { entry ->
         val tripId = entry.toRoute<TripMapDestination>().tripId
         TripMapRoute(
             container = container,
@@ -207,11 +213,11 @@ fun NavGraphBuilder.tripsGraph(
             onBack = { navController.popBackStack() },
         )
     }
-    composable<TripGlobeDestination> { entry ->
+    tripScreen<TripGlobeDestination> { entry ->
         val tripId = entry.toRoute<TripGlobeDestination>().tripId
         TripGlobeRoute(container, currentMember, tripId, BuildConfig.MAPBOX_PUBLIC_TOKEN, onBack = { navController.popBackStack() })
     }
-    composable<TripWordDestination> { entry ->
+    tripScreen<TripWordDestination> { entry ->
         val route = entry.toRoute<TripWordDestination>()
         TripScreenOverMap(container, route.tripId, focusId = route.stepId) {
             StepWordRoute(
@@ -228,7 +234,7 @@ fun NavGraphBuilder.tripsGraph(
     }
     // Les comptes d'un voyage ou d'un événement sont retirés (01/12/2026) : la famille passe par Tricount.
     // Les dépenses déjà saisies restent dans la base ; leur code est retiré (21/12).
-    composable<TripPhotosDestination> { entry ->
+    tripScreen<TripPhotosDestination> { entry ->
         val route = entry.toRoute<TripPhotosDestination>()
         val tripId = route.tripId
         TripPhotosRoute(
@@ -244,7 +250,7 @@ fun NavGraphBuilder.tripsGraph(
             },
         )
     }
-    composable<TripEditDestination> { entry ->
+    tripScreen<TripEditDestination> { entry ->
         val tripId = entry.toRoute<TripEditDestination>().tripId
         TripEditRoute(
             container = container,
@@ -266,7 +272,7 @@ fun NavGraphBuilder.tripsGraph(
             onBack = { navController.popBackStack() },
         )
     }
-    composable<fr.familia.app.feature.trips.TripAddDestinationDestination> { entry ->
+    tripScreen<fr.familia.app.feature.trips.TripAddDestinationDestination> { entry ->
         val route = entry.toRoute<fr.familia.app.feature.trips.TripAddDestinationDestination>()
         fr.familia.app.feature.trips.step.AddDestinationRoute(
             container = container,
@@ -276,7 +282,7 @@ fun NavGraphBuilder.tripsGraph(
             onDone = { navController.popBackStack() },
         )
     }
-    composable<TripStepEditDestination> { entry ->
+    tripScreen<TripStepEditDestination> { entry ->
         val route = entry.toRoute<TripStepEditDestination>()
         StepEditRoute(
             container = container,
@@ -288,5 +294,12 @@ fun NavGraphBuilder.tripsGraph(
             presetDay = route.day?.let { runCatching { java.time.LocalDate.parse(it) }.getOrNull() },
             onDone = { navController.popBackStack() },
         )
+    }
+}
+
+/** A screen of Voyages: its buttons and windows are navy ([LocalFamTone]). */
+private inline fun <reified T : Any> NavGraphBuilder.tripScreen(noinline content: @Composable AnimatedContentScope.(NavBackStackEntry) -> Unit) {
+    composable<T> { entry ->
+        CompositionLocalProvider(LocalFamTone provides FamButtonTone.Trip) { content(entry) }
     }
 }

@@ -1,5 +1,7 @@
 package fr.familia.app.feature.trips
 
+import fr.familia.app.core.ui.FamButtonTone
+import fr.familia.app.core.ui.LocalFamTone
 import fr.familia.app.core.ui.FamDialogButton
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -114,7 +116,7 @@ internal fun TripFormScaffold(
         }
     }
     val floating = header != null && fr.familia.app.feature.trips.map.LocalBackdropHeaderFloating.current
-    Scaffold(
+    CompositionLocalProvider(LocalFamTone provides FamButtonTone.Trip) { Scaffold(
         containerColor = TripPathColors.Sky,
         contentColor = MaterialTheme.colorScheme.onSurface,
         topBar = {
@@ -126,16 +128,12 @@ internal fun TripFormScaffold(
         },
         bottomBar = {
             if (action != null) {
-                MaterialTheme(
-                    colorScheme = MaterialTheme.colorScheme.copy(inverseSurface = TripPathColors.Ink, inverseOnSurface = Color.White),
-                ) {
-                    StickyActionBar(text = action, onClick = onAction, busy = busy, enabled = actionEnabled, edge = Fam.TripNavy, ink = Fam.TripNavy)
-                }
+                StickyActionBar(text = action, onClick = onAction, busy = busy, enabled = actionEnabled)
             }
         },
     ) { padding ->
         Box(Modifier.padding(padding).fillMaxSize(), content = content)
-    }
+    } }
 }
 
 /** Over the map (fiche F2 §4): the white round back, the white pill « Nouvel élément » over « Voiture · Séville », the help. */
@@ -211,7 +209,7 @@ internal fun TripDayBox(
                 FamDialogButton(stringResource(R.string.action_choose), onClick = {
                     pickerState.selectedDateMillis?.let { onPick(Instant.ofEpochMilli(it).atZone(ZoneOffset.UTC).toLocalDate()) }
                     open = false
-                }, strong = true)
+                })
             },
             dismissButton = { FamDialogButton(stringResource(R.string.action_cancel), onClick = { open = false }) },
         ) { DatePicker(state = pickerState) }

@@ -1,9 +1,9 @@
 package fr.familia.app.feature.families
 
+import fr.familia.app.core.ui.FamInfoDialog
 import fr.familia.app.core.ui.KeptWords
 import fr.familia.app.core.ui.WordsBeside
 import androidx.compose.ui.text.style.LineBreak
-import fr.familia.app.core.ui.FamDialogButton
 import fr.familia.app.core.ui.elidedStringResource
 import fr.familia.app.core.ui.FamConfirmDialog
 import androidx.compose.foundation.background
@@ -24,7 +24,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -81,6 +80,7 @@ fun FamiliesScreen(
     /** Récit 145: puts a member of another family in this one (one account, one card). */
     onAddExisting: ((FamilyCard) -> Unit)? = null,
     message: String? = null,
+    messageTitle: String = "",
     onMessageShown: () -> Unit = {},
     /** The list did not load: the common error and « Réessayer » in its place. */
     loadFailed: Boolean = false,
@@ -190,13 +190,7 @@ fun FamiliesScreen(
         }
     }
     if (message != null) {
-        AlertDialog(
-            onDismissRequest = onMessageShown,
-            text = { Text(message) },
-            confirmButton = {
-                FamDialogButton(stringResource(R.string.action_close), onClick = onMessageShown, strong = true)
-            },
-        )
+        FamInfoDialog(messageTitle, message, onDismiss = onMessageShown)
     }
 }
 

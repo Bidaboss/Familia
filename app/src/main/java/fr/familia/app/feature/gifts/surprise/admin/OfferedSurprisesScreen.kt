@@ -1,7 +1,7 @@
 package fr.familia.app.feature.gifts.surprise.admin
 
+import fr.familia.app.core.ui.FamInfoDialog
 import fr.familia.app.core.ui.ErrorState
-import fr.familia.app.core.ui.FamDialogButton
 import fr.familia.app.core.data.FAMILY_ZONE
 import fr.familia.app.core.ui.FamConfirmDialog
 import fr.familia.app.core.ui.SkeletonList
@@ -18,7 +18,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -126,13 +125,7 @@ fun OfferedSurprisesScreen(
         )
     }
     if (actionFailed) {
-        AlertDialog(
-            onDismissRequest = onFailureShown,
-            text = { Text(stringResource(R.string.offered_surprises_failed)) },
-            confirmButton = {
-                FamDialogButton(stringResource(R.string.action_close), onClick = onFailureShown, strong = true)
-            },
-        )
+        FamInfoDialog(stringResource(R.string.action_failed_title), stringResource(R.string.offered_surprises_failed), onDismiss = onFailureShown)
     }
 }
 
@@ -181,7 +174,7 @@ private fun OfferedCard(surprise: OfferedSurprise, onCancel: () -> Unit) {
                 )
             } else {
                 // Always on its own line, the whole width: beside the words it squeezed the dates (AUDIT-25, CAD-34).
-                GlassButton(stringResource(R.string.offered_surprises_cancel), onClick = onCancel, strong = true, modifier = Modifier.fillMaxWidth())
+                GlassButton(stringResource(R.string.offered_surprises_cancel), onClick = onCancel, modifier = Modifier.fillMaxWidth())
             }
         }
     }

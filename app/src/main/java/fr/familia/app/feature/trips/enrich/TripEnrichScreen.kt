@@ -1,8 +1,9 @@
 package fr.familia.app.feature.trips.enrich
 
+import fr.familia.app.core.ui.FamChoiceRow
+import fr.familia.app.core.ui.FamChoiceDialog
 import fr.familia.app.core.ui.VERY_LARGE_TEXT_SCALE
 import androidx.compose.ui.platform.LocalDensity
-import fr.familia.app.core.ui.FamDialogButton
 import fr.familia.app.core.ui.formatTime
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -29,11 +30,9 @@ import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.ExpandLess
 import androidx.compose.material.icons.outlined.ExpandMore
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -74,7 +73,6 @@ import fr.familia.app.core.data.AppContainer
 import fr.familia.app.core.model.Member
 import fr.familia.app.core.model.TripPlaceKind
 import fr.familia.app.core.model.TripStep
-import fr.familia.app.core.ui.form.ChoiceTile
 import fr.familia.app.feature.trips.TripFormColors
 import fr.familia.app.feature.trips.TripPage
 import fr.familia.app.feature.trips.TripPageAction
@@ -464,32 +462,13 @@ private fun Preview(reading: EnrichReading.Read, state: EnrichUiState, onToggle:
 /** Who the prompt is for: the whole trip, or one destination. */
 @Composable
 private fun TargetChoice(destinations: List<TripStep>, current: EnrichTarget, onPick: (EnrichTarget) -> Unit, onDismiss: () -> Unit) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.enrich_for)) },
-        text = {
-            Column(Modifier.selectableGroup().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Choice(stringResource(R.string.enrich_for_trip), current == EnrichTarget.Trip) { onPick(EnrichTarget.Trip) }
-                destinations.forEach { step ->
-                    val target = EnrichTarget.Destination(step.id)
-                    Choice(stringResource(R.string.enrich_for_destination, placeName(step)), current == target) { onPick(target) }
-                }
-            }
-        },
-        confirmButton = { FamDialogButton(stringResource(R.string.action_cancel), onClick = onDismiss) },
-    )
-}
-
-/** One choice as a tile (refonte, DESIGN-57): no more radio buttons. */
-@Composable
-private fun Choice(label: String, selected: Boolean, onClick: () -> Unit) {
-    ChoiceTile(
-        title = label,
-        selected = selected,
-        onClick = onClick,
-        modifier = Modifier.fillMaxWidth(),
-        titleStyle = MaterialTheme.typography.bodyLarge,
-    )
+    FamChoiceDialog(stringResource(R.string.enrich_for), onDismiss) {
+        FamChoiceRow(stringResource(R.string.enrich_for_trip), { onPick(EnrichTarget.Trip) }, selected = current == EnrichTarget.Trip)
+        destinations.forEach { step ->
+            val target = EnrichTarget.Destination(step.id)
+            FamChoiceRow(stringResource(R.string.enrich_for_destination, placeName(step)), { onPick(target) }, selected = current == target)
+        }
+    }
 }
 
 @Composable
