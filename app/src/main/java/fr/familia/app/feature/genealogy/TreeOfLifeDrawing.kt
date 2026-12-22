@@ -23,6 +23,7 @@ import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -62,25 +63,26 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import fr.familia.app.core.theme.FamSize
-import fr.familia.app.core.theme.titleFontFamily
 import fr.familia.app.R
 import fr.familia.app.core.model.GenealogyTree
 import fr.familia.app.core.model.TreeOfLife
 import fr.familia.app.core.model.TreePerson
 import fr.familia.app.core.theme.ClayShadow
 import fr.familia.app.core.theme.ClayStyle
+import fr.familia.app.core.theme.Fam
+import fr.familia.app.core.theme.FamSize
 import fr.familia.app.core.theme.LocalClayStyle
 import fr.familia.app.core.theme.Nunito
 import fr.familia.app.core.theme.OnMemberColor
 import fr.familia.app.core.theme.PhotoSectionShadow
 import fr.familia.app.core.theme.PhotoSectionText
+import fr.familia.app.core.theme.titleFontFamily
+import fr.familia.app.core.ui.FamiliaFab
+import fr.familia.app.core.ui.FamiliaFabDefaults
 import fr.familia.app.core.ui.LocalMemberInitials
 import fr.familia.app.core.ui.LocalMemberPhotos
 import fr.familia.app.core.ui.memberColor
 import kotlin.math.max
-import fr.familia.app.core.ui.FamiliaFab
-import fr.familia.app.core.ui.FamiliaFabDefaults
 
 /** The colors of the spec (DESIGN, 18/11): an illustration, the same in every theme. */
 private object Palette {
@@ -122,11 +124,14 @@ internal fun TreeOfLifeDrawing(
     modifier: Modifier = Modifier,
     /** Room under the roots, so a button over the bottom never hides anyone. */
     bottomSpace: Dp = 0.dp,
+    /** My own medallion, ringed and named « Toi » (FAM-14). */
+    me: String? = null,
 ) {
     val measurer = rememberTextMeasurer()
     val density = LocalDensity.current
     val pillStyle = TextStyle(fontFamily = Nunito, fontWeight = FontWeight.Bold, fontSize = FamSize.Note, color = Palette.Label)
     val couple = stringResource(R.string.tree_of_life_couple)
+    val you = stringResource(R.string.rsvp_me)
     val life = remember(tree, density.fontScale) {
         TreeOfLife(tree) { text -> with(density) { measurer.measure(text, pillStyle).size.width.toDp().value } }
     }
@@ -147,6 +152,9 @@ internal fun TreeOfLifeDrawing(
         val spareY = max(0f, heightPx - view.height)
         return Offset(offset.x.coerceIn(-spareX, spareX), offset.y.coerceIn(-spareY, 0f))
     }
+    // Opens across on my own medallion, the top of the tree still in sight (FAM-14).
+    val mine = life.centers[me]?.let { (x, _) -> with(density) { (ox + x.dp).toPx() } - widthPx / 2 }
+    LaunchedEffect(mine, view) { if (mine != null && pan == Offset.Zero && view != IntSize.Zero) pan = clamped(Offset(-mine, 0f)) }
     // Two fingers move it too, they never zoom.
     val transform = rememberTransformableState { _, move, _ -> pan = clamped(pan + move) }
     Box(
@@ -181,9 +189,9 @@ internal fun TreeOfLifeDrawing(
                 val radius = life.radiusOf(unit.ids.first())
                 unit.ids.forEach { id ->
                     val (x, y) = life.centers.getValue(id)
-                    Medallion(tree.people.getValue(id), tree.drawnName(id), radius.dp, words[id], outlined, onOpen, Modifier.centerAt(ox + x.dp, oy + y.dp))
+                    Medallion(tree.people.getValue(id), tree.drawnName(id), radius.dp, words[id], outlined, onOpen, Modifier.centerAt(ox + x.dp, oy + y.dp), isMe = id == me)
                 }
-                val names = unit.ids.map { tree.drawnName(it) }
+                val names = unit.ids.map { if (it == me) you else tree.drawnName(it) }
                 val label = if (names.size == 2) String.format(couple, names[0], names[1]) else names.joinToString(", ")
                 Pill(label, pillStyle, outlined, Modifier.centerAt(ox + unit.x.dp, oy + unit.y.dp + radius.dp + 14.dp))
             }
@@ -233,8 +241,9 @@ private fun Pill(text: String, style: TextStyle, outlined: Boolean, modifier: Mo
 
 /** One person: the photo or the initial in two rings, 56 dp to touch whatever its size (grille). */
 @Composable
-private fun Medallion(person: TreePerson, name: String, radius: Dp, word: String?, outlined: Boolean, onOpen: (String) -> Unit, modifier: Modifier) {
-    val spoken = listOfNotNull(name, word, lifeLine(person)).joinToString(", ")
+private fun Medallion(person: TreePerson, name: String, radius: Dp, word: String?, outlined: Boolean, onOpen: (String) -> Unit, modifier: Modifier, isMe: Boolean = false) {
+    val you = stringResource(R.string.rsvp_me).takeIf { isMe }
+    val spoken = listOfNotNull(name, you, word, lifeLine(person)).joinToString(", ")
     val openLabel = stringResource(R.string.genealogy_open_card)
     val size = radius * 2
     Box(
@@ -255,7 +264,7 @@ private fun Medallion(person: TreePerson, name: String, radius: Dp, word: String
                     Modifier
                         .size(size)
                         .clearAndSetSemantics {}
-                        .then(if (outlined) Modifier.border(2.dp, Palette.Outline, CircleShape) else Modifier)
+                        .then(if (isMe) Modifier.border(4.dp, Fam.Accent, CircleShape).padding(4.dp) else if (outlined) Modifier.border(2.dp, Palette.Outline, CircleShape) else Modifier)
                         .background(color, CircleShape)
                         .padding(2.5.dp)
                         .background(Color.White, CircleShape)
@@ -445,7 +454,7 @@ internal fun TreeOfLifeView(
         )
         // A card with rounded corners and margins, never a hard cut across the photo.
         Box(Modifier.fillMaxSize().padding(start = 12.dp, end = 12.dp, top = 4.dp).clip(RoundedCornerShape(24.dp))) {
-            TreeOfLifeDrawing(state.tree, state.words, onOpen, outlined, bottomSpace = if (onAddKin != null) FamiliaFabDefaults.ListBottomSpace else 0.dp)
+            TreeOfLifeDrawing(state.tree, state.words, onOpen, outlined, bottomSpace = if (onAddKin != null) FamiliaFabDefaults.ListBottomSpace else 0.dp, me = state.me)
             if (onAddKin != null) {
                 FamiliaFab(stringResource(R.string.tree_of_life_add_kin), onClick = onAddKin, modifier = Modifier.align(Alignment.BottomEnd).padding(FamiliaFabDefaults.Margin))
             }

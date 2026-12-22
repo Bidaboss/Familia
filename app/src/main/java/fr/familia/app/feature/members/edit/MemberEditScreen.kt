@@ -305,8 +305,14 @@ private fun AvatarHeader(form: MemberForm, onPickColor: (Int) -> Unit) {
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             MemberAvatar(preview, size = 96.dp)
-            ColorChoices(form.colorIndex, onPickColor)
-            FormHint(stringResource(R.string.member_color_hint))
+            // Folded: the name comes first, a color is already given (FAM-11).
+            var choosing by rememberSaveable { mutableStateOf(false) }
+            if (choosing) {
+                ColorChoices(form.colorIndex, onPickColor)
+                FormHint(stringResource(R.string.member_color_hint))
+            } else {
+                FamTextButton(stringResource(R.string.member_color_change), onClick = { choosing = true })
+            }
         }
     }
 }
@@ -518,7 +524,8 @@ internal fun ColorChoices(selected: Int?, onPick: (Int) -> Unit) {
                 .clip(CircleShape)
                 .background(MemberColors[index])
                 .then(
-                    if (isSelected) Modifier.border(3.dp, MaterialTheme.colorScheme.onSurface, CircleShape) else Modifier,
+                    // Two rings, dark then white: seen on a dark color as on a pale one (FAM-120).
+                    if (isSelected) Modifier.border(2.dp, MaterialTheme.colorScheme.onSurface, CircleShape).padding(2.dp).border(3.dp, Fam.Surface, CircleShape) else Modifier,
                 )
                 .selectable(selected = isSelected, role = Role.RadioButton) { onPick(index) }
                 .semantics { contentDescription = label },

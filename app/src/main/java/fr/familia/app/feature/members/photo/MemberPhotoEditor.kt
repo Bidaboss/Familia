@@ -80,6 +80,7 @@ import fr.familia.app.core.photo.keepPhotoAccess
 import fr.familia.app.core.theme.FamiliaTheme
 import fr.familia.app.core.ui.FamButton
 import fr.familia.app.core.ui.FamButtonKind
+import fr.familia.app.core.ui.FamConfirmDialog
 import fr.familia.app.core.ui.FamInfoDialog
 import fr.familia.app.core.ui.FamiliaPreviews
 import fr.familia.app.core.ui.SideBySide
@@ -118,6 +119,7 @@ fun PhotoEditor(
     // Saved across a rotation: the picture to frame once chosen, and whether the sheet is open.
     var picture by rememberSaveable { mutableStateOf<Uri?>(null) }
     var choosing by rememberSaveable { mutableStateOf(true) }
+    var confirmRemove by rememberSaveable { mutableStateOf(false) }
     val cameraFile = remember { cameraUri(context) }
 
     val gallery = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
@@ -157,12 +159,26 @@ fun PhotoEditor(
                 }
                 if (hasPhoto) {
                     SheetRow(Icons.Outlined.Delete, stringResource(R.string.photo_remove)) {
-                        onRemove()
-                        onDismiss()
+                        confirmRemove = true
                     }
                 }
             }
         }
+    }
+
+    if (confirmRemove) {
+        FamConfirmDialog(
+            title = stringResource(R.string.photo_remove_confirm_title),
+            confirm = stringResource(R.string.photo_remove_confirm),
+            dismiss = stringResource(R.string.action_keep),
+            danger = true,
+            onConfirm = {
+                confirmRemove = false
+                onRemove()
+                onDismiss()
+            },
+            onDismiss = { confirmRemove = false },
+        )
     }
 
     picture?.let { uri ->
@@ -172,7 +188,11 @@ fun PhotoEditor(
                 onSave(jpeg)
                 onDismiss()
             },
-            onDismiss = onDismiss,
+            // Back to « Galerie » and « Appareil photo », not out of everything (FAM-119).
+            onDismiss = {
+                picture = null
+                choosing = true
+            },
         )
     }
 }

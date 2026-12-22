@@ -14,7 +14,7 @@ data class RecipeCategoryLook(val emoji: String, @StringRes val labelRes: Int, @
 val RecipeCategory.look: RecipeCategoryLook
     get() = when (this) {
         RecipeCategory.Aperitif -> RecipeCategoryLook("🥂", R.string.recipe_category_aperitif, R.plurals.recipe_group_aperitif, R.string.recipe_chapter_aperitif)
-        RecipeCategory.Entree -> RecipeCategoryLook("🥗", R.string.recipe_category_entree, R.plurals.recipe_group_entree, R.string.recipe_chapter_entree)
+        RecipeCategory.Entree -> RecipeCategoryLook("🍲", R.string.recipe_category_entree, R.plurals.recipe_group_entree, R.string.recipe_chapter_entree)
         RecipeCategory.Plat -> RecipeCategoryLook("🍽", R.string.recipe_category_plat, R.plurals.recipe_group_plat, R.string.recipe_chapter_plat)
         RecipeCategory.Accompagnement -> RecipeCategoryLook("🥕", R.string.recipe_category_accompagnement, R.plurals.recipe_group_accompagnement, R.string.recipe_chapter_accompagnement)
         RecipeCategory.Dessert -> RecipeCategoryLook("🍰", R.string.recipe_category_dessert, R.plurals.recipe_group_dessert, R.string.recipe_chapter_dessert)

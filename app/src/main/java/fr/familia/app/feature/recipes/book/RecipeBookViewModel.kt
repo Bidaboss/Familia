@@ -10,6 +10,7 @@ import fr.familia.app.core.print.PrintException
 import fr.familia.app.core.print.PrintProblem
 import fr.familia.app.feature.recipes.originLabel
 import fr.familia.app.feature.recipes.recipePhotoFolder
+import java.io.File
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -19,13 +20,15 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
-import java.io.File
 
 sealed interface RecipeBookUiState {
     data object Loading : RecipeBookUiState
 
     /** No recipe yet, or the recipes could not be read. */
     data object Empty : RecipeBookUiState
+
+    /** The recipes could not be read: never shown as « no recipe » (FAM-117). */
+    data object Failed : RecipeBookUiState
 
     data class Choosing(
         val recipes: List<BookRecipe>,
@@ -75,6 +78,13 @@ class RecipeBookViewModel(
         viewModelScope.launch { load() }
     }
 
+    /** « Réessayer » after [RecipeBookUiState.Failed]. */
+    fun retry() {
+        if (_uiState.value != RecipeBookUiState.Failed) return
+        _uiState.value = RecipeBookUiState.Loading
+        viewModelScope.launch { load() }
+    }
+
     private suspend fun load() {
         val recipeRepo = recipes
         val memberRepo = members
@@ -94,7 +104,9 @@ class RecipeBookViewModel(
         } catch (e: Exception) {
             null
         }
-        _uiState.value = if (items.isNullOrEmpty()) {
+        _uiState.value = if (items == null) {
+            RecipeBookUiState.Failed
+        } else if (items.isEmpty()) {
             RecipeBookUiState.Empty
         } else {
             RecipeBookUiState.Choosing(items, items.map { it.recipe.id }.toSet(), defaultTitle, year)

@@ -1,8 +1,6 @@
 package fr.familia.app.feature.recipes.book
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.text.KeyboardOptions
-import fr.familia.app.core.ui.elidedStringResource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -15,6 +13,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.MenuBook
@@ -35,26 +34,28 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import fr.familia.app.R
-import fr.familia.app.core.ui.form.oneLineField
-import fr.familia.app.core.ui.form.onOneLine
-import fr.familia.app.core.ui.form.oneLineFieldAction
-import fr.familia.app.core.ui.form.oneLineFieldMaxLines
-import fr.familia.app.feature.recipes.look
 import fr.familia.app.core.album.AlbumPhoto
 import fr.familia.app.core.print.printFailedText
 import fr.familia.app.core.theme.FamiliaTheme
 import fr.familia.app.core.ui.ClayLink
+import fr.familia.app.core.ui.ErrorState
+import fr.familia.app.core.ui.FamiliaPreviews
 import fr.familia.app.core.ui.GlassCard
 import fr.familia.app.core.ui.GlassEmptyState
 import fr.familia.app.core.ui.GlassPage
-import fr.familia.app.core.ui.FamiliaPreviews
 import fr.familia.app.core.ui.LoadingState
+import fr.familia.app.core.ui.elidedStringResource
 import fr.familia.app.core.ui.form.ChipGroup
 import fr.familia.app.core.ui.form.FormChip
 import fr.familia.app.core.ui.form.FormHint
 import fr.familia.app.core.ui.form.FormLabel
 import fr.familia.app.core.ui.form.FormTile
 import fr.familia.app.core.ui.form.StickyActionBar
+import fr.familia.app.core.ui.form.onOneLine
+import fr.familia.app.core.ui.form.oneLineField
+import fr.familia.app.core.ui.form.oneLineFieldAction
+import fr.familia.app.core.ui.form.oneLineFieldMaxLines
+import fr.familia.app.feature.recipes.look
 import fr.familia.app.feature.recipes.previewRecipes
 
 /** What the screen can ask, so the route stays short. */
@@ -71,7 +72,7 @@ data class RecipeBookActions(
  * single filled button. A line says a photo shop can print it. Stateless.
  */
 @Composable
-fun RecipeBookScreen(state: RecipeBookUiState, actions: RecipeBookActions, onBack: () -> Unit) {
+fun RecipeBookScreen(state: RecipeBookUiState, actions: RecipeBookActions, onBack: () -> Unit, onRetry: () -> Unit = {}) {
     val choosing = state as? RecipeBookUiState.Choosing
     // The photo of the theme behind, the cream rounds and glass tiles (habillage verre, l'admin 01/12).
     GlassPage(
@@ -92,6 +93,7 @@ fun RecipeBookScreen(state: RecipeBookUiState, actions: RecipeBookActions, onBac
         Box(Modifier.padding(padding).fillMaxSize()) {
             when (state) {
                 RecipeBookUiState.Loading -> LoadingState(Modifier.align(Alignment.Center))
+                RecipeBookUiState.Failed -> ErrorState(onRetry = onRetry)
                 RecipeBookUiState.Empty -> GlassEmptyState(
                     icon = Icons.Outlined.Restaurant,
                     title = stringResource(R.string.recipe_book_empty_title),
@@ -129,6 +131,7 @@ private fun Choosing(state: RecipeBookUiState.Choosing, actions: RecipeBookActio
                 shape = RoundedCornerShape(16.dp),
                 modifier = Modifier.fillMaxWidth().semantics { contentDescription = label },
             )
+            if (state.title.isBlank()) FormHint(stringResource(R.string.recipe_book_title_missing), isError = true)
             FormHint(stringResource(R.string.recipe_book_year, state.year))
             FormLabel(stringResource(R.string.recipe_book_cover_photo), Modifier.padding(top = 8.dp).semantics { heading() })
             ChipGroup {

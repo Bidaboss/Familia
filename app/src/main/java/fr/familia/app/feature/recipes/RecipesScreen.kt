@@ -1,32 +1,26 @@
 package fr.familia.app.feature.recipes
 
-import androidx.compose.foundation.border
-import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.runtime.LaunchedEffect
-import fr.familia.app.core.theme.Fam
 import androidx.compose.foundation.background
-import fr.familia.app.core.theme.inRunningFont
-import fr.familia.app.core.ui.ErrorState
-import fr.familia.app.core.ui.elidedStringResource
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import fr.familia.app.core.ui.isLargeText
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -46,6 +40,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -61,11 +56,11 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
-import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
@@ -78,13 +73,18 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import fr.familia.app.R
 import fr.familia.app.core.album.AlbumPhoto
+import fr.familia.app.core.model.Member
+import fr.familia.app.core.model.MemberProfile
 import fr.familia.app.core.model.Recipe
 import fr.familia.app.core.model.RecipeCategory
 import fr.familia.app.core.photo.StorageImage
+import fr.familia.app.core.theme.Fam
 import fr.familia.app.core.theme.FamSize
 import fr.familia.app.core.theme.FamiliaTheme
-import fr.familia.app.core.theme.PhotoTitleShadow
 import fr.familia.app.core.theme.LocalPhotoTheme
+import fr.familia.app.core.theme.PhotoTitleShadow
+import fr.familia.app.core.theme.inRunningFont
+import fr.familia.app.core.ui.ErrorState
 import fr.familia.app.core.ui.FamiliaFab
 import fr.familia.app.core.ui.FamiliaFabDefaults
 import fr.familia.app.core.ui.FamiliaPreviews
@@ -96,9 +96,10 @@ import fr.familia.app.core.ui.HouseholdMemberPicker
 import fr.familia.app.core.ui.LoadingState
 import fr.familia.app.core.ui.PickGroup
 import fr.familia.app.core.ui.creamGlass
+import fr.familia.app.core.ui.elidedStringResource
+import fr.familia.app.core.ui.isVeryLargeText
 import fr.familia.app.core.ui.rememberFabScroll
-import fr.familia.app.core.model.Member
-import fr.familia.app.core.model.MemberProfile
+import fr.familia.app.core.ui.usefulTextMaxLines
 import fr.familia.app.feature.help.HelpButton
 import fr.familia.app.feature.help.ScreenHelp
 import kotlinx.coroutines.flow.Flow
@@ -216,9 +217,17 @@ private fun RecipeList(
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         item(key = "search") {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                SearchField(state, onSearch, onClear, Modifier.weight(1f))
-                if (state.people.isNotEmpty()) WhoButton(state.authorIds.size) { picking = true }
+            if (isVeryLargeText()) {
+                // The field keeps the whole width: its hint took 3 lines beside « Par qui » (FAM-115).
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    SearchField(state, onSearch, onClear, Modifier.fillMaxWidth())
+                    if (state.people.isNotEmpty()) WhoButton(state.authorIds.size) { picking = true }
+                }
+            } else {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    SearchField(state, onSearch, onClear, Modifier.weight(1f))
+                    if (state.people.isNotEmpty()) WhoButton(state.authorIds.size) { picking = true }
+                }
             }
         }
         item(key = "pills") { CategoryPills(state.categories, state.category, state.favorites, onCategory, onFavorites) }
@@ -275,7 +284,7 @@ private fun SearchField(state: RecipesUiState.Ready, onSearch: (String) -> Unit,
         Icon(Icons.Outlined.Search, contentDescription = null, tint = GlassColors.Soft, modifier = Modifier.size(22.dp))
         Box(Modifier.weight(1f).padding(horizontal = 10.dp), contentAlignment = Alignment.CenterStart) {
             if (state.query.isEmpty()) {
-                Text(hint, color = GlassColors.Soft, fontWeight = FontWeight.Bold, fontSize = FamSize.Body, maxLines = if (isLargeText()) 3 else 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.clearAndSetSemantics {})
+                Text(hint, color = GlassColors.Soft, fontWeight = FontWeight.Bold, fontSize = FamSize.Body, maxLines = usefulTextMaxLines(), overflow = TextOverflow.Ellipsis, modifier = Modifier.clearAndSetSemantics {})
             }
             BasicTextField(
                 value = state.query,
@@ -392,7 +401,8 @@ private fun RecipeCard(row: RecipeRow, photoOf: (String) -> Flow<AlbumPhoto?>, o
     val photo by photoFlow.collectAsStateWithLifecycle(initialValue = null)
     val servings = recipe.servings?.let { pluralStringResource(R.plurals.recipe_servings, it, it) }
     val minutes = recipe.minutes?.let { recipeDuration(it) }
-    val details = listOfNotNull(servings, minutes).plus(recipe.tags).joinToString(" · ")
+    // The tags are on its page: here they read like parts (« Pour 4 personnes · hiver », FAM-22).
+    val details = listOfNotNull(servings, minutes).joinToString(" · ")
     GlassInk {
         Row(
             modifier = Modifier
@@ -462,7 +472,7 @@ private fun MemberEmpty(state: RecipesUiState.Ready) {
 private fun BookCard(onClick: () -> Unit) {
     GlassInk {
         Row(
-            modifier = Modifier.fillMaxWidth().creamGlass(20.dp).clickable(role = Role.Button, onClick = onClick).padding(10.dp),
+            modifier = Modifier.fillMaxWidth().creamGlass(20.dp).clickable(role = Role.Button, onClickLabel = stringResource(R.string.recipe_book_open), onClick = onClick).padding(10.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {

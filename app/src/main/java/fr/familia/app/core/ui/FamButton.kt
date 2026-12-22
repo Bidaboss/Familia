@@ -210,8 +210,9 @@ fun FamRoundButton(
         colors = IconButtonDefaults.filledIconButtonColors(
             containerColor = if (strong) tone.strong else Fam.Surface,
             contentColor = if (strong) Color.White else Fam.Ink,
-            disabledContainerColor = Fam.Sand,
-            disabledContentColor = Fam.InkSoft,
+            // White like the others, its drawing faded: darker, it looked pressed (FAM-111).
+            disabledContainerColor = Fam.Surface,
+            disabledContentColor = Fam.InkSoft.copy(alpha = 0.45f),
         ),
         modifier = modifier.sizeIn(minWidth = 56.dp, minHeight = 56.dp).size(56.dp).semantics { contentDescription = description },
         content = content,

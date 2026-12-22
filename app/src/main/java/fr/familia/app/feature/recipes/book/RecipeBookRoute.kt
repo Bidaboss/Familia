@@ -1,7 +1,6 @@
 package fr.familia.app.feature.recipes.book
 
 import android.content.ActivityNotFoundException
-import fr.familia.app.core.ui.elide
 import android.content.Context
 import android.content.Intent
 import androidx.compose.runtime.Composable
@@ -15,15 +14,16 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import fr.familia.app.R
-import fr.familia.app.feature.recipes.look
 import fr.familia.app.core.data.AppContainer
 import fr.familia.app.core.data.familyToday
 import fr.familia.app.core.model.Member
 import fr.familia.app.core.print.PRINT_BYTES_PER_PHOTO
 import fr.familia.app.core.print.writePdfSafely
+import fr.familia.app.core.ui.elide
+import fr.familia.app.feature.recipes.look
+import java.io.File
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import java.io.File
 
 @Composable
 fun RecipeBookRoute(container: AppContainer?, currentMember: Member, onBack: () -> Unit) {
@@ -62,6 +62,7 @@ fun RecipeBookRoute(container: AppContainer?, currentMember: Member, onBack: () 
         state = state,
         actions = RecipeBookActions(viewModel::toggle, viewModel::chooseAll, viewModel::setTitle, viewModel::setCover, viewModel::make),
         onBack = onBack,
+        onRetry = viewModel::retry,
     )
 }
 

@@ -40,10 +40,10 @@ data class RecipeForm(
     val tags: String = "",
     val story: String = "",
 ) {
-    /** « Ajouter la recette » stays grey until the name and the category are there (R6). */
-    val canSubmit: Boolean get() = title.isNotBlank() && category != null
-
     companion object {
+        /** The parts of a new recipe, before « − » and « + » (FAM-43). */
+        const val DEFAULT_SERVINGS = "4"
+
         /** Two empty lines to start with (règle 18 du brief). */
         val EMPTY_LINES = listOf("", "")
 
@@ -176,7 +176,7 @@ class RecipeEditViewModel(
         // Kept with the draft: a recipe saved just before Android stopped the app is not written twice.
         editedId = existing?.id ?: savedState.get<String>(DRAFT_ID) ?: recipeRepo.newRecipeId().also { savedState[DRAFT_ID] = it }
         val originName = existing?.originMemberId?.let { id -> family.members.firstOrNull { it.id == id }?.firstName }
-        initialForm = existing?.let { RecipeForm.from(it, originName) } ?: RecipeForm()
+        initialForm = existing?.let { RecipeForm.from(it, originName) } ?: RecipeForm(servings = RecipeForm.DEFAULT_SERVINGS)
         val form = restoreDraft() ?: initialForm
         val photos = if (existing == null) savedState.get<ArrayList<String>>(DRAFT_PHOTOS).orEmpty().take(RECIPE_PHOTOS) else emptyList()
         _uiState.value = RecipeEditUiState.Editing(

@@ -1,11 +1,12 @@
 package fr.familia.app.feature.genealogy
 
-import fr.familia.app.core.ui.isVeryLargeText
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.rememberTransformableState
 import androidx.compose.foundation.gestures.transformable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -54,6 +55,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -66,10 +68,11 @@ import fr.familia.app.core.model.KinLinkKind
 import fr.familia.app.core.model.TreeBox
 import fr.familia.app.core.model.TreePerson
 import fr.familia.app.core.model.treeParentLines
+import fr.familia.app.core.theme.Fam
+import fr.familia.app.core.theme.FamRadius
 import fr.familia.app.core.theme.LocalPhotoTheme
 import fr.familia.app.core.ui.BackButton
 import fr.familia.app.core.ui.ClayCard
-import fr.familia.app.core.ui.ClayLink
 import fr.familia.app.core.ui.EmptyState
 import fr.familia.app.core.ui.ErrorState
 import fr.familia.app.core.ui.FamButton
@@ -83,6 +86,7 @@ import fr.familia.app.core.ui.LoadingState
 import fr.familia.app.core.ui.LocalMemberPhotos
 import fr.familia.app.core.ui.MemberAvatar
 import fr.familia.app.core.ui.elidedStringResource
+import fr.familia.app.core.ui.isVeryLargeText
 import fr.familia.app.feature.help.HelpButton
 import fr.familia.app.feature.help.ScreenHelp
 import fr.familia.app.feature.members.photo.MemberPhotoViewer
@@ -187,6 +191,8 @@ private fun ReadyTree(
 ) {
     var zoom by remember { mutableFloatStateOf(1f) }
     var pan by remember { mutableStateOf(Offset.Zero) }
+    // The tree opens on my own card, and « Recentrer » goes back to it (FAM-14).
+    var home by remember { mutableStateOf(Offset.Zero) }
     var open by rememberSaveable { mutableStateOf<String?>(null) }
     // The dialogs: one at a time, each named by the person it is about.
     var wordFor by rememberSaveable { mutableStateOf<String?>(null) }
@@ -221,10 +227,8 @@ private fun ReadyTree(
             icon = Icons.Outlined.AccountTree,
             title = stringResource(R.string.genealogy_empty_title),
             body = stringResource(R.string.genealogy_empty_body),
-            // Who cannot add a link yet still gets a way on, never a dead end.
-            action = addFirst ?: onBack?.let { back ->
-                { ClayLink(stringResource(R.string.empty_go_back), onClick = back) }
-            },
+            // Who cannot add a link reads who does; « ← » is in the bar (FAM-37).
+            action = addFirst,
         )
     } else Column(Modifier.fillMaxSize()) {
         // L'arbre de vie (spec DESIGN du 18/11), behind its switch: « Arbre » draws it, « Liste »
@@ -267,21 +271,32 @@ private fun ReadyTree(
                     stringResource(R.string.genealogy_recenter),
                     onClick = {
                         zoom = 1f
-                        pan = Offset.Zero
+                        pan = home
                     },
-                    enabled = zoom != 1f || pan != Offset.Zero,
+                    enabled = zoom != 1f || pan != home,
                 ) { Icon(Icons.Outlined.MyLocation, contentDescription = null) }
             }
-            Box(
+            BoxWithConstraints(
                 Modifier
                     .fillMaxSize()
                     .clipToBounds()
                     .transformable(transform),
             ) {
+                val viewWidth = constraints.maxWidth
                 TreeDrawing(
                     tree = state.tree,
                     words = state.words,
                     onOpen = { open = it },
+                    me = state.me,
+                    onMyPlace = { fromMiddle, width ->
+                        // A tree that fits on the screen stays whole in sight.
+                        val spare = ((width - viewWidth) / 2f).coerceAtLeast(0f)
+                        val place = Offset((-fromMiddle).coerceIn(-spare, spare), 0f)
+                        if (home != place) {
+                            if (pan == home) pan = place
+                            home = place
+                        }
+                    },
                     modifier = Modifier
                         .align(Alignment.TopCenter)
                         .graphicsLayer {
@@ -370,7 +385,16 @@ private fun ReadyTree(
 
 /** The rows of people, and behind them the lines measured from where each one landed. */
 @Composable
-internal fun TreeDrawing(tree: GenealogyTree, words: Map<String, String>, onOpen: (String) -> Unit, modifier: Modifier = Modifier) {
+internal fun TreeDrawing(
+    tree: GenealogyTree,
+    words: Map<String, String>,
+    onOpen: (String) -> Unit,
+    modifier: Modifier = Modifier,
+    /** My own card, marked « Toi » (FAM-14). */
+    me: String? = null,
+    /** How far my card is from the middle of the drawing, and the width of the drawing, once placed. */
+    onMyPlace: (fromMiddle: Float, width: Int) -> Unit = { _, _ -> },
+) {
     val boxes = remember { mutableStateMapOf<String, Rect>() }
     var origin by remember { mutableStateOf<LayoutCoordinates?>(null) }
     val line = MaterialTheme.colorScheme.outline
@@ -385,7 +409,9 @@ internal fun TreeDrawing(tree: GenealogyTree, words: Map<String, String>, onOpen
                     val a = boxes[link.aId] ?: continue
                     val b = boxes[link.bId] ?: continue
                     val (left, right) = if (a.center.x < b.center.x) a to b else b to a
-                    drawLine(line, Offset(left.right, left.center.y), Offset(right.left, right.center.y), stroke * 2)
+                    // At the height of the faces: straight, also between two cards of different heights (FAM-13).
+                    val y = minOf(left.top, right.top) + FACE_MIDDLE.toPx()
+                    drawLine(line, Offset(left.right, y), Offset(right.left, y), stroke * 2)
                 }
                 // One drop per couple or parent, one bar per family (retour du 17/11).
                 val placed = boxes.mapValues { (_, r) -> TreeBox(r.left, r.top, r.right, r.bottom) }
@@ -406,12 +432,15 @@ internal fun TreeDrawing(tree: GenealogyTree, words: Map<String, String>, onOpen
                         person = person,
                         name = tree.drawnName(id),
                         word = words[id],
+                        isMe = id == me,
                         onClick = { onOpen(id) },
                         modifier = Modifier.offset(x = NODE_SLOT * (tree.columns[id] ?: 0.0).toFloat()).onGloballyPositioned { coords ->
                             val root = origin ?: return@onGloballyPositioned
                             if (!root.isAttached || !coords.isAttached) return@onGloballyPositioned
                             val topLeft = root.localPositionOf(coords, Offset.Zero)
-                            boxes[id] = Rect(topLeft, Size(coords.size.width.toFloat(), coords.size.height.toFloat()))
+                            val box = Rect(topLeft, Size(coords.size.width.toFloat(), coords.size.height.toFloat()))
+                            boxes[id] = box
+                            if (id == me) onMyPlace(box.center.x - root.size.width / 2f, root.size.width)
                         },
                     )
                 }
@@ -423,12 +452,15 @@ internal fun TreeDrawing(tree: GenealogyTree, words: Map<String, String>, onOpen
 /** A card of the tree and the space after it. */
 private val NODE_WIDTH = 128.dp
 private val NODE_GAP = 24.dp
+
+/** From the top of a card to the middle of its face: 12 of margin, half of 48. */
+private val FACE_MIDDLE = 36.dp
 private val NODE_SLOT = NODE_WIDTH + NODE_GAP
 
 @Composable
-private fun PersonNode(person: TreePerson, name: String, word: String?, onClick: () -> Unit, modifier: Modifier = Modifier) {
+private fun PersonNode(person: TreePerson, name: String, word: String?, isMe: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
     ClayCard(
-        modifier = modifier.width(NODE_WIDTH),
+        modifier = modifier.width(NODE_WIDTH).then(if (isMe) Modifier.border(3.dp, Fam.Accent, FamRadius.CardShape) else Modifier),
         onClick = onClick,
         onClickLabel = stringResource(R.string.genealogy_open_card),
         contentPadding = PaddingValues(12.dp),
@@ -442,6 +474,7 @@ private fun PersonNode(person: TreePerson, name: String, word: String?, onClick:
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
+            if (isMe) Text(stringResource(R.string.rsvp_me), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.ExtraBold)
             word?.let {
                 Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary, textAlign = TextAlign.Center, maxLines = 2)
             }
