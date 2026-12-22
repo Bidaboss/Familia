@@ -33,6 +33,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -70,6 +71,11 @@ import fr.familia.app.core.theme.inRunningFont
 import fr.familia.app.core.ui.ClaySpacing
 import fr.familia.app.core.ui.ModuleEmoji
 import fr.familia.app.core.ui.animationsOff
+import fr.familia.app.feature.goodnews.AboveAnchorPopup
+import fr.familia.app.feature.goodnews.HINT_MILLIS
+import fr.familia.app.feature.goodnews.ReactionHint
+import fr.familia.app.feature.goodnews.ReactionHintBubble
+import kotlinx.coroutines.delay
 
 /*
  * Le pied commun J'aime / Commenter (récit 157, maquette boutons-jaime-commenter-FIGE-v2, 19/12):
@@ -324,6 +330,8 @@ private const val DISABLED_ALPHA = 0.45f
 @Composable
 private fun RowScope.LikeButton(state: FootState, iconsOnly: Boolean, ink: Color, onReact: (String?) -> Unit) {
     var choosing by remember { mutableStateOf(false) }
+    var hint by remember { mutableStateOf(false) }
+    val context = LocalContext.current
     val like = stringResource(R.string.feed_social_like)
     val chooseLabel = stringResource(R.string.feed_social_choose)
     val mineState = state.mine?.let { stringResource(R.string.feed_social_reacted_spoken, stringResource(reactionLabel(it))) }
@@ -334,8 +342,18 @@ private fun RowScope.LikeButton(state: FootState, iconsOnly: Boolean, ink: Color
                 done = state.mine != null,
                 enabled = enabled,
                 ink = ink,
-                onClick = { onReact(if (state.mine == null) GazetteReactions.first() else null) },
-                onLongClick = { choosing = true },
+                onClick = {
+                    // The six reactions have to be found: said once per phone, after the first heart (GAZ-13).
+                    if (state.mine == null && !ReactionHint.seen(context)) {
+                        ReactionHint.markSeen(context)
+                        hint = true
+                    }
+                    onReact(if (state.mine == null) GazetteReactions.first() else null)
+                },
+                onLongClick = {
+                    ReactionHint.markSeen(context)
+                    choosing = true
+                },
                 describe = {
                     contentDescription = like
                     if (mineState != null) stateDescription = mineState
@@ -354,6 +372,13 @@ private fun RowScope.LikeButton(state: FootState, iconsOnly: Boolean, ink: Color
                     Text(like, style = FootWord, color = text, maxLines = 1)
                 }
             }
+        }
+        if (hint) {
+            LaunchedEffect(Unit) {
+                delay(HINT_MILLIS)
+                hint = false
+            }
+            AboveAnchorPopup(onDismiss = { hint = false }, focusable = false) { ReactionHintBubble(onTap = { hint = false }) }
         }
         if (choosing) {
             ReactionPicker(

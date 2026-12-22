@@ -61,11 +61,12 @@ class AllModule(
 
 /** The modules whose name matches [query], accents and capitals aside; all of them for a blank query. */
 fun filterModules(modules: List<Pair<AllModule, String>>, query: String): List<AllModule> {
-    val wanted = plain(query.trim())
-    return modules.filter { (_, name) -> wanted.isEmpty() || plain(name).contains(wanted) }.map { it.first }
+    val wanted = plainText(query.trim())
+    return modules.filter { (_, name) -> wanted.isEmpty() || plainText(name).contains(wanted) }.map { it.first }
 }
 
-private fun plain(text: String): String =
+/** [text] as a search reads it: no accents, no capitals, plain spaces. */
+internal fun plainText(text: String): String =
     Normalizer.normalize(text, Normalizer.Form.NFD)
         .replace(Regex("\\p{M}"), "")
         // « Qui est-ce ? » keeps its words together (word joiners, non-breaking hyphen and space): typed plainly, it is found.

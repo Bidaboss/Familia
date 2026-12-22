@@ -34,6 +34,16 @@ class HelpTest {
     }
 
     @Test
+    fun `the search finds a word of a title or of an answer, accents aside`() {
+        val words = mapOf(HelpTopic.Tree.titleRes to "L’arbre", HelpTopic.Tree.bodyRes to "Le défi du mois")
+        fun find(query: String) = searchHelp(HelpTopic.entries, query) { words[it].orEmpty() }
+        assertEquals(listOf(HelpTopic.Tree), find("DEFI"))
+        assertEquals(listOf(HelpTopic.Tree), find("arbre mois"))
+        assertEquals(emptyList<HelpTopic>(), find("arbre piscine"))
+        assertEquals(HelpTopic.entries, find(" "))
+    }
+
+    @Test
     fun `the admins are named the French way`() {
         assertNull(adminNames(emptyList()))
         assertEquals("Camille", adminNames(listOf("Camille")))

@@ -15,11 +15,10 @@ import fr.familia.app.core.notifications.rememberNotificationPermission
 fun OnboardingRoute(
     answersForChildren: Boolean,
     gifts: Boolean = false,
-    helpRequests: Boolean = false,
     usage: Boolean = false,
     onDone: () -> Unit,
 ) {
-    val pages = remember(answersForChildren, gifts, helpRequests, usage) { onboardingPages(answersForChildren, gifts, helpRequests, usage) }
+    val pages = remember(answersForChildren, gifts, usage) { onboardingPages(answersForChildren, gifts, usage) }
     // The screen itself is kept, not its number: the list can grow while it shows (see positionOf).
     var current by rememberSaveable { mutableStateOf(pages.first()) }
     val index = positionOf(pages, current)
@@ -37,6 +36,7 @@ fun OnboardingRoute(
         index = index,
         notificationsAllowed = permission.allowed,
         onNext = { current = pages[(index + 1).coerceAtMost(pages.lastIndex)] },
+        onPrevious = { current = pages[(index - 1).coerceAtLeast(0)] },
         onSkip = { current = pages.last() },
         onAllowNotifications = {
             askedPermission = true

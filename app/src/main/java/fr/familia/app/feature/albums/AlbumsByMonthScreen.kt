@@ -1,7 +1,6 @@
 package fr.familia.app.feature.albums
 
 import androidx.compose.foundation.background
-import fr.familia.app.core.ui.elidedStringResource
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -24,18 +23,12 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.foundation.text.KeyboardActions
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CardTravel
-import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Event
 import androidx.compose.material.icons.outlined.PhotoLibrary
-import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.Slideshow
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -47,24 +40,17 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import fr.familia.app.core.theme.FamSize
 import fr.familia.app.R
 import fr.familia.app.core.album.AlbumKind
 import fr.familia.app.core.album.IndexedAlbum
@@ -72,8 +58,7 @@ import fr.familia.app.core.photo.StorageImage
 import fr.familia.app.core.theme.Fam
 import fr.familia.app.core.theme.FamPastels
 import fr.familia.app.core.theme.FamRadius
-import fr.familia.app.core.theme.LocalPhotoTheme
-import fr.familia.app.core.theme.PhotoTitleShadow
+import fr.familia.app.core.theme.FamSize
 import fr.familia.app.core.ui.ClayLink
 import fr.familia.app.core.ui.ClaySpacing
 import fr.familia.app.core.ui.EmptyState
@@ -83,9 +68,12 @@ import fr.familia.app.core.ui.FamiliaFabDefaults
 import fr.familia.app.core.ui.GlassColors
 import fr.familia.app.core.ui.GlassInk
 import fr.familia.app.core.ui.GlassPage
+import fr.familia.app.core.ui.GlassSearchField
 import fr.familia.app.core.ui.ModuleEmoji
+import fr.familia.app.core.ui.PhotoHeading
 import fr.familia.app.core.ui.SkeletonList
 import fr.familia.app.core.ui.creamGlass
+import fr.familia.app.core.ui.elidedStringResource
 import fr.familia.app.core.ui.isVeryLargeText
 import fr.familia.app.core.ui.rememberFabScroll
 import fr.familia.app.feature.all.ModuleFamily
@@ -177,7 +165,7 @@ fun AlbumsByMonthScreen(
                     if (onOpenYear != null && state.query.isBlank()) {
                         item(key = "yearInReview") { YearInReviewCard(onOpenYear) }
                     }
-                    item(key = "search") { AlbumSearchField(state.query, onQuery) }
+                    item(key = "search") { GlassSearchField(state.query, onQuery, hint = stringResource(R.string.albums_search)) }
                     item(key = "filters") { AlbumFilterTags(state.filter, onFilter) }
                     // The diaporama reads the albums of the events and the trips: the newest month that has one.
                     state.slideshowMonth(today)?.takeIf { state.query.isBlank() }?.let { month ->
@@ -197,7 +185,7 @@ fun AlbumsByMonthScreen(
                         }
                     }
                     sections.forEach { section ->
-                        item(key = "month-${section.month}") { MonthHeading(stringResource(R.string.albums_month, monthName(section.month), section.month.year)) }
+                        item(key = "month-${section.month}") { PhotoHeading(stringResource(R.string.albums_month, monthName(section.month), section.month.year)) }
                         section.tiles.chunked(perLine).forEachIndexed { line, row ->
                             item(key = "line-${section.month}-$line") {
                                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
@@ -226,63 +214,9 @@ fun AlbumsByMonthScreen(
     }
 }
 
-/** « Novembre 2026 »: white and shadowed on the photo, as the title; the usual ink on a plain theme. */
-@Composable
-internal fun MonthHeading(text: String, modifier: Modifier = Modifier) {
-    val onPhoto = LocalPhotoTheme.current != null
-    Text(
-        text,
-        color = if (onPhoto) Color.White else MaterialTheme.colorScheme.onBackground,
-        fontWeight = FontWeight.ExtraBold,
-        style = MaterialTheme.typography.titleLarge.copy(shadow = if (onPhoto) PhotoTitleShadow else null),
-        modifier = modifier.padding(top = 8.dp, start = 4.dp).semantics { heading() },
-    )
-}
-
 /** « novembre 2026 », as the search finds a month. */
 @Composable
 private fun monthLabeler(): (YearMonth) -> String = remember<(YearMonth) -> String> { { month -> "${monthName(month)} ${month.year}" } }
-
-/** The cream pill of the glass pages: 🔍, the hint, ✕ once something is typed. */
-@Composable
-private fun AlbumSearchField(query: String, onQuery: (String) -> Unit) {
-    val focus = LocalFocusManager.current
-    val hint = stringResource(R.string.albums_search)
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .heightIn(min = 56.dp)
-            .shadow(4.dp, FamRadius.Circle, clip = false)
-            .clip(FamRadius.Circle)
-            .background(GlassColors.Cream)
-            .padding(start = 16.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Icon(Icons.Outlined.Search, contentDescription = null, tint = GlassColors.Soft, modifier = Modifier.size(22.dp))
-        Box(Modifier.weight(1f).padding(horizontal = 10.dp), contentAlignment = Alignment.CenterStart) {
-            if (query.isEmpty()) {
-                Text(hint, color = GlassColors.Soft, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.clearAndSetSemantics {})
-            }
-            BasicTextField(
-                value = query,
-                onValueChange = onQuery,
-                singleLine = true,
-                textStyle = MaterialTheme.typography.bodyMedium.copy(color = GlassColors.Brown, fontWeight = FontWeight.Bold),
-                cursorBrush = SolidColor(GlassColors.Brown),
-                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-                keyboardActions = KeyboardActions(onSearch = { focus.clearFocus() }),
-                modifier = Modifier.fillMaxWidth().semantics { contentDescription = hint },
-            )
-        }
-        if (query.isNotEmpty()) {
-            IconButton(onClick = { onQuery("") }, modifier = Modifier.size(56.dp)) {
-                Icon(Icons.Outlined.Close, contentDescription = stringResource(R.string.albums_search_clear), tint = GlassColors.Brown)
-            }
-        } else {
-            Box(Modifier.size(56.dp))
-        }
-    }
-}
 
 /**
  * Tout / Événements / Voyages / Moments: thin tags of the color of their type, as in the gazette

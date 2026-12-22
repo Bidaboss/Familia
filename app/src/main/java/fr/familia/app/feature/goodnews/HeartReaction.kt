@@ -1,6 +1,5 @@
 package fr.familia.app.feature.goodnews
 
-import fr.familia.app.core.ui.FamConfirmDialog
 import android.content.Context
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
@@ -46,9 +45,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupPositionProvider
 import androidx.compose.ui.window.PopupProperties
-import fr.familia.app.core.ui.rememberTick
 import fr.familia.app.R
 import fr.familia.app.core.model.Reaction
+import fr.familia.app.core.ui.FamConfirmDialog
+import fr.familia.app.core.ui.rememberTick
 import fr.familia.app.core.viewas.LocalViewAs
 import kotlinx.coroutines.delay
 
@@ -188,7 +188,7 @@ private fun ReactionPicker(mine: Reaction?, onTouch: (Reaction) -> Unit) {
 
 /** Shown once per phone, after the first heart: the long press is there to be found. */
 @Composable
-private fun ReactionHintBubble(onTap: () -> Unit) {
+internal fun ReactionHintBubble(onTap: () -> Unit) {
     Surface(
         shape = RoundedCornerShape(16.dp),
         color = MaterialTheme.colorScheme.inverseSurface,
@@ -230,7 +230,7 @@ private fun ReactorsDialog(reactions: Map<String, Reaction>, nameOf: (String) ->
 
 /** A popup drawn just above its anchor, kept inside the screen. */
 @Composable
-private fun AboveAnchorPopup(onDismiss: () -> Unit, focusable: Boolean, content: @Composable () -> Unit) {
+internal fun AboveAnchorPopup(onDismiss: () -> Unit, focusable: Boolean, content: @Composable () -> Unit) {
     Popup(popupPositionProvider = AboveAnchor, onDismissRequest = onDismiss, properties = PopupProperties(focusable = focusable)) {
         content()
     }
@@ -245,7 +245,7 @@ private object AboveAnchor : PopupPositionProvider {
     }
 }
 
-private const val HINT_MILLIS = 4_000L
+internal const val HINT_MILLIS = 4_000L
 
 /** « Reste appuyé… » is shown once per phone (PRODUIT-139). */
 internal object ReactionHint {
