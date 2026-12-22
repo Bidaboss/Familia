@@ -1,28 +1,6 @@
 package fr.familia.app.feature.recipes
 
-import fr.familia.app.core.ui.FamButtonKind
-import fr.familia.app.core.ui.FamButton
-import fr.familia.app.core.ui.form.endingOneLineField
-import fr.familia.app.core.ui.form.oneLineFieldMaxLines
-import fr.familia.app.core.ui.form.oneLineField
-import fr.familia.app.core.ui.form.onOneLine
-import fr.familia.app.core.ui.UnsavedWork
-import fr.familia.app.core.ui.FamConfirmDialog
-import fr.familia.app.core.ui.FormSubmitButton
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.text.KeyboardActions
-import androidx.compose.material.icons.outlined.Close
-import androidx.compose.material3.Button
-import androidx.compose.material3.IconButton
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.text.input.ImeAction
-import fr.familia.app.core.model.RecipeCategory
-import fr.familia.app.core.ui.form.ChipGroup
-import fr.familia.app.core.ui.form.FormChip
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -38,12 +16,15 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -51,11 +32,14 @@ import androidx.compose.material.icons.automirrored.outlined.Article
 import androidx.compose.material.icons.automirrored.outlined.FormatListBulleted
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.AddAPhoto
+import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.HistoryEdu
 import androidx.compose.material.icons.outlined.PhotoLibrary
 import androidx.compose.material.icons.outlined.Remove
 import androidx.compose.material.icons.outlined.Restaurant
+import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedIconButton
 import androidx.compose.material3.OutlinedTextField
@@ -73,6 +57,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -82,29 +68,44 @@ import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import fr.familia.app.R
 import fr.familia.app.core.model.Recipe
+import fr.familia.app.core.model.RecipeCategory
 import fr.familia.app.core.photo.keepPhotoAccess
 import fr.familia.app.core.theme.FamiliaTheme
+import fr.familia.app.core.ui.FamButton
+import fr.familia.app.core.ui.FamButtonKind
+import fr.familia.app.core.ui.FamConfirmDialog
+import fr.familia.app.core.ui.FamiliaPreviews
+import fr.familia.app.core.ui.FormSubmitButton
 import fr.familia.app.core.ui.GlassButton
 import fr.familia.app.core.ui.GlassCard
 import fr.familia.app.core.ui.GlassEmptyState
 import fr.familia.app.core.ui.GlassInk
 import fr.familia.app.core.ui.GlassPage
-import fr.familia.app.core.ui.SideBySide
-import fr.familia.app.core.ui.creamGlass
-import fr.familia.app.core.ui.FamiliaPreviews
 import fr.familia.app.core.ui.LoadingState
+import fr.familia.app.core.ui.SideBySide
+import fr.familia.app.core.ui.UnsavedWork
+import fr.familia.app.core.ui.creamGlass
+import fr.familia.app.core.ui.form.ChipGroup
+import fr.familia.app.core.ui.form.FormChip
 import fr.familia.app.core.ui.form.FormHint
 import fr.familia.app.core.ui.form.FormLabel
 import fr.familia.app.core.ui.form.FormTile
+import fr.familia.app.core.ui.form.endingOneLineField
+import fr.familia.app.core.ui.form.onOneLine
+import fr.familia.app.core.ui.form.oneLineField
+import fr.familia.app.core.ui.form.oneLineFieldMaxLines
 import fr.familia.app.feature.help.HelpButton
 import fr.familia.app.feature.help.ScreenHelp
 
@@ -158,7 +159,8 @@ fun RecipeEditScreen(
                     },
                     onSave = onSave,
                     onCancel = { if (hasChanges) confirmLeave = true else onBack() },
-                    enabled = !editing.isSaving && editing.form.canSubmit,
+                    // Never grey: a touch says what is missing, and goes there (FAM-09).
+                    enabled = !editing.isSaving,
                     busy = editing.isSaving && sending == null,
                 )
             }
@@ -581,7 +583,7 @@ private fun Field(
             singleLine = singleLine && oneLineField(keyboard.keyboardType),
             minLines = if (singleLine) 1 else 4,
             maxLines = if (singleLine) oneLineFieldMaxLines() else Int.MAX_VALUE,
-            placeholder = placeholder?.let { { Text(stringResource(it)) } },
+            placeholder = placeholder?.let { { Text(stringResource(it), fontStyle = FontStyle.Italic) } },
             shape = RoundedCornerShape(16.dp),
             keyboardOptions = if (singleLine) keyboard.endingOneLineField() else keyboard,
             modifier = Modifier.fillMaxWidth().semantics { contentDescription = label },

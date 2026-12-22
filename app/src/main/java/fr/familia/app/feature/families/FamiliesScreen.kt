@@ -1,7 +1,6 @@
 package fr.familia.app.feature.families
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -29,12 +28,10 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardCapitalization
@@ -61,7 +58,7 @@ import fr.familia.app.core.ui.form.onOneLine
 import fr.familia.app.core.ui.form.oneLineField
 import fr.familia.app.core.ui.form.oneLineFieldAction
 import fr.familia.app.core.ui.form.oneLineFieldMaxLines
-import fr.familia.app.core.ui.memberColorName
+import fr.familia.app.feature.members.edit.ColorChoices
 
 /**
  * « Familles » (récit 145, carte 169): the admin principal names the family of today, creates
@@ -282,29 +279,8 @@ private fun FamilyDialog(
                     )
                 }
                 Text(stringResource(R.string.families_color), style = MaterialTheme.typography.labelLarge)
-                fr.familia.app.core.ui.BalancedRows(MemberColors.size, 56.dp) { index ->
-                    val chosen = index == color
-                    val name = memberColorName(index)
-                    // 56 dp to touch, a round of 48 dp drawn inside (rule of the project).
-                    Box(
-                        Modifier
-                            .size(56.dp)
-                            .clip(CircleShape)
-                            .clickable(role = Role.RadioButton) { color = index }
-                            .semantics {
-                                selected = chosen
-                                contentDescription = name
-                            },
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Box(
-                            Modifier
-                                .size(48.dp)
-                                .background(MemberColors[index], CircleShape)
-                                .border(if (chosen) 3.dp else 0.dp, if (chosen) MaterialTheme.colorScheme.onSurface else Color.Transparent, CircleShape),
-                        )
-                    }
-                }
+                // The same rounds as the card of a member, with their tick (FAM-31, FAM-120).
+                ColorChoices(color) { color = it }
             }
         },
     )

@@ -1,42 +1,32 @@
 package fr.familia.app.feature.recipes
 
-import fr.familia.app.core.ui.ErrorState
-import fr.familia.app.core.ui.FamConfirmDialog
-import fr.familia.app.core.ui.creamGlass
-import fr.familia.app.core.ui.elidedStringResource
-import androidx.compose.foundation.layout.size
-import androidx.compose.material3.LocalContentColor
-import androidx.compose.material3.IconToggleButton
-import androidx.compose.material.icons.outlined.FavoriteBorder
-import androidx.compose.material.icons.filled.Favorite
-import fr.familia.app.core.ui.form.FormTile
-import androidx.compose.material.icons.automirrored.outlined.FormatListBulleted
-import androidx.compose.material.icons.automirrored.outlined.Article
-import androidx.compose.foundation.shape.RoundedCornerShape
-import fr.familia.app.core.ui.ClayLink
-import fr.familia.app.core.ui.ClaySpacing
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.Article
+import androidx.compose.material.icons.automirrored.outlined.FormatListBulleted
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material.icons.outlined.FavoriteBorder
+import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.Restaurant
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.material.icons.outlined.Lock
-import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.text.font.FontWeight
-import fr.familia.app.core.model.Recipe
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconToggleButton
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -49,18 +39,30 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import fr.familia.app.R
+import fr.familia.app.core.model.Recipe
 import fr.familia.app.core.theme.FamiliaTheme
+import fr.familia.app.core.ui.ClayLink
+import fr.familia.app.core.ui.ClaySpacing
+import fr.familia.app.core.ui.ErrorState
+import fr.familia.app.core.ui.FamConfirmDialog
+import fr.familia.app.core.ui.FamiliaPreviews
 import fr.familia.app.core.ui.FormSubmitButton
 import fr.familia.app.core.ui.GlassButton
 import fr.familia.app.core.ui.GlassCard
 import fr.familia.app.core.ui.GlassEmptyState
 import fr.familia.app.core.ui.GlassPage
 import fr.familia.app.core.ui.GlassSection
-import fr.familia.app.core.ui.FamiliaPreviews
+import fr.familia.app.core.ui.creamGlass
+import fr.familia.app.core.ui.elidedStringResource
+import fr.familia.app.core.ui.form.FormTile
 import fr.familia.app.feature.help.HelpButton
 import fr.familia.app.feature.help.ScreenHelp
 
@@ -76,7 +78,7 @@ fun RecipeDetailScreen(
     onRemove: () -> Unit,
     onBack: () -> Unit,
     /** The photos of the dish, given by the route (none in previews). */
-    photos: @Composable () -> Unit = {},
+    photos: (@Composable () -> Unit)? = null,
     /** The comments under the recipe, given by the route. */
     comments: @Composable () -> Unit = {},
     onShare: () -> Unit = {},
@@ -93,6 +95,12 @@ fun RecipeDetailScreen(
         actions = {
             val favorite = (state as? RecipeDetailUiState.Ready)?.isFavorite
             if (favorite != null) FavoriteButton(favorite, onFavorite)
+            // At hand on a long recipe too (FAM-21).
+            if ((state as? RecipeDetailUiState.Ready)?.canManage == true) {
+                IconButton(onClick = onEdit, modifier = Modifier.size(56.dp)) {
+                    Icon(Icons.Outlined.Edit, contentDescription = stringResource(R.string.recipe_edit))
+                }
+            }
             HelpButton(ScreenHelp.Recipes)
         },
     ) { padding ->
@@ -133,7 +141,7 @@ private fun Content(
     onEdit: () -> Unit,
     onRemove: () -> Unit,
     onShare: () -> Unit,
-    photos: @Composable () -> Unit,
+    photos: (@Composable () -> Unit)?,
     comments: @Composable () -> Unit,
     bookOn: Boolean,
 ) {
@@ -157,7 +165,8 @@ private fun Content(
                 }
             }
         }
-        GlassSection(stringResource(R.string.recipe_photos_title)) { photos() }
+        // Nothing to see and nothing to add: no empty card (FAM-30).
+        if (photos != null) GlassSection(stringResource(R.string.recipe_photos_title)) { photos() }
         // What to buy comes first in the kitchen: the point of the screen (DESIGN-11).
         // Tiles with an icon, as in the form (refonte lot 4).
         FormTile(Icons.AutoMirrored.Outlined.FormatListBulleted, stringResource(R.string.recipe_ingredients), Modifier.fillMaxWidth()) {
@@ -191,14 +200,16 @@ private fun Content(
 @Composable
 private fun RecipeChips(recipe: Recipe) {
     val category = stringResource(recipe.category.look.labelRes)
-    val all = listOf(category) + recipe.tags
+    // « Dessert » then « dessert » said the same thing twice (FAM-20).
+    val tags = recipe.tags.filterNot { it.equals(category, ignoreCase = true) }
+    val all = listOf(category) + tags
     FlowRow(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
         modifier = Modifier.clearAndSetSemantics { contentDescription = all.joinToString(", ") },
     ) {
         Chip(category, filled = true)
-        recipe.tags.forEach { Chip(it, filled = false) }
+        tags.forEach { Chip(it, filled = false) }
     }
 }
 

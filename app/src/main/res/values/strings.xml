@@ -633,6 +633,7 @@
     <string name="member_birth_date_none">Choisir une date</string>
     <string name="member_parents">Adultes responsables</string>
     <string name="member_parents_help">Ils voient et gèrent ce qui concerne l’enfant. Coche au moins une personne.</string>
+    <string name="member_color_change">Changer la couleur</string>
     <string name="member_color_hint">Sa couleur, sur son rond, dans l’arbre et les voyages</string>
     <string name="member_tile_who">Qui est-ce ?</string>
     <string name="member_tile_household">Son foyer</string>
@@ -2158,11 +2159,11 @@
     <string name="recipe_chapter_divers">Divers</string>
     <string name="recipes_search_member">Recette ou ingrédient</string>
     <!-- Liste des recettes v2 (30/11, design/recettes/v2/) -->
-    <string name="recipes_search_hint">Chercher une recette…</string>
+    <string name="recipes_search_hint">Chercher…</string>
     <string name="recipes_clear">Tout effacer</string>
     <string name="recipes_all">Toutes</string>
     <string name="recipe_pill_aperitif">Apéros</string>
-    <string name="recipes_who">Qui</string>
+    <string name="recipes_who">Par qui</string>
     <string name="recipes_who_count">Qui · %1$d</string>
     <string name="recipes_who_description">Choisir de qui sont les recettes</string>
     <string name="recipes_who_title">Recettes de qui ?</string>
@@ -2387,12 +2388,12 @@
     <string name="recipe_leave_title">Quitter sans enregistrer ?</string>
     <string name="recipe_leave_body">Ce que tu as écrit sera perdu.</string>
     <string name="recipe_tile_main">La recette</string>
-    <string name="recipe_add_confirm">Ajouter la recette</string>
+    <string name="recipe_add_confirm">Ajouter</string>
     <string name="recipe_servings_less">Une part de moins</string>
     <string name="recipe_servings_more">Une part de plus</string>
     <string name="recipe_field_title">Nom de la recette</string>
     <string name="recipe_field_origin">D’où vient la recette ? (facultatif)</string>
-    <string name="recipe_field_origin_example">Mamie Jeanne</string>
+    <string name="recipe_field_origin_example">Ex. : Mamie Jeanne</string>
     <string name="recipe_field_category">Catégorie</string>
     <string name="error_recipe_category_missing">Choisis une catégorie.</string>
     <string name="recipe_leave_quit">Quitter</string>
@@ -2466,6 +2467,7 @@
     <string name="photo_book_consent_body">Des enfants apparaissent peut-être sur ces photos. Pense à demander l’accord de leurs parents avant d’envoyer le livre hors de Familia.</string>
     <string name="photo_book_empty_title">Pas encore de photo pour un livre</string>
     <string name="photo_book_empty_body">Ajoute d’abord des photos à l’album, puis reviens faire le livre.</string>
+    <string name="recipe_book_title_missing">Donne un titre au livre.</string>
     <string name="recipe_book_empty_title">Le carnet attend sa première recette</string>
     <string name="recipe_book_empty_body">Le livre se fera dès qu’il y aura des recettes dans le carnet. Note la première, les autres suivront.</string>
     <string name="recipe_book_empty_back">Revenir au carnet</string>

@@ -8,6 +8,7 @@ import fr.familia.app.core.model.RecipeCategory
 import fr.familia.app.feature.events.FakeMembers
 import fr.familia.app.feature.recipes.FakeRecipes
 import fr.familia.app.testing.MainDispatcherRule
+import java.io.File
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -19,7 +20,6 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
-import java.io.File
 
 /** « Faire le livre » (récit 47): the choices of the screen, then the printer. */
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -92,5 +92,9 @@ class RecipeBookViewModelTest {
 
         val empty = RecipeBookViewModel(FakeRecipes(), FakeMembers(), null, "adult1", "Livre", 2026, print = { null })
         assertEquals(RecipeBookUiState.Empty, empty.uiState.value)
+
+        // Not read: said so, never « no recipe » (FAM-117).
+        val unread = RecipeBookViewModel(null, FakeMembers(), null, "adult1", "Livre", 2026, print = { null })
+        assertEquals(RecipeBookUiState.Failed, unread.uiState.value)
     }
 }

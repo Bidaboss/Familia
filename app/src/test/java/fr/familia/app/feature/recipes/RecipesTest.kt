@@ -345,15 +345,17 @@ class RecipesTest {
     }
 
     @Test
-    fun `a new recipe starts with two empty lines, and « Ajouter la recette » waits for a name and a category`() = runTest {
+    fun `a new recipe starts with two empty lines, and « Ajouter » says that the name and the category miss (FAM-09)`() = runTest {
         val vm = RecipeEditViewModel(FakeRecipes(), FakeMembers(), "adult1", recipeId = null)
         val form = (vm.uiState.value as RecipeEditUiState.Editing).form
         assertEquals(listOf("", "") to listOf("", ""), form.ingredients to form.steps)
-        assertFalse(form.canSubmit)
-        vm.update { it.copy(title = "Crêpes") }
-        assertFalse((vm.uiState.value as RecipeEditUiState.Editing).form.canSubmit)
-        vm.update { it.copy(category = RecipeCategory.Dessert) }
-        assertTrue((vm.uiState.value as RecipeEditUiState.Editing).form.canSubmit)
+        assertEquals("4", form.servings)
+        fun errors() = (vm.uiState.value as RecipeEditUiState.Editing).errors
+        assertTrue(errors().isEmpty())
+        vm.save()
+        assertTrue(errors().containsAll(listOf(RecipeFormError.TitleMissing, RecipeFormError.CategoryMissing)))
+        vm.update { it.copy(title = "Crêpes", category = RecipeCategory.Dessert) }
+        assertFalse(RecipeFormError.TitleMissing in errors() || RecipeFormError.CategoryMissing in errors())
     }
 
     @Test

@@ -9,6 +9,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -79,6 +81,7 @@ import fr.familia.app.core.ui.FamInfoDialog
 import fr.familia.app.core.ui.FamiliaPreviews
 import fr.familia.app.core.ui.MemberAvatar
 import fr.familia.app.core.ui.SkeletonList
+import fr.familia.app.core.ui.isVeryLargeText
 import java.time.LocalDate
 
 /** The two tabs of Famille (brief Famille-recettes, règle 1). */
@@ -161,14 +164,16 @@ fun MembersScreen(
 }
 
 /** « 13 personnes · 4 foyers », white with a shadow on the photo, and ⚙ Gérer for the admin principal. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun FamilyCount(groups: List<HouseholdGroup>, onManage: (() -> Unit)?) {
     if (groups.isEmpty() && onManage == null) return
     val (people, homes) = familyCounts(groups)
     val onPhoto = LocalPhotoTheme.current != null
-    Row(
+    // « Gérer » goes under the count in very large text: « 6 personne / s » was cut beside it.
+    FlowRow(
         Modifier.fillMaxWidth().padding(start = ClaySpacing.screen, end = ClaySpacing.screen, top = 4.dp),
-        verticalAlignment = Alignment.CenterVertically,
+        maxItemsInEachRow = if (isVeryLargeText()) 1 else 2,
     ) {
         Text(
             stringResource(
@@ -178,7 +183,7 @@ private fun FamilyCount(groups: List<HouseholdGroup>, onManage: (() -> Unit)?) {
             ),
             style = if (onPhoto) MaterialTheme.typography.titleMedium.copy(shadow = PhotoSectionShadow) else MaterialTheme.typography.titleMedium,
             color = if (onPhoto) PhotoSectionText else Color.Unspecified,
-            modifier = Modifier.weight(1f).padding(vertical = 8.dp),
+            modifier = Modifier.weight(1f).align(Alignment.CenterVertically).padding(vertical = 8.dp),
         )
         if (onManage != null) {
             val label = stringResource(R.string.members_manage_label)
@@ -350,10 +355,14 @@ private fun MemberRow(
     ) {
         MemberAvatar(member, size = 44.dp)
         Spacer(Modifier.width(12.dp))
+        val name = if (isMe) stringResource(R.string.members_me, member.firstName) else member.firstName
+        val opensCard = onClick != null && reachable && member.phone != null
         Column(verticalArrangement = Arrangement.spacedBy(2.dp), modifier = Modifier.weight(1f)) {
             Text(
-                text = if (isMe) stringResource(R.string.members_me, member.firstName) else member.firstName,
+                // « › » after the name when 📞 and 💬 take the place of the arrow: the card opens too (FAM-17).
+                text = if (opensCard) "$name\u00A0›" else name,
                 style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier.semantics { contentDescription = name },
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )

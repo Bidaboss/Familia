@@ -1,38 +1,38 @@
 package fr.familia.app.feature.recipes
 
 import androidx.compose.runtime.Composable
-import fr.familia.app.core.ui.elide
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import kotlinx.coroutines.flow.catch
-import kotlinx.coroutines.flow.flowOf
-import kotlinx.coroutines.flow.map
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.core.os.bundleOf
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import fr.familia.app.R
-import fr.familia.app.core.mention.mentionGroups
 import fr.familia.app.core.album.AlbumPhotosSection
 import fr.familia.app.core.album.AlbumPhotosViewModel
 import fr.familia.app.core.album.AlbumSends
 import fr.familia.app.core.album.rememberPhotoActions
-import androidx.core.os.bundleOf
 import fr.familia.app.core.data.AppContainer
 import fr.familia.app.core.family.FamilyTag
 import fr.familia.app.core.family.openInFamily
 import fr.familia.app.core.family.otherFamiliesOf
-import fr.familia.app.core.notifications.FamiliaMessagingService
-import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.flow.first
+import fr.familia.app.core.mention.mentionGroups
 import fr.familia.app.core.model.Member
-import fr.familia.app.core.share.shareText
-import fr.familia.app.core.viewas.LocalViewAs
+import fr.familia.app.core.notifications.FamiliaMessagingService
 import fr.familia.app.core.photo.backgroundPhotoSender
+import fr.familia.app.core.share.shareText
+import fr.familia.app.core.ui.elide
+import fr.familia.app.core.viewas.LocalViewAs
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
 
 @Composable
 fun RecipesRoute(
@@ -149,10 +149,10 @@ fun RecipeDetailRoute(container: AppContainer?, currentMember: Member, recipeId:
         onRemove = viewModel::remove,
         onRetry = viewModel::retry,
         onBack = onBack,
-        photos = {
+        photos = if (!photos.canAdd && photos.photos.isEmpty()) null else ({
             val empty = if (photos.canAdd) R.string.recipe_photos_empty_author else R.string.recipe_photos_empty
             AlbumPhotosSection(photos, actions, stringResource(empty), showSeeAll = false)
-        },
+        }),
         comments = { RecipeCommentsSection(comments, commentsViewModel::type, commentsViewModel::send, commentsViewModel::remove, mentionGroups(currentMember)) },
         onShare = {
             (state as? RecipeDetailUiState.Ready)?.let { ready -> shareText(context, recipeShareText(ready.recipe, ready.origin, labels), chooser) }
