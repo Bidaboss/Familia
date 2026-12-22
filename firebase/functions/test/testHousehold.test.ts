@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { after, beforeEach, describe, test } from 'node:test';
 import { deleteApp, initializeApp } from 'firebase-admin/app';
 import { getFirestore, Timestamp } from 'firebase-admin/firestore';
+import { albumAccess } from '../src/albumIndex';
 import { familyMembers } from '../src/audience';
 import { startBirthdays } from '../src/birthdayWishes';
 import { membersWithApp } from '../src/defis';
@@ -121,6 +122,13 @@ describe('le foyer de test, against the emulator', () => {
     await db.doc('taleEnds/t1').set({ ends: { camille: { text: 'Fin.', key: 'k1' } }, votes: {} });
     await writeTaleEnd(db, send, { memberId: 'ines' } as never, 't1', 'Ils rentrent tous à la maison.', null, now);
     assert.equal((await db.doc('tales/t1').get()).get('status'), 'voting');
+  });
+
+  test('the photos of a trip the whole family follows still move, without them among its followers', async () => {
+    await db.doc('trips/t1').set({ title: 'Lac', readerIds: ['camille', 'ines'] });
+    assert.equal((await albumAccess(db, 'trips:t1')).movable, true);
+    await db.doc('trips/t2').set({ title: 'Surprise', readerIds: ['camille'] });
+    assert.equal((await albumAccess(db, 'trips:t2')).movable, false);
   });
 
   test('an old list is still copied when only they could not read it', async () => {

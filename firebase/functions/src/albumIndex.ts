@@ -25,6 +25,7 @@
 
 import { FieldValue, Firestore, Timestamp } from 'firebase-admin/firestore';
 import { albumFileExtension, FIRST_VIDEO_SLOT, isAlbumSlot, parisDay } from './albumPhotos';
+import { realMembers } from './testHousehold';
 
 export type AlbumSource = 'event' | 'trip' | 'post' | 'whoisit';
 
@@ -245,7 +246,7 @@ export async function albumAccess(db: Firestore, albumKey: string): Promise<Albu
   if (parsed?.kind !== 'trips') return { visibility: 'family', readerIds: null, movable: parsed !== null };
   const trip = await db.collection('trips').doc(parsed.id).get();
   const readerIds = (trip.get('readerIds') as string[] | undefined) ?? [];
-  const members = (await db.collection('members').select().get()).docs.map((d) => d.id);
+  const members = (await realMembers(db)).map((d) => d.id);
   const guests = (trip.get('guestUids') as string[] | undefined) ?? [];
   // A trip followed from another family keeps its photos: none moves to an album of this family only.
   const access: AlbumAccess = { visibility: 'trip', readerIds, movable: trip.exists && guests.length === 0 && wholeFamily(readerIds, members) };
