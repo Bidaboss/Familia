@@ -36,6 +36,25 @@ data class TripTimeline(val rows: List<TimelineRow>, val planned: Int, val total
     val missing: Int get() = (total - planned).coerceAtLeast(0)
 }
 
+/** Nights of the trip with no destination, from the evening of [from] to the morning of [to], to say after the row [afterIndex] (-1: before the first). */
+data class NightGap(val from: LocalDate, val to: LocalDate, val afterIndex: Int)
+
+/** Where the destinations leave nights free, in order (VOA-108): said at its place in « Le trajet », with its days. */
+fun nightGaps(trip: Trip, rows: List<TimelineRow>): List<NightGap> {
+    val gaps = mutableListOf<NightGap>()
+    var covered = trip.startDate
+    var after = -1
+    rows.forEachIndexed { index, row ->
+        if (row !is TimelineRow.Destination) return@forEachIndexed
+        val start = row.start.coerceAtMost(trip.endDate)
+        if (start > covered) gaps += NightGap(covered, start, after)
+        if (row.end > covered) covered = row.end
+        after = index
+    }
+    if (covered < trip.endDate) gaps += NightGap(covered, trip.endDate, after)
+    return gaps
+}
+
 /** The nights of [trip]: from the departure day to the return day. */
 fun tripNights(trip: Trip): Int = ChronoUnit.DAYS.between(trip.startDate, trip.endDate).toInt().coerceAtLeast(0)
 

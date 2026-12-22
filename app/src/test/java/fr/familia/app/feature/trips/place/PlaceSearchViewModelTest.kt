@@ -26,7 +26,7 @@ class PlaceSearchViewModelTest {
 
     private class FakeSearch(var answer: List<FoundPlace>? = emptyList()) : PlaceSearch {
         val asked = mutableListOf<Pair<TripPlaceKind, String>>()
-        override suspend fun search(lat: Double, lng: Double, kind: TripPlaceKind, text: String): PlaceSearchAnswer {
+        override suspend fun search(lat: Double, lng: Double, kind: TripPlaceKind, text: String, onNear: (List<FoundPlace>) -> Unit): PlaceSearchAnswer {
             asked += kind to text
             return answer?.let { PlaceSearchAnswer.Found(it) } ?: PlaceSearchAnswer.Failed(SearchFailure.Busy)
         }
@@ -67,8 +67,31 @@ class PlaceSearchViewModelTest {
 
     /** A search that never answers, to see the wait explained. */
     private class HangingSearch : PlaceSearch {
-        override suspend fun search(lat: Double, lng: Double, kind: TripPlaceKind, text: String): PlaceSearchAnswer =
+        override suspend fun search(lat: Double, lng: Double, kind: TripPlaceKind, text: String, onNear: (List<FoundPlace>) -> Unit): PlaceSearchAnswer =
             kotlinx.coroutines.awaitCancellation()
+    }
+
+    /** Two places close by, then never an end to the search further. */
+    private inner class NearThenHanging : PlaceSearch {
+        override suspend fun search(lat: Double, lng: Double, kind: TripPlaceKind, text: String, onNear: (List<FoundPlace>) -> Unit): PlaceSearchAnswer {
+            onNear(listOf(port))
+            kotlinx.coroutines.awaitCancellation()
+        }
+    }
+
+    @Test
+    fun `the places close by show while the search goes on further (VOB-104)`() {
+        val vm = PlaceSearchViewModel(NearThenHanging(), TripPlaceKind.Restaurant, 41.92, 8.74)
+        assertEquals(PlaceSearchResults.Found(listOf(port)), vm.uiState.value.results)
+        assertTrue(vm.uiState.value.searching)
+    }
+
+    @Test
+    fun `the words typed before the destination is read start the search (VOB-103)`() {
+        val search = FakeSearch()
+        val vm = PlaceSearchViewModel(search, TripPlaceKind.Restaurant, 41.92, 8.74, startText = "pizza")
+        assertEquals("pizza", vm.uiState.value.text)
+        assertEquals(listOf(TripPlaceKind.Restaurant to "pizza"), search.asked)
     }
 
     @Test

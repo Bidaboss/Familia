@@ -26,6 +26,14 @@ class PlaceSearchTest {
     }
 
     @Test
+    fun `the places close by stay when the wide answer misses them (VOB-104)`() {
+        fun place(name: String, meters: Int) = FoundPlace(name, "Restaurant", null, lat, lng, meters)
+        val merged = mergeFound(listOf(place("Le Port", 200)), listOf(place("La Colline", 6_000), place("le port", 200), place("Le Golfe", 900)))
+        assertEquals(listOf("Le Port", "Le Golfe", "La Colline"), merged.map { it.name })
+        assertEquals(PLACE_SEARCH_MAX, mergeFound(emptyList(), (1..30).map { place("Lieu $it", it) }).size)
+    }
+
+    @Test
     fun `the first question asks within 2 km (VOB-03)`() {
         assertTrue(placeSearchQuery(TripPlaceKind.Restaurant, lat, lng, "", PLACE_SEARCH_NEAR).contains("(around:2000,41.91920,8.73860)"))
     }
