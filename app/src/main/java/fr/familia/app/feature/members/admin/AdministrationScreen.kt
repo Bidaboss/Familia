@@ -64,6 +64,7 @@ import fr.familia.app.core.ui.GlassPage
 import fr.familia.app.core.ui.MemberAvatar
 import fr.familia.app.core.ui.SkeletonList
 import fr.familia.app.core.ui.form.oneLineField
+import fr.familia.app.core.ui.form.onOneLine
 import fr.familia.app.core.ui.form.oneLineFieldAction
 import fr.familia.app.core.ui.form.oneLineFieldMaxLines
 import fr.familia.app.core.ui.rememberFabScroll
@@ -152,7 +153,7 @@ fun AdministrationScreen(
         Box(Modifier.padding(padding).fillMaxSize()) {
             when (state) {
                 AdministrationUiState.Loading -> SkeletonList(Modifier.fillMaxSize().padding(horizontal = ClaySpacing.screen, vertical = 16.dp))
-                AdministrationUiState.Error -> ErrorState(onRetry = onRetry)
+                AdministrationUiState.Error -> ErrorState(onRetry = onRetry, title = stringResource(R.string.administration_error_title))
                 AdministrationUiState.NotAllowed -> EmptyState(
                     icon = Icons.Outlined.AdminPanelSettings,
                     title = stringResource(R.string.administration_not_allowed_title),
@@ -505,7 +506,7 @@ private fun NewHouseholdDialog(onConfirm: (String) -> Unit, onDismiss: () -> Uni
         content = {
             OutlinedTextField(
                 value = name,
-                onValueChange = { name = it.take(MAX_HOUSEHOLD_NAME) },
+                onValueChange = { name = it.onOneLine().take(MAX_HOUSEHOLD_NAME) },
                 label = { Text(stringResource(R.string.member_household_name)) },
                 singleLine = oneLineField(),
                 maxLines = oneLineFieldMaxLines(),

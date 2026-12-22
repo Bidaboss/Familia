@@ -373,7 +373,7 @@ fun FamiliaApp(
     val liveFamily by liveFamilyFlow.collectAsStateWithLifecycle(initialValue = null)
     // While the update downloads, the family turns around the tree (DESIGN, 18/11).
     InAppUpdateDialogs(updater, update, liveFamily, currentMember, container?.memberPhotoRepository)
-    if (requiredUpdateShown(appConfig, update, updater)) return
+    if (requiredUpdateShown(appConfig, update, updater, liveFamily, currentMember.id)) return
     // The owner of the family (admin principal), for what only they may do.
     val isOwner = liveFamily?.ownerId?.let { it == currentMember.id } == true
     WhatsNewHost(

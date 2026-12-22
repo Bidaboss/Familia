@@ -52,6 +52,7 @@ import fr.familia.app.core.model.MemberProfile
 import fr.familia.app.core.theme.Fam
 import fr.familia.app.core.theme.FamiliaTheme
 import fr.familia.app.core.ui.ClaySpacing
+import fr.familia.app.core.ui.ErrorState
 import fr.familia.app.core.ui.FamiliaPreviews
 import fr.familia.app.core.ui.GlassButton
 import fr.familia.app.core.ui.GlassColors
@@ -92,6 +93,7 @@ fun ManageFamilyScreen(
     onEdit: (memberId: String) -> Unit,
     onRemind: (Member) -> Unit,
     modifier: Modifier = Modifier,
+    onRetry: () -> Unit = {},
 ) {
     var picking by rememberSaveable { mutableStateOf<ManagePick?>(null) }
     // Habillage « photo + verre » (brief du 01/12, lot 3): the photo of the theme, « ← » in a cream
@@ -104,11 +106,10 @@ fun ManageFamilyScreen(
     ) { padding ->
         when (state) {
             MembersUiState.Loading -> SkeletonList(Modifier.padding(padding).fillMaxSize().padding(horizontal = ClaySpacing.screen, vertical = 16.dp))
-            MembersUiState.Error -> GlassEmptyState(
-                icon = Icons.Outlined.Groups,
+            MembersUiState.Error -> ErrorState(
+                onRetry = onRetry,
+                modifier = Modifier.padding(padding).padding(ClaySpacing.screen).creamGlass(),
                 title = stringResource(R.string.members_error_title),
-                body = stringResource(R.string.members_error_body),
-                modifier = Modifier.padding(padding),
             )
             is MembersUiState.Success -> if (!state.isOwner) {
                 // Reached by a link while not (or no longer) the admin principal: nothing to do here.

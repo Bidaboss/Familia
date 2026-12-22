@@ -45,6 +45,7 @@ import fr.familia.app.core.model.TreePerson
 import fr.familia.app.core.photo.PhotoProcessing
 import fr.familia.app.core.ui.KinAvatar
 import fr.familia.app.core.ui.form.oneLineField
+import fr.familia.app.core.ui.form.onOneLine
 import fr.familia.app.core.ui.form.oneLineFieldAction
 import fr.familia.app.core.ui.form.oneLineFieldMaxLines
 import fr.familia.app.feature.members.photo.PhotoEditor
@@ -66,7 +67,7 @@ internal fun WordDialog(person: TreePerson, current: String?, onSave: (String) -
                 Text(stringResource(R.string.genealogy_word_help), style = MaterialTheme.typography.bodyMedium)
                 OutlinedTextField(
                     value = word,
-                    onValueChange = { word = it.take(GenealogyViewModel.MAX_WORD) },
+                    onValueChange = { word = it.onOneLine().take(GenealogyViewModel.MAX_WORD) },
                     label = { Text(stringResource(R.string.genealogy_word_label)) },
                     singleLine = oneLineField(),
                     maxLines = oneLineFieldMaxLines(),
@@ -233,7 +234,7 @@ internal fun KinDialog(kin: Kin?, onSave: (Kin, KinPhotoChange?) -> Unit, onDism
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(
                     value = firstName,
-                    onValueChange = { firstName = it.take(Kin.MAX_NAME) },
+                    onValueChange = { firstName = it.onOneLine().take(Kin.MAX_NAME) },
                     label = { Text(stringResource(R.string.genealogy_kin_first_name)) },
                     singleLine = oneLineField(),
                     maxLines = oneLineFieldMaxLines(),
@@ -242,7 +243,7 @@ internal fun KinDialog(kin: Kin?, onSave: (Kin, KinPhotoChange?) -> Unit, onDism
                 )
                 OutlinedTextField(
                     value = lastName,
-                    onValueChange = { lastName = it.take(Kin.MAX_NAME) },
+                    onValueChange = { lastName = it.onOneLine().take(Kin.MAX_NAME) },
                     label = { Text(stringResource(R.string.genealogy_kin_last_name)) },
                     singleLine = oneLineField(),
                     maxLines = oneLineFieldMaxLines(),

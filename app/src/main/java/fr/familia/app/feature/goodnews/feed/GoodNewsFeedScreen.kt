@@ -86,7 +86,7 @@ fun GoodNewsFeedScreen(
         Box(Modifier.padding(padding).fillMaxSize()) {
             when (state) {
                 GoodNewsFeedUiState.Loading -> LoadingState(Modifier.align(Alignment.Center))
-                GoodNewsFeedUiState.Error -> ErrorState(onRetry = onRetry)
+                GoodNewsFeedUiState.Error -> ErrorState(onRetry = onRetry, title = stringResource(R.string.goodnews_error_title))
                 is GoodNewsFeedUiState.Success ->
                     if (state.items.isEmpty() && !state.littleOnesOnly && !LocalOnline.current) {
                         // Nothing on this phone yet and no network: not « no good news », they will come.

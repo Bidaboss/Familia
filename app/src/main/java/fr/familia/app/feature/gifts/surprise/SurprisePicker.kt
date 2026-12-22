@@ -145,7 +145,7 @@ fun SurprisePickScreen(state: SurprisePickState, onBack: () -> Unit, onPick: (St
         Box(Modifier.padding(padding).fillMaxSize()) {
             when (state) {
                 SurprisePickState.Loading -> SkeletonList(Modifier.fillMaxSize().padding(horizontal = ClaySpacing.screen, vertical = 16.dp))
-                SurprisePickState.Error -> ErrorState(onRetry = onRetry)
+                SurprisePickState.Error -> ErrorState(onRetry = onRetry, title = stringResource(R.string.surprises_error_title))
                 is SurprisePickState.Ready -> LazyColumn(
                     contentPadding = PaddingValues(horizontal = ClaySpacing.screen, vertical = 16.dp),
                     verticalArrangement = Arrangement.spacedBy(4.dp),

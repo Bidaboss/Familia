@@ -76,7 +76,7 @@ fun YearInReviewScreen(state: YearInReviewUiState, year: Int, onClose: () -> Uni
         Box(Modifier.fillMaxSize().safeDrawingPadding()) {
             if (state.failed) {
                 // Not read (REG-15): say so, never an intro and a thank-you with nothing between.
-                ErrorState(onRetry = onRetry)
+                ErrorState(onRetry = onRetry, title = stringResource(R.string.year_review_error_title))
             } else if (state.loading || pages.isEmpty()) {
                 CircularProgressIndicator(Modifier.align(Alignment.Center))
             } else {

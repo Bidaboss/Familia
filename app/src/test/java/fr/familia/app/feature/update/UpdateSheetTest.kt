@@ -104,13 +104,18 @@ class UpdateSheetTest {
     @Test
     fun `the required screen offers the update only, never « Plus tard » nor the Drive`() {
         val done = mutableListOf<String>()
-        compose.setContent { FamiliaTheme { UpdateRequiredScreen("1.0.3", "1.0.8", onUpdate = { done += "update" }) } }
+        compose.setContent { FamiliaTheme { UpdateRequiredScreen("1.0.3", "1.0.8", onUpdate = { done += "update" }, helpName = "Camille") } }
         compose.onNodeWithText("Cette version de Familia ne peut plus marcher").assertExists()
         compose.onNodeWithText("Tu as la version\u00A01.0.3, il faut au moins la\u00A01.0.8.").assertExists()
         compose.onNodeWithText("Plus tard").assertDoesNotExist()
         compose.onNodeWithText("Mettre à jour").performScrollTo().performClick()
         compose.onNodeWithText("Ouvrir le Drive", substring = true).assertDoesNotExist()
         assertEquals(listOf("update"), done)
+
+        // Still here after a try: it did not work (REG-125).
+        compose.onNodeWithText("Réessayer").performScrollTo().performClick()
+        assertEquals(listOf("update", "update"), done)
+        compose.onNodeWithText("Ça ne marche pas ? Demande à Camille.").performScrollTo().assertExists()
     }
 
     @Test

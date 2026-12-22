@@ -2,6 +2,7 @@ package fr.familia.app.feature.defis.admin
 
 import androidx.compose.foundation.text.KeyboardOptions
 import fr.familia.app.core.ui.form.oneLineField
+import fr.familia.app.core.ui.form.onOneLine
 import fr.familia.app.core.ui.form.oneLineFieldAction
 import fr.familia.app.core.ui.form.oneLineFieldMaxLines
 import fr.familia.app.core.ui.rememberGuardedSheet
@@ -174,7 +175,7 @@ internal fun DefiEditSheet(initial: DefiDraft?, onSave: (DefiDraft) -> Unit, onD
             )
             OutlinedTextField(
                 value = title,
-                onValueChange = { title = it.take(DefiDraft.MAX_TITLE) },
+                onValueChange = { title = it.onOneLine().take(DefiDraft.MAX_TITLE) },
                 label = { Text(stringResource(R.string.defis_edit_name)) },
                 supportingText = { Text("${title.length} / ${DefiDraft.MAX_TITLE}") },
                 keyboardOptions = KeyboardOptions(imeAction = oneLineFieldAction()),
@@ -191,7 +192,7 @@ internal fun DefiEditSheet(initial: DefiDraft?, onSave: (DefiDraft) -> Unit, onD
             )
             OutlinedTextField(
                 value = button,
-                onValueChange = { button = it.take(DefiDraft.MAX_BUTTON) },
+                onValueChange = { button = it.onOneLine().take(DefiDraft.MAX_BUTTON) },
                 label = { Text(stringResource(R.string.defis_edit_button)) },
                 placeholder = { Text(stringResource(R.string.defis_edit_button_hint)) },
                 keyboardOptions = KeyboardOptions(imeAction = oneLineFieldAction()),

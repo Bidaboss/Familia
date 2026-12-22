@@ -1,6 +1,7 @@
 package fr.familia.app.feature.polls.edit
 
 import fr.familia.app.core.ui.form.oneLineField
+import fr.familia.app.core.ui.form.onOneLine
 import fr.familia.app.core.ui.form.oneLineFieldAction
 import fr.familia.app.core.ui.form.oneLineFieldMaxLines
 import fr.familia.app.core.ui.isLargeText
@@ -716,7 +717,7 @@ private fun ChoicesSection(
             OutlinedTextField(
                 value = text,
                 onValueChange = { value ->
-                    onChange { f -> f.copy(choices = f.choices.mapIndexed { i, c -> if (i == index) value else c }) }
+                    onChange { f -> f.copy(choices = f.choices.mapIndexed { i, c -> if (i == index) value.onOneLine() else c }) }
                 },
                 label = { Text(label) },
                 isError = text.trim().length > Poll.MAX_OPTION,

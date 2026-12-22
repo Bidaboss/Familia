@@ -1,5 +1,6 @@
 package fr.familia.app.feature.genealogy
 
+import fr.familia.app.core.ui.ErrorState
 import fr.familia.app.core.ui.FamConfirmDialog
 import fr.familia.app.core.ui.elidedStringResource
 import androidx.compose.foundation.gestures.rememberTransformableState
@@ -25,7 +26,6 @@ import androidx.compose.material.icons.outlined.AccountTree
 import androidx.compose.material.icons.outlined.MyLocation
 import androidx.compose.material.icons.outlined.ZoomIn
 import androidx.compose.material.icons.outlined.ZoomOut
-import androidx.compose.material.icons.outlined.CloudOff
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -110,6 +110,7 @@ fun GenealogyScreen(
     onFailureShown: () -> Unit = {},
     /** L'arbre de vie (switch arbreDeVie): the « Arbre » and « Liste » tabs; off, the rows only. */
     treeOfLife: Boolean = false,
+    onRetry: () -> Unit = {},
 ) {
     Scaffold(
         modifier = modifier,
@@ -121,7 +122,7 @@ fun GenealogyScreen(
             )
         },
     ) { padding ->
-        GenealogyContent(state, onOpenProfile, actions, onBack, treeOfLife, Modifier.padding(padding))
+        GenealogyContent(state, onOpenProfile, actions, onBack, treeOfLife, Modifier.padding(padding), onRetry = onRetry)
     }
     GenealogyFailure(actionFailed, onFailureShown)
 }
@@ -139,15 +140,12 @@ internal fun GenealogyContent(
     treeOfLife: Boolean,
     modifier: Modifier = Modifier,
     inFamilyTab: Boolean = false,
+    onRetry: () -> Unit = {},
 ) {
     Box(modifier.fillMaxSize()) {
         when (state) {
             GenealogyUiState.Loading -> LoadingState(Modifier.align(Alignment.Center))
-            GenealogyUiState.Failed -> EmptyState(
-                icon = Icons.Outlined.CloudOff,
-                title = stringResource(R.string.genealogy_failed_title),
-                body = stringResource(R.string.genealogy_failed_body),
-            )
+            GenealogyUiState.Failed -> ErrorState(onRetry = onRetry, title = stringResource(R.string.genealogy_failed_title))
             is GenealogyUiState.Ready -> ReadyTree(state, onOpenProfile, actions, onBack, treeOfLife, inFamilyTab)
         }
     }

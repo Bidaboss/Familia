@@ -274,7 +274,7 @@ fun TripsScreen(
               Box(Modifier.weight(1f).fillMaxWidth().then(if (globeOn) Modifier.navigationBarsPadding() else Modifier)) {
                 when (state) {
                     TripsUiState.Loading -> SkeletonList(Modifier.padding(16.dp))
-                    TripsUiState.Error -> ErrorState(onRetry = onRetry)
+                    TripsUiState.Error -> ErrorState(onRetry = onRetry, title = stringResource(R.string.trips_error_title))
                     is TripsUiState.Success -> when {
                         state.isEmpty && handAdded.isEmpty() && !state.canCreate -> EmptyState(
                             icon = Icons.Outlined.CardTravel,

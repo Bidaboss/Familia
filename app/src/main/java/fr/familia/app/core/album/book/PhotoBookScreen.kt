@@ -70,6 +70,7 @@ import fr.familia.app.core.ui.form.FormHint
 import fr.familia.app.core.ui.form.FormTile
 import fr.familia.app.core.ui.form.StickyActionBar
 import fr.familia.app.core.ui.form.oneLineField
+import fr.familia.app.core.ui.form.onOneLine
 import fr.familia.app.core.ui.form.oneLineFieldAction
 import fr.familia.app.core.ui.form.oneLineFieldMaxLines
 import fr.familia.app.core.ui.frenchDate
@@ -147,7 +148,7 @@ private fun Choosing(state: PhotoBookUiState.Choosing, actions: PhotoBookActions
                 val label = stringResource(R.string.photo_book_field_title)
                 OutlinedTextField(
                     value = state.title,
-                    onValueChange = actions.onTitle,
+                    onValueChange = { actions.onTitle(it.onOneLine()) },
                     isError = state.title.isBlank(),
                     keyboardOptions = KeyboardOptions(imeAction = oneLineFieldAction()),
                     singleLine = oneLineField(),

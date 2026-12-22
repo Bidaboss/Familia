@@ -99,13 +99,19 @@ class GenealogyTest {
     }
 
     @Test
-    fun `a refused tree says so`() = runTest {
-        val repo = object : GenealogyRepository by FakeGenealogy() {
-            override fun observeLinks(): Flow<List<KinLink>> = flow { throw IOException("refused") }
+    fun `a refused tree says so, and « Réessayer » reads it again`() = runTest {
+        var refused = true
+        val fake = FakeGenealogy()
+        val repo = object : GenealogyRepository by fake {
+            override fun observeLinks(): Flow<List<KinLink>> = if (refused) flow { throw IOException("refused") } else fake.observeLinks()
         }
         val vm = GenealogyViewModel(repo, FakeMembers(), "adult1")
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.uiState.collect {} }
         assertEquals(GenealogyUiState.Failed, vm.uiState.value)
+
+        refused = false
+        vm.retry()
+        assertTrue(vm.uiState.value is GenealogyUiState.Ready)
     }
 
     private fun TestScope.ready(vm: GenealogyViewModel): GenealogyUiState.Ready {

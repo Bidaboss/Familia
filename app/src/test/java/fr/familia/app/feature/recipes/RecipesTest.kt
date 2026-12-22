@@ -12,10 +12,12 @@ import fr.familia.app.core.model.RecipeComment
 import fr.familia.app.feature.events.FakeMembers
 import fr.familia.app.feature.events.TestFamily
 import fr.familia.app.testing.MainDispatcherRule
+import java.io.IOException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -501,5 +503,27 @@ class RecipesTest {
             "Gâteau aux pommes\nDe Mamie Jeanne\nPour 6 personnes\n\nIngrédients\n• 4 pommes\n• farine\n\nÉtapes\n1. Couper.\n2. Cuire.",
             text,
         )
+    }
+
+    @Test
+    fun `not read is not « introuvable », and « Réessayer » reads the recipes again`() = runTest {
+        var down = true
+        val fake = FakeRecipes(listOf(apple))
+        val repo = object : RecipeRepository by fake {
+            override fun observeRecipes(): Flow<List<Recipe>> = if (down) flow { throw IOException("down") } else fake.observeRecipes()
+            override fun observeRecipe(id: String): Flow<Recipe?> = if (down) flow { throw IOException("down") } else fake.observeRecipe(id)
+        }
+        val list = RecipesViewModel(repo, FakeMembers(), currentMemberId = "adult1")
+        val detail = RecipeDetailViewModel(repo, FakeMembers(), "adult1", "r1")
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { list.uiState.collect {} }
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { detail.uiState.collect {} }
+        assertEquals(RecipesUiState.Failed, list.uiState.value)
+        assertEquals(RecipeDetailUiState.Error, detail.uiState.value)
+
+        down = false
+        list.retry()
+        detail.retry()
+        assertTrue(list.uiState.value is RecipesUiState.Ready)
+        assertTrue(detail.uiState.value is RecipeDetailUiState.Ready)
     }
 }

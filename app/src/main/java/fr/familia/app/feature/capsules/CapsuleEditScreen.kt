@@ -1,5 +1,6 @@
 package fr.familia.app.feature.capsules
 
+import fr.familia.app.core.ui.ErrorState
 import fr.familia.app.core.ui.UnsavedWork
 import fr.familia.app.core.ui.FamConfirmDialog
 import androidx.activity.compose.BackHandler
@@ -27,7 +28,6 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AddAPhoto
-import androidx.compose.material.icons.outlined.HourglassEmpty
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -69,7 +69,6 @@ import fr.familia.app.core.model.Capsule
 import fr.familia.app.core.photo.keepPhotoAccess
 import fr.familia.app.core.theme.FamiliaTheme
 import fr.familia.app.core.ui.ClaySpacing
-import fr.familia.app.core.ui.EmptyState
 import fr.familia.app.core.ui.FamiliaPreviews
 import fr.familia.app.core.ui.GlassButton
 import fr.familia.app.core.ui.GlassColors
@@ -110,6 +109,8 @@ data class CapsuleEditActions(
     val onCancelSeal: () -> Unit = {},
     /** « Sceller », in the sheet: it cannot be undone. */
     val onSeal: () -> Unit = {},
+    /** « Réessayer », when the family could not be read. */
+    val onRetry: () -> Unit = {},
 )
 
 /**
@@ -167,14 +168,11 @@ fun CapsuleEditScreen(state: CapsuleEditUiState, actions: CapsuleEditActions, on
         Box(Modifier.padding(padding).fillMaxSize()) {
             when (state) {
                 CapsuleEditUiState.Loading, is CapsuleEditUiState.Done -> LoadingState(Modifier.align(Alignment.Center))
-                CapsuleEditUiState.Unavailable -> GlassInk {
-                    EmptyState(
-                        icon = Icons.Outlined.HourglassEmpty,
-                        title = stringResource(R.string.capsules_error_title),
-                        body = stringResource(R.string.capsules_error_body),
-                        modifier = Modifier.padding(ClaySpacing.screen).creamGlass(),
-                    )
-                }
+                CapsuleEditUiState.Unavailable -> ErrorState(
+                    onRetry = actions.onRetry,
+                    modifier = Modifier.padding(ClaySpacing.screen).creamGlass(),
+                    title = stringResource(R.string.capsule_form_error_title),
+                )
                 is CapsuleEditUiState.Editing -> Form(state, actions)
             }
         }

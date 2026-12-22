@@ -152,7 +152,6 @@
     <string name="members_empty_title">La famille arrive bientôt</string>
     <string name="members_empty_body">Les membres de la famille et leurs foyers apparaîtront ici.</string>
     <string name="members_error_title">La famille ne s’affiche pas</string>
-    <string name="members_error_body">L’appli n’a pas pu lire la liste de la famille. Réessaie, et si ça continue, préviens un chef de foyer.</string>
     <string name="members_add">Ajouter un membre</string>
     <string name="action_back">Retour</string>
     <string name="action_retry">Réessayer</string>
@@ -507,7 +506,7 @@
     <string name="usage_all_families">Cumul : %1$s</string>
     <string name="usage_missing">Pas lu cette fois, hors du cumul : %1$s. Réessaie plus tard.</string>
     <string name="usage_health_all_title">Santé des familles</string>
-    <string name="usage_reads_total_all">%1$d documents lus par les téléphones de toutes les familles</string>
+    <string name="usage_reads_total_all">%1$d documents lus par les téléphones de toutes les familles</string>
     <string name="usage_person_families">Familles : %1$s</string>
     <string name="usage_active">Membres actifs : %1$d sur 7 jours, %2$d sur 30 jours (sur %3$d avec l’appli).</string>
     <string name="usage_opens_title">Ouvertures de l’appli, 30 derniers jours</string>
@@ -551,7 +550,6 @@
     <string name="genealogy_empty_title">L’arbre de la famille prend racine ici</string>
     <string name="genealogy_empty_body">Bientôt, tu y verras qui est le parent de qui, des arrière-grands-parents aux plus petits. L’admin principal et les chefs de foyer ajoutent les liens.</string>
     <string name="genealogy_failed_title">L’arbre ne s’affiche pas</string>
-    <string name="genealogy_failed_body">Vérifie ta connexion, puis reviens sur cet écran.</string>
     <string name="genealogy_zoom_in">Agrandir</string>
     <string name="genealogy_zoom_out">Réduire</string>
     <string name="genealogy_recenter">Recentrer</string>
@@ -781,13 +779,34 @@
     <string name="confirm_member_removed">Fiche retirée de la famille.</string>
     <string name="confirm_queued">Enregistré, envoi au retour du réseau.</string>
     <string name="offline_banner">Hors ligne. Tu vois la dernière version enregistrée sur ce téléphone.</string>
+    <string name="offline_banner_nothing">Hors ligne. Ça repartira tout seul au retour du réseau.</string>
     <string name="loading_slow">Le réseau est lent, ça arrive…</string>
     <string name="loading_offline">Pas de réseau pour l’instant. L’écran se remplira tout seul dès son retour.</string>
+    <string name="loading_offline_nothing">Rien n’est encore enregistré sur ce téléphone. Ça viendra dès le retour du réseau.</string>
     <string name="skeleton_loading">Chargement</string>
     <string name="error_state_title">Ça n’a pas chargé</string>
     <string name="error_state_body">Vérifie le réseau, puis réessaie.</string>
     <string name="error_state_offline_title">Pas de réseau</string>
-    <string name="error_state_offline_body">Ça repartira tout seul.</string>
+    <string name="error_state_offline_body">Ce que tu as déjà vu reste lisible. Le reste arrivera tout seul au retour du réseau.</string>
+    <string name="planning_error_title">Le planning ne s’affiche pas</string>
+    <string name="event_error_title">L’événement ne s’affiche pas</string>
+    <string name="poll_error_title">Le sondage ne s’affiche pas</string>
+    <string name="polls_error_title">Les sondages ne s’affichent pas</string>
+    <string name="trip_error_title">Le voyage ne s’affiche pas</string>
+    <string name="step_error_title">L’étape ne s’affiche pas</string>
+    <string name="gift_list_error_title">La liste ne s’affiche pas</string>
+    <string name="notebook_error_title">Tes idées de cadeaux ne s’affichent pas</string>
+    <string name="surprises_error_title">Les surprises ne s’affichent pas</string>
+    <string name="albums_error_title">Les albums ne s’affichent pas</string>
+    <string name="recap_error_title">La semaine ne s’affiche pas</string>
+    <string name="year_review_error_title">L’année ne s’affiche pas</string>
+    <string name="profile_error_title">La fiche ne s’affiche pas</string>
+    <string name="families_error_title">Les familles ne s’affichent pas</string>
+    <string name="administration_error_title">L’administration ne s’affiche pas</string>
+    <string name="capsule_error_title">La capsule ne s’affiche pas</string>
+    <string name="capsule_form_error_title">La capsule ne peut pas s’ouvrir</string>
+    <string name="recipe_error_title">La recette ne s’affiche pas</string>
+    <string name="who_is_it_post_error_title">La photo ne s’affiche pas</string>
     <!-- Title of ErrorState: its body says « Vérifie le réseau, puis réessaie. » -->
     <string name="trace_map_not_loaded_title">La carte n’a pas chargé</string>
     <string name="pending_network">En attente du réseau</string>
@@ -862,8 +881,10 @@
     <string name="notifications_events_help">• Tu es prévenu quand un événement est ajouté, modifié ou supprimé pour toute la famille, ton foyer ou un enfant dont tu t’occupes\n• Aussi quand change un événement où tu viens\n• Jamais pour tes propres changements\n• Nouvelles publications de la gazette : à chaque publication, ou un seul message à 18\u00A0h\n• Chaque sorte (Planning, Rappels, Cadeaux, Voyages…) se coupe à part dans les réglages Android</string>
     <string name="notifications_reminder">Rappel la veille à 18\u00A0h</string>
     <string name="notifications_reminder_help">Pour les événements où tu as répondu « Je viens » ou « Peut-être », et ceux de tes enfants.</string>
-    <string name="notifications_blocked">Les notifications de Familia sont bloquées sur ce téléphone. Tu ne seras prévenu de rien tant qu’elles le restent.</string>
-    <string name="notifications_allow">Autoriser les notifications</string>
+    <string name="notifications_blocked_title">Les notifications sont coupées sur ce téléphone</string>
+    <string name="notifications_blocked_body">Tant qu’elles le sont, Familia ne peut te prévenir de rien.</string>
+    <string name="notifications_blocked_action">Les rallumer</string>
+    <string name="notifications_blocked_switch">Coupé par le téléphone</string>
     <string name="notifications_system_settings">Réglages Android des notifications</string>
     <string name="notifications_save_failed">Le réglage n’a pas été enregistré. Vérifie ta connexion, puis réessaie.</string>
     <string name="notifications_error_title">Tes réglages ne s’affichent pas</string>
@@ -908,6 +929,9 @@
     <string name="update_required_title">Cette version de Familia ne peut plus marcher</string>
     <string name="update_required_line">La famille utilise une version plus récente. Mets à jour pour la retrouver : 2 minutes, et tes photos, tes listes et ton planning ne bougent pas.</string>
     <string name="update_required_versions">Tu as la version\u00A0%1$s, il faut au moins la\u00A0%2$s.</string>
+    <string name="update_required_offline">Pas de réseau pour l’instant. Il en faut pour télécharger la nouvelle version.</string>
+    <string name="update_required_help">Ça ne marche pas ? Demande à %1$s.</string>
+    <string name="update_required_help_admin">l’admin de la famille</string>
     <string name="whats_new_up_to_date">✓ C’est à jour · version %1$s</string>
     <string name="update_continue_in_app">Continuer dans l’appli</string>
     <string name="update_ready_line">La nouvelle version est téléchargée.</string>
@@ -920,7 +944,7 @@
     <string name="update_check_installed">Version installée : %1$s</string>
     <string name="update_check_in_progress">Vérification en cours…</string>
     <string name="update_check_up_to_date">Tu as la dernière version.</string>
-    <string name="update_check_offline">Connecte-toi à Internet pour vérifier les mises à jour.</string>
+    <string name="update_check_offline">Pas de réseau : Familia vérifiera toute seule au retour du réseau.</string>
     <string name="update_check_failed">Familia n’a pas pu chercher de mise à jour. Vérifie ta connexion, puis réessaie.</string>
     <string name="update_check_again">Vérifier à nouveau</string>
     <!-- Tuto de démarrage (spec « tuto et aide », récit 25) -->
@@ -2040,7 +2064,6 @@
     <string name="recipes_empty_title">Le carnet attend sa première recette</string>
     <string name="recipes_empty_body">Le gâteau dont tout le monde parle, la sauce de toujours… Touche « Nouvelle recette » pour la garder et la partager.</string>
     <string name="recipes_error_title">Le carnet ne s’ouvre pas</string>
-    <string name="recipes_error_body">Vérifie la connexion, puis reviens sur cet écran.</string>
     <string name="recipe_title">Recette</string>
     <string name="recipe_from">De %1$s</string>
     <plurals name="recipe_servings">
@@ -3573,7 +3596,6 @@
     <string name="capsules_empty_title">Écris à la famille de demain</string>
     <string name="capsules_empty_body">Un mot pour un anniversaire, des souhaits pour dans dix ans… Touche « Nouvelle capsule » : elle restera scellée jusqu’au jour que tu choisis.</string>
     <string name="capsules_error_title">Les capsules ne s’affichent pas</string>
-    <string name="capsules_error_body">Vérifie ta connexion, puis reviens sur cet écran.</string>
     <string name="capsule_title">Capsule temporelle</string>
     <string name="capsule_from">De %1$s</string>
     <string name="capsule_for">Pour %1$s</string>
@@ -3861,7 +3883,6 @@
     <string name="who_is_it_missing_title">Photo introuvable</string>
     <string name="who_is_it_missing_body">Elle a peut-être été retirée.</string>
     <string name="who_is_it_error_title">Les photos ne s’affichent pas</string>
-    <string name="who_is_it_error_body">L’appli n’a pas pu lire les photos. Vérifie ta connexion, puis réessaie.</string>
     <string name="who_is_it_empty_title">Une vieille photo à deviner ?</string>
     <string name="who_is_it_empty_body">Scanne une vieille photo de famille : les autres devineront qui est dessus.</string>
     <string name="who_is_it_open">Ouvrir la photo</string>
@@ -3943,7 +3964,7 @@
     <string name="event_repeat_first">1er</string>
     <string name="event_repeat_nth">%1$de</string>
     <string name="event_repeat_monthly_last">Chaque mois, le dernier jour</string>
-    <string name="event_repeat_skips_short">Les mois sans %1$d sont sautés. « Autre… » propose le dernier jour du mois.</string>
+    <string name="event_repeat_skips_short">Les mois sans %1$d sont sautés. « Autre… » propose le dernier jour du mois.</string>
     <string name="event_repeat_yearly">Chaque année, le %1$s</string>
     <string name="event_repeat_date_first">Choisis d’abord le premier jour.</string>
     <string name="event_repeat_each_own">Chaque fois a ses propres réponses, son « Qui apporte quoi », son covoiturage et ses commentaires.</string>
@@ -4241,8 +4262,6 @@
     <string name="offered_surprises_failed">L’annulation n’est pas passée. Vérifie ta connexion et réessaie.</string>
     <string name="offered_surprises_empty_title">Aucune surprise offerte récemment</string>
     <string name="offered_surprises_empty_body">Une surprise apparaît ici après « C’est offert », le temps de pouvoir l’annuler.</string>
-    <string name="offered_surprises_error_title">Liste indisponible</string>
-    <string name="offered_surprises_error_body">Vérifie ta connexion et reviens plus tard.</string>
     <string name="announcements_help">Le message arrive sur les téléphones choisis. On ne peut pas y répondre, et personne ne peut couper ces notifications dans Familia.</string>
     <string name="announcements_field_title">Titre</string>
     <string name="announcements_field_text">Message</string>

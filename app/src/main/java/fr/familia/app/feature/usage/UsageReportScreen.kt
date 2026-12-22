@@ -71,7 +71,7 @@ fun UsageReportScreen(state: UsageUiState, onRetry: () -> Unit, onBack: () -> Un
         Box(Modifier.padding(padding).fillMaxSize()) {
             when (state) {
                 UsageUiState.Loading -> LoadingState(Modifier.align(Alignment.Center))
-                UsageUiState.Error -> ErrorState(onRetry = onRetry)
+                UsageUiState.Error -> ErrorState(onRetry = onRetry, title = stringResource(R.string.usage_error_title))
                 is UsageUiState.Ready -> ReadyContent(state, today)
             }
         }

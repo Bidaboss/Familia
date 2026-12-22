@@ -41,7 +41,7 @@ fun CapsulesRoute(container: AppContainer?, currentMember: Member, onOpen: (Stri
         factory = viewModelFactory { initializer { CapsulesViewModel(container?.capsuleRepository, container?.memberRepository, currentMember.id, marks) } },
     )
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    CapsulesScreen(state, onBack, onOpen = onOpen, onAdd = onAdd)
+    CapsulesScreen(state, onBack, onOpen = onOpen, onAdd = onAdd, onRetry = viewModel::retry)
 }
 
 /** A removed capsule closes its page. */
@@ -56,7 +56,7 @@ fun CapsuleDetailRoute(container: AppContainer?, currentMember: Member, capsuleI
     )
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     LaunchedEffect(state) { if (state == CapsuleDetailUiState.Removed) onBack() }
-    CapsuleDetailScreen(state, viewModel::remove, onBack, onOpenEnvelope = viewModel::openEnvelope)
+    CapsuleDetailScreen(state, viewModel::remove, onBack, onOpenEnvelope = viewModel::openEnvelope, onRetry = viewModel::retry)
 }
 
 /** What one opened from its envelope (récit 132), on this phone; none without Firebase (previews). */
@@ -102,6 +102,7 @@ fun CapsuleEditRoute(container: AppContainer?, currentMember: Member, onSealed: 
         onAskSeal = viewModel::askSeal,
         onCancelSeal = viewModel::cancelSeal,
         onSeal = viewModel::seal,
+        onRetry = viewModel::retry,
     )
     CapsuleEditScreen(state, actions, onBack)
 }

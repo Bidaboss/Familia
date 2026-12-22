@@ -1,6 +1,7 @@
 package fr.familia.app.feature.whoisit
 
 import fr.familia.app.core.theme.Fam
+import fr.familia.app.core.ui.ErrorState
 import fr.familia.app.core.ui.FamConfirmDialog
 import fr.familia.app.core.photo.rememberFullScreenPhotos
 import fr.familia.app.core.photo.opensFullScreen
@@ -59,6 +60,7 @@ import fr.familia.app.core.ui.form.FormHint
 import fr.familia.app.core.ui.form.FormOutlineButton
 import fr.familia.app.core.ui.form.StickyActionBar
 import fr.familia.app.core.ui.form.oneLineField
+import fr.familia.app.core.ui.form.onOneLine
 import fr.familia.app.core.ui.form.oneLineFieldAction
 import fr.familia.app.core.ui.form.oneLineFieldMaxLines
 import fr.familia.app.core.ui.form.scrollToFirstError
@@ -129,7 +131,7 @@ data class WhoIsItActions(
 private fun GuessForm(state: WhoIsItPostUiState.Ready, actions: WhoIsItActions) {
     OutlinedTextField(
         value = state.who,
-        onValueChange = actions.onWho,
+        onValueChange = { actions.onWho(it.onOneLine()) },
         label = { Text(stringResource(R.string.who_is_it_guess_who)) },
         singleLine = oneLineField(),
         maxLines = oneLineFieldMaxLines(),
@@ -209,11 +211,16 @@ private fun myGuessLine(guess: WhoIsItGuess): String = when {
  * answer, who answered; after: the answer and everyone's. « Retirer » for who may remove it.
  */
 @Composable
-fun WhoIsItPostScreen(state: WhoIsItPostUiState, actions: WhoIsItActions, onDelete: () -> Unit, onBack: () -> Unit) {
+fun WhoIsItPostScreen(state: WhoIsItPostUiState, actions: WhoIsItActions, onDelete: () -> Unit, onBack: () -> Unit, onRetry: () -> Unit = {}) {
     GlassPage(title = stringResource(R.string.feature_who_is_it), onBack = onBack) { padding ->
         Box(Modifier.padding(padding).fillMaxSize()) {
             when (state) {
                 WhoIsItPostUiState.Loading -> LoadingState(Modifier.align(Alignment.Center))
+                WhoIsItPostUiState.Error -> ErrorState(
+                    onRetry = onRetry,
+                    modifier = Modifier.padding(ClaySpacing.screen).creamGlass(),
+                    title = stringResource(R.string.who_is_it_post_error_title),
+                )
                 WhoIsItPostUiState.Missing -> GlassInk {
                     EmptyState(
                         icon = Icons.Outlined.PhotoAlbum,
@@ -374,20 +381,17 @@ private fun RemoveButton(onDelete: () -> Unit) {
  * theme in cream glass, with « ＋ Ajouter une photo » floating (style D). [meId] says « Tu as répondu ✓ ».
  */
 @Composable
-fun WhoIsItListScreen(state: WhoIsItListUiState, onOpen: (String) -> Unit, onAdd: (() -> Unit)?, onBack: () -> Unit, meId: String = "") {
+fun WhoIsItListScreen(state: WhoIsItListUiState, onOpen: (String) -> Unit, onAdd: (() -> Unit)?, onBack: () -> Unit, meId: String = "", onRetry: () -> Unit = {}) {
     val fab = rememberFabScroll()
     GlassPage(title = stringResource(R.string.feature_who_is_it), onBack = onBack) { padding ->
         Box(Modifier.padding(padding).fillMaxSize()) {
             when (state) {
                 WhoIsItListUiState.Loading -> LoadingState(Modifier.align(Alignment.Center))
-                WhoIsItListUiState.Error -> GlassInk {
-                    EmptyState(
-                        icon = Icons.Outlined.PhotoAlbum,
-                        title = stringResource(R.string.who_is_it_error_title),
-                        body = stringResource(R.string.who_is_it_error_body),
-                        modifier = Modifier.padding(ClaySpacing.screen).creamGlass(),
-                    )
-                }
+                WhoIsItListUiState.Error -> ErrorState(
+                    onRetry = onRetry,
+                    modifier = Modifier.padding(ClaySpacing.screen).creamGlass(),
+                    title = stringResource(R.string.who_is_it_error_title),
+                )
                 is WhoIsItListUiState.Ready -> if (state.posts.isEmpty()) {
                     GlassInk {
                         EmptyState(
@@ -572,7 +576,7 @@ fun WhoIsItEditScreen(
             GlassSection(stringResource(R.string.who_is_it_tile_answer_secret), tileTop(WhoIsItTile.Answer)) {
                 OutlinedTextField(
                     value = state.form.who,
-                    onValueChange = actions.onWho,
+                    onValueChange = { actions.onWho(it.onOneLine()) },
                     label = { Text(stringResource(R.string.who_is_it_answer_who)) },
                     isError = WhoIsItFormError.WhoMissing in state.errors,
                     singleLine = oneLineField(),

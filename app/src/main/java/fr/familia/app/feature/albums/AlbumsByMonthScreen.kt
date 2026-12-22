@@ -146,7 +146,7 @@ fun AlbumsByMonthScreen(
         Box(Modifier.padding(padding).fillMaxSize()) {
             when {
                 state.loading -> SkeletonList(Modifier.fillMaxSize().padding(horizontal = ClaySpacing.screen, vertical = 16.dp))
-                state.isEmpty && state.failed -> ErrorState(onRetry = onRetry, modifier = Modifier.padding(16.dp).creamGlass())
+                state.isEmpty && state.failed -> ErrorState(onRetry = onRetry, modifier = Modifier.padding(16.dp).creamGlass(), title = stringResource(R.string.albums_error_title))
                 state.isEmpty -> GlassInk {
                     Column(Modifier.fillMaxSize()) {
                         if (onOpenYear != null) {

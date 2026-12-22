@@ -2,6 +2,7 @@ package fr.familia.app.feature.gifts.item
 
 import fr.familia.app.core.ui.form.oneLineFieldMaxLines
 import fr.familia.app.core.ui.form.oneLineField
+import fr.familia.app.core.ui.form.onOneLine
 import fr.familia.app.core.ui.UnsavedWork
 import fr.familia.app.core.ui.SideBySide
 import fr.familia.app.core.ui.FamConfirmDialog
@@ -377,7 +378,7 @@ internal fun WhiteField(
 ) {
     OutlinedTextField(
         value = value,
-        onValueChange = onValue,
+        onValueChange = { onValue(if (singleLine) it.onOneLine() else it) },
         placeholder = { Text(placeholder) },
         isError = error != null,
         supportingText = error,

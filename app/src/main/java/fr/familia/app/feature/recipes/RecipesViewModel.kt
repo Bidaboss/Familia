@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import fr.familia.app.core.data.MemberRepository
 import fr.familia.app.core.data.RecipeRepository
+import fr.familia.app.core.data.Reloads
 import fr.familia.app.core.family.FamilyTag
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.onStart
@@ -144,54 +145,60 @@ class RecipesViewModel(
             }
         }
 
+    private val reloads = Reloads()
+
+    /** « Réessayer », or the network is back: a failed read is over, so this starts a new one. */
+    fun retry() = reloads.again()
+
     val uiState: StateFlow<RecipesUiState> =
         if (recipes == null || members == null) {
             MutableStateFlow(RecipesUiState.Ready(emptyList(), "", 0)) // Firebase not configured (previews).
         } else {
             // My hearts; none in « Voir comme » (the rules keep them to their owner) or when unknown.
             val favorites = currentMemberId?.let { me -> recipes.observeFavorites(me).catch { e -> if (e is CancellationException) throw e else emit(emptySet()) } } ?: flowOf(emptySet())
-            combine(combine(recipes.observeRecipes(), otherRecipes()) { a, b -> a to b }, members.observeFamily(), query, filters, favorites) { (all, extra), family, q, f, hearts ->
-                val (openTag, elsewhere) = extra
-                val tag = openTag.takeIf { elsewhere.isNotEmpty() }
-                val book = if (memberId == null) all else all.filter { it.authorId == memberId }
-                val memberName = memberId?.let { id -> family.members.firstOrNull { it.id == id }?.firstName ?: book.firstOrNull()?.authorName ?: "" }
-                val isMine = memberId != null && memberId == currentMemberId
-                // « Qui » is only on the whole book: a member's list is already one person.
-                val authorIds = if (memberId == null) f.authorIds else emptySet()
-                val candidates = book
-                    .filter { f.category == null || it.category == f.category }
-                    .filter { !f.favorites || it.id in hearts }
-                    .filter { matches(it, q, family, withNames = memberId == null) }
-                    .map { RecipeRow(it, fromLabel(it, family), authorLabel(it, family), tag) } +
-                    // Plusieurs familles: the recipes of the other families, without a selector.
-                    elsewhere.flatMap { other ->
-                        other.recipes
-                            .filter { f.category == null || it.category == f.category }
-                            .filter { !f.favorites && f.authorIds.isEmpty() }
-                            .filter { matches(it, q, other.family) }
-                            .map { RecipeRow(it, fromLabel(it, other.family), authorLabel(it, other.family), other.tag) }
-                    }
-                val rows = candidates.filter { authorIds.isEmpty() || it.recipe.authorId in authorIds }
-                val me = family.members.firstOrNull { it.id == currentMemberId }
-                val ready: RecipesUiState = RecipesUiState.Ready(
-                    groups = groupByCategory(rows),
-                    query = q,
-                    total = book.size + elsewhere.sumOf { it.recipes.size },
-                    memberName = memberName,
-                    isMine = isMine,
-                    canAdd = memberId == null || isMine,
-                    category = f.category,
-                    authorIds = authorIds,
-                    categories = pillCategories(book + elsewhere.flatMap { it.recipes }),
-                    people = if (memberId == null) pickGroups(family.members, family, me?.householdId) else emptyList(),
-                    recipeCounts = book.groupingBy { it.authorId }.eachCount(),
-                    candidates = candidates,
-                    favorites = f.favorites,
-                )
-                ready
-            }
-                .catch { e -> if (e is CancellationException) throw e else emit(RecipesUiState.Failed) }
-                .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), RecipesUiState.Loading)
+            reloads.states<RecipesUiState>(RecipesUiState.Loading) {
+                combine(combine(recipes.observeRecipes(), otherRecipes()) { a, b -> a to b }, members.observeFamily(), query, filters, favorites) { (all, extra), family, q, f, hearts ->
+                    val (openTag, elsewhere) = extra
+                    val tag = openTag.takeIf { elsewhere.isNotEmpty() }
+                    val book = if (memberId == null) all else all.filter { it.authorId == memberId }
+                    val memberName = memberId?.let { id -> family.members.firstOrNull { it.id == id }?.firstName ?: book.firstOrNull()?.authorName ?: "" }
+                    val isMine = memberId != null && memberId == currentMemberId
+                    // « Qui » is only on the whole book: a member's list is already one person.
+                    val authorIds = if (memberId == null) f.authorIds else emptySet()
+                    val candidates = book
+                        .filter { f.category == null || it.category == f.category }
+                        .filter { !f.favorites || it.id in hearts }
+                        .filter { matches(it, q, family, withNames = memberId == null) }
+                        .map { RecipeRow(it, fromLabel(it, family), authorLabel(it, family), tag) } +
+                        // Plusieurs familles: the recipes of the other families, without a selector.
+                        elsewhere.flatMap { other ->
+                            other.recipes
+                                .filter { f.category == null || it.category == f.category }
+                                .filter { !f.favorites && f.authorIds.isEmpty() }
+                                .filter { matches(it, q, other.family) }
+                                .map { RecipeRow(it, fromLabel(it, other.family), authorLabel(it, other.family), other.tag) }
+                        }
+                    val rows = candidates.filter { authorIds.isEmpty() || it.recipe.authorId in authorIds }
+                    val me = family.members.firstOrNull { it.id == currentMemberId }
+                    val ready: RecipesUiState = RecipesUiState.Ready(
+                        groups = groupByCategory(rows),
+                        query = q,
+                        total = book.size + elsewhere.sumOf { it.recipes.size },
+                        memberName = memberName,
+                        isMine = isMine,
+                        canAdd = memberId == null || isMine,
+                        category = f.category,
+                        authorIds = authorIds,
+                        categories = pillCategories(book + elsewhere.flatMap { it.recipes }),
+                        people = if (memberId == null) pickGroups(family.members, family, me?.householdId) else emptyList(),
+                        recipeCounts = book.groupingBy { it.authorId }.eachCount(),
+                        candidates = candidates,
+                        favorites = f.favorites,
+                    )
+                    ready
+                }
+                    .catch { e -> if (e is CancellationException) throw e else emit(RecipesUiState.Failed) }
+            }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), RecipesUiState.Loading)
         }
 
     fun search(text: String) {
@@ -223,8 +230,11 @@ class RecipesViewModel(
 sealed interface RecipeDetailUiState {
     data object Loading : RecipeDetailUiState
 
-    /** Removed meanwhile, or not readable. */
+    /** Removed meanwhile. */
     data object Missing : RecipeDetailUiState
+
+    /** Not read (no network, a server error): it may well still be there. */
+    data object Error : RecipeDetailUiState
 
     /** [origin]: « De … », its origin or who noted it; [authorName]: who noted it, by today's first name. */
     data class Ready(
@@ -251,6 +261,11 @@ class RecipeDetailViewModel(
 
     private val removal = MutableStateFlow<Boolean?>(null) // null: nothing asked; true: removed; false: failed.
 
+    private val reloads = Reloads()
+
+    /** « Réessayer », or the network is back: a failed read is over, so this starts a new one. */
+    fun retry() = reloads.again()
+
     val uiState: StateFlow<RecipeDetailUiState> =
         if (recipes == null || members == null) {
             MutableStateFlow(RecipeDetailUiState.Missing)
@@ -258,24 +273,25 @@ class RecipeDetailViewModel(
             val hearts = recipes.observeFavorites(currentMemberId)
                 .map<Set<String>, Set<String>?> { it }
                 .catch { e -> if (e is CancellationException) throw e else emit(null) }
-            combine(recipes.observeRecipe(recipeId), members.observeFamily(), removal, hearts) { recipe, family: Family, removed, favorites ->
-                val me = family.members.firstOrNull { it.id == currentMemberId }
-                val state: RecipeDetailUiState = when {
-                    removed == true -> RecipeDetailUiState.Removed
-                    recipe == null || me == null -> RecipeDetailUiState.Missing
-                    else -> RecipeDetailUiState.Ready(
-                        recipe,
-                        fromLabel(recipe, family),
-                        canManageRecipe(recipe, me),
-                        removed == false,
-                        authorLabel(recipe, family),
-                        isFavorite = favorites?.let { recipeId in it },
-                    )
+            reloads.states<RecipeDetailUiState>(RecipeDetailUiState.Loading) {
+                combine(recipes.observeRecipe(recipeId), members.observeFamily(), removal, hearts) { recipe, family: Family, removed, favorites ->
+                    val me = family.members.firstOrNull { it.id == currentMemberId }
+                    val state: RecipeDetailUiState = when {
+                        removed == true -> RecipeDetailUiState.Removed
+                        recipe == null || me == null -> RecipeDetailUiState.Missing
+                        else -> RecipeDetailUiState.Ready(
+                            recipe,
+                            fromLabel(recipe, family),
+                            canManageRecipe(recipe, me),
+                            removed == false,
+                            authorLabel(recipe, family),
+                            isFavorite = favorites?.let { recipeId in it },
+                        )
+                    }
+                    state
                 }
-                state
-            }
-                .catch { e -> if (e is CancellationException) throw e else emit(RecipeDetailUiState.Missing) }
-                .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), RecipeDetailUiState.Loading)
+                    .catch { e -> if (e is CancellationException) throw e else emit(RecipeDetailUiState.Error) }
+            }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), RecipeDetailUiState.Loading)
         }
 
     /** « ♥ »: marks or unmarks the recipe; offline, Firestore sends it later and shows it at once. */

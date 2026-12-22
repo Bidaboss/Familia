@@ -1,6 +1,8 @@
 package fr.familia.app.feature.recipes
 
+import fr.familia.app.core.ui.ErrorState
 import fr.familia.app.core.ui.FamConfirmDialog
+import fr.familia.app.core.ui.creamGlass
 import fr.familia.app.core.ui.elidedStringResource
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.LocalContentColor
@@ -82,6 +84,7 @@ fun RecipeDetailScreen(
     bookOn: Boolean = false,
     /** « ♥ » in the bar (liste v2): marks the recipe for the pill « ♥ Favorites ». */
     onFavorite: () -> Unit = {},
+    onRetry: () -> Unit = {},
 ) {
     // The photo of the theme behind, the cream rounds and glass tiles (habillage verre, l'admin 01/12).
     GlassPage(
@@ -96,6 +99,11 @@ fun RecipeDetailScreen(
         Box(Modifier.padding(padding).fillMaxSize()) {
             when (state) {
                 RecipeDetailUiState.Loading, RecipeDetailUiState.Removed -> CircularProgressIndicator(Modifier.align(Alignment.Center))
+                RecipeDetailUiState.Error -> ErrorState(
+                    onRetry = onRetry,
+                    modifier = Modifier.padding(ClaySpacing.screen).creamGlass(),
+                    title = stringResource(R.string.recipe_error_title),
+                )
                 RecipeDetailUiState.Missing -> GlassEmptyState(
                     icon = Icons.Outlined.Restaurant,
                     title = stringResource(R.string.recipe_missing_title),

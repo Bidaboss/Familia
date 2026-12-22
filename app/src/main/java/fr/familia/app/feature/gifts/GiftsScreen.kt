@@ -67,7 +67,7 @@ fun GiftsScreen(
     Box(modifier.fillMaxSize().nestedScroll(fab.connection)) {
         when (state) {
             GiftsUiState.Loading -> SkeletonList(Modifier.fillMaxSize().padding(horizontal = ClaySpacing.screen, vertical = 16.dp))
-            GiftsUiState.Error -> ErrorState(onRetry = onRetry)
+            GiftsUiState.Error -> ErrorState(onRetry = onRetry, title = stringResource(R.string.gifts_error_title))
             is GiftsUiState.Success -> LazyColumn(
                 modifier = Modifier.fillMaxSize(),
                 state = rememberTopListState(preparingLines(state).map { it.key }),

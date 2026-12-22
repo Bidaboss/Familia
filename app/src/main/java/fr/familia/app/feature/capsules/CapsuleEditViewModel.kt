@@ -137,6 +137,13 @@ class CapsuleEditViewModel(
     private var showErrors = false
 
     init {
+        retry()
+    }
+
+    /** Reads the family, at the opening and with « Réessayer »; never over a form already open. */
+    fun retry() {
+        if (state.value is CapsuleEditUiState.Editing) return
+        state.value = CapsuleEditUiState.Loading
         viewModelScope.launch { state.value = runCatching { load() }.getOrDefault(CapsuleEditUiState.Unavailable) }
     }
 

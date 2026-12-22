@@ -3,6 +3,7 @@ package fr.familia.app.feature.trips
 import fr.familia.app.core.ui.form.endingOneLineField
 import fr.familia.app.core.ui.form.oneLineFieldMaxLines
 import fr.familia.app.core.ui.form.oneLineField
+import fr.familia.app.core.ui.form.onOneLine
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -188,7 +189,7 @@ internal fun TripPageField(
         Text(label, fontSize = FamSize.Note, fontWeight = FontWeight.Bold, color = TripPathColors.Ink, modifier = Modifier.padding(bottom = 4.dp))
         BasicTextField(
             value = value,
-            onValueChange = onValueChange,
+            onValueChange = { onValueChange(if (singleLine) it.onOneLine() else it) },
             enabled = enabled,
             singleLine = singleLine && oneLineField(keyboardOptions.keyboardType),
             minLines = minLines,

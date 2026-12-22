@@ -63,6 +63,9 @@ import kotlinx.coroutines.delay
 /** Past this, a skeleton says that the network is slow, under its first block. */
 internal const val SKELETON_SLOW_MILLIS = 8_000L
 
+/** Offline, past this, nothing of the screen is on this phone: it says so. */
+internal const val SKELETON_OFFLINE_MILLIS = 3_000L
+
 private const val BREATH_MILLIS = 1_200
 
 /** The color of every block of one skeleton, so they breathe together. */
@@ -71,12 +74,22 @@ private val LocalSkeletonColor = compositionLocalOf { Fam.Skeleton }
 /**
  * A whole loading screen: [content] drawn with the blocks below, read by TalkBack as one element,
  * « Chargement », and nothing to touch. After [SKELETON_SLOW_MILLIS], the slow line comes under the
- * first block. Offline, the grey olive tree waits instead, like today ([LoadingState]).
+ * first block. Offline, what this phone kept comes within a moment; after [SKELETON_OFFLINE_MILLIS]
+ * there is nothing, and the grey olive tree says so instead ([LoadingState], REG-104).
  */
 @Composable
 fun Skeleton(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
-    if (!LocalOnline.current) {
-        Box(modifier.fillMaxSize(), contentAlignment = Alignment.Center) { LoadingState() }
+    val online = LocalOnline.current
+    var offlineLong by remember { mutableStateOf(false) }
+    LaunchedEffect(online) {
+        offlineLong = false
+        if (!online) {
+            delay(SKELETON_OFFLINE_MILLIS)
+            offlineLong = true
+        }
+    }
+    if (!online && offlineLong) {
+        Box(modifier.fillMaxSize(), contentAlignment = Alignment.Center) { LoadingState(nothingSaved = true) }
         return
     }
     val color = skeletonColor()

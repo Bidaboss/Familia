@@ -1,11 +1,18 @@
 package fr.familia.app.feature.settings
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.automirrored.outlined.Article
 import androidx.compose.material.icons.outlined.Checklist
 import androidx.compose.material.icons.outlined.NotificationsActive
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.Tune
+import androidx.compose.material3.Icon
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import fr.familia.app.core.theme.Fam
 import fr.familia.app.core.ui.ErrorState
+import fr.familia.app.core.ui.FamButton
 import fr.familia.app.core.ui.form.ChoiceTile
 import fr.familia.app.core.ui.form.ChoiceTiles
 import fr.familia.app.core.ui.form.FormTile
@@ -14,9 +21,7 @@ import fr.familia.app.core.ui.ClaySpacing
 import fr.familia.app.core.ui.GlassButton
 import fr.familia.app.core.ui.GlassCard
 import fr.familia.app.core.ui.GlassColors
-import fr.familia.app.core.ui.GlassEmptyState
 import fr.familia.app.core.ui.GlassPage
-import fr.familia.app.core.ui.GlassSection
 import fr.familia.app.core.ui.GlassInk
 import fr.familia.app.core.ui.creamGlass
 import fr.familia.app.core.ui.LoadingState
@@ -93,7 +98,7 @@ fun NotificationSettingsScreen(
             when (state) {
                 NotificationSettingsUiState.Loading ->
                     LoadingState(Modifier.align(Alignment.Center))
-                NotificationSettingsUiState.Error -> ErrorState(onRetry = onRetry)
+                NotificationSettingsUiState.Error -> ErrorState(onRetry = onRetry, title = stringResource(R.string.notifications_error_title))
                 is NotificationSettingsUiState.Ready -> Column(
                     modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = ClaySpacing.screen, vertical = 16.dp),
                     verticalArrangement = Arrangement.spacedBy(14.dp),
@@ -119,6 +124,7 @@ fun NotificationSettingsScreen(
                                 help = stringResource(familyHelp(family)),
                                 checked = state.prefs.isOn(family),
                                 onChange = { onFamilyChange(family, it) },
+                                enabled = notificationsAllowed,
                             )
                         }
                         SettingSwitch(
@@ -126,6 +132,7 @@ fun NotificationSettingsScreen(
                             help = stringResource(R.string.notifications_quiet_hours_help),
                             checked = state.prefs.quietHours,
                             onChange = onQuietHoursChange,
+                            enabled = notificationsAllowed,
                         )
                     }
                     // Récit 153: the new publications of the gazette, apart from the comments.
@@ -152,6 +159,7 @@ fun NotificationSettingsScreen(
                                 help = stringResource(R.string.notifications_reminder_help),
                                 checked = state.dayBeforeReminder,
                                 onChange = onDayBeforeReminderChange,
+                                enabled = notificationsAllowed,
                             )
                         }
                         if (state.prefs.isOn(NotificationFamily.Weekly)) {
@@ -160,24 +168,28 @@ fun NotificationSettingsScreen(
                                 help = stringResource(R.string.notifications_souvenirs_help),
                                 checked = state.souvenirs,
                                 onChange = onSouvenirsChange,
+                                enabled = notificationsAllowed,
                             )
                             SettingSwitch(
                                 title = stringResource(R.string.notifications_tree),
                                 help = stringResource(R.string.notifications_tree_help),
                                 checked = state.tree,
                                 onChange = onTreeChange,
+                                enabled = notificationsAllowed,
                             )
                             SettingSwitch(
                                 title = stringResource(R.string.notifications_recap),
                                 help = stringResource(R.string.notifications_recap_help),
                                 checked = state.recap,
                                 onChange = onRecapChange,
+                                enabled = notificationsAllowed,
                             )
                             SettingSwitch(
                                 title = stringResource(R.string.notifications_birthday_wishes),
                                 help = stringResource(R.string.notifications_birthday_wishes_help),
                                 checked = state.birthdayWishes,
                                 onChange = onBirthdayWishesChange,
+                                enabled = notificationsAllowed,
                             )
                         }
                         // « Ma valise » (récit 62): a trips notice, so it follows the switch of the trips.
@@ -187,6 +199,7 @@ fun NotificationSettingsScreen(
                                 help = stringResource(R.string.notifications_packing_help),
                                 checked = state.packingReminder,
                                 onChange = onPackingReminderChange,
+                                enabled = notificationsAllowed,
                             )
                         }
                         GlassButton(
@@ -238,34 +251,54 @@ private fun levelTexts(level: NotificationLevel): Pair<Int, Int> = when (level) 
     NotificationLevel.Minimal -> R.string.notifications_level_minimal to R.string.notifications_level_minimal_help
 }
 
+/** Nothing gets through while Android blocks them: said in the red of an alert (REG-05), with the way out. */
 @Composable
 private fun BlockedCard(onAllow: () -> Unit) {
-    GlassSection(title = null) {
-        Text(stringResource(R.string.notifications_blocked), style = MaterialTheme.typography.bodyLarge)
-        GlassButton(stringResource(R.string.notifications_allow), onClick = onAllow, strong = true, modifier = Modifier.fillMaxWidth())
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .creamGlass(22.dp)
+            .background(Fam.Danger.copy(alpha = 0.12f))
+            .padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Icon(Icons.Outlined.NotificationsOff, contentDescription = null, tint = Fam.Danger, modifier = Modifier.size(28.dp)) // The title says it.
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(
+                    stringResource(R.string.notifications_blocked_title),
+                    style = MaterialTheme.typography.titleMedium,
+                    color = Fam.Ink,
+                    modifier = Modifier.semantics { heading() },
+                )
+                Text(stringResource(R.string.notifications_blocked_body), style = MaterialTheme.typography.bodyLarge, color = Fam.Ink)
+            }
+        }
+        FamButton(stringResource(R.string.notifications_blocked_action), onClick = onAllow, modifier = Modifier.fillMaxWidth())
     }
 }
 
+/** [enabled] false: the phone blocks every notification, so the switch cannot do anything and says why. */
 @Composable
-private fun SettingSwitch(title: String, help: String, checked: Boolean, onChange: (Boolean) -> Unit) {
+private fun SettingSwitch(title: String, help: String, checked: Boolean, onChange: (Boolean) -> Unit, enabled: Boolean = true) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .heightIn(min = 56.dp)
-            .toggleable(value = checked, role = Role.Switch, onValueChange = onChange)
+            .toggleable(value = checked, enabled = enabled, role = Role.Switch, onValueChange = onChange)
             .padding(vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(title, style = MaterialTheme.typography.titleMedium)
             Text(
-                help,
+                if (enabled) help else stringResource(R.string.notifications_blocked_switch),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
         Spacer(Modifier.width(16.dp))
-        Switch(checked = checked, onCheckedChange = null)
+        Switch(checked = checked, onCheckedChange = null, enabled = enabled)
     }
 }
 
