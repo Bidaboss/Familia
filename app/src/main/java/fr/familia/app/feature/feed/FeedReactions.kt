@@ -11,11 +11,13 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -31,11 +33,10 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.layout.layout
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -48,6 +49,7 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntRect
 import androidx.compose.ui.unit.IntSize
@@ -144,8 +146,10 @@ fun ReactionPickerPill(mine: String?, onPick: (String) -> Unit) {
     val shape = FamRadius.Circle
     Row(
         Modifier
-            // Room for the shadow inside the popup; 6 × 56 + 16 = 352 dp, which fits a screen of 360 dp.
+            // Room for the shadow inside the popup. 6 × 56 + 16 = 352 dp; on a narrower screen the six
+            // share the width (GAZ-104: the last one was cut), as high as ever.
             .padding(horizontal = 4.dp, vertical = 10.dp)
+            .widthIn(max = 344.dp)
             .shadow(12.dp, shape)
             .clip(shape)
             .background(ReactionCream)
@@ -158,7 +162,8 @@ fun ReactionPickerPill(mine: String?, onPick: (String) -> Unit) {
             Box(
                 contentAlignment = Alignment.Center,
                 modifier = Modifier
-                    .size(56.dp)
+                    .weight(1f)
+                    .height(56.dp)
                     .clip(FamRadius.Circle)
                     .background(if (chosen) Fam.Sand else Color.Transparent)
                     .clickable(onClick = { onPick(reaction) })
@@ -234,7 +239,9 @@ internal val REACTORS_LINE = 32.dp
 internal fun Modifier.slimLine(height: Dp, touch: Dp): Modifier = layout { measurable, constraints ->
     val tall = touch.roundToPx()
     val placeable = measurable.measure(constraints.copy(minHeight = tall, maxHeight = maxOf(tall, constraints.maxHeight)))
-    val shown = height.roundToPx().coerceAtMost(placeable.height)
+    // Words on 2 lines (200 %) keep their whole height: at [height] they would run over the line above.
+    val words = measurable.maxIntrinsicHeight(placeable.width)
+    val shown = maxOf(height.roundToPx(), words).coerceAtMost(placeable.height)
     layout(placeable.width, shown) { placeable.place(0, (shown - placeable.height) / 2) }
 }
 

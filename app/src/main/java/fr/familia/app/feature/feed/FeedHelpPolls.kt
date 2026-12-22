@@ -128,7 +128,7 @@ class HelpPollFeedCard(val poll: Poll, private val polls: PollRepository?) : Fee
         val me = context.me.id
         val wanted = poll.help?.wanted ?: 1
         val found = helpers(poll, votes)
-        val meWord = stringResource(R.string.feed_help_poll_me)
+        val meWord = stringResource(R.string.feed_reactors_you)
         val names = found.map { id -> if (id == me) meWord else context.member(id)?.firstName.orEmpty() }.filter { it.isNotEmpty() }
         val mine = poll.authorId == me
         val menuActions = pollMenuActions(poll, !context.readOnly && polls != null && canManagePoll(poll, context.me, context.family), now)

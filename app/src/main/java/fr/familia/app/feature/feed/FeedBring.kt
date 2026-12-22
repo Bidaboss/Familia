@@ -36,8 +36,8 @@ import fr.familia.app.core.data.FAMILY_ZONE
 import fr.familia.app.core.data.RsvpRepository
 import fr.familia.app.core.model.BringItem
 import fr.familia.app.core.model.BringList
-import fr.familia.app.core.model.Member
 import fr.familia.app.core.model.Event
+import fr.familia.app.core.model.Member
 import fr.familia.app.core.model.Rsvp
 import fr.familia.app.core.model.RsvpStatus
 import fr.familia.app.core.theme.Fam
@@ -46,6 +46,7 @@ import fr.familia.app.core.ui.AppMessages
 import fr.familia.app.core.ui.MemberAvatar
 import fr.familia.app.core.ui.PictoText
 import fr.familia.app.core.ui.formatTime
+import fr.familia.app.core.ui.usefulTextMaxLines
 import fr.familia.app.feature.events.bring.BRING_CARD_LINES
 import fr.familia.app.feature.events.bring.BringAccess
 import fr.familia.app.feature.events.bring.BringActions
@@ -196,7 +197,7 @@ class BringFeedCard(
             foot = { BringFoot(open) },
         ) {
             GazetteBody {
-                Text(event.title, style = GazettePostStyle, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.semantics { heading() })
+                Text(event.title, style = GazettePostStyle, maxLines = usefulTextMaxLines(), overflow = TextOverflow.Ellipsis, modifier = Modifier.semantics { heading() })
                 if (meta.isNotEmpty()) {
                     Text(meta, color = Fam.InkSoft, fontSize = FamSize.Note, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 2.dp))
                 }

@@ -1,13 +1,9 @@
 package fr.familia.app.feature.yearinreview
 
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
@@ -16,9 +12,11 @@ import fr.familia.app.R
 import fr.familia.app.core.data.AppContainer
 import fr.familia.app.core.data.familyToday
 import fr.familia.app.core.model.Member
+import fr.familia.app.core.ui.FamButton
+import fr.familia.app.core.ui.FamButtonKind
 import fr.familia.app.core.ui.LocalIsOwner
-import kotlinx.serialization.Serializable
 import java.time.LocalDate
+import kotlinx.serialization.Serializable
 
 /** The story of [year] (récit 55). */
 @Serializable
@@ -62,7 +60,5 @@ fun openableReviewYear(today: LocalDate, forCard: Boolean): Int? {
 @Composable
 fun YearInReviewAgainButton(today: LocalDate, onOpen: (Int) -> Unit, modifier: Modifier = Modifier) {
     val year = openableReviewYear(today, forCard = false) ?: return
-    OutlinedButton(onClick = { onOpen(year) }, modifier = modifier.heightIn(min = 56.dp)) {
-        Text(stringResource(R.string.year_again, year))
-    }
+    FamButton(stringResource(R.string.year_again, year), onClick = { onOpen(year) }, modifier = modifier, kind = FamButtonKind.Secondary)
 }

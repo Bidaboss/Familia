@@ -82,7 +82,7 @@
     <string name="tale_close">Fermer</string>
     <string name="tale_start_send">Commencer l’histoire</string>
     <string name="tale_write_send">Envoyer ma phrase</string>
-    <string name="tale_sheet_rule">🤫 Chacun ne verra que la dernière phrase. L’histoire entière se dévoile dans 7 jours, ou quand tu le décides.</string>
+    <string name="tale_sheet_rule">🤫 Chacun ne voit que les deux dernières phrases. À 30 phrases ou au bout de 7 jours, chacun écrit sa fin, puis la famille vote.</string>
     <string name="tale_sheet_started_meanwhile">✋ Quelqu’un vient de commencer une histoire avant toi. Ton texte est gardé : tu peux l’envoyer comme suite.</string>
     <string name="tale_sheet_starters">Un début pour t’aider</string>
     <string name="tale_sheet_first">Ta première phrase</string>
@@ -214,7 +214,7 @@
     <string name="tale_menu_rules_shown">dépliée</string>
     <string name="tale_menu_rules_hidden">repliée</string>
     <string name="tale_menu_rule_1">Quelqu’un commence l’histoire avec une phrase.</string>
-    <string name="tale_menu_rule_2">Chacun à son tour écrit la suite, en ne voyant que la dernière phrase.</string>
+    <string name="tale_menu_rule_2">Chacun à son tour écrit la suite, en ne voyant que les deux dernières phrases.</string>
     <string name="tale_menu_rule_3">Après ta phrase, attends que 2 autres membres aient écrit.</string>
     <string name="tale_menu_rule_4">À 30 phrases ou au bout de 7 jours, chacun écrit sa fin en secret, puis la famille vote pour sa préférée.</string>
     <string name="tale_menu_rule_5">L’histoire se dévoile avec la fin choisie : touche une phrase pour voir qui l’a écrite.</string>

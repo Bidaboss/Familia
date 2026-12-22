@@ -1,7 +1,5 @@
 package fr.familia.app.feature.albums
 
-import fr.familia.app.core.ui.FamConfirmDialog
-import fr.familia.app.core.ui.elidedStringResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -21,8 +19,6 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Search
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -41,7 +37,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -58,12 +53,16 @@ import fr.familia.app.core.album.AlbumKind
 import fr.familia.app.core.album.IndexedAlbum
 import fr.familia.app.core.photo.StorageImage
 import fr.familia.app.core.theme.FamRadius
+import fr.familia.app.core.ui.FamButton
+import fr.familia.app.core.ui.FamButtonKind
+import fr.familia.app.core.ui.FamConfirmDialog
 import fr.familia.app.core.ui.FormSubmitButton
 import fr.familia.app.core.ui.GlassButton
 import fr.familia.app.core.ui.GlassColors
 import fr.familia.app.core.ui.GlassInk
-import fr.familia.app.core.ui.form.oneLineField
+import fr.familia.app.core.ui.elidedStringResource
 import fr.familia.app.core.ui.form.onOneLine
+import fr.familia.app.core.ui.form.oneLineField
 import fr.familia.app.core.ui.form.oneLineFieldMaxLines
 import fr.familia.app.feature.month.monthName
 import java.time.YearMonth
@@ -240,12 +239,12 @@ fun DeletePhotosSheet(count: Int, fromPosts: Boolean, onDismiss: () -> Unit, onD
                 SheetHead(pluralStringResource(R.plurals.album_delete_title, count, count), onDismiss)
                 Text(pluralStringResource(R.plurals.album_delete_body, count), style = MaterialTheme.typography.bodyLarge)
                 if (fromPosts) Text(stringResource(R.string.album_delete_from_post), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Bold)
-                Button(
+                FamButton(
+                    stringResource(R.string.album_photo_remove),
                     onClick = onDelete,
-                    shape = FamRadius.Circle,
-                    colors = ButtonDefaults.buttonColors(containerColor = GlassColors.Danger, contentColor = Color.White),
-                    modifier = Modifier.fillMaxWidth().padding(top = 8.dp).heightIn(min = 56.dp),
-                ) { Text(stringResource(R.string.album_photo_remove), fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.bodyMedium) }
+                    modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+                    kind = FamButtonKind.Danger,
+                )
                 GlassButton(stringResource(R.string.album_cancel), onClick = onDismiss, modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp))
             }
         }

@@ -4,11 +4,9 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -38,6 +36,7 @@ import fr.familia.app.core.model.GoodNews
 import fr.familia.app.core.model.Reaction
 import fr.familia.app.core.photo.StorageImage
 import fr.familia.app.core.theme.FamRadius
+import fr.familia.app.core.ui.FamTextButton
 import fr.familia.app.core.ui.formatTime
 import fr.familia.app.feature.goodnews.HeartReaction
 import fr.familia.app.feature.goodnews.nextReaction
@@ -196,14 +195,10 @@ private fun GoodNewsFeedActions(
         Spacer(Modifier.weight(1f))
         if (news.commentCount > 0) {
             val description = pluralStringResource(R.plurals.feed_comment_count, news.commentCount, news.commentCount)
-            TextButton(onClick = onOpen, modifier = Modifier.heightIn(min = 56.dp).semantics { contentDescription = description }) {
-                Text("💬 ${news.commentCount}")
-            }
+            FamTextButton("💬 ${news.commentCount}", onClick = onOpen, modifier = Modifier.semantics { contentDescription = description })
         }
         if (canWrite && comments != null && !writing) {
-            TextButton(onClick = { writing = true }, modifier = Modifier.heightIn(min = 56.dp)) {
-                Text(stringResource(R.string.feed_comment))
-            }
+            FamTextButton(stringResource(R.string.feed_comment), onClick = { writing = true })
         }
     }
     if (canWrite && comments != null && writing) {
@@ -218,12 +213,10 @@ private fun GoodNewsFeedActions(
             maxLength = EventComment.MAX_TEXT,
         )
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            TextButton(onClick = { writing = false }, modifier = Modifier.heightIn(min = 56.dp)) {
-                Text(stringResource(R.string.action_cancel))
-            }
+            FamTextButton(stringResource(R.string.action_cancel), onClick = { writing = false })
             Spacer(Modifier.weight(1f))
-            TextButton(
-                enabled = draft.isNotBlank() && !sending,
+            FamTextButton(
+                stringResource(R.string.recipe_comment_send),
                 onClick = {
                     val text = draft.trim()
                     val mentionIds = draftMentions
@@ -244,8 +237,8 @@ private fun GoodNewsFeedActions(
                         }
                     }
                 },
-                modifier = Modifier.heightIn(min = 56.dp),
-            ) { Text(stringResource(R.string.recipe_comment_send)) }
+                enabled = draft.isNotBlank() && !sending,
+            )
         }
     }
 }

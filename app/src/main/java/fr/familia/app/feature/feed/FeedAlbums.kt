@@ -1,9 +1,6 @@
 package fr.familia.app.feature.feed
 
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -14,10 +11,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
-import androidx.compose.ui.unit.dp
 import fr.familia.app.R
 import fr.familia.app.core.album.AlbumPhoto
 import fr.familia.app.core.album.AlbumPhotoRepository
@@ -30,9 +25,11 @@ import fr.familia.app.core.model.Family
 import fr.familia.app.core.model.Trip
 import fr.familia.app.core.model.concerns
 import fr.familia.app.core.theme.Fam
-import fr.familia.app.core.theme.FamRadius
 import fr.familia.app.core.theme.FamSize
+import fr.familia.app.core.ui.FamButton
+import fr.familia.app.core.ui.FamButtonKind
 import fr.familia.app.core.ui.formatTime
+import fr.familia.app.core.ui.usefulTextMaxLines
 import fr.familia.app.feature.events.album.eventAlbumFolder
 import fr.familia.app.feature.trips.photos.tripAlbumFolder
 import fr.familia.app.feature.yearago.MemoryAlbum
@@ -187,7 +184,7 @@ class AlbumFeedCard(
                     Text(
                         title,
                         style = GazettePostStyle.copy(fontWeight = FontWeight.Bold),
-                        maxLines = 2,
+                        maxLines = usefulTextMaxLines(),
                         overflow = TextOverflow.Ellipsis,
                     )
                 }
@@ -213,18 +210,7 @@ class AlbumFeedCard(
                 header()
                 AlbumCaption(album.album.title)
                 // From the publication, the whole album (spec-mosaique-v1, l'admin 30/11), on its newest photo.
-                Button(
-                    onClick = openAlbum,
-                    shape = FamRadius.Circle,
-                    colors = ButtonDefaults.buttonColors(containerColor = AlbumButtonCream, contentColor = AlbumButtonBrown),
-                    modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
-                ) {
-                    Text(
-                        pluralStringResource(R.plurals.feed_album_open_all, photos.size, photos.size),
-                        fontWeight = FontWeight.ExtraBold,
-                        textAlign = TextAlign.Center,
-                    )
-                }
+                FamButton(pluralStringResource(R.plurals.feed_album_open_all, photos.size, photos.size), onClick = openAlbum, modifier = Modifier.fillMaxWidth(), kind = FamButtonKind.Secondary)
             }
         }
     }
@@ -247,7 +233,7 @@ private fun AlbumCaption(title: String) {
             append(albumCaptionSeparator(title))
         },
         style = MaterialTheme.typography.bodyLarge,
-        maxLines = 2,
+        maxLines = usefulTextMaxLines(),
         overflow = TextOverflow.Ellipsis,
     )
 }

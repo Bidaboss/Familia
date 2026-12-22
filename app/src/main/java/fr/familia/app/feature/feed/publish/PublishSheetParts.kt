@@ -1,6 +1,5 @@
 package fr.familia.app.feature.feed.publish
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -17,10 +16,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Close
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -44,6 +41,7 @@ import androidx.compose.ui.unit.sp
 import fr.familia.app.core.model.Member
 import fr.familia.app.core.theme.Fam
 import fr.familia.app.core.theme.FamSize
+import fr.familia.app.core.ui.FamButton
 import fr.familia.app.core.ui.MemberAvatar
 
 internal val PublishTileShape = RoundedCornerShape(16.dp)
@@ -90,47 +88,13 @@ internal fun PublishHeader(me: Member, subtitle: String, heading: String, closeL
 }
 
 /**
- * « Publier » style B (choisi par l'admin) : across the width, 56 high, round, an orange edge of 2, brown
- * with an orange dot ➤ when on; pale while nothing is written, but still touchable so the sheet can
- * say what is missing.
+ * « Publier », « Envoyer » at the bottom of a sheet: the main button of the app, terracotta (DESIGN-1,
+ * 22/12), across the width. While nothing is written it is pale but can still be touched, so that the
+ * sheet can say what is missing.
  */
 @Composable
 internal fun PublishButton(text: String, on: Boolean, busy: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    val fill = if (on || busy) Fam.Ink else Fam.Sand
-    val edge = if (on || busy) Fam.Highlight else Fam.Filet
-    Surface(
-        onClick = { if (!busy) onClick() },
-        shape = RoundedCornerShape(28.dp),
-        color = fill,
-        border = BorderStroke(2.dp, edge),
-        modifier = modifier.fillMaxWidth().heightIn(min = 56.dp),
-    ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.Center,
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
-        ) {
-            if (busy) {
-                CircularProgressIndicator(Modifier.size(24.dp), color = Color.White, strokeWidth = 2.dp)
-            } else {
-                Box(
-                    Modifier.size(38.dp).clip(CircleShape).background(if (on) Fam.Highlight else Fam.Filet),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Text("➤", color = if (on) Fam.Ink else Color.White, fontSize = FamSize.Body, fontWeight = FontWeight.Bold)
-                }
-                Text(
-                    text,
-                    // Fam.InkSoft: 5.5:1 on Fam.Sand, readable before anything is written (audit design du 11/12).
-                    color = if (on) Color.White else Fam.InkSoft,
-                    fontSize = FamSize.Lead,
-                    fontWeight = FontWeight.Bold,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.padding(start = 10.dp),
-                )
-            }
-        }
-    }
+    FamButton(text, onClick = onClick, modifier = modifier.fillMaxWidth(), busy = busy, pale = !on)
 }
 
 /** « AJOUTER », « LA QUESTION »…: the small bold titles of the sheet. */

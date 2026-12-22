@@ -30,12 +30,12 @@ class DesignCountsTest {
 
     @Test
     fun `no new Color White or Black`() =
-        check("Color.White ou Color.Black hors de core/theme", Regex("""\bColor\.(White|Black)\b"""), 493, "Utilise Fam.*", ::outOfTheme)
+        check("Color.White ou Color.Black hors de core/theme", Regex("""\bColor\.(White|Black)\b"""), 486, "Utilise Fam.*", ::outOfTheme)
 
     @Test
     fun `no new raw button of Material`() =
         check(
-            "boutons Material bruts dans feature/", Regex("""\b(Button|OutlinedButton|TextButton|FilledTonalButton)\("""), 133,
+            "boutons Material bruts dans feature/", Regex("""\b(Button|OutlinedButton|TextButton|FilledTonalButton)\("""), 102,
             "Utilise FamButton ou FamDialogButton (AUDIT-32)",
         ) { it.contains("/feature/") }
 
@@ -45,7 +45,7 @@ class DesignCountsTest {
 
     @Test
     fun `no new corner written by hand`() =
-        check("RoundedCornerShape(N.dp) hors de core/theme", Regex("""RoundedCornerShape\(\d+(\.\d+)?\.dp\)"""), 145, "Utilise FamRadius.*", ::outOfTheme)
+        check("RoundedCornerShape(N.dp) hors de core/theme", Regex("""RoundedCornerShape\(\d+(\.\d+)?\.dp\)"""), 143, "Utilise FamRadius.*", ::outOfTheme)
 
     @Test
     fun `no new FontWeight Black`() =

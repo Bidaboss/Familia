@@ -1,10 +1,6 @@
 package fr.familia.app.feature.feed
 
-import fr.familia.app.core.ui.form.RsvpChoices
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -13,7 +9,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -29,15 +24,14 @@ import fr.familia.app.core.model.Event
 import fr.familia.app.core.model.EventTarget
 import fr.familia.app.core.model.RsvpStatus
 import fr.familia.app.core.model.nextBirthday
-import fr.familia.app.core.theme.Fam
-import fr.familia.app.core.theme.FamRadius
 import fr.familia.app.core.theme.FamSize
+import fr.familia.app.core.ui.AppMessages
 import fr.familia.app.core.ui.dayShortLabel
+import fr.familia.app.core.ui.form.RsvpChoices
 import fr.familia.app.core.ui.formatTime
-import fr.familia.app.core.ui.frenchDate
+import fr.familia.app.core.ui.usefulTextMaxLines
 import java.time.Instant
 import java.time.LocalDate
-import java.util.Locale
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
@@ -155,7 +149,9 @@ class EventFeedCard(
     override fun Content(context: FeedContext) {
         val navigation = LocalFeedNavigation.current
         val day = feedEventDay(event, context.today)
-        var answered by remember(event.id) { mutableStateOf(false) }
+        // GAZ-109: what I have just answered stays on the tile, dark, and can still be changed.
+        var answered by remember(event.id) { mutableStateOf<RsvpStatus?>(null) }
+        val failed = stringResource(R.string.rsvp_send_failed)
         val scope = rememberCoroutineScope()
         val author = context.member(event.authorId)
         val dayLabel = dayShortLabel(day, context.today)
@@ -173,7 +169,7 @@ class EventFeedCard(
             emoji = fr.familia.app.core.ui.Picto.Calendar.emoji,
             onOpen = { navigation.onOpenEvent(event.id) },
         ) {
-            Text(event.title, style = GazettePostStyle.copy(fontWeight = FontWeight.Bold), maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(event.title, style = GazettePostStyle.copy(fontWeight = FontWeight.Bold), maxLines = usefulTextMaxLines(), overflow = TextOverflow.Ellipsis)
             Text(
                 listOfNotNull(event.time?.let { "$dayLabel · ${formatTime(it)}" } ?: dayLabel, event.place?.trim()?.takeIf { it.isNotEmpty() }).joinToString(" · "),
                 color = LocalGazettePalette.current.text,
@@ -181,17 +177,19 @@ class EventFeedCard(
                 fontWeight = FontWeight.ExtraBold,
                 modifier = Modifier.padding(top = 4.dp),
             )
-            if (canAnswer && !answered && !context.readOnly && rsvps != null && !event.date.isBefore(context.today)) {
+            if ((canAnswer || answered != null) && !context.readOnly && rsvps != null && !event.date.isBefore(context.today)) {
                 // AUDIT-3 (17/12): « Je viens » · « Peut-être » · « Non », the buttons of the page of the event.
-                RsvpChoices(null, modifier = Modifier.padding(top = 8.dp), onChoose = { status ->
-                    answered = true
+                RsvpChoices(answered, modifier = Modifier.padding(top = 8.dp), onChoose = { status ->
+                    val before = answered
+                    answered = status
                     scope.launch {
                         try {
                             rsvps.setRsvp(event.id, context.me.id, status, context.me.id)
                         } catch (e: CancellationException) {
                             throw e
                         } catch (_: Exception) {
-                            answered = false
+                            answered = before
+                            AppMessages.say(failed)
                         }
                     }
                 })

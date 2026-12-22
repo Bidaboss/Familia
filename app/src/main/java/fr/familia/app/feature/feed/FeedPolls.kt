@@ -1,9 +1,7 @@
 package fr.familia.app.feature.feed
 
-import fr.familia.app.core.ui.FamConfirmDialog
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -26,7 +24,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -41,7 +38,6 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
@@ -63,15 +59,17 @@ import fr.familia.app.core.model.pollCount
 import fr.familia.app.core.model.tally
 import fr.familia.app.core.theme.Fam
 import fr.familia.app.core.theme.FamRadius
-import fr.familia.app.core.ui.PictoText
-import fr.familia.app.core.ui.form.FamAnswerSegment
-import fr.familia.app.core.ui.frenchDate
 import fr.familia.app.core.theme.FamSize
 import fr.familia.app.core.ui.AppMessages
 import fr.familia.app.core.ui.FamButton
 import fr.familia.app.core.ui.FamButtonKind
+import fr.familia.app.core.ui.FamConfirmDialog
+import fr.familia.app.core.ui.FamTextButton
 import fr.familia.app.core.ui.MemberAvatar
+import fr.familia.app.core.ui.PictoText
+import fr.familia.app.core.ui.form.FamAnswerSegment
 import fr.familia.app.core.ui.formatTime
+import fr.familia.app.core.ui.frenchDate
 import fr.familia.app.feature.polls.canManagePoll
 import fr.familia.app.feature.polls.closingDayLabel
 import fr.familia.app.feature.polls.detail.frenchTime
@@ -318,9 +316,7 @@ private fun PollOut(isOut: Boolean, enabled: Boolean, onOut: () -> Unit, onChang
     if (isOut) {
         Row(Modifier.padding(top = 10.dp).fillMaxWidth().heightIn(min = 56.dp), verticalAlignment = Alignment.CenterVertically) {
             Text("🙅 " + stringResource(R.string.poll_out_done_me), fontSize = FamSize.Body, fontWeight = FontWeight.ExtraBold, color = Fam.Ink, modifier = Modifier.weight(1f))
-            TextButton(onClick = onChange, enabled = enabled, modifier = Modifier.heightIn(min = 56.dp)) {
-                Text(stringResource(R.string.poll_out_change), fontSize = FamSize.Text, fontWeight = FontWeight.ExtraBold, color = Fam.BandTerracotta)
-            }
+            FamTextButton(stringResource(R.string.poll_out_change), onClick = onChange, enabled = enabled)
         }
     } else {
         FamButton(

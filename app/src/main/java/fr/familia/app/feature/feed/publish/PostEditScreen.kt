@@ -1,12 +1,10 @@
 package fr.familia.app.feature.feed.publish
 
-import fr.familia.app.core.ui.FamConfirmDialog
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -32,7 +30,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.EditNote
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -40,12 +37,10 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -58,9 +53,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
@@ -71,22 +66,22 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import fr.familia.app.R
-import fr.familia.app.core.ui.frenchCount
-import fr.familia.app.feature.tales.TalePublishRow
-import fr.familia.app.feature.tales.TaleRowState
-import fr.familia.app.core.theme.Fam
 import fr.familia.app.core.mention.MentionTextField
 import fr.familia.app.core.model.GazettePost
 import fr.familia.app.core.photo.StorageImage
 import fr.familia.app.core.photo.keepPhotoAccess
+import fr.familia.app.core.theme.Fam
 import fr.familia.app.core.theme.FamSize
 import fr.familia.app.core.theme.FamiliaTheme
 import fr.familia.app.core.ui.EmptyState
+import fr.familia.app.core.ui.FamButton
+import fr.familia.app.core.ui.FamButtonKind
+import fr.familia.app.core.ui.FamConfirmDialog
+import fr.familia.app.core.ui.FamTextButton
 import fr.familia.app.core.ui.FamiliaPreviews
 import fr.familia.app.core.ui.GlassColors
 import fr.familia.app.core.ui.Skeleton
@@ -95,7 +90,10 @@ import fr.familia.app.core.ui.SkeletonLine
 import fr.familia.app.core.ui.SkeletonTitle
 import fr.familia.app.core.ui.form.FormHint
 import fr.familia.app.core.ui.form.FormOutlineButton
+import fr.familia.app.core.ui.frenchCount
 import fr.familia.app.core.ui.frenchDate
+import fr.familia.app.feature.tales.TalePublishRow
+import fr.familia.app.feature.tales.TaleRowState
 
 /** The brown of « Publier » and of the texts of the sheet (prototype, fiche M1): the ink of the glass pages. */
 internal val SheetBrown = GlassColors.Brown
@@ -243,24 +241,12 @@ private fun EventPill(offers: List<PostEventOffer>, chosenId: String?, onChoose:
     var open by rememberSaveable { mutableStateOf(false) }
     val chosen = offers.firstOrNull { it.id == chosenId }
     Box {
-        OutlinedButton(
+        FamButton(
+            chosen?.let { stringResource(R.string.post_event_chosen, it.title) } ?: stringResource(R.string.post_event_chip),
             onClick = { open = true },
-            shape = PublishTileShape,
-            border = BorderStroke(1.5.dp, if (chosen != null) SheetBrown else Fam.Filet),
-            colors = ButtonDefaults.outlinedButtonColors(
-                containerColor = if (chosen != null) SheetBrown else Color.White,
-                contentColor = if (chosen != null) Color.White else SheetBrown,
-            ),
-            modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
-        ) {
-            fr.familia.app.core.ui.PictoText(
-                chosen?.let { stringResource(R.string.post_event_chosen, it.title) } ?: stringResource(R.string.post_event_chip),
-                fontSize = FamSize.Body,
-                fontWeight = FontWeight.Bold,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-            )
-        }
+            modifier = Modifier.fillMaxWidth(),
+            kind = FamButtonKind.Secondary,
+        )
         DropdownMenu(expanded = open, onDismissRequest = { open = false }, containerColor = Color.White) {
             Text(
                 stringResource(R.string.post_event_help),
@@ -658,7 +644,7 @@ private fun PlaceRow(state: PostEditUiState.Editing, onRemove: () -> Unit) {
                 )
             }
             if (state.isNew && !state.isSaving) {
-                TextButton(onClick = onRemove, modifier = Modifier.heightIn(min = 56.dp)) { Text(stringResource(R.string.gazette_post_place_remove)) }
+                FamTextButton(stringResource(R.string.gazette_post_place_remove), onClick = onRemove)
             }
         }
         state.placeProblem != null -> FormHint(

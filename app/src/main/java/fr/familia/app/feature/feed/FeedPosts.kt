@@ -1,6 +1,5 @@
 package fr.familia.app.feature.feed
 
-import fr.familia.app.core.ui.FamConfirmDialog
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
@@ -28,12 +27,10 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -60,11 +57,13 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import fr.familia.app.R
+import fr.familia.app.core.data.DefiRepository
 import fr.familia.app.core.data.FAMILY_ZONE
 import fr.familia.app.core.data.GazettePostRepository
 import fr.familia.app.core.data.gazetteThreadId
 import fr.familia.app.core.mention.MentionText
 import fr.familia.app.core.model.GazettePost
+import fr.familia.app.core.model.MonthDefi
 import fr.familia.app.core.model.PostPlace
 import fr.familia.app.core.model.canRemoveGazettePost
 import fr.familia.app.core.photo.FullScreenPhotos
@@ -73,11 +72,16 @@ import fr.familia.app.core.theme.Fam
 import fr.familia.app.core.theme.FamRadius
 import fr.familia.app.core.theme.FamSize
 import fr.familia.app.core.ui.AppMessages
+import fr.familia.app.core.ui.FamButton
+import fr.familia.app.core.ui.FamButtonKind
+import fr.familia.app.core.ui.FamConfirmDialog
 import fr.familia.app.core.ui.formatTime
 import fr.familia.app.core.video.VideoPlayerSheet
 import fr.familia.app.core.video.VideoThumbnail
 import java.time.Duration
 import java.time.Instant
+import java.time.YearMonth
+import java.time.ZoneId
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
@@ -86,10 +90,6 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onStart
-import fr.familia.app.core.data.DefiRepository
-import fr.familia.app.core.model.MonthDefi
-import java.time.YearMonth
-import java.time.ZoneId
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 
@@ -394,9 +394,7 @@ private fun PostPlaceLine(post: GazettePost, place: PostPlace, canStop: Boolean,
             }
         }
         if (sharing && canStop) {
-            OutlinedButton(onClick = { onStop(place.label) }, modifier = Modifier.heightIn(min = 56.dp)) {
-                Text(stringResource(R.string.gazette_post_place_stop))
-            }
+            FamButton(stringResource(R.string.gazette_post_place_stop), onClick = { onStop(place.label) }, kind = FamButtonKind.Secondary)
         }
     }
 }
@@ -572,31 +570,13 @@ private fun PostMenu(
                 modifier = Modifier.semantics { heading() },
             )
             onEdit?.let {
-                OutlinedButton(
-                    onClick = it,
-                    colors = ButtonDefaults.outlinedButtonColors(contentColor = Fam.Ink),
-                    modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
-                ) {
-                    Text(stringResource(R.string.gazette_post_menu_edit))
-                }
+                FamButton(stringResource(R.string.gazette_post_menu_edit), onClick = it, modifier = Modifier.fillMaxWidth(), kind = FamButtonKind.Secondary)
             }
             onCountForDefi?.let {
-                OutlinedButton(
-                    onClick = it,
-                    colors = ButtonDefaults.outlinedButtonColors(contentColor = Fam.Ink),
-                    modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
-                ) {
-                    Text(stringResource(R.string.gazette_post_menu_count_defi))
-                }
+                FamButton(stringResource(R.string.gazette_post_menu_count_defi), onClick = it, modifier = Modifier.fillMaxWidth(), kind = FamButtonKind.Secondary)
             }
             onRemove?.let {
-                OutlinedButton(
-                    onClick = it,
-                    colors = ButtonDefaults.outlinedButtonColors(contentColor = Fam.Ink),
-                    modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
-                ) {
-                    Text(stringResource(R.string.gazette_post_menu_remove), color = MaterialTheme.colorScheme.error)
-                }
+                FamButton(stringResource(R.string.gazette_post_menu_remove), onClick = it, modifier = Modifier.fillMaxWidth(), kind = FamButtonKind.Danger)
             }
         }
     }

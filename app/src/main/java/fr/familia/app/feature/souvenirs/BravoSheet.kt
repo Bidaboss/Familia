@@ -3,17 +3,14 @@ package fr.familia.app.feature.souvenirs
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -25,6 +22,8 @@ import androidx.compose.ui.unit.dp
 import fr.familia.app.R
 import fr.familia.app.core.model.Souvenir
 import fr.familia.app.core.theme.FamiliaTheme
+import fr.familia.app.core.ui.FamButton
+import fr.familia.app.core.ui.FamTextButton
 import fr.familia.app.core.ui.FamiliaPreviews
 import fr.familia.app.core.ui.isLargeText
 
@@ -64,13 +63,9 @@ internal fun BravoContent(kind: SouvenirKind, souvenir: Souvenir, onShow: () -> 
             textAlign = TextAlign.Center,
         )
         if (!souvenir.shown) {
-            Button(onClick = onShow, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
-                Text(stringResource(R.string.souvenirs_show))
-            }
+            FamButton(stringResource(R.string.souvenirs_show), onClick = onShow, modifier = Modifier.fillMaxWidth())
         }
-        TextButton(onClick = onDismiss, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
-            Text(stringResource(R.string.souvenir_bravo_close))
-        }
+        FamTextButton(stringResource(R.string.souvenir_bravo_close), onClick = onDismiss, modifier = Modifier.fillMaxWidth())
     }
 }
 

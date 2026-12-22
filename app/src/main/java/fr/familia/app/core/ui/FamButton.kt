@@ -1,17 +1,8 @@
 package fr.familia.app.core.ui
 
-import fr.familia.app.R
-import androidx.compose.ui.semantics.stateDescription
-import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.res.stringResource
-import androidx.compose.runtime.staticCompositionLocalOf
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.LocalContentColor
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.foundation.layout.RowScope
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
@@ -19,23 +10,32 @@ import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import fr.familia.app.R
 import fr.familia.app.core.theme.Fam
 import fr.familia.app.core.theme.FamRadius
 import fr.familia.app.core.theme.FamSize
@@ -82,6 +82,8 @@ fun FamButton(
     leading: String? = null,
     /** A drawn picto before the words (the quill of « Écrire la suite »), as large as the text, silent. */
     icon: ImageVector? = null,
+    /** Primary only: looks off but can be touched, for a form that says what is missing. */
+    pale: Boolean = false,
 ) {
     val sized = modifier.heightIn(min = 56.dp).busyState(busy)
     if (kind == FamButtonKind.Primary) {
@@ -90,8 +92,8 @@ fun FamButton(
             enabled = enabled && !busy,
             shape = FamRadius.ButtonShape,
             colors = ButtonDefaults.buttonColors(
-                containerColor = tone.strong,
-                contentColor = Color.White,
+                containerColor = if (pale) Fam.Sand else tone.strong,
+                contentColor = if (pale) Fam.InkSoft else Color.White,
                 disabledContainerColor = if (busy) tone.strong else Fam.Sand,
                 disabledContentColor = if (busy) Color.White else Fam.InkSoft,
             ),

@@ -5,14 +5,12 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -32,6 +30,7 @@ import fr.familia.app.core.theme.Fam
 import fr.familia.app.core.theme.FamGazetteShapes
 import fr.familia.app.core.theme.FamRadius
 import fr.familia.app.core.theme.FamSize
+import fr.familia.app.core.ui.FamTextButton
 import fr.familia.app.feature.feed.publish.PendingGazetteSend
 import java.io.File
 
@@ -91,13 +90,9 @@ private fun FeedSendRow(send: PendingGazetteSend, onRetry: () -> Unit, onAbandon
                 )
             } else {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                    TextButton(onClick = onAbandon, modifier = Modifier.heightIn(min = 56.dp)) {
-                        Text(stringResource(R.string.feed_send_remove), color = Fam.InkSoft, fontSize = FamSize.Body)
-                    }
+                    FamTextButton(stringResource(R.string.feed_send_remove), onClick = onAbandon)
                     if (failed.reason != BackgroundSendFailure.Refused) {
-                        TextButton(onClick = onRetry, modifier = Modifier.heightIn(min = 56.dp)) {
-                            Text(stringResource(R.string.action_retry), color = Fam.Accent, fontSize = FamSize.Body, fontWeight = FontWeight.SemiBold)
-                        }
+                        FamTextButton(stringResource(R.string.action_retry), onClick = onRetry)
                     }
                 }
             }
