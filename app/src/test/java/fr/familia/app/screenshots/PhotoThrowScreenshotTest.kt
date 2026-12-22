@@ -40,6 +40,14 @@ class PhotoThrowScreenshotTest {
     @Test
     fun askBigText() = sheet("lancer_b_texte_130", 1.3f, R.string.photo_throw_ask_title, R.string.photo_throw_ask_body)
 
+    /** GAZ-101 (AUDIT-36): the words scroll, « Pas maintenant » stays on screen. */
+    @Test
+    fun askLargestText() = sheet("lancer_b_texte_200", 2f, R.string.photo_throw_ask_title, R.string.photo_throw_ask_body)
+
+    @Test
+    @Config(qualifiers = "w320dp-h640dp-xhdpi")
+    fun askNarrowLargestText() = sheet("lancer_b_320dp_texte_200", 2f, R.string.photo_throw_ask_title, R.string.photo_throw_ask_body)
+
     private fun sheet(name: String, scale: Float, title: Int, body: Int) = capture(name, scale) {
         Box(Modifier.fillMaxSize().background(Fam.TripNavy)) {
             Sparkles(Modifier.fillMaxSize(), still = true)

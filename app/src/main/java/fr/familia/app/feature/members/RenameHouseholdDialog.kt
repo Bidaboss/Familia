@@ -13,6 +13,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import fr.familia.app.R
 import fr.familia.app.core.model.Household
+import fr.familia.app.core.ui.form.oneLineField
+import fr.familia.app.core.ui.form.oneLineFieldAction
+import fr.familia.app.core.ui.form.oneLineFieldMaxLines
 
 /** Asks for the new name of [household]; "Enregistrer" stays off while the name is empty or unchanged. */
 @Composable
@@ -29,8 +32,9 @@ internal fun RenameHouseholdDialog(household: Household, onConfirm: (String) -> 
                 value = name,
                 onValueChange = { name = it.take(MembersViewModel.MAX_HOUSEHOLD_NAME) },
                 label = { Text(stringResource(R.string.member_household_name)) },
-                singleLine = true,
-                keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words),
+                singleLine = oneLineField(),
+                maxLines = oneLineFieldMaxLines(),
+                keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = oneLineFieldAction()),
             )
         },
     )

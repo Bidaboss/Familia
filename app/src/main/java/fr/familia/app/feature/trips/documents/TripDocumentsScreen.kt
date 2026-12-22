@@ -1,5 +1,6 @@
 package fr.familia.app.feature.trips.documents
 
+import androidx.compose.foundation.text.KeyboardOptions
 import fr.familia.app.core.ui.FamConfirmDialog
 import android.content.ActivityNotFoundException
 import android.content.Context
@@ -85,6 +86,9 @@ import fr.familia.app.core.data.TripDocumentKind
 import fr.familia.app.core.data.TripDocuments
 import fr.familia.app.core.model.Member
 import fr.familia.app.core.model.Trip
+import fr.familia.app.core.ui.form.oneLineField
+import fr.familia.app.core.ui.form.oneLineFieldAction
+import fr.familia.app.core.ui.form.oneLineFieldMaxLines
 import fr.familia.app.core.viewas.LocalViewAs
 import fr.familia.app.core.ui.HouseholdMemberPicker
 import fr.familia.app.core.ui.PickGroup
@@ -545,7 +549,9 @@ private fun AddDocumentDialog(suggested: String, groups: List<PickGroup>, onConf
                     value = title,
                     onValueChange = { title = it.take(TripDocuments.TITLE_MAX) },
                     label = { Text(stringResource(R.string.documents_name)) },
-                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(imeAction = oneLineFieldAction()),
+                    singleLine = oneLineField(),
+                    maxLines = oneLineFieldMaxLines(),
                     modifier = Modifier.fillMaxWidth(),
                 )
                 Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(8.dp)) {

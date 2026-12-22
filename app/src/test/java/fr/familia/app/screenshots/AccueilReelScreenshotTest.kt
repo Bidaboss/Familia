@@ -2,19 +2,16 @@ package fr.familia.app.screenshots
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.Text
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.unit.dp
+import androidx.compose.ui.res.stringResource
 import com.github.takahirom.roborazzi.captureRoboImage
+import fr.familia.app.R
 import fr.familia.app.core.album.AlbumPhoto
 import fr.familia.app.core.data.GazetteThread
 import fr.familia.app.core.data.GazetteThreadRepository
@@ -24,6 +21,9 @@ import fr.familia.app.core.model.Family
 import fr.familia.app.core.model.Household
 import fr.familia.app.core.model.Member
 import fr.familia.app.core.model.MemberProfile
+import fr.familia.app.core.navigation.AccountButton
+import fr.familia.app.core.navigation.TabTopBar
+import fr.familia.app.core.navigation.TopLevelDestination
 import fr.familia.app.core.theme.FamiliaTheme
 import fr.familia.app.core.theme.FamiliaThemeId
 import fr.familia.app.core.theme.PhotoBackdrop
@@ -75,7 +75,7 @@ import java.time.LocalTime
  * AUDIT-27 (ACC-04, 18/12): the Accueil as members see it, not the old frise of the week. The header
  * (« Bonjour » on the photo), the banner « À la une », then the start of the gazette, built with the
  * same calls as HomeRoute: HomeR1bisScreen with its feed, HomeGazette and PhotoHomeHeader. In
- * Classique and on two photo themes, at 100, 130 and 200 %, plus the banner unfolded.
+ * « Contraste fort » (the only Accueil without a photo that a member can choose, ACC-105) and on the photo themes, at 100, 130 and 200 %, plus the banner unfolded.
  * Robolectric loads no photo: the photo themes show the gradient of their two colors, as on a phone
  * before the photo is there. Fictional family.
  */
@@ -134,15 +134,12 @@ class AccueilReelScreenshotTest {
         override suspend fun react(threadId: String, memberId: String, reaction: String?) = Unit
     }
 
-    /** The round of my photo at the top right, as AccountButton draws it without a photo. */
+    /** The round of my photo at the top right, as the app draws it (the color of the member keeps a white initial at 4.5:1). */
     @Composable
-    private fun Avatar() {
-        Box(Modifier.size(48.dp).clip(CircleShape).background(Color(0xFFE8875A)), contentAlignment = Alignment.Center) {
-            Text("C", color = Color.White)
-        }
-    }
+    private fun Avatar() = AccountButton(adult) {}
 
-    /** The Accueil of HomeRoute: on the photo of [theme] with its header, or on the background of Classique. */
+    /** The Accueil of HomeRoute: on the photo of [theme] with its header, or under the title bar of « Contraste fort ». */
+    @OptIn(ExperimentalMaterial3Api::class)
     private fun home(theme: FamiliaThemeId, open: Boolean = false, travel: Boolean = false): @Composable () -> Unit = {
         val onPhoto = theme.isPhoto
         val scroll = remember { PhotoScroll() }
@@ -156,6 +153,9 @@ class AccueilReelScreenshotTest {
         Box(if (onPhoto) Modifier.fillMaxSize() else Modifier.fillMaxSize().themeBackground()) {
             if (onPhoto) PhotoBackdrop(theme, scroll, veil = ink == null)
             CompositionLocalProvider(LocalPhotoInk provides ink) {
+            Column {
+            // Without a photo, the title bar of FamiliaApp says « Bonjour » and holds « ? » and my photo.
+            if (!onPhoto) TabTopBar(TopLevelDestination.Home, adult, onAccount = {}, greeting = stringResource(R.string.home_r1_greeting, adult.firstName))
             HomeR1bisScreen(
                 state, HomeActions(), HomeR1bisActions(),
                 feed = { banner, pill -> HomeGazette(feed(), header, banner, onPublish = {}, pinned = pill) },
@@ -166,26 +166,31 @@ class AccueilReelScreenshotTest {
                 firstStepsLine = if (travel) firstStepsLine(steps, onStep = {}, onDismiss = {}) else null,
             )
             }
+            }
         }
     }
 
     @Test
-    fun classic() = capture("accueil_reel_classique", FamiliaThemeId.Classic)
+    fun highContrast() = capture("accueil_reel_contraste", FamiliaThemeId.HighContrast)
 
     @Test
     @Config(fontScale = 1.3f)
-    fun classicFontScale130() = capture("accueil_reel_classique_police_130", FamiliaThemeId.Classic)
+    fun highContrastFontScale130() = capture("accueil_reel_contraste_police_130", FamiliaThemeId.HighContrast)
 
     @Test
     @Config(fontScale = 2f)
-    fun classicFontScale200() = capture("accueil_reel_classique_police_200", FamiliaThemeId.Classic)
+    fun highContrastFontScale200() = capture("accueil_reel_contraste_police_200", FamiliaThemeId.HighContrast)
 
     /** The banner unfolded: the answer, then the next thing and the défi, then « Tout voir dans le Planning ». */
     @Test
-    fun classicUnfolded() = capture("accueil_reel_classique_deplie", FamiliaThemeId.Classic, open = true)
+    fun highContrastUnfolded() = capture("accueil_reel_contraste_deplie", FamiliaThemeId.HighContrast, open = true)
 
     @Test
     fun lake() = capture("accueil_reel_lac", FamiliaThemeId.Lake)
+
+    @Test
+    @Config(qualifiers = "w320dp-h640dp-xhdpi", fontScale = 1.3f)
+    fun lakeNarrow() = capture("accueil_reel_lac_320dp_police_130", FamiliaThemeId.Lake)
 
     @Test
     @Config(fontScale = 1.3f)
@@ -289,15 +294,15 @@ class AccueilReelScreenshotTest {
     )
 
     @Test
-    fun travelUnfolded() = capture("accueil_reel_bandeau_depart", FamiliaThemeId.Classic, open = true, travel = true)
+    fun travelUnfolded() = capture("accueil_reel_bandeau_depart", FamiliaThemeId.HighContrast, open = true, travel = true)
 
     @Test
     @Config(fontScale = 1.3f)
-    fun travelUnfoldedFontScale130() = capture("accueil_reel_bandeau_depart_police_130", FamiliaThemeId.Classic, open = true, travel = true)
+    fun travelUnfoldedFontScale130() = capture("accueil_reel_bandeau_depart_police_130", FamiliaThemeId.HighContrast, open = true, travel = true)
 
     @Test
     @Config(fontScale = 2f)
-    fun travelUnfoldedFontScale200() = capture("accueil_reel_bandeau_depart_police_200", FamiliaThemeId.Classic, open = true, travel = true)
+    fun travelUnfoldedFontScale200() = capture("accueil_reel_bandeau_depart_police_200", FamiliaThemeId.HighContrast, open = true, travel = true)
 
     @Test
     fun travelUnfoldedLake() = capture("accueil_reel_bandeau_depart_lac", FamiliaThemeId.Lake, open = true, travel = true)

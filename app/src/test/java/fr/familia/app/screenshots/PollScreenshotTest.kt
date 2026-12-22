@@ -120,6 +120,10 @@ class PollScreenshotTest {
     fun pollDateFontScale130() = capture("sondage_date_police_130", content = date)
 
     @Test
+    @Config(qualifiers = "w320dp-h640dp-xhdpi", fontScale = 1.3f)
+    fun pollDateNarrow() = capture("sondage_date_320dp_police_130", content = date)
+
+    @Test
     fun pollDateAuthorLight() = capture("sondage_date_auteur_clair", content = author)
 
     @Test

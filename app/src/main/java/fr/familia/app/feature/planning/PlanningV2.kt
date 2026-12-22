@@ -1,5 +1,6 @@
 package fr.familia.app.feature.planning
 
+import fr.familia.app.core.ui.isLargeText
 import androidx.compose.foundation.background
 import fr.familia.app.core.ui.SHORT_WEEK_DAYS
 import fr.familia.app.core.ui.elidedStringResource
@@ -614,9 +615,11 @@ private fun MonthDays(
         val width: Dp = (maxWidth - gap * 6) / 7
         Column(verticalArrangement = Arrangement.spacedBy(gap)) {
             Row(horizontalArrangement = Arrangement.spacedBy(gap), modifier = Modifier.clearAndSetSemantics { }) {
+                // « L M M J V S D » in large text: « mamejeu » ran together (PLA-106, AUDIT-36).
+                val initials = isLargeText()
                 SHORT_WEEK_DAYS.forEach { name ->
                     Text(
-                        name,
+                        if (initials) name.take(1).uppercase(Locale.FRANCE) else name,
                         color = SoftInk,
                         fontWeight = FontWeight.ExtraBold,
                         fontSize = FamSize.Note,

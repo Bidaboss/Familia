@@ -1,6 +1,9 @@
 package fr.familia.app.feature.members.admin
 
 import fr.familia.app.core.ui.FamConfirmDialog
+import fr.familia.app.core.ui.form.oneLineField
+import fr.familia.app.core.ui.form.oneLineFieldAction
+import fr.familia.app.core.ui.form.oneLineFieldMaxLines
 import fr.familia.app.core.ui.formatTime
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -120,8 +123,9 @@ internal fun CustodyAdminSection(
             onValueChange = { url = it.take(URL_MAX) },
             label = { Text(stringResource(if (hasUrl) R.string.custody_admin_url_new else R.string.custody_admin_url)) },
             placeholder = { Text(URL_HINT) },
-            singleLine = true,
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
+            singleLine = oneLineField(),
+            maxLines = oneLineFieldMaxLines(),
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = oneLineFieldAction()),
             modifier = Modifier.fillMaxWidth(),
         )
         ReadState(custody.days)
@@ -206,8 +210,9 @@ private fun Field(value: String, onChange: (String) -> Unit, label: Int) {
         value = value,
         onValueChange = onChange,
         label = { Text(stringResource(label)) },
-        singleLine = true,
-        keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
+        singleLine = oneLineField(),
+        maxLines = oneLineFieldMaxLines(),
+        keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = oneLineFieldAction()),
         modifier = Modifier.fillMaxWidth(),
     )
 }

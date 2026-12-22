@@ -45,6 +45,8 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import fr.familia.app.core.theme.FamSize
 import fr.familia.app.core.theme.titleFontFamily
+import fr.familia.app.core.ui.form.oneLineField
+import fr.familia.app.core.ui.form.oneLineFieldMaxLines
 import fr.familia.app.core.ui.rememberTick
 import fr.familia.app.R
 import fr.familia.app.core.data.AppContainer
@@ -238,7 +240,8 @@ private fun AddDialog(onAdd: (String) -> Unit, onDismiss: () -> Unit) {
                 value = label,
                 onValueChange = { label = it.take(PackingLine.MAX_LABEL) },
                 label = { Text(stringResource(R.string.packing_add_label)) },
-                singleLine = true,
+                singleLine = oneLineField(),
+                maxLines = oneLineFieldMaxLines(),
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Done),
                 modifier = Modifier.fillMaxWidth(),
             )

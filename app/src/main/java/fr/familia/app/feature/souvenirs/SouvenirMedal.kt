@@ -1,10 +1,11 @@
 package fr.familia.app.feature.souvenirs
 
+import fr.familia.app.core.ui.isLargeText
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
@@ -56,6 +57,8 @@ fun SouvenirMedal(
     modifier: Modifier = Modifier,
     counters: SouvenirCounters = SouvenirCounters(),
     size: Dp = 96.dp,
+    /** The room of the words under it: wider in large text, so « 2 décembre 2026 » is not cut in three (CAD-101). */
+    maxWidth: Dp = size + if (isLargeText()) 64.dp else 32.dp,
 ) {
     val title = stringResource(kind.title)
     val earned = earnedAt != null
@@ -66,11 +69,11 @@ fun SouvenirMedal(
     }
     val spoken = if (earnedAt != null) stringResource(R.string.souvenir_spoken, title, detail) else stringResource(R.string.souvenir_spoken_next, title, detail)
     Column(
-        modifier = modifier.widthIn(max = size + 32.dp).clearAndSetSemantics { contentDescription = spoken },
+        modifier = modifier.widthIn(max = maxWidth).clearAndSetSemantics { contentDescription = spoken },
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        Box(Modifier.size(size + 12.dp), contentAlignment = Alignment.TopCenter) {
+        Box(Modifier.widthIn(min = size + 12.dp).heightIn(min = size + 12.dp), contentAlignment = Alignment.TopCenter) {
             val circle = if (earned) {
                 Modifier.size(size).clayRelief(LocalClayColors.current, CircleShape, kind.family.light)
             } else {
@@ -85,7 +88,8 @@ fun SouvenirMedal(
                     contentColor = Color.White,
                     shape = RoundedCornerShape(50),
                     border = BorderStroke(2.dp, Color.White),
-                    modifier = Modifier.align(Alignment.BottomCenter).offset(y = 0.dp),
+                    // It hangs from the bottom edge and grows downwards: in large text it hid the icon (CAD-101, AUDIT-36).
+                    modifier = Modifier.align(Alignment.TopCenter).padding(top = size - 12.dp),
                 ) {
                     Text(stringResource(kind.badge), fontFamily = titleFontFamily, fontSize = FamSize.Note, modifier = Modifier.padding(horizontal = 10.dp, vertical = 2.dp))
                 }

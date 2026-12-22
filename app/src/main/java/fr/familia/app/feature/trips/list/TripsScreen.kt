@@ -1,5 +1,8 @@
 package fr.familia.app.feature.trips.list
 
+import fr.familia.app.core.ui.usefulTextMaxLines
+import fr.familia.app.core.theme.Fam
+import androidx.compose.ui.draw.drawBehind
 import fr.familia.app.core.ui.isLargeText
 import fr.familia.app.core.ui.animationsOff
 import fr.familia.app.core.theme.FamSize
@@ -591,7 +594,7 @@ private fun HeroCard(
                 style = MaterialTheme.typography.labelLarge,
                 fontWeight = FontWeight.Bold,
                 color = Color.White,
-                maxLines = 1,
+                maxLines = usefulTextMaxLines(),
                 overflow = TextOverflow.Ellipsis,
             )
         }
@@ -608,7 +611,11 @@ private fun HeroCard(
         Column(
             Modifier
                 .fillMaxWidth()
-                .background(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.6f))))
+                // VOA-102 (AUDIT-36): dark from the first line of the name, whatever its height; only the 34 dp above fade.
+                .drawBehind {
+                    val fade = (34.dp.toPx() / size.height).coerceAtMost(1f)
+                    drawRect(androidx.compose.ui.graphics.Brush.verticalGradient(0f to Color.Transparent, fade to HERO_SHADE, 1f to Fam.PhotoShade.copy(alpha = 0.7f)))
+                }
                 .padding(start = 16.dp, end = 16.dp, top = 34.dp, bottom = 12.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
@@ -657,6 +664,9 @@ private fun HeroFaces(people: List<fr.familia.app.core.model.Member>) {
         }
     }
 }
+
+/** Behind the first line of the name of the next trip: on a white photo, white keeps 4.5:1 on it (ShadeContrastTest). */
+internal val HERO_SHADE = Fam.PhotoShade.copy(alpha = 0.55f)
 
 /** How many faces show and how many more are counted in « +n ». */
 internal data class HeroFacesCount(val faces: Int, val more: Int)

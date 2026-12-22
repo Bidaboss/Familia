@@ -1,5 +1,8 @@
 package fr.familia.app.feature.recipes
 
+import fr.familia.app.core.ui.form.endingOneLineField
+import fr.familia.app.core.ui.form.oneLineFieldMaxLines
+import fr.familia.app.core.ui.form.oneLineField
 import fr.familia.app.core.ui.UnsavedWork
 import fr.familia.app.core.ui.FamConfirmDialog
 import fr.familia.app.core.ui.FormSubmitButton
@@ -321,8 +324,9 @@ private fun LinesEditor(lines: List<String>, onLines: (List<String>) -> Unit, ki
                     },
                     placeholder = { Text(placeholder) },
                     isError = error != null,
-                    singleLine = !isStep,
+                    singleLine = !isStep && oneLineField(),
                     minLines = if (isStep) 2 else 1,
+                    maxLines = if (isStep) Int.MAX_VALUE else oneLineFieldMaxLines(),
                     shape = RoundedCornerShape(16.dp),
                     keyboardOptions = KeyboardOptions(
                         capitalization = KeyboardCapitalization.Sentences,
@@ -570,11 +574,12 @@ private fun Field(
             value = value,
             onValueChange = onValue,
             isError = error != null,
-            singleLine = singleLine,
+            singleLine = singleLine && oneLineField(keyboard.keyboardType),
             minLines = if (singleLine) 1 else 4,
+            maxLines = if (singleLine) oneLineFieldMaxLines() else Int.MAX_VALUE,
             placeholder = placeholder?.let { { Text(stringResource(it)) } },
             shape = RoundedCornerShape(16.dp),
-            keyboardOptions = keyboard,
+            keyboardOptions = if (singleLine) keyboard.endingOneLineField() else keyboard,
             modifier = Modifier.fillMaxWidth().semantics { contentDescription = label },
         )
         (error?.let { errorRes(it) } ?: help)?.let { FormHint(stringResource(it), isError = error != null) }

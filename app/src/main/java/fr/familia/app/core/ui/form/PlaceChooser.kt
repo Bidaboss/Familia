@@ -90,9 +90,10 @@ fun PlaceChooser(
                     value = text,
                     onValueChange = onText,
                     isError = error != null,
-                    singleLine = true,
+                    singleLine = oneLineField(),
+                    maxLines = oneLineFieldMaxLines(),
                     shape = FamRadius.SmallShape,
-                    keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
+                    keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = oneLineFieldAction()),
                     modifier = Modifier.fillMaxWidth(),
                 )
                 if (error != null) FormHint(error, isError = true)

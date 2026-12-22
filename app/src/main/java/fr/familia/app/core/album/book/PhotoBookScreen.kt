@@ -1,6 +1,7 @@
 package fr.familia.app.core.album.book
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.text.KeyboardOptions
 import fr.familia.app.core.ui.elidedStringResource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -68,6 +69,9 @@ import fr.familia.app.core.ui.form.FormChip
 import fr.familia.app.core.ui.form.FormHint
 import fr.familia.app.core.ui.form.FormTile
 import fr.familia.app.core.ui.form.StickyActionBar
+import fr.familia.app.core.ui.form.oneLineField
+import fr.familia.app.core.ui.form.oneLineFieldAction
+import fr.familia.app.core.ui.form.oneLineFieldMaxLines
 import fr.familia.app.core.ui.frenchDate
 import java.time.LocalDate
 
@@ -145,7 +149,9 @@ private fun Choosing(state: PhotoBookUiState.Choosing, actions: PhotoBookActions
                     value = state.title,
                     onValueChange = actions.onTitle,
                     isError = state.title.isBlank(),
-                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(imeAction = oneLineFieldAction()),
+                    singleLine = oneLineField(),
+                    maxLines = oneLineFieldMaxLines(),
                     shape = RoundedCornerShape(16.dp),
                     modifier = Modifier.fillMaxWidth().semantics { contentDescription = label },
                 )

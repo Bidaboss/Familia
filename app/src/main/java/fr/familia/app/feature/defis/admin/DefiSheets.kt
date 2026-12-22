@@ -1,5 +1,9 @@
 package fr.familia.app.feature.defis.admin
 
+import androidx.compose.foundation.text.KeyboardOptions
+import fr.familia.app.core.ui.form.oneLineField
+import fr.familia.app.core.ui.form.oneLineFieldAction
+import fr.familia.app.core.ui.form.oneLineFieldMaxLines
 import fr.familia.app.core.ui.rememberGuardedSheet
 import fr.familia.app.core.ui.rememberLeaveGuard
 import androidx.compose.foundation.BorderStroke
@@ -173,7 +177,9 @@ internal fun DefiEditSheet(initial: DefiDraft?, onSave: (DefiDraft) -> Unit, onD
                 onValueChange = { title = it.take(DefiDraft.MAX_TITLE) },
                 label = { Text(stringResource(R.string.defis_edit_name)) },
                 supportingText = { Text("${title.length} / ${DefiDraft.MAX_TITLE}") },
-                singleLine = true,
+                keyboardOptions = KeyboardOptions(imeAction = oneLineFieldAction()),
+                singleLine = oneLineField(),
+                maxLines = oneLineFieldMaxLines(),
                 modifier = Modifier.fillMaxWidth(),
             )
             OutlinedTextField(
@@ -188,7 +194,9 @@ internal fun DefiEditSheet(initial: DefiDraft?, onSave: (DefiDraft) -> Unit, onD
                 onValueChange = { button = it.take(DefiDraft.MAX_BUTTON) },
                 label = { Text(stringResource(R.string.defis_edit_button)) },
                 placeholder = { Text(stringResource(R.string.defis_edit_button_hint)) },
-                singleLine = true,
+                keyboardOptions = KeyboardOptions(imeAction = oneLineFieldAction()),
+                singleLine = oneLineField(),
+                maxLines = oneLineFieldMaxLines(),
                 modifier = Modifier.fillMaxWidth(),
             )
             Label(stringResource(R.string.defis_edit_color))

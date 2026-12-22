@@ -1612,11 +1612,6 @@
     <string name="goodnews_cancel_sending">Annuler l’envoi</string>
     <string name="goodnews_photo_unreadable">Une des photos n’a pas pu être lue. Retire-la ou choisis-en une autre.</string>
     <string name="goodnews_publish_failed">L’actualité n’a pas pu être publiée. Ton texte et tes photos sont gardés : touche « Publier » pour réessayer.</string>
-    <string name="goodnews_home_empty">Rien de neuf depuis deux semaines. Partage une photo ou une actualité !</string>
-    <string name="goodnews_home_all">Toutes les actualités</string>
-    <string name="goodnews_home_compact_label">Actualité</string>
-    <string name="goodnews_home_compact_empty">Rien de neuf. Partage la tienne !</string>
-    <string name="goodnews_home_row_title">%1$s · %2$s</string>
     <string name="channel_good_news">Actualités</string>
     <string name="channel_good_news_description">Quand quelqu’un de la famille partage une actualité</string>
     <string name="notifications_good_news">Actualités</string>
@@ -4034,16 +4029,7 @@
     <string name="reminders_defaults_help">Quand tu réponds « Je viens », Familia te le rappelle à ces moments-là, sauf si tu choisis autre chose sur l’événement. C’est privé.</string>
     <!-- Mes premiers pas (récit 61) -->
     <string name="first_steps_title">Mes premiers pas</string>
-    <string name="first_steps_body">Trois petits gestes pour bien commencer dans Familia.</string>
-    <string name="first_steps_photo">Mettre ma photo</string>
-    <string name="first_steps_tastes">Remplir « Goûts et passions »</string>
-    <string name="first_steps_reaction">Réagir à une actualité</string>
-    <string name="first_steps_done">Fait</string>
-    <string name="first_steps_to_do">À faire</string>
-    <string name="first_steps_later">Plus tard</string>
-    <string name="first_steps_never">Ne plus afficher</string>
     <string name="first_steps_bravo_title">Bravo, c’est parti !</string>
-    <string name="first_steps_bravo_body">La famille te reconnaît déjà. Bonne découverte de Familia !</string>
     <string name="first_steps_close">Fermer</string>
     <string name="first_steps_banner_count">Fait : %1$d sur %2$d</string>
     <string name="first_steps_continue">Continuer</string>

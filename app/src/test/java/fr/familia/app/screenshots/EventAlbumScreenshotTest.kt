@@ -1,7 +1,10 @@
 package fr.familia.app.screenshots
 
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.PhotoLibrary
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
@@ -9,11 +12,14 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performScrollTo
 import com.github.takahirom.roborazzi.captureRoboImage
 import org.junit.Rule
+import fr.familia.app.R
 import fr.familia.app.core.album.AlbumPhotosSection
 import fr.familia.app.core.album.PhotoActions
 import fr.familia.app.core.album.previewAlbumPhotos
 import fr.familia.app.core.theme.FamiliaTheme
+import fr.familia.app.core.ui.form.FormTileHeading
 import fr.familia.app.feature.events.detail.EventDetailScreen
+import fr.familia.app.feature.events.detail.EventSectionTile
 import fr.familia.app.feature.events.detail.previewEventDetail
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -31,7 +37,11 @@ class EventAlbumScreenshotTest {
     private val event: @Composable () -> Unit = {
         Surface {
             EventDetailScreen(previewEventDetail(), { _, _ -> }, {}, {}, {}) {
-                AlbumPhotosSection(previewAlbumPhotos(folder = "events/1", count = 4), PhotoActions(), "")
+                // The tile and the title of EventAlbumSection (PLA-109).
+                EventSectionTile {
+                    FormTileHeading(Icons.Outlined.PhotoLibrary, stringResource(R.string.event_album_title))
+                    AlbumPhotosSection(previewAlbumPhotos(folder = "events/1", count = 4), PhotoActions(), "")
+                }
             }
         }
     }

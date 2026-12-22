@@ -1,5 +1,10 @@
 package fr.familia.app.feature.polls.detail
 
+import androidx.compose.foundation.text.KeyboardOptions
+import fr.familia.app.core.ui.form.oneLineField
+import fr.familia.app.core.ui.form.oneLineFieldAction
+import fr.familia.app.core.ui.form.oneLineFieldMaxLines
+import fr.familia.app.core.ui.isLargeText
 import fr.familia.app.core.ui.rememberLeaveGuard
 import fr.familia.app.core.ui.FamConfirmDialog
 import fr.familia.app.core.ui.formatTime
@@ -297,7 +302,9 @@ private fun Content(
                         value = title,
                         onValueChange = { title = it.take(PollDetailViewModel.EVENT_TITLE_MAX) },
                         label = { Text(stringResource(R.string.poll_choose_event_title)) },
-                        singleLine = true,
+                        keyboardOptions = KeyboardOptions(imeAction = oneLineFieldAction()),
+                        singleLine = oneLineField(),
+                        maxLines = oneLineFieldMaxLines(),
                         modifier = Modifier.fillMaxWidth(),
                     )
                 }
@@ -643,11 +650,20 @@ private fun DayAndHour(poll: Poll, index: Int, today: LocalDate, modifier: Modif
         return
     }
     val (day, time) = parsed
+    if (isLargeText()) {
+        // One under the other: side by side, « 12 h » was cut letter by letter (PLA-101, AUDIT-36).
+        Column(modifier) {
+            Text(shortDayLabel(day), fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.titleMedium)
+            if (time != null) Text(formatTime(time), fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodyMedium, color = GlassColors.Soft)
+        }
+        return
+    }
     Row(modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         Text(shortDayLabel(day), fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.titleMedium)
         if (time != null) {
             Text(
                 formatTime(time),
+                softWrap = false,
                 fontWeight = FontWeight.SemiBold,
                 style = MaterialTheme.typography.bodyMedium,
                 color = GlassColors.Soft,

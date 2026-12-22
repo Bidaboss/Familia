@@ -1,5 +1,8 @@
 package fr.familia.app.feature.joinme
 
+import fr.familia.app.core.ui.form.oneLineField
+import fr.familia.app.core.ui.form.oneLineFieldAction
+import fr.familia.app.core.ui.form.oneLineFieldMaxLines
 import fr.familia.app.core.ui.rememberLeaveGuard
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -151,8 +154,9 @@ private fun Form(
                 label = { Text(stringResource(R.string.joinme_name)) },
                 placeholder = { Text(stringResource(R.string.joinme_name_hint)) },
                 isError = JoinMeError.NameTooLong in state.errors,
-                singleLine = true,
-                keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
+                singleLine = oneLineField(),
+                maxLines = oneLineFieldMaxLines(),
+                keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = oneLineFieldAction()),
                 modifier = Modifier.fillMaxWidth(),
             )
             if (JoinMeError.NameTooLong in state.errors) FormHint(stringResource(R.string.joinme_name_too_long), isError = true)

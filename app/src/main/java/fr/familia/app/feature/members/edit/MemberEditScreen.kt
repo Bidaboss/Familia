@@ -89,6 +89,9 @@ import fr.familia.app.core.ui.form.FormHint
 import fr.familia.app.core.ui.form.FormLabel
 import fr.familia.app.core.ui.form.FormTile
 import fr.familia.app.core.ui.form.StickyActionBar
+import fr.familia.app.core.ui.form.oneLineField
+import fr.familia.app.core.ui.form.oneLineFieldAction
+import fr.familia.app.core.ui.form.oneLineFieldMaxLines
 import fr.familia.app.core.ui.form.scrollToFirstError
 import fr.familia.app.core.ui.memberColorName
 import fr.familia.app.core.ui.pickGroups
@@ -206,8 +209,9 @@ private fun MemberFormContent(
                 shape = FamRadius.SmallShape,
                 isError = FormError.FirstNameMissing in errors || FormError.FirstNameTooLong in errors,
                 supportingText = errorText(errors, FormError.FirstNameMissing, FormError.FirstNameTooLong),
-                singleLine = true,
-                keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words),
+                singleLine = oneLineField(),
+                maxLines = oneLineFieldMaxLines(),
+                keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = oneLineFieldAction()),
                 modifier = Modifier.fillMaxWidth(),
             )
             BirthDateField(form.birthDate, FormError.BirthDateInFuture in errors, today) { date ->
@@ -232,8 +236,9 @@ private fun MemberFormContent(
                     supportingText = errorText(errors, FormError.EmailInvalid, FormError.EmailTaken)
                         ?: if (state.canEditEmail) helpText(stringResource(R.string.member_email_help_optional)) else null,
                     enabled = state.canEditEmail,
-                    singleLine = true,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
+                    singleLine = oneLineField(),
+                    maxLines = oneLineFieldMaxLines(),
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email, imeAction = oneLineFieldAction()),
                     modifier = Modifier.fillMaxWidth(),
                 )
             }
@@ -407,8 +412,9 @@ private fun HouseholdSection(
                     value = name,
                     onValueChange = { name = it.take(MAX_FIRST_NAME) },
                     label = { Text(stringResource(R.string.member_household_name)) },
-                    singleLine = true,
-                    keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words),
+                    singleLine = oneLineField(),
+                    maxLines = oneLineFieldMaxLines(),
+                    keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = oneLineFieldAction()),
                 )
             },
         )

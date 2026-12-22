@@ -1,5 +1,7 @@
 package fr.familia.app.feature.gifts.item
 
+import fr.familia.app.core.ui.form.oneLineFieldMaxLines
+import fr.familia.app.core.ui.form.oneLineField
 import fr.familia.app.core.ui.UnsavedWork
 import fr.familia.app.core.ui.SideBySide
 import fr.familia.app.core.ui.FamConfirmDialog
@@ -379,8 +381,9 @@ internal fun WhiteField(
         placeholder = { Text(placeholder) },
         isError = error != null,
         supportingText = error,
-        singleLine = singleLine,
+        singleLine = singleLine && oneLineField(keyboard),
         minLines = if (singleLine) 1 else 2,
+        maxLines = if (singleLine) oneLineFieldMaxLines() else Int.MAX_VALUE,
         shape = FieldShape,
         suffix = suffix?.let { { Text(it) } },
         trailingIcon = trailing,

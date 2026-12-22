@@ -56,6 +56,9 @@ import fr.familia.app.core.place.directionsUri
 import fr.familia.app.core.theme.FamRadius
 import fr.familia.app.core.ui.form.FormOutlineButton
 import fr.familia.app.core.ui.form.FormTileHeading
+import fr.familia.app.core.ui.form.oneLineField
+import fr.familia.app.core.ui.form.oneLineFieldAction
+import fr.familia.app.core.ui.form.oneLineFieldMaxLines
 import fr.familia.app.core.ui.formatTime
 import fr.familia.app.feature.trips.TripTimeButton
 import java.time.LocalTime
@@ -323,8 +326,9 @@ private fun OfferDialog(initial: Ride?, onConfirm: (Int, String, LocalTime?) -> 
                     label = { Text(stringResource(R.string.carpool_from)) },
                     placeholder = { Text(stringResource(R.string.carpool_from_hint)) },
                     isError = tooLong,
-                    singleLine = true,
-                    keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words),
+                    singleLine = oneLineField(),
+                    maxLines = oneLineFieldMaxLines(),
+                    keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = oneLineFieldAction()),
                     modifier = Modifier.fillMaxWidth(),
                 )
                 TripTimeButton(

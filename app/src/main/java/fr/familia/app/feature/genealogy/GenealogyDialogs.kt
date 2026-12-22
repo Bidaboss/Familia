@@ -44,6 +44,9 @@ import fr.familia.app.core.model.Kin
 import fr.familia.app.core.model.TreePerson
 import fr.familia.app.core.photo.PhotoProcessing
 import fr.familia.app.core.ui.KinAvatar
+import fr.familia.app.core.ui.form.oneLineField
+import fr.familia.app.core.ui.form.oneLineFieldAction
+import fr.familia.app.core.ui.form.oneLineFieldMaxLines
 import fr.familia.app.feature.members.photo.PhotoEditor
 
 /** Stands for « someone new, without an account » in the list of people to join. */
@@ -65,8 +68,9 @@ internal fun WordDialog(person: TreePerson, current: String?, onSave: (String) -
                     value = word,
                     onValueChange = { word = it.take(GenealogyViewModel.MAX_WORD) },
                     label = { Text(stringResource(R.string.genealogy_word_label)) },
-                    singleLine = true,
-                    keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
+                    singleLine = oneLineField(),
+                    maxLines = oneLineFieldMaxLines(),
+                    keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = oneLineFieldAction()),
                     modifier = Modifier.fillMaxWidth(),
                 )
             }
@@ -231,16 +235,18 @@ internal fun KinDialog(kin: Kin?, onSave: (Kin, KinPhotoChange?) -> Unit, onDism
                     value = firstName,
                     onValueChange = { firstName = it.take(Kin.MAX_NAME) },
                     label = { Text(stringResource(R.string.genealogy_kin_first_name)) },
-                    singleLine = true,
-                    keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words),
+                    singleLine = oneLineField(),
+                    maxLines = oneLineFieldMaxLines(),
+                    keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = oneLineFieldAction()),
                     modifier = Modifier.fillMaxWidth(),
                 )
                 OutlinedTextField(
                     value = lastName,
                     onValueChange = { lastName = it.take(Kin.MAX_NAME) },
                     label = { Text(stringResource(R.string.genealogy_kin_last_name)) },
-                    singleLine = true,
-                    keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words),
+                    singleLine = oneLineField(),
+                    maxLines = oneLineFieldMaxLines(),
+                    keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = oneLineFieldAction()),
                     modifier = Modifier.fillMaxWidth(),
                 )
                 Row(
