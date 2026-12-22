@@ -1,5 +1,6 @@
 package fr.familia.app.feature.update
 
+import fr.familia.app.core.ui.FamButton
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -15,8 +16,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CloudOff
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -27,7 +26,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.heading
@@ -117,13 +115,11 @@ fun UpdateRequiredScreen(
                 Text(stringResource(R.string.update_required_offline), style = MaterialTheme.typography.bodyLarge, color = REQUIRED_SOFT)
             }
         }
-        Button(
+        FamButton(
+            stringResource(if (tried) R.string.action_retry else R.string.update_action),
             onClick = { tried = true; onUpdate() },
-            colors = ButtonDefaults.buttonColors(containerColor = REQUIRED_BUTTON, contentColor = Color.White),
-            modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
-        ) {
-            Text(stringResource(if (tried) R.string.action_retry else R.string.update_action), textAlign = TextAlign.Center, fontWeight = FontWeight.Bold)
-        }
+            modifier = Modifier.fillMaxWidth(),
+        )
         Text(
             stringResource(R.string.update_required_versions, installedVersionName, minVersionName),
             fontWeight = FontWeight.Bold,

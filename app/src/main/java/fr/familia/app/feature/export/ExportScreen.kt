@@ -1,5 +1,6 @@
 package fr.familia.app.feature.export
 
+import fr.familia.app.core.ui.FamButton
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -54,31 +55,20 @@ fun ExportScreen(state: ExportUiState, onExport: () -> Unit, onBack: () -> Unit,
         title = stringResource(R.string.export_title),
         onBack = onBack,
         modifier = modifier,
-        actions = { HelpButton(ScreenHelp.Administration) },
+        actions = { HelpButton(ScreenHelp.Export) },
     ) { padding ->
         Column(
             modifier = Modifier.padding(padding).fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
         ) { GlassCard {
             Text(stringResource(R.string.export_body), style = MaterialTheme.typography.bodyLarge)
             val exporting = state == ExportUiState.Exporting
-            Button(
+            FamButton(
+                stringResource(if (exporting) R.string.export_in_progress else R.string.export_action),
                 onClick = onExport,
-                enabled = !exporting && state != ExportUiState.Picking && state !is ExportUiState.AwaitingDestination,
-                // Off, the colors of FamButton (AUDIT-29, REG-03): « Sauvegarde en cours… » in soft ink on sand, 4,5:1, not grey on grey.
-                colors = ButtonDefaults.buttonColors(
-                    disabledContainerColor = Fam.Sand,
-                    disabledContentColor = Fam.InkSoft,
-                ),
-                modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
-            ) {
-                if (exporting) {
-                    CircularProgressIndicator(Modifier.size(20.dp), color = Fam.InkSoft, strokeWidth = 2.dp)
-                    Spacer(Modifier.width(12.dp))
-                    Text(stringResource(R.string.export_in_progress))
-                } else {
-                    Text(stringResource(R.string.export_action))
-                }
-            }
+                enabled = state != ExportUiState.Picking && state !is ExportUiState.AwaitingDestination,
+                busy = exporting,
+                modifier = Modifier.fillMaxWidth(),
+            )
             when (state) {
                 ExportUiState.Done -> Outcome(Icons.Outlined.CheckCircle, MaterialTheme.colorScheme.primary, R.string.export_done)
                 ExportUiState.Failed -> Outcome(Icons.Outlined.ErrorOutline, MaterialTheme.colorScheme.error, R.string.export_failed)

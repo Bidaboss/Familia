@@ -1,5 +1,8 @@
 package fr.familia.app.feature.home
 
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import fr.familia.app.core.ui.FamTextButton
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.text.style.TextAlign
@@ -79,6 +82,8 @@ data class MyDayLine(
     val onAnswer: ((RsvpStatus) -> Unit)? = null,
     /** A line drawn by its feature (« L'histoire sans fin » and its two buttons, maquette R). */
     val content: (@Composable () -> Unit)? = null,
+    /** « Plus tard » beside [action]: the line leaves until tomorrow (REG-102). Null: it only leaves once done. */
+    val onLater: (() -> Unit)? = null,
     val onAction: () -> Unit,
 )
 
@@ -247,6 +252,7 @@ private fun Rule() {
 }
 
 /** One thing of the day, with its button (« Répondre », « Voir », « Ouvrir ») of 56 dp to touch. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun BannerRow(line: MyDayLine) {
     line.content?.let {
@@ -300,10 +306,18 @@ private fun BannerRow(line: MyDayLine) {
                     Text(it, color = BannerSoft, fontSize = FamSize.Note, fontWeight = FontWeight.SemiBold, maxLines = usefulTextMaxLines(), overflow = TextOverflow.Ellipsis)
                 }
             }
-            if (!big) action(Modifier)
+            if (!big && line.onLater == null) action(Modifier)
         }
         // In large text the button goes under, so the words keep the whole width (« Aujourd'h / ui »).
-        if (big) action(Modifier.padding(start = 32.dp))
+        val later = line.onLater
+        if (later != null) {
+            FlowRow(Modifier.padding(start = 32.dp)) {
+                action(Modifier)
+                FamTextButton(stringResource(R.string.first_steps_later), onClick = later)
+            }
+        } else if (big) {
+            action(Modifier.padding(start = 32.dp))
+        }
     }
 }
 

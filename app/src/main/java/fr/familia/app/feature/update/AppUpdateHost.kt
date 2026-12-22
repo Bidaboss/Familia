@@ -1,5 +1,6 @@
 package fr.familia.app.feature.update
 
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
@@ -159,9 +160,11 @@ fun BoxScope.UpdateOffers(
             onLater = seen,
         )
     }
-    if (onTab && updater.step is UpdateStep.Downloaded && !updater.silent) {
+    var bannerClosed by rememberSaveable { mutableStateOf(false) }
+    if (onTab && updater.step is UpdateStep.Downloaded && !updater.silent && !bannerClosed) {
         UpdateReadyBanner(
             onInstall = updater::installDownloaded,
+            onClose = { bannerClosed = true },
             modifier = Modifier
                 .align(Alignment.BottomCenter)
                 .padding(start = 12.dp, end = 12.dp, bottom = 12.dp),

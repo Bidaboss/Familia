@@ -1,5 +1,6 @@
 package fr.familia.app.feature.members.admin
 
+import fr.familia.app.core.ui.isLargeText
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -287,12 +288,13 @@ internal fun AdminBlock(title: String?, modifier: Modifier = Modifier, content: 
 
 @Composable
 private fun BlockTitle(title: String) {
+    val large = isLargeText()
     Text(
-        title.uppercase(Locale.FRANCE),
+        if (large) title else title.uppercase(Locale.FRANCE),
         color = GlassColors.Soft,
         fontWeight = FontWeight.ExtraBold,
         style = MaterialTheme.typography.labelMedium,
-        letterSpacing = 0.6.sp,
+        letterSpacing = if (large) 0.sp else 0.6.sp,
         modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp).semantics { heading() },
     )
 }

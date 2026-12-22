@@ -1,5 +1,7 @@
 package fr.familia.app.feature.update
 
+import fr.familia.app.core.ui.FamTextButton
+import fr.familia.app.core.ui.FamButton
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -18,13 +20,11 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -138,22 +138,12 @@ internal fun UpdateSheetContent(
             )
         }
         ChangesToggle(open, onToggle = { open = !open })
-        Button(
+        FamButton(
+            stringResource(R.string.update_sheet_action),
             onClick = onUpdate,
-            // The main button of a card in Familia: plain brown, the radius of the floating one (spec boutons-creation).
-            shape = FamiliaFabDefaults.Shape,
-            colors = ButtonDefaults.buttonColors(containerColor = FamiliaFabDefaults.Edge, contentColor = Color.White),
-            modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
-        ) {
-            Text(stringResource(R.string.update_sheet_action), textAlign = TextAlign.Center, fontWeight = FontWeight.SemiBold)
-        }
-        TextButton(
-            onClick = onLater,
-            colors = ButtonDefaults.textButtonColors(contentColor = SHEET_INK),
-            modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
-        ) {
-            Text(stringResource(R.string.update_later), textAlign = TextAlign.Center)
-        }
+            modifier = Modifier.fillMaxWidth(),
+        )
+        FamTextButton(stringResource(R.string.update_later), onClick = onLater, modifier = Modifier.fillMaxWidth())
     }
 }
 

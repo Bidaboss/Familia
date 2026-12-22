@@ -44,6 +44,8 @@ import fr.familia.app.feature.feed.EventFeedCard
 import fr.familia.app.feature.feed.FeedContext
 import fr.familia.app.feature.feed.FeedState
 import fr.familia.app.feature.firststeps.FirstStepsCard
+import fr.familia.app.feature.firststeps.FirstStepLine
+import fr.familia.app.feature.firststeps.FirstStep
 import fr.familia.app.feature.firststeps.firstStepsLine
 import fr.familia.app.feature.home.DayItem
 import fr.familia.app.feature.home.DayOpen
@@ -174,6 +176,12 @@ class AccueilEtatsScreenshotTest {
     @Test
     fun travelling() = captureLooks("accueil_etat_en_voyage", theme = FamiliaThemeId.Lake) {
         Home(FamiliaThemeId.Lake, open = true, travel = travelLine(null, NowTravelling("t1", "Corse", listOf("Inès"), withMe = true, day = 3), {}, {}))
+    }
+
+    @Test
+    fun firstStepsToDo() = captureLooks("accueil_etat_premiers_pas", theme = FamiliaThemeId.Lake) {
+        val lines = listOf(FirstStepLine(FirstStep.Photo, done = true), FirstStepLine(FirstStep.Tastes, done = false), FirstStepLine(FirstStep.Reaction, done = false))
+        Home(FamiliaThemeId.Lake, open = true, first = firstStepsLine(FirstStepsCard.Steps(lines), onStep = {}, onDismiss = {}))
     }
 
     @Test

@@ -1,6 +1,7 @@
 package fr.familia.app.feature.update
 
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -93,6 +94,14 @@ class UpdateSheetTest {
         compose.onNodeWithText("La nouvelle version est téléchargée.").assertExists()
         compose.onNodeWithText("Installer").performClick()
         assertTrue(installed)
+    }
+
+    @Test
+    fun `the band closes with its cross`() {
+        var closed = false
+        compose.setContent { FamiliaTheme { UpdateReadyBanner(onInstall = {}, onClose = { closed = true }) } }
+        compose.onNodeWithContentDescription("Fermer, installer plus tard").performClick()
+        assertTrue(closed)
     }
 
     @Test

@@ -1,5 +1,10 @@
 package fr.familia.app.feature.usage
 
+import androidx.compose.ui.draw.clip
+import fr.familia.app.core.ui.FamButtonKind
+import fr.familia.app.core.ui.FamButton
+import fr.familia.app.core.theme.FamRadius
+import fr.familia.app.core.theme.Fam
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -72,14 +77,14 @@ fun UsageReportScreen(state: UsageUiState, onRetry: () -> Unit, onBack: () -> Un
             when (state) {
                 UsageUiState.Loading -> LoadingState(Modifier.align(Alignment.Center))
                 UsageUiState.Error -> ErrorState(onRetry = onRetry, title = stringResource(R.string.usage_error_title))
-                is UsageUiState.Ready -> ReadyContent(state, today)
+                is UsageUiState.Ready -> ReadyContent(state, onRetry, today)
             }
         }
     }
 }
 
 @Composable
-private fun ReadyContent(state: UsageUiState.Ready, today: LocalDate) {
+private fun ReadyContent(state: UsageUiState.Ready, onRetry: () -> Unit, today: LocalDate) {
     LazyColumn(
         contentPadding = PaddingValues(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
@@ -90,16 +95,12 @@ private fun ReadyContent(state: UsageUiState.Ready, today: LocalDate) {
         if (state.missing.isNotEmpty()) {
             item(key = "missing") {
                 // A warning, not an error (audit design 21/12): ⏳ on the pale amber of what waits, the ink as text.
-                GlassCard {
-                    fr.familia.app.core.ui.PictoText(
-                        "⏳ " + stringResource(R.string.usage_missing, state.missing.joinToString(", ")),
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = fr.familia.app.core.theme.Fam.Ink,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .background(fr.familia.app.core.theme.Fam.WaitsPale, fr.familia.app.core.theme.FamRadius.SmallShape)
-                            .padding(horizontal = 12.dp, vertical = 10.dp),
-                    )
+                Column(
+                    Modifier.fillMaxWidth().clip(FamRadius.CardShape).background(Fam.WaitsPale).padding(14.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    Text(stringResource(R.string.usage_missing, state.missing.joinToString(", ")), style = MaterialTheme.typography.bodyLarge, color = Fam.Ink)
+                    FamButton(stringResource(R.string.action_retry), onRetry, Modifier.fillMaxWidth(), kind = FamButtonKind.Secondary)
                 }
             }
         }

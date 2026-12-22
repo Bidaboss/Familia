@@ -1,5 +1,7 @@
 package fr.familia.app.feature.recipes
 
+import fr.familia.app.core.ui.FamButtonKind
+import fr.familia.app.core.ui.FamButton
 import fr.familia.app.core.ui.form.endingOneLineField
 import fr.familia.app.core.ui.form.oneLineFieldMaxLines
 import fr.familia.app.core.ui.form.oneLineField
@@ -55,7 +57,6 @@ import androidx.compose.material.icons.outlined.Remove
 import androidx.compose.material.icons.outlined.Restaurant
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedIconButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
@@ -499,22 +500,24 @@ private fun Photos(state: RecipeEditUiState.Editing, actions: RecipeEditPhotoAct
                     modifier = Modifier.size(72.dp).clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.surfaceVariant),
                 )
                 if (!state.isSaving) {
-                    OutlinedButton(onClick = { actions.onRemove(uri) }, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
-                        Text(stringResource(R.string.capsule_edit_photo_remove, index + 1))
-                    }
+                    FamButton(
+                        stringResource(R.string.capsule_edit_photo_remove, index + 1),
+                        onClick = { actions.onRemove(uri) },
+                        modifier = Modifier.fillMaxWidth(),
+                        kind = FamButtonKind.Secondary,
+                    )
                 }
             }
         }
         if (state.canAddPhotos) {
             val left = RECIPE_PHOTOS - state.photos.size
-            OutlinedButton(
+            FamButton(
+                stringResource(R.string.capsule_edit_add_photos, left),
                 onClick = pick,
-                modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
-            ) {
-                Icon(Icons.Outlined.AddAPhoto, contentDescription = null)
-                Spacer(Modifier.width(8.dp))
-                Text(stringResource(R.string.capsule_edit_add_photos, left))
-            }
+                modifier = Modifier.fillMaxWidth(),
+                kind = FamButtonKind.Secondary,
+                icon = Icons.Outlined.AddAPhoto,
+            )
         }
     }
 }

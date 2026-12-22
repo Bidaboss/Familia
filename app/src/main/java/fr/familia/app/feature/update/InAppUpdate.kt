@@ -1,16 +1,15 @@
 package fr.familia.app.feature.update
 
+import fr.familia.app.core.ui.FamWindow
+import fr.familia.app.core.ui.FamButtonKind
+import fr.familia.app.core.ui.FamButton
 import fr.familia.app.core.ui.FamConfirmDialog
 import android.content.Context
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -30,7 +29,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
-import fr.familia.app.core.theme.Fam
 import fr.familia.app.core.theme.FamSize
 import fr.familia.app.core.theme.titleFontFamily
 import fr.familia.app.R
@@ -262,17 +260,15 @@ fun InAppUpdateDialogs(
             dismiss = stringResource(R.string.update_later),
         )
         is UpdateStep.Downloaded -> Unit
-        is UpdateStep.Downloading -> if (!updater.inBackground) AlertDialog(
+        is UpdateStep.Downloading -> if (!updater.inBackground) FamWindow(
+            stringResource(R.string.update_downloading_title),
             onDismissRequest = {},
             properties = DialogProperties(dismissOnBackPress = false, dismissOnClickOutside = false),
-            title = {
-                Text(
-                    stringResource(R.string.update_downloading_title),
-                    style = TextStyle(fontFamily = titleFontFamily, fontWeight = FontWeight.SemiBold, fontSize = FamSize.Heading),
-                )
+            // Maquette mise-a-jour v2 (C): the download goes on while the member uses the app.
+            buttons = {
+                FamButton(stringResource(R.string.update_continue_in_app), updater::continueInApp, Modifier.fillMaxWidth(), kind = FamButtonKind.Secondary)
             },
-            text = { DownloadingContent(step.progress, family, me, photoRepository, onContinue = updater::continueInApp) },
-            confirmButton = {},
+            content = { DownloadingContent(step.progress, family, me, photoRepository) },
         )
         is UpdateStep.Failed -> FamConfirmDialog(
             title = stringResource(R.string.update_failed_title),
@@ -294,13 +290,11 @@ private fun DownloadingContent(
     family: Family?,
     me: Member?,
     photoRepository: MemberPhotoRepository?,
-    onContinue: () -> Unit,
 ) {
     val photos by rememberMemberPhotos(photoRepository)
     val percent = (progress * 100).toInt()
     val read = stringResource(R.string.update_downloading_progress, percent)
     Column(
-        modifier = Modifier.verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(12.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
@@ -332,14 +326,5 @@ private fun DownloadingContent(
             style = MaterialTheme.typography.bodyMedium.copy(fontSize = FamSize.Note),
             modifier = Modifier.fillMaxWidth(),
         )
-        // Maquette mise-a-jour v2 (C): the download goes on while the member uses the app.
-        OutlinedButton(
-            onClick = onContinue,
-            border = BorderStroke(1.5.dp, Fam.Edge),
-            colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onSurface),
-            modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(top = 4.dp),
-        ) {
-            Text(stringResource(R.string.update_continue_in_app), textAlign = TextAlign.Center, fontWeight = FontWeight.Bold)
-        }
     }
 }

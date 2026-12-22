@@ -1,5 +1,6 @@
 package fr.familia.app.feature.crashes
 
+import fr.familia.app.core.ui.FamTextButton
 import fr.familia.app.core.ui.FamInfoDialog
 import fr.familia.app.core.ui.frenchDateTime
 import fr.familia.app.core.ui.FamConfirmDialog
@@ -11,7 +12,6 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -20,7 +20,6 @@ import androidx.compose.material.icons.outlined.BugReport
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -116,18 +115,14 @@ fun CrashesScreen(
                                     color = GlassColors.Soft,
                                 )
                                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                    TextButton(
+                                    FamTextButton(
+                                        stringResource(if (copied == group.signature) R.string.feedback_copied else R.string.feedback_copy_for_claude),
                                         onClick = {
                                             clipboard.setText(AnnotatedString(crashForClaude(group)))
                                             copied = group.signature
                                         },
-                                        modifier = Modifier.heightIn(min = 56.dp),
-                                    ) {
-                                        Text(stringResource(if (copied == group.signature) R.string.feedback_copied else R.string.feedback_copy_for_claude))
-                                    }
-                                    TextButton(onClick = { settling = group.signature }, modifier = Modifier.heightIn(min = 56.dp)) {
-                                        Text(stringResource(R.string.crashes_settle))
-                                    }
+                                    )
+                                    FamTextButton(stringResource(R.string.crashes_settle), onClick = { settling = group.signature })
                                 }
                             }
                         }

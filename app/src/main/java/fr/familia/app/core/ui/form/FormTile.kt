@@ -1,5 +1,7 @@
 package fr.familia.app.core.ui.form
 
+import fr.familia.app.core.ui.isVeryLargeText
+import fr.familia.app.core.ui.isLargeText
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -62,23 +64,27 @@ fun FormTile(
         GlassInk {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Box(
-                        Modifier
-                            .size(36.dp)
-                            .clip(CircleShape)
-                            .background(iconBackground),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Icon(icon, contentDescription = null, tint = iconTint, modifier = Modifier.size(20.dp))
+                    // A drawing only: it leaves its width to the title in very large text (REG-105).
+                    if (!isVeryLargeText()) {
+                        Box(
+                            Modifier
+                                .size(36.dp)
+                                .clip(CircleShape)
+                                .background(iconBackground),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Icon(icon, contentDescription = null, tint = iconTint, modifier = Modifier.size(20.dp))
+                        }
                     }
+                    val large = isLargeText()
                     Text(
-                        title.uppercase(Locale.FRANCE),
+                        if (large) title else title.uppercase(Locale.FRANCE),
                         color = GlassColors.Soft,
                         fontWeight = FontWeight.ExtraBold,
                         fontSize = FamSize.Text,
-                        letterSpacing = 0.6.sp,
+                        letterSpacing = if (large) 0.sp else 0.6.sp,
                         modifier = Modifier
-                            .padding(start = 12.dp)
+                            .padding(start = if (isVeryLargeText()) 0.dp else 12.dp)
                             .then(if (trailing != null) Modifier.weight(1f) else Modifier)
                             .semantics { heading() },
                     )

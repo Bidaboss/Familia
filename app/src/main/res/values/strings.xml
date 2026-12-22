@@ -513,8 +513,8 @@
     <string name="usage_family_title">La famille</string>
     <!-- Plusieurs familles (l'admin, 20/12): the report adds every family up, for the admin principal only. -->
     <string name="usage_all_title">Toutes les familles</string>
-    <string name="usage_all_families">Cumul : %1$s</string>
-    <string name="usage_missing">Pas lu cette fois, hors du cumul : %1$s. Réessaie plus tard.</string>
+    <string name="usage_all_families">Familles comptées : %1$s</string>
+    <string name="usage_missing">Les chiffres de %1$s n’ont pas pu être lus : ils ne sont pas comptés ci-dessous.</string>
     <string name="usage_health_all_title">Santé des familles</string>
     <string name="usage_reads_total_all">%1$d documents lus par les téléphones de toutes les familles</string>
     <string name="usage_person_families">Familles : %1$s</string>
@@ -756,7 +756,8 @@
         <item quantity="many">%1$d personnes ne sont pas encore à jour.</item>
         <item quantity="other">%1$d personnes ne sont pas encore à jour.</item>
     </plurals>
-    <string name="app_versions_line">Version %1$s · ouverte le %2$s</string>
+    <string name="app_versions_up_to_date">À jour · version %1$s · ouverte le %2$s</string>
+    <string name="app_versions_late">En retard : version %1$s · ouverte le %2$s</string>
     <string name="app_versions_unknown">Ancienne version, pas encore mise à jour</string>
     <string name="share_app_title">Partager Familia</string>
     <string name="share_app_help">Envoie le fichier de l’appli à toute la famille, par WhatsApp (le fichier est trop lourd pour un mail).</string>
@@ -3666,6 +3667,17 @@
     <string name="joinme_who_family">Toute la famille</string>
     <string name="joinme_send">Envoyer</string>
     <string name="joinme_send_hint">Ta position est prise une seule fois. Ceux que tu as cochés la voient 2 h, et tu peux arrêter avant.</string>
+    <string name="help_topic_hand_title">Demander un coup de main</string>
+    <string name="help_topic_hand_body">• « ＋ Publier », « 📊 Sondage », puis « Coup de main »\n• Dis ce qu’il te faut, quand, et combien de personnes\n• Ceux qui peuvent répondent dans la gazette</string>
+    <string name="help_topic_tale_title">L’histoire sans fin</string>
+    <string name="help_topic_tale_body">• Une histoire écrite par toute la famille, dans la gazette\n• Chacun ajoute une phrase, en ne voyant que les deux dernières\n• À 30 phrases ou au bout de 7 jours, chacun écrit sa fin en secret, puis la famille vote</string>
+    <string name="help_topic_grimaces_title">Les grimaces</string>
+    <string name="help_topic_grimaces_body">• Quand tu publies une photo, tu peux poser des grimaces sur les visages\n• La photo d’origine reste, une copie s’ajoute à côté\n• Tout se passe sur ton téléphone</string>
+    <string name="help_topic_albums_title">Les albums</string>
+    <string name="help_topic_albums_body">• Les photos des voyages et des événements, rangées toutes seules\n• Chaque album a son diaporama</string>
+    <string name="help_screen_export_body">• Toutes les données de la famille dans un fichier JSON\n• Tu choisis où le garder : ton téléphone ou ton Drive</string>
+    <string name="update_ready_close">Fermer, installer plus tard</string>
+    <string name="first_steps_later">Plus tard</string>
     <string name="help_topic_joinme_title">Rejoignez-moi</string>
     <string name="help_topic_joinme_body">• Dans « ＋ Publier », touche « 📍 Dire où je suis »\n• Ta position du moment, une adresse ou un lien Google Maps\n• Coche qui doit te rejoindre, puis « Envoyer »\n• Ils reçoivent une notification avec « Itinéraire » (Google Maps ou Waze)\n• Jamais de suivi : ta position n’est prise qu’au moment où tu touches le bouton\n• Le partage s’efface après 2\u00A0h, ou avec « Ne plus partager »</string>
     <string name="capsule_sealed_note">Encore scellée : les destinataires ne savent pas qu’elle existe. Elle ne se modifie plus.</string>

@@ -1,5 +1,7 @@
 package fr.familia.app.feature.settings.appearance
 
+import fr.familia.app.feature.help.ScreenHelp
+import fr.familia.app.feature.help.HelpButton
 import androidx.annotation.StringRes
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -102,7 +104,11 @@ fun AppearanceScreen(
     var iconChanged by rememberSaveable { mutableStateOf(false) }
     // Habillage « photo + verre » (brief du 01/12, lot 4): the photo of the theme behind, « ← » in a
     // cream round; the tiles are the glass FormTiles. Choosing a theme changes the photo at once.
-    GlassPage(title = stringResource(R.string.appearance_title), onBack = onBack) { padding ->
+    GlassPage(
+        title = stringResource(R.string.appearance_title),
+        onBack = onBack,
+        actions = { HelpButton(ScreenHelp.Appearance) },
+    ) { padding ->
         // No button at the bottom: every choice applies at once, as before (lot-3-fiche-et-reglages.png).
         LazyColumn(
             modifier = Modifier.padding(padding).fillMaxSize(),
