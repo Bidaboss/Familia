@@ -223,6 +223,18 @@ private fun RowDivider() {
 private fun InvitationRow(member: Member, onRemind: () -> Unit, onAddEmail: () -> Unit) {
     // In large text the button goes under the words, which keep the whole line.
     val large = isLargeText()
+    val action: @Composable () -> Unit = {
+        if (member.email == null) {
+            GlassButton(stringResource(R.string.manage_invitation_add_email), onClick = onAddEmail)
+        } else {
+            val label = stringResource(R.string.manage_invitation_remind_name, member.firstName)
+            GlassButton(
+                stringResource(R.string.manage_invitation_remind),
+                onClick = onRemind,
+                modifier = Modifier.semantics { this.contentDescription = label },
+            )
+        }
+    }
     Row(
         Modifier.fillMaxWidth().heightIn(min = 64.dp).padding(start = 16.dp, end = 12.dp, top = 8.dp, bottom = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -236,23 +248,9 @@ private fun InvitationRow(member: Member, onRemind: () -> Unit, onAddEmail: () -
                 style = MaterialTheme.typography.bodyMedium,
                 color = GlassColors.Soft,
             )
-            if (large) InvitationButton(member, onRemind, onAddEmail)
+            if (large) action()
         }
-        if (!large) InvitationButton(member, onRemind, onAddEmail)
-    }
-}
-
-@Composable
-private fun InvitationButton(member: Member, onRemind: () -> Unit, onAddEmail: () -> Unit) {
-    if (member.email == null) {
-        GlassButton(stringResource(R.string.manage_invitation_add_email), onClick = onAddEmail)
-    } else {
-        val label = stringResource(R.string.manage_invitation_remind_name, member.firstName)
-        GlassButton(
-            stringResource(R.string.manage_invitation_remind),
-            onClick = onRemind,
-            modifier = Modifier.semantics { this.contentDescription = label },
-        )
+        if (!large) action()
     }
 }
 
