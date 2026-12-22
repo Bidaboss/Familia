@@ -171,7 +171,7 @@ La photo vient d'Unsplash la première fois (il faut Internet), puis elle reste 
 
 ## Réglages > Thème : galerie, étendue de la photo, crédits (récit 113, PR 3)
 
-1. Touche ton avatar puis Apparence. **Attendu :** « Mieux lire » en premier (« Contraste fort », puis la police du texte), puis « Thème » : « Étendue de la photo » (Tout l'écran choisi) et 3 thèmes, celui choisi en premier. « Voir les 11 autres thèmes » ouvre toute la galerie en 3 colonnes, « Voir moins de thèmes » la replie ; la vignette choisie a un liseré de sa couleur et une coche ronde ; sous chaque vignette, son nom et une pastille de couleur.
+1. Touche ton avatar puis Apparence. **Attendu :** « Mieux lire » en premier (« Contraste fort », puis la police du texte), puis « Thème » : « Étendue de la photo » (Tout l'écran choisi) et 3 thèmes, celui choisi en premier. « Voir les autres thèmes » ouvre toute la galerie en 3 colonnes, « Voir moins de thèmes » la replie ; la vignette choisie a un liseré de sa couleur et une coche ronde ; sous chaque vignette, son nom et une pastille de couleur.
 2. Touche une autre vignette. **Attendu :** la coche passe dessus, et l'accueil prend le nouveau thème au retour.
 3. Choisis « Le haut seulement » et reviens à l'accueil. **Attendu :** la photo ne couvre que le haut et se fond dans le crème ; les cartes sont blanches et les titres de section bruns. Reviens sur « Tout l'écran » : la photo couvre de nouveau tout l'écran.
 4. Ouvre « Crédits des photos ». **Attendu :** une ligne par photo, « Photo de … sur Unsplash · Licence Unsplash » ; un appui ouvre la page de la photo dans le navigateur. Ferme-le : il se replie.

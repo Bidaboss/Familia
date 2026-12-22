@@ -34,6 +34,14 @@ class PlaceSearchTest {
     }
 
     @Test
+    fun `two places of the same name far apart both stay, the same one drawn twice does not`() {
+        val port = FoundPlace("Le Port", "Restaurant", null, lat, lng, 100)
+        val twice = port.copy(name = "le port", lat = lat + 0.001, meters = 210)
+        val other = port.copy(lat = lat + 0.02, meters = 2_300)
+        assertEquals(listOf(port, other), mergeFound(listOf(port), listOf(other, twice)))
+    }
+
+    @Test
     fun `the first question asks within 2 km (VOB-03)`() {
         assertTrue(placeSearchQuery(TripPlaceKind.Restaurant, lat, lng, "", PLACE_SEARCH_NEAR).contains("(around:2000,41.91920,8.73860)"))
     }
@@ -68,7 +76,7 @@ class PlaceSearchTest {
               {"type":"node","lat":41.9300,"lon":8.7386,"tags":{"name":"Hôtel Fesch","tourism":"hotel","addr:housenumber":"7","addr:street":"rue Fesch","addr:city":"Ajaccio"}},
               {"type":"way","center":{"lat":41.9195,"lon":8.7386},"tags":{"name":"Camping Barbicaja","tourism":"camp_site"}},
               {"type":"node","lat":41.9200,"lon":8.7386,"tags":{"tourism":"hotel"}},
-              {"type":"node","lat":41.9400,"lon":8.7386,"tags":{"name":"hôtel fesch","tourism":"hotel"}}
+              {"type":"node","lat":41.9302,"lon":8.7386,"tags":{"name":"hôtel fesch","tourism":"hotel"}}
             ]}
         """.trimIndent()
         val places = parseFoundPlaces(answer, lat, lng, TripPlaceKind.Lodging)!!

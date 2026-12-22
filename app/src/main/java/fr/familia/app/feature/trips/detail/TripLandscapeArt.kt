@@ -33,11 +33,11 @@ val TripLandscape.palette: LandscapePalette
             TripPathColors.Sky, TripPathColors.Sun, TripPathColors.DuneFar, TripPathColors.DuneMid, TripPathColors.DuneNear,
             TripPathColors.Road, TripPathColors.RoadDash,
         )
-        TripLandscape.Sea -> LandscapePalette(rgb(0xD3EEF6), TripPathColors.Sun, rgb(0x7CC6DA), rgb(0x4FA9C4), rgb(0xF3DDB0), Fam.OnDark, rgb(0xB08A5B))
+        TripLandscape.Sea -> LandscapePalette(rgb(0xD3EEF6), TripPathColors.Sun, rgb(0x7CC6DA), rgb(0x4FA9C4), rgb(0xF3DDB0), Fam.Surface, rgb(0xB08A5B))
         TripLandscape.Mountain -> LandscapePalette(rgb(0xE2EDF8), TripPathColors.Sun, rgb(0xAFC2D8), rgb(0x8DBA84), rgb(0x6A9B5A), TripPathColors.Road, rgb(0x6B4A2E))
         TripLandscape.Country -> LandscapePalette(rgb(0xE3F2F9), TripPathColors.Sun, rgb(0xD9E7A2), rgb(0xB5CF6E), rgb(0x88B058), TripPathColors.Road, rgb(0x7A5A35))
-        TripLandscape.City -> LandscapePalette(rgb(0xFBE3D4), rgb(0xF9B99A), rgb(0xCDBFF0), rgb(0xA898DC), rgb(0xE8DED2), Fam.OnDark, rgb(0x8A8178))
-        TripLandscape.Snow -> LandscapePalette(rgb(0xDCE7F3), rgb(0xFFF2C2), rgb(0xF4F8FC), rgb(0xE6EEF6), Fam.OnDark, rgb(0xD2DEEB), rgb(0x7A8CA3))
+        TripLandscape.City -> LandscapePalette(rgb(0xFBE3D4), rgb(0xF9B99A), rgb(0xCDBFF0), rgb(0xA898DC), rgb(0xE8DED2), Fam.Surface, rgb(0x8A8178))
+        TripLandscape.Snow -> LandscapePalette(rgb(0xDCE7F3), rgb(0xFFF2C2), rgb(0xF4F8FC), rgb(0xE6EEF6), Fam.Surface, rgb(0xD2DEEB), rgb(0x7A8CA3))
     }
 
 private fun rgb(value: Long) = Color(0xFF000000 or value)
