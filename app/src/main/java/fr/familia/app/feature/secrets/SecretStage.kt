@@ -7,6 +7,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import fr.familia.app.feature.defis.tree.DefiAnimal
 
 /** One little show over the Accueil (récit 159 ter): at most 5 s, never in a loop. */
@@ -55,6 +56,9 @@ class SecretStage {
 
     /** Where the leaves of [SecretShow.Bloom] fall from (the 👋 of « Bonjour »), in the coordinates of the root. */
     var bloomFrom by mutableStateOf<Offset?>(null)
+
+    /** Where the 👋 of « Bonjour » is touched, in the coordinates of the root; null while it is not on screen. */
+    var hand by mutableStateOf<Rect?>(null)
 
     /** Plays [next] unless a show is already playing; true when it starts. */
     fun play(next: SecretShow): Boolean {

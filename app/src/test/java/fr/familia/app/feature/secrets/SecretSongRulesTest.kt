@@ -1,5 +1,7 @@
 package fr.familia.app.feature.secrets
 
+import androidx.compose.ui.geometry.Rect
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -17,6 +19,14 @@ class SecretSongRulesTest {
         assertFalse(SecretSongRules.stillHeld(pointers = 1, movedPx = 21f, slopPx = 20f, windowFocused = true))
         assertFalse(SecretSongRules.stillHeld(pointers = 2, movedPx = 0f, slopPx = 20f, windowFocused = true))
         assertFalse(SecretSongRules.stillHeld(pointers = 1, movedPx = 0f, slopPx = 20f, windowFocused = false))
+    }
+
+    @Test
+    fun `the hand is touched around its middle, never under 56 dp`() {
+        val zone = SecretSongRules.touchZone(Rect(100f, 40f, 124f, 66f), minPx = 56f)
+        assertEquals(Rect(84f, 25f, 140f, 81f), zone)
+        val wide = SecretSongRules.touchZone(Rect(0f, 0f, 200f, 26f), minPx = 56f)
+        assertEquals(Rect(0f, -15f, 200f, 41f), wide)
     }
 
     @Test

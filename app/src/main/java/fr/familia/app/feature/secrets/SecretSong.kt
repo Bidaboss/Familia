@@ -30,10 +30,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.input.pointer.AwaitPointerEventScope
 import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.PointerInputChange
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
@@ -176,19 +180,17 @@ private class SecretSongPlayer(context: Context) {
 }
 
 /**
- * The hidden song of the Accueil: a finger held 5 s, still, anywhere on it starts the song the admin
- * chose; the screen stays on while it plays, and the next touch anywhere stops it (that touch does
- * nothing else). The events are only watched, never taken: a touch, a scroll or a long press of the
- * Accueil works as before, and a long press that opened a menu cancels the hold. Off in « Voir
+ * The hidden song of the Accueil: a finger held 5 s on the 👋 of « Bonjour » ([hand], in the
+ * coordinates of the root) starts the song the admin chose; the screen stays on while it plays, and
+ * the next touch anywhere on the Accueil stops it (that touch does nothing else). Off in « Voir
  * comme » ([enabled] false). Leaving the Accueil or the app stops the song.
  */
 @Composable
-fun Modifier.secretSongHold(enabled: Boolean): Modifier {
+fun Modifier.secretSongHold(enabled: Boolean, hand: () -> Rect?): Modifier {
     val context = LocalContext.current
     val store = remember(context) { SecretSongStore(context) }
     val player = remember(context) { SecretSongPlayer(context) }
     val scope = rememberCoroutineScope()
-    val windowInfo = LocalWindowInfo.current
     val view = LocalView.current
     LaunchedEffect(store, enabled) {
         if (enabled && SecretSongStore.firstCheck()) store.refresh()
@@ -210,34 +212,68 @@ fun Modifier.secretSongHold(enabled: Boolean): Modifier {
         }
     }
     if (!enabled && !playing) return this
-    return this.then(mark).pointerInput(player, enabled) {
+    return this.then(mark).secretSongGesture(
+        playing = { player.playing },
+        hand = { if (enabled) hand() else null },
+        onHeld = { start() },
+        onStop = player::stop,
+    )
+}
+
+/**
+ * The gesture of the song. A touch, 5 touches in a row or a scroll that starts on the 👋 work as
+ * before: the finger is only watched at first. Once it has stayed still as long as a long press, the
+ * gesture is a hold: its small drifts no longer scroll the page, which cancelled it within the 5 s.
+ */
+@Composable
+internal fun Modifier.secretSongGesture(playing: () -> Boolean, hand: () -> Rect?, onHeld: () -> Unit, onStop: () -> Unit): Modifier {
+    val windowInfo = LocalWindowInfo.current
+    val isPlaying by rememberUpdatedState(playing)
+    val zone by rememberUpdatedState(hand)
+    val held by rememberUpdatedState(onHeld)
+    val stop by rememberUpdatedState(onStop)
+    var origin by remember { mutableStateOf(Offset.Zero) }
+    return this.onGloballyPositioned { origin = it.positionInRoot() }.pointerInput(windowInfo) {
         awaitEachGesture {
             val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
-            if (player.playing) {
+            if (isPlaying()) {
                 // « Un clic ailleurs et la musique s'arrête »: this touch only stops the song.
-                player.stop()
+                stop()
                 down.consume()
                 consumeUntilUp()
                 return@awaitEachGesture
             }
-            if (!enabled) return@awaitEachGesture
-            val slop = viewConfiguration.touchSlop
+            if (zone()?.contains(down.position + origin) != true) return@awaitEachGesture
+            val focused = { windowInfo.isWindowFocused }
             val released = withTimeoutOrNull(SecretSongRules.HOLD_MS) {
-                while (true) {
-                    val event = awaitPointerEvent(PointerEventPass.Final)
-                    val finger = event.changes.firstOrNull { it.id == down.id }
-                    val moved = finger?.let { (it.position - down.position).getDistance() } ?: Float.MAX_VALUE
-                    val pressed = event.changes.count { it.pressed }
-                    if (finger == null || !finger.pressed || !SecretSongRules.stillHeld(pressed, moved, slop, windowInfo.isWindowFocused)) break
+                val touched = withTimeoutOrNull(viewConfiguration.longPressTimeoutMillis) {
+                    watchFinger(down, viewConfiguration.touchSlop, PointerEventPass.Final, take = false, focused)
+                    true
                 }
+                if (touched == null) watchFinger(down, HOLD_DRIFT.toPx(), PointerEventPass.Initial, take = true, focused)
                 true
             }
             if (released == null && windowInfo.isWindowFocused) {
-                start()
+                held()
                 // The finger lifts on whatever lies under it: that lift opens nothing.
                 consumeUntilUp()
             }
         }
+    }
+}
+
+/** How far a thumb may drift on the 👋 once it is held. */
+private val HOLD_DRIFT = 24.dp
+
+/** Returns once the finger of [down] is no longer held; meanwhile its moves are taken if [take]. */
+private suspend fun AwaitPointerEventScope.watchFinger(down: PointerInputChange, slopPx: Float, pass: PointerEventPass, take: Boolean, focused: () -> Boolean) {
+    while (true) {
+        val event = awaitPointerEvent(pass)
+        val finger = event.changes.firstOrNull { it.id == down.id }
+        if (finger == null || !finger.pressed) return
+        val moved = (finger.position - down.position).getDistance()
+        if (!SecretSongRules.stillHeld(event.changes.count { it.pressed }, moved, slopPx, focused())) return
+        if (take) event.changes.forEach { it.consume() }
     }
 }
 
