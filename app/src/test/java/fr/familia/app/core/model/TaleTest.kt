@@ -1,6 +1,11 @@
 package fr.familia.app.core.model
 
+import androidx.compose.runtime.Composable
 import fr.familia.app.core.data.taleResultOf
+import fr.familia.app.feature.feed.FeedCard
+import fr.familia.app.feature.feed.FeedContext
+import fr.familia.app.feature.feed.TaleOpenFeedCard
+import fr.familia.app.feature.feed.mergeFeed
 import fr.familia.app.feature.feed.talesForFeed
 import fr.familia.app.feature.tales.tale
 import org.junit.Assert.assertEquals
@@ -76,6 +81,45 @@ class TaleTest {
         val recent = tale("t2", revealed = true).copy(revealedAt = Instant.parse("2026-12-10T08:00:00Z"))
         val old = tale("t1", revealed = true, startedAt = Instant.parse("2026-11-01T09:00:00Z")).copy(revealedAt = Instant.parse("2026-11-08T08:00:00Z"))
         assertEquals(listOf("t3", "t2"), talesForFeed(listOf(open, recent, old), since).map { it.id })
+    }
+
+    @Test
+    fun `a new sentence brings the story back to the top of the gazette`() {
+        val post = card("post:p1", "2026-12-22T18:00:00Z")
+        val begun = tale(count = 1).copy(updatedAt = Instant.parse("2026-12-20T09:00:00Z"))
+        assertEquals(listOf("post:p1", "tale:t1"), gazette(begun, post))
+        val next = begun.copy(count = 2, updatedAt = Instant.parse("2026-12-23T10:00:00Z"))
+        assertEquals(listOf("tale:t1", "post:p1"), gazette(next, post))
+    }
+
+    @Test
+    fun `an end written or a vote does not move the story, the opening of each time does`() {
+        val ending = tale(count = 30).copy(
+            status = TaleStatus.Ending,
+            endingAt = Instant.parse("2026-12-23T10:00:00Z"),
+            votingAt = Instant.parse("2026-12-24T08:00:00Z"),
+            updatedAt = Instant.parse("2026-12-23T19:00:00Z"),
+        )
+        assertEquals(Instant.parse("2026-12-23T10:00:00Z"), TaleOpenFeedCard(ending, null, null).at)
+        val voting = ending.copy(status = TaleStatus.Voting, updatedAt = Instant.parse("2026-12-24T19:00:00Z"))
+        assertEquals(Instant.parse("2026-12-24T08:00:00Z"), TaleOpenFeedCard(voting, null, null).at)
+    }
+
+    @Test
+    fun `a story without its last time stays on the day it began`() {
+        assertEquals(Instant.parse("2026-12-20T09:00:00Z"), TaleOpenFeedCard(tale(), null, null).at)
+    }
+
+    private fun gazette(tale: Tale, other: FeedCard): List<String> =
+        mergeFeed(listOf(listOf(other), listOf(TaleOpenFeedCard(tale, null, null)))).map { it.key }
+
+    private fun card(key: String, at: String): FeedCard = object : FeedCard {
+        override val key = key
+        override val at = Instant.parse(at)
+        override val authorId: String? = null
+
+        @Composable
+        override fun Content(context: FeedContext) = Unit
     }
 
     @Test

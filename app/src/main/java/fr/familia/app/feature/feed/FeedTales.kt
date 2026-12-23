@@ -37,8 +37,9 @@ import java.time.Instant
 
 /*
  * « L'histoire sans fin » dans la gazette (récit 158, maquette FIGE-v6, H à M): the story being
- * written, on top of the day it began (no J'aime nor Commenter: they would spoil the surprise), then
- * revealed, on top of the day it showed, with the foot of 19/12 on its thread « tale:id ».
+ * written, on top of the day of its last sentence (no J'aime nor Commenter: they would spoil the
+ * surprise), then revealed, on top of the day it showed, with the foot of 19/12 on its thread
+ * « tale:id ».
  */
 
 /** The stories of the window: the one being written with what I read of my own part, the revealed ones. */
@@ -68,10 +69,10 @@ class TaleFeedSource(private val tales: TaleRepository, private val meId: String
 fun talesForFeed(list: List<Tale>, since: Instant): List<Tale> =
     list.filter { tale -> if (tale.revealed) tale.revealedAt?.isBefore(since) == false else tale.startedAt != null }
 
-/** The story being written (H, I, J, R2). */
+/** The story being written (H, I, J, R2): back on top of the gazette at each new sentence (l'admin, 23/12). */
 class TaleOpenFeedCard(val tale: Tale, val mine: TaleMine?, private val tales: TaleRepository?) : FeedCard {
     override val key: String = "tale:${tale.id}"
-    override val at: Instant = tale.startedAt ?: Instant.EPOCH
+    override val at: Instant = tale.movedAt ?: Instant.EPOCH
     // Who began it stays secret: the card counts for everyone, never as « mine ».
     override val authorId: String? = null
     override val pinRank: Int = 0
