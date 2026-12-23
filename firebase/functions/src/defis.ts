@@ -5,14 +5,14 @@
 //                   proposedMonth (AAAA-MM once launched, null while waiting). Written by the admin.
 //   defis/{month}   the défi of a month, written by the functions only: what the list said, plus
 //                   participantIds (each member once, from their first publication linked to it),
-//                   posts (how many publications), bloomedAt (2/3 of the members with the app took
+//                   posts (how many publications), bloomedAt (a first member with the app took
 //                   part), remindedAt (the 15th) and endedAt (the 1st of the next month).
 //   defis/{month}/posts/{postId}  one mark per counted publication, so a post counts once.
 //
 // No ranking and no count per person, ever: only who took part (a dot per member) and how many.
 // The month changes in arrivalReminder (every 30 min), with no new onSchedule.
 
-import { FieldValue, type Firestore } from 'firebase-admin/firestore';
+import { type DocumentSnapshot, FieldValue, type Firestore } from 'firebase-admin/firestore';
 import { parisDay } from './logic';
 import { getFirestore, inFamilyOf, ROOT_FAMILY, servedFamily } from './familyScope';
 import { queueDigest } from './digest';
@@ -89,9 +89,12 @@ export async function membersWithApp(db: Firestore): Promise<string[]> {
   return members.filter((m) => m.get('profile') !== 'childWithoutApp').map((m) => m.id);
 }
 
-/** How many must take part for the tree to bloom: two thirds of [withApp], rounded up, at least 1. */
-export function bloomThreshold(withApp: number): number {
-  return Math.max(1, Math.ceil((2 * withApp) / 3));
+/**
+ * Whether the tree grows: one member with the app who took part is enough (l'admin, 24/12), the
+ * others may join until the end of the month.
+ */
+function treeGrows(participants: Set<string>, withApp: string[]): boolean {
+  return withApp.some((id) => participants.has(id));
 }
 
 /**
@@ -195,8 +198,8 @@ export type DefiBloom = { month: string; title: string; emoji: string };
 
 /**
  * A publication linked to the défi of [month] (the chip « 🏆 Défi » of Publier). It counts once;
- * its author takes part from their first one. The défi of a past month counts nothing. When 2/3 of
- * the members with the app have taken part, the tree blooms (bloomedAt, familyTree bloomedMonths),
+ * its author takes part from their first one. The défi of a past month counts nothing. From the
+ * first member with the app who takes part, the tree blooms (bloomedAt, familyTree bloomedMonths),
  * once. Returns the défi that just bloomed, or null.
  */
 export async function countDefiPost(
@@ -210,10 +213,9 @@ export async function countDefiPost(
     const [doc, seen] = await Promise.all([t.get(ref), t.get(mark)]);
     if (!doc.exists || seen.exists || doc.get('endedAt')) return null;
     t.create(mark, { authorId, at: now });
-    const participants = new Set<string>((doc.get('participantIds') as string[] | undefined) ?? []);
+    const participants = participantsOf(doc);
     participants.add(authorId);
-    const bloomed = !doc.get('bloomedAt')
-      && withApp.filter((id) => participants.has(id)).length >= bloomThreshold(withApp.length);
+    const bloomed = !doc.get('bloomedAt') && treeGrows(participants, withApp);
     t.update(ref, {
       posts: FieldValue.increment(1),
       participantIds: FieldValue.arrayUnion(authorId),
@@ -223,6 +225,43 @@ export async function countDefiPost(
     t.set(tree, { bloomedMonths: FieldValue.arrayUnion(month), updatedAt: now }, { merge: true });
     return { month, title: String(doc.get('title')), emoji: String(doc.get('emoji')) };
   });
+}
+
+/**
+ * The months where someone took part while two thirds of the members were needed (rule of before
+ * 24/12): the tree grows for them too. The month in progress is told like any other; the month just
+ * over grows without a word.
+ */
+export async function growMissedMonths(db: Firestore, send: Sender, now: Date): Promise<void> {
+  const month = parisMonthOf(now);
+  for (const m of [previousMonth(month), month]) {
+    const bloom = await growMissedMonth(db, m, now);
+    if (bloom && m === month) await celebrate(db, send, bloom, now);
+  }
+}
+
+async function growMissedMonth(db: Firestore, month: string, now: Date): Promise<DefiBloom | null> {
+  const ref = db.collection('defis').doc(month);
+  const missed = (d: DocumentSnapshot) => d.exists && !d.get('bloomedAt') && participantsOf(d).size > 0;
+  // The members are read only when there is something to catch up.
+  if (!missed(await ref.get())) return null;
+  const withApp = await membersWithApp(db);
+  return db.runTransaction(async (t) => {
+    const doc = await t.get(ref);
+    if (!missed(doc) || !treeGrows(participantsOf(doc), withApp)) return null;
+    t.update(ref, { bloomedAt: now });
+    t.set(db.collection('familyTree').doc('current'), { bloomedMonths: FieldValue.arrayUnion(month), updatedAt: now }, { merge: true });
+    return { month, title: String(doc.get('title')), emoji: String(doc.get('emoji')) };
+  });
+}
+
+function participantsOf(defi: DocumentSnapshot): Set<string> {
+  return new Set((defi.get('participantIds') as string[] | undefined) ?? []);
+}
+
+/** The Bonne nouvelle and the résumé of the day: the tree grows. */
+async function celebrate(db: Firestore, send: Sender, bloom: DefiBloom, now: Date): Promise<void> {
+  await celebrateChallenge(db, send, { ...bloom, measure: 'linked', target: 0, householdId: null }, now);
 }
 
 /**
@@ -316,7 +355,7 @@ export function defiOf(post: { defi?: unknown } | undefined): string | null {
 
 /**
  * A gazette publication was created: if it is linked to the défi of the month, its author takes
- * part, and at 2/3 the tree blooms, with the notice and the Bonne nouvelle « Défi réussi ».
+ * part, and from the first member the tree blooms, with the notice and its Bonne nouvelle.
  */
 export async function onDefiPost(
   db: Firestore, send: Sender, postId: string, post: { authorId?: unknown; defi?: unknown } | undefined, now: Date,
@@ -324,8 +363,6 @@ export async function onDefiPost(
   const month = defiOf(post);
   if (!month || typeof post?.authorId !== 'string' || month !== parisMonthOf(now)) return null;
   const bloom = await countDefiPost(db, month, postId, post.authorId, await membersWithApp(db), now);
-  if (bloom) {
-    await celebrateChallenge(db, send, { ...bloom, measure: 'linked', target: 0, householdId: null }, now);
-  }
+  if (bloom) await celebrate(db, send, bloom, now);
   return bloom;
 }

@@ -206,8 +206,8 @@ async function hostName(db: Firestore, c: Challenge & { householdId?: string | n
 }
 
 /**
- * A challenge achieved: everyone with the app is told (except those who turned `tree` off), and a
- * Bonne nouvelle « Défi réussi » is published by Familia, once (goodNews/challenge-{month}). It
+ * The tree grows with the défi of the month: everyone with the app is told (except those who turned
+ * `tree` off), and a Bonne nouvelle is published by Familia, once (goodNews/challenge-{month}). It
  * names nobody: the challenge belongs to the whole family.
  */
 export async function celebrateChallenge(
@@ -216,7 +216,7 @@ export async function celebrateChallenge(
   const host = await hostName(db, c);
   try {
     await db.collection('goodNews').doc(`challenge-${c.month}`).create({
-      text: `${c.emoji} Défi réussi : ${c.title}${host ? `, lancé par ${host}` : ''}. Bravo à toute la famille !`,
+      text: `${c.emoji} L'arbre grandit grâce au défi : ${c.title}${host ? `, lancé par ${host}` : ''}. Chacun peut encore participer !`,
       photoIds: [], authorId: 'familia', authorName: 'Familia', forMemberId: 'familia', householdId: null,
       mentionIds: [], reactions: {}, hiddenByIds: [], challengeMonth: c.month, createdAt: now, updatedAt: now,
     });
@@ -230,7 +230,7 @@ export async function celebrateChallenge(
   const settings = await db.getAll(...withApp.map((id) => db.doc(`members/${id}/settings/notifications`)));
   const muted = new Set(settings.filter((s) => s.exists && s.get('tree') === false).map((s) => s.ref.parent.parent!.id));
   const told = withApp.filter((id) => !muted.has(id));
-  // With the résumé of the day (AVIS-14), « Défi réussi » goes in it; the Bonne nouvelle is there at once.
+  // With the résumé of the day (AVIS-14), it goes in it; the Bonne nouvelle is there at once.
   await queueDigest(db, told, { kind: 'challengeDone', month: c.month }, now);
   return true;
 }

@@ -74,8 +74,8 @@ export function digestNotice(
   if (albums.length > 1) parts.push('tes photos d\'hier à mettre dans les albums');
   if (waiting.souvenirs.length === 1) parts.push('nouveau souvenir');
   if (waiting.souvenirs.length > 1) parts.push(`${waiting.souvenirs.length} nouveaux souvenirs`);
-  if (waiting.challengeDone) parts.push('défi réussi, l\'arbre fleurit');
-  if (waiting.defiReminder && !waiting.challengeDone) parts.push('le défi du mois t\'attend');
+  if (waiting.challengeDone) parts.push('l\'arbre du défi grandit');
+  if (waiting.defiReminder) parts.push('le défi du mois t\'attend');
   if (waiting.weekly) parts.push('question de la semaine');
   if (parts.length === 0) return null;
   if (!waiting.challengeDone && news.challengePercent !== null) parts.push(`défi à ${news.challengePercent} %`);

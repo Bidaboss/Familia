@@ -204,7 +204,7 @@ Droits : seul le membre lui-même lit, ajoute ou supprime ses téléphones. Les 
 | `recap` | booléen, facultatif | `false` coupe « La semaine de la famille », le récap du dimanche à 18 h (récit 36). Sans valeur, il est actif. |
 | `birthdayWishes` | booléen, facultatif | `false` coupe les avis des vœux d'anniversaire (récit 36) : « C'est l'anniversaire de … » et, pour soi, les cartes reçues. Sans valeur, ils sont actifs. |
 | `souvenirs` | booléen, facultatif | `false` coupe l'avis « Nouveau souvenir » (récit 34). Sans valeur, il est actif. |
-| `tree` | booléen, facultatif | `false` coupe l'avis « Défi réussi » (récit 35). Sans valeur, il est actif. |
+| `tree` | booléen, facultatif | `false` coupe l'avis « L'arbre du défi grandit » (récit 35). Sans valeur, il est actif. |
 | `weekly` | booléen, facultatif | `false` coupe la famille « Rendez-vous de la semaine » (récit 6 quinquies) : la question de la semaine (récit 37), les souvenirs, le défi, le récap du dimanche et les vœux. Sans valeur, elle est active. |
 | `planning`, `reminders`, `gifts`, `comments`, `helpRequests`, `trips` | booléens, facultatifs | Un interrupteur par famille (récit 6 quinquies), avec `goodNews` et `weekly` ci-dessus. `false` coupe la famille. Sans valeur, elle est active. Les trois niveaux en tête de l'écran « Notifications » règlent ces interrupteurs d'un coup : « Tout » les allume, « L'essentiel » ne garde que `planning` et `reminders`, « Presque rien » les éteint tous (il reste ce qui me vise directement). Un interrupteur changé ensuite compte toujours, et l'écran montre le niveau qui correspond, ou aucun. |
 | `quietHours` | booléen, facultatif | Garde ce qui arrive entre 22 h et 8 h (heure de Paris) et l'envoie à 8 h en une seule notification, les surprises à part (récit 6 quinquies, rév. 266). Allumé sans valeur : seul `false`, choisi par le membre, l'éteint. |
@@ -1209,7 +1209,7 @@ Module `digest` (Administration > Modules, « Résumé du jour »). Tant qu'il e
 Une fois allumé, ces notifications attendent le résumé :
 
 - les souvenirs, sauf le tout premier de chaque membre ;
-- « Défi réussi » (la Bonne nouvelle de Familia, elle, paraît tout de suite) ;
+- « L'arbre du défi grandit » (la Bonne nouvelle de Familia, elle, paraît tout de suite) ;
 - la question de la semaine.
 
 La tâche de toutes les 30 minutes envoie le résumé une fois par jour, à partir de 18 h, sur le canal `weekly`. Il ressemble par exemple à « Aujourd'hui dans Familia : nouveau souvenir, question de la semaine, défi à 60 %, 12 nouvelles feuilles. ». La jauge et les feuilles n'accompagnent qu'une nouvelle qui attend : elles ne font jamais partir un résumé seules.
@@ -1222,7 +1222,7 @@ Les événements, les Bonnes nouvelles, les vœux et « Rejoignez-moi » restent
 |---|---|---|
 | `pending` | bool | Quelque chose attend. |
 | `souvenirs` | liste de clés | Les souvenirs gagnés depuis le dernier résumé. |
-| `challengeDone` | `AAAA-MM` ou `null` | Un défi réussi. |
+| `challengeDone` | `AAAA-MM` ou `null` | Le défi du mois a fait grandir l'arbre. |
 | `weekly` | `AAAA-MM-JJ` ou `null` | La question de la semaine publiée. |
 | `albums` | liste d'ids d'événements | Les albums d'hier où le membre est invité à mettre ses photos (récit 41). |
 | `sentDay` | `AAAA-MM-JJ` | Le dernier jour où le résumé est parti, une fois par jour au plus. |
@@ -1241,7 +1241,7 @@ Un arbre commun grandit avec les gestes de tous, et un défi par mois a sa jauge
 | Champ | Type | Sens |
 |---|---|---|
 | `leaves` | int | Les feuilles de l'arbre. Le nombre ne baisse jamais. |
-| `bloomedMonths` | liste de `AAAA-MM` | Les mois où le défi a été réussi : l'arbre fleurit. |
+| `bloomedMonths` | liste de `AAAA-MM` | Les mois où au moins une personne a participé au défi : l'arbre porte ses fruits et gagne un animal. |
 | `updatedAt` | horodatage | Le dernier changement. |
 
 Les paliers visibles sont à 20, 60, 120, 250, 500 et 1000 feuilles (`TREE_LEVELS`). L'appli dessine l'arbre de son palier et l'habille selon la saison.
@@ -1320,9 +1320,9 @@ Remplace le défi choisi par l'admin (`challengePicks`), le foyer hôte (`challe
 La liste de l'Administration : `title` (60 car.), `sentence` (200), `emoji`, `color` (une des 8 teintes sombres : forest, plum, ocean, berry, night, rust, teal, cocoa), `button` (texte du bouton, 40), `participation` (`photoOrWord` ou `news`), `rank` (l'ordre), `proposedMonth` (AAAA-MM une fois lancé, sinon null), `createdAt`, `updatedAt`. Remplie une fois par le serveur avec la liste de départ (12 défis, Noël d'abord ; marqueur `config/defiListSeeded`). Seul l'admin principal crée, modifie, ordonne et supprime ; il peut remettre `proposedMonth` à null (« Remettre les défis déjà proposés »), jamais le fixer. Toute la famille la lit (tuile « Le mois prochain »).
 
 ### `defis/{AAAA-MM}`
-Écrit par les fonctions seules, lu par la famille : la copie du défi (`listId`, `title`, `sentence`, `emoji`, `color`, `button`, `participation`), `participantIds` (chaque membre une fois, dès sa première publication liée), `posts` (nombre de publications), `bloomedAt` (2/3 des membres avec l'appli), `remindedAt` (le 15), `endedAt` (le 1er du mois suivant), `startedAt`. Sous-collection `posts/{postId}` fermée : une marque par publication comptée.
+Écrit par les fonctions seules, lu par la famille : la copie du défi (`listId`, `title`, `sentence`, `emoji`, `color`, `button`, `participation`), `participantIds` (chaque membre une fois, dès sa première publication liée), `posts` (nombre de publications), `bloomedAt` (dès le premier membre avec l'appli qui participe), `remindedAt` (le 15), `endedAt` (le 1er du mois suivant), `startedAt`. Sous-collection `posts/{postId}` fermée : une marque par publication comptée.
 
-Déroulé (tâche de 30 minutes `arrivalReminder`, pas de nouvel onSchedule) : le 1er à partir de 9 h (ou au premier passage après), le premier défi de la liste encore non proposé, dans l'ordre `rank`, devient `defis/{mois}` ; liste vide = aucun défi. Une publication de la gazette porte `defi: "AAAA-MM"` (pastille « 🏆 Défi » de Publier, fixée à la création) : `onGazettePostCreated` compte son auteur. Aux 2/3, `familyTree.bloomedMonths` reçoit le mois, et la Bonne nouvelle « Défi réussi » et le résumé du jour préviennent la famille (`celebrateChallenge`). Le 15, ceux qui n'ont pas participé le trouvent dans leur résumé du jour (`engagementDigests.defiReminder`), sauf réglage `tree` coupé.
+Déroulé (tâche de 30 minutes `arrivalReminder`, pas de nouvel onSchedule) : le 1er à partir de 9 h (ou au premier passage après), le premier défi de la liste encore non proposé, dans l'ordre `rank`, devient `defis/{mois}` ; liste vide = aucun défi. Une publication de la gazette porte `defi: "AAAA-MM"` (pastille « 🏆 Défi » de Publier, fixée à la création) : `onGazettePostCreated` compte son auteur. Dès la première personne qui participe (24/12, avant : 2/3 des membres), `familyTree.bloomedMonths` reçoit le mois, et la Bonne nouvelle « L'arbre grandit grâce au défi » et le résumé du jour préviennent la famille (`celebrateChallenge`). `growMissedMonths` rattrape, à la même tâche, le mois en cours et le mois précédent où quelqu'un avait participé sous l'ancienne règle (sans annonce pour le mois précédent). Le 15, ceux qui n'ont pas participé le trouvent dans leur résumé du jour (`engagementDigests.defiReminder`), sauf réglage `tree` coupé.
 
 ## Image du jour et Ce jour-là (PRD, récit 139)
 

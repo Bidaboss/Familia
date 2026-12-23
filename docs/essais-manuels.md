@@ -3617,3 +3617,12 @@ Avec le compte d'un membre de deux familles, la première famille ouverte.
 1. Une histoire est en cours depuis un autre jour, et une publication plus récente est au-dessus d'elle. Écrire la suite. **Attendu :** la tuile passe en haut de la gazette, sous « Aujourd'hui », avec la nouvelle phrase. Elle n'apparaît qu'une fois.
 2. Sur le téléphone d'un autre membre. **Attendu :** la tuile est en haut aussi, sans notification.
 3. Quand on écrit la fin, puis quand on vote. **Attendu :** la tuile remonte à l'ouverture de chaque temps, pas à chaque fin écrite ni à chaque voix.
+
+## Défi du mois : l'arbre grandit dès une personne (retour du 24/12)
+
+Après « Publier Firebase ». L'appli n'a pas besoin d'être mise à jour, sauf pour les textes d'aide.
+
+1. Quelqu'un a déjà participé au défi du mois. Attendre 30 minutes, puis ouvrir « Défis ». **Attendu :** l'arbre porte les fruits du mois, et la Bonne nouvelle « L'arbre grandit grâce au défi : … » est là, une seule fois.
+2. Un autre membre participe. **Attendu :** le compteur « x / y ont participé » avance, sans nouvelle annonce.
+3. Le 1er du mois suivant. **Attendu :** un animal de plus dans l'arbre.
+4. Le 15, sans avoir participé. **Attendu :** le résumé du jour dit toujours « le défi du mois t'attend ».
