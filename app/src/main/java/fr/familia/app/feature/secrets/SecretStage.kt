@@ -3,6 +3,7 @@ package fr.familia.app.feature.secrets
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
@@ -28,7 +29,7 @@ sealed interface SecretShow {
         override val durationMs = 4_000
     }
 
-    /** The 3rd shake before the next surprise: « Arrête, j'ai le tournis ! ». */
+    /** The 3rd shake in a row: « Arrête, j'ai le tournis ! ». */
     data object Dizzy : SecretShow {
         override val durationMs = 2_500
     }
@@ -48,14 +49,24 @@ class SecretStage {
     var show by mutableStateOf<SecretShow?>(null)
         private set
 
+    /** Grows at each show started: the same show asked again plays from its start. */
+    var run by mutableIntStateOf(0)
+        private set
+
     /** Where the leaves of [SecretShow.Bloom] fall from (the 👋 of « Bonjour »), in the coordinates of the root. */
     var bloomFrom by mutableStateOf<Offset?>(null)
 
     /** Plays [next] unless a show is already playing; true when it starts. */
     fun play(next: SecretShow): Boolean {
         if (show != null) return false
-        show = next
+        replace(next)
         return true
+    }
+
+    /** Plays [next] at once, in place of the show playing: a shake counts every 3 s, a show lasts longer. */
+    fun replace(next: SecretShow) {
+        show = next
+        run++
     }
 
     fun end() {
