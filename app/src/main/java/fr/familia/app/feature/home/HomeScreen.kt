@@ -261,9 +261,10 @@ fun HomeRoute(
                     ShakeShowChoice.Santa -> SecretShow.Santa
                     ShakeShowChoice.Season -> SecretShow.Rain(rainKind(today, birthdayToday), BouncingAnimals.random(), now.toInt())
                 }
-                if (stage.play(show)) tick()
+                stage.replace(show)
+                tick()
             }
-            ShakeOutcome.Dizzy -> stage.play(SecretShow.Dizzy)
+            ShakeOutcome.Dizzy -> stage.replace(SecretShow.Dizzy)
             ShakeOutcome.Nothing -> Unit
         }
     }

@@ -71,36 +71,30 @@ class ShakeDetector(
 enum class ShakeOutcome { Surprise, Dizzy, Nothing }
 
 /**
- * The rules of the shakes (récit 159 ter): a pause of [pauseMs] after each shake counted, one
- * surprise every [spacingMs] at most, and « Arrête, j'ai le tournis ! » once, at the [dizzyAfter]-th
- * shake counted before the next surprise is allowed.
+ * The rules of the shakes (récit 159 ter; every 3 s since the admin's request of 23/12): one shake
+ * counted every [pauseMs] at most, each one a surprise, except the [dizzyAfter]-th within
+ * [streakMs], which says « Arrête, j'ai le tournis ! » and starts the count again.
  */
 class ShakeGate(
     private val pauseMs: Long = 3_000,
-    private val spacingMs: Long = 10_000,
+    private val streakMs: Long = 10_000,
     private val dizzyAfter: Int = 3,
 ) {
     private var lastCounted: Long? = null
-    private var lastSurprise: Long? = null
+    private var streakStart = 0L
     private var count = 0
-    private var dizzyShown = false
 
     fun onShake(nowMs: Long): ShakeOutcome {
         lastCounted?.let { if (nowMs - it < pauseMs) return ShakeOutcome.Nothing }
         lastCounted = nowMs
-        val surprise = lastSurprise
-        if (surprise == null || nowMs - surprise >= spacingMs) {
-            lastSurprise = nowMs
-            count = 1
-            dizzyShown = false
-            return ShakeOutcome.Surprise
+        if (count == 0 || nowMs - streakStart >= streakMs) {
+            streakStart = nowMs
+            count = 0
         }
         count++
-        if (count >= dizzyAfter && !dizzyShown) {
-            dizzyShown = true
-            return ShakeOutcome.Dizzy
-        }
-        return ShakeOutcome.Nothing
+        if (count < dizzyAfter) return ShakeOutcome.Surprise
+        count = 0
+        return ShakeOutcome.Dizzy
     }
 }
 

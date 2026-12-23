@@ -85,9 +85,10 @@ fun SecretStageLayer(stage: SecretStage, modifier: Modifier = Modifier) {
     Box(modifier.fillMaxSize().onGloballyPositioned { origin = it.positionInRoot() }) {
         if (show == null) return@Box
         val context = LocalContext.current
-        val still = remember(show) { animationsOff(context) }
-        val progress = remember(show) { Animatable(0f) }
-        LaunchedEffect(show) {
+        val run = stage.run
+        val still = remember(run) { animationsOff(context) }
+        val progress = remember(run) { Animatable(0f) }
+        LaunchedEffect(run) {
             if (still) {
                 kotlinx.coroutines.delay(STILL_MS.toLong())
             } else {

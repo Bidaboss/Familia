@@ -40,22 +40,34 @@ class SecretRulesTest {
     }
 
     @Test
-    fun `one surprise every 10 s, a pause of 3 s, dizzy at the third shake`() {
+    fun `one surprise every 3 s, dizzy at the third shake in a row`() {
         val gate = ShakeGate()
         assertEquals(ShakeOutcome.Surprise, gate.onShake(0))
-        assertEquals(ShakeOutcome.Nothing, gate.onShake(1_000)) // in the pause
-        assertEquals(ShakeOutcome.Nothing, gate.onShake(3_000)) // 2nd shake
-        assertEquals(ShakeOutcome.Dizzy, gate.onShake(6_000)) // 3rd shake
-        assertEquals(ShakeOutcome.Nothing, gate.onShake(9_000)) // dizzy once
+        assertEquals(ShakeOutcome.Nothing, gate.onShake(2_999)) // in the pause
+        assertEquals(ShakeOutcome.Surprise, gate.onShake(3_000))
+        assertEquals(ShakeOutcome.Dizzy, gate.onShake(6_000))
+        // The count starts again.
+        assertEquals(ShakeOutcome.Surprise, gate.onShake(9_000))
         assertEquals(ShakeOutcome.Surprise, gate.onShake(12_000))
+        assertEquals(ShakeOutcome.Dizzy, gate.onShake(15_000))
     }
 
     @Test
-    fun `a calm phone gets a surprise at each shake 10 s apart`() {
+    fun `shakes spread out are never dizzy`() {
         val gate = ShakeGate()
-        assertEquals(ShakeOutcome.Surprise, gate.onShake(0))
-        assertEquals(ShakeOutcome.Surprise, gate.onShake(10_000))
-        assertEquals(ShakeOutcome.Surprise, gate.onShake(25_000))
+        listOf(0L, 5_000, 10_000, 15_000, 20_000, 60_000).forEach { assertEquals(ShakeOutcome.Surprise, gate.onShake(it)) }
+    }
+
+    @Test
+    fun `a new shake starts the show again, the other secrets wait their turn`() {
+        val stage = SecretStage()
+        assertTrue(stage.play(SecretShow.Santa))
+        val first = stage.run
+        assertFalse(stage.play(SecretShow.Snore))
+        assertEquals(first, stage.run)
+        stage.replace(SecretShow.Santa)
+        assertEquals(SecretShow.Santa, stage.show)
+        assertEquals(first + 1, stage.run)
     }
 
     @Test
