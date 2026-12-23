@@ -61,13 +61,30 @@ describe('« Qui est-ce ? » (récit 43)', () => {
     await assertFails(forged.commit());
   });
 
-  test('only the author writes the answer, and a post is never edited', async () => {
+  test('only the author writes the answer', async () => {
     await stored();
     await assertSucceeds(setDoc(doc(as(env, ADULT), 'whoIsIt/w1/answer/main'), { who: 'Mamie Jeanne et Papi Louis', year: 1961, personId: 'kin1' }));
     await assertFails(setDoc(doc(as(env, OTHER_ADULT), 'whoIsIt/w1/answer/main'), { who: 'Moi', year: 1990 }));
     await assertFails(setDoc(doc(as(env, ADULT), 'whoIsIt/w1/answer/main'), { who: 'Mamie', year: 1700 }));
     await assertFails(setDoc(doc(as(env, ADULT), 'whoIsIt/w1/answer/other'), { who: 'Mamie', year: 1961 }));
-    await assertFails(updateDoc(doc(as(env, ADULT), 'whoIsIt/w1'), { hint: 'Autre' }));
+  });
+
+  test('the author corrects the hint and the answer in one batch, before and after the reveal', async () => {
+    // Before v2 (no date), waiting for its date, revealed.
+    for (const extra of [{}, { revealAt: inDays(3), guessers: ['adult2'] }, { revealAt: inDays(-1), revealedAt: inDays(-1) }]) {
+      await stored(extra);
+      const db = as(env, ADULT);
+      const batch = writeBatch(db);
+      batch.update(doc(db, 'whoIsIt/w1'), { hint: 'Un baptême' });
+      batch.set(doc(db, 'whoIsIt/w1/answer/main'), { who: 'Mamie Rose', year: 1963 });
+      await assertSucceeds(batch.commit());
+      await assertSucceeds(updateDoc(doc(db, 'whoIsIt/w1'), { hint: '' }));
+      await assertFails(updateDoc(doc(db, 'whoIsIt/w1'), { hint: 'x'.repeat(141) }));
+      await assertFails(updateDoc(doc(db, 'whoIsIt/w1'), { hint: 12 }));
+      await assertFails(updateDoc(doc(db, 'whoIsIt/w1'), { hint: 'Autre', authorName: 'Moi' }));
+      await assertFails(updateDoc(doc(as(env, OTHER_ADULT), 'whoIsIt/w1'), { hint: 'Autre' }));
+      await assertFails(updateDoc(doc(as(env, ADMIN), 'whoIsIt/w1'), { hint: 'Autre' }));
+    }
   });
 
   test('a photo from before v2 (no date) counts as revealed: the answer and the guesses show', async () => {
@@ -167,7 +184,6 @@ describe('« Qui est-ce ? » v2: the reveal at a date (récit 131)', () => {
     await assertSucceeds(updateDoc(doc(db, 'whoIsIt/w1'), { revealAt: inDays(10) }));
     await assertSucceeds(updateDoc(doc(db, 'whoIsIt/w1'), { revealEarly: false }));
     await assertFails(updateDoc(doc(db, 'whoIsIt/w1'), { revealAt: inDays(40) }));
-    await assertFails(updateDoc(doc(db, 'whoIsIt/w1'), { hint: 'Autre' }));
     await assertFails(updateDoc(doc(db, 'whoIsIt/w1'), { guessers: ['adult1'] }));
     await assertFails(updateDoc(doc(as(env, OTHER_ADULT), 'whoIsIt/w1'), { revealAt: serverTimestamp() }));
     await assertSucceeds(updateDoc(doc(db, 'whoIsIt/w1'), { revealAt: serverTimestamp() }));

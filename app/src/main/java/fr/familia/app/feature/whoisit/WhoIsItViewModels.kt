@@ -107,6 +107,11 @@ sealed interface WhoIsItPostUiState {
         val canMoveReveal: Boolean = false,
         /** The guess form is open: no guess yet, or « Modifier ma réponse ». */
         val editing: Boolean = false,
+        /** Its author, at any time: « Modifier l'indice ou la réponse » (l'admin, 23/12). */
+        val canCorrect: Boolean = false,
+        /** The form of the author is open: [hint], [who] and [year] are what it says. */
+        val correcting: Boolean = false,
+        val hint: String = "",
         val who: String = "",
         val year: String = "",
         val yearInvalid: Boolean = false,
@@ -134,6 +139,8 @@ class WhoIsItPostViewModel(
 
     private data class Draft(
         val editing: Boolean = false,
+        val correcting: Boolean = false,
+        val hint: String = "",
         val who: String = "",
         val year: String = "",
         val yearInvalid: Boolean = false,
@@ -183,6 +190,7 @@ class WhoIsItPostViewModel(
                 if (post == null) return@combine WhoIsItPostUiState.Missing
                 val isAuthor = post.authorId == memberId
                 val canGuess = canWrite && !isAuthor && !revealed
+                val canCorrect = canWrite && isAuthor && answer != null
                 WhoIsItPostUiState.Ready(
                     post = post,
                     revealed = revealed,
@@ -196,6 +204,9 @@ class WhoIsItPostViewModel(
                     players = f?.members?.count { it.id != post.authorId && !it.uid.isNullOrBlank() } ?: 0,
                     canMoveReveal = canWrite && isAuthor && !revealed && post.revealAt != null,
                     editing = canGuess && (mine == null || d.editing),
+                    canCorrect = canCorrect,
+                    correcting = canCorrect && d.correcting,
+                    hint = d.hint,
                     who = d.who,
                     year = d.year,
                     yearInvalid = d.yearInvalid,
@@ -227,7 +238,7 @@ class WhoIsItPostViewModel(
         draft.value = Draft(editing = true, who = mine?.who.orEmpty(), year = mine?.year?.toString().orEmpty())
     }
 
-    /** « Annuler »: my answer stays as it was. */
+    /** « Annuler »: my answer, or what the author wrote, stays as it was. */
     fun cancelEdit() = draft.update { Draft() }
 
     /** « Envoyer »: the name and maybe the year. */
@@ -251,6 +262,42 @@ class WhoIsItPostViewModel(
         viewModelScope.launch {
             val ok = attempt { r.guess(postId, WhoIsItGuess(memberId, memberName, who, year)) }
             if (ok) memory?.let { it.save(memberId, GUESSED, it.load(memberId, GUESSED) + postId) }
+            draft.update { if (ok) Draft() else it.copy(sending = false, failed = true) }
+        }
+    }
+
+    fun setHint(text: String) = draft.update { it.copy(hint = text.take(WhoIsItPost.MAX_HINT), failed = false) }
+
+    /** « Modifier l'indice ou la réponse », its author only: the form opens with what they wrote. */
+    fun correct() {
+        val ready = uiState.value as? WhoIsItPostUiState.Ready ?: return
+        val answer = ready.answer ?: return
+        if (!ready.canCorrect || draft.value.sending) return
+        draft.value = Draft(correcting = true, hint = ready.post.hint, who = answer.who, year = answer.year?.toString().orEmpty())
+    }
+
+    /** « Enregistrer »: only what changed is sent; nothing changed closes the form. */
+    fun saveCorrection() {
+        val r = repo ?: return
+        val ready = uiState.value as? WhoIsItPostUiState.Ready ?: return
+        val before = ready.answer ?: return
+        val d = draft.value
+        if (!ready.correcting || d.sending || d.who.isBlank()) return
+        val year = parseWhoIsItYear(d.year, thisYear).getOrElse {
+            draft.update { it.copy(yearInvalid = true) }
+            return
+        }
+        val who = d.who.trim()
+        // Someone else is on it: the link to the person of the tree no longer holds.
+        val answer = WhoIsItAnswer(who, year, before.personId.takeIf { who == before.who }).takeIf { it != before }
+        val hint = d.hint.trim().takeIf { it != ready.post.hint }
+        if (answer == null && hint == null) {
+            draft.value = Draft()
+            return
+        }
+        draft.update { it.copy(sending = true, failed = false) }
+        viewModelScope.launch {
+            val ok = attempt { r.correct(postId, hint, answer) }
             draft.update { if (ok) Draft() else it.copy(sending = false, failed = true) }
         }
     }

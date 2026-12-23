@@ -1667,7 +1667,7 @@ Module `whoIsIt`. Un membre publie une vieille photo scannée ; la famille devin
 
 `authorId`, `authorName`, `hint` (0 à 140 caractères, par exemple « Un mariage, au printemps »), `createdAt` (heure du serveur), `revealAt` (la date du dévoilement : maintenant ou plus tard, 31 jours au plus ; l'appli propose 18 h), `revealEarly` (booléen, vrai par défaut : dévoilé dès que tous les membres ayant l'appli, auteur à part, ont répondu). Écrits par le serveur seulement : `guessers` (les membres qui ont répondu, triés, jamais ce qu'ils ont répondu) et `revealedAt` (la famille a été prévenue). Une photo sans `revealAt` (publiée avant la v2) compte comme dévoilée.
 
-Lu par toute la famille. Son auteur change seulement `revealAt` (« Dévoiler maintenant » : l'heure du serveur ; repousser : 31 jours au plus) et `revealEarly`, tant qu'elle n'est pas dévoilée. Supprimé comme une publication : son auteur, un adulte qui s'occupe de l'enfant auteur (adulte responsable ou chef de son foyer), l'admin principal ; `onWhoIsItDeleted` supprime alors la réponse, les devinettes et les fichiers.
+Lu par toute la famille. Son auteur corrige `hint` à tout moment, avant comme après le dévoilement (23/12), jamais la photo : les devinettes portent sur elle. Il change aussi `revealAt` (« Dévoiler maintenant » : l'heure du serveur ; repousser : 31 jours au plus) et `revealEarly`, tant qu'elle n'est pas dévoilée. Supprimé comme une publication : son auteur, un adulte qui s'occupe de l'enfant auteur (adulte responsable ou chef de son foyer), l'admin principal ; `onWhoIsItDeleted` supprime alors la réponse, les devinettes et les fichiers.
 
 Au dévoilement, une seule notification à toute la famille, auteur compris (« Les réponses de la photo de Lou sont là », canal `souvenirs`, donnée `gazetteThreadId` = `whoisit:{postId}`), avec les réglages et le calme de la nuit (22 h à 8 h : elle part à 8 h). Trois chemins, une seule notification (`revealedAt`, `functions/src/whoIsItReveal.ts`) : la date passée (tâche `arrivalReminder` des 30 minutes, pas de tâche planifiée à elle), « Dévoiler maintenant » (`onWhoIsItUpdated`), la dernière réponse attendue (`onWhoIsItGuessWritten`, qui tient aussi `guessers`). Une photo d'avant la v2 ne prévient personne.
 
@@ -1675,7 +1675,7 @@ La photo est dans Storage à `whoIsIt/{authorId}/{postId}/photo.jpg` (512 Ko au 
 
 ### `whoIsIt/{postId}/answer/main`
 
-`who` (1 à 80 caractères), `year` (entier de 1850 à 2100, ou null si on ne sait pas), `personId` facultatif : une personne de l'arbre (un membre ou un proche, récit 40). Écrit par l'auteur. Lu par l'auteur, et par toute la famille une fois dévoilé.
+`who` (1 à 80 caractères), `year` (entier de 1850 à 2100, ou null si on ne sait pas), `personId` facultatif : une personne de l'arbre (un membre ou un proche, récit 40). Écrit par l'auteur, qui peut le corriger à tout moment, même une fois dévoilé. Lu par l'auteur, et par toute la famille une fois dévoilé.
 
 ### `whoIsIt/{postId}/guesses/{memberId}`
 

@@ -3541,6 +3541,10 @@
     <string name="who_is_it_change_answer">Modifier ma réponse</string>
     <string name="who_is_it_cancel_change">Garder ma réponse</string>
     <string name="who_is_it_my_solution">Ta réponse, cachée jusqu’au dévoilement</string>
+    <string name="who_is_it_correct">Modifier l’indice ou la réponse</string>
+    <string name="who_is_it_correct_title">L’indice et la réponse</string>
+    <string name="who_is_it_correct_save">Enregistrer</string>
+    <string name="who_is_it_correct_failed">Ta modification n’est pas enregistrée. Vérifie le réseau et réessaie.</string>
     <string name="who_is_it_reveal_now">Dévoiler maintenant</string>
     <string name="who_is_it_reveal_now_title">Dévoiler maintenant ?</string>
     <string name="who_is_it_reveal_now_body">La réponse et ce que chacun a dit apparaissent pour tout le monde, et la famille est prévenue.</string>

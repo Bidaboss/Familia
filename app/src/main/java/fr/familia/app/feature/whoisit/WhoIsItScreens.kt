@@ -29,6 +29,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.Event
 import androidx.compose.material.icons.outlined.PhotoAlbum
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -124,10 +125,29 @@ data class WhoIsItActions(
     val onDontKnow: () -> Unit = {},
     val onEdit: () -> Unit = {},
     val onCancelEdit: () -> Unit = {},
+    val onCorrect: () -> Unit = {},
+    val onHint: (String) -> Unit = {},
+    val onSaveCorrection: () -> Unit = {},
     val onRevealNow: () -> Unit = {},
     val onPostpone: (LocalDate) -> Unit = {},
     val onRevealEarly: (Boolean) -> Unit = {},
 )
+
+/** The year, of a guess or of the answer: four digits, or nothing. */
+@Composable
+private fun YearField(state: WhoIsItPostUiState.Ready, actions: WhoIsItActions, label: String) {
+    OutlinedTextField(
+        value = state.year,
+        onValueChange = actions.onYear,
+        label = { Text(label) },
+        singleLine = true,
+        isError = state.yearInvalid,
+        supportingText = { Text(stringResource(if (state.yearInvalid) R.string.who_is_it_year_invalid else R.string.who_is_it_year_help)) },
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+        enabled = !state.sending,
+        modifier = Modifier.fillMaxWidth(),
+    )
+}
 
 /** The name and the year, « Envoyer ma réponse », « Je ne sais pas » (an answer too). */
 @Composable
@@ -142,17 +162,7 @@ private fun GuessForm(state: WhoIsItPostUiState.Ready, actions: WhoIsItActions) 
         enabled = !state.sending,
         modifier = Modifier.fillMaxWidth(),
     )
-    OutlinedTextField(
-        value = state.year,
-        onValueChange = actions.onYear,
-        label = { Text(stringResource(R.string.who_is_it_guess_year)) },
-        singleLine = true,
-        isError = state.yearInvalid,
-        supportingText = { Text(stringResource(if (state.yearInvalid) R.string.who_is_it_year_invalid else R.string.who_is_it_year_help)) },
-        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-        enabled = !state.sending,
-        modifier = Modifier.fillMaxWidth(),
-    )
+    YearField(state, actions, stringResource(R.string.who_is_it_guess_year))
     if (state.failed) {
         Text(stringResource(R.string.who_is_it_guess_failed), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
     }
@@ -163,6 +173,36 @@ private fun GuessForm(state: WhoIsItPostUiState.Ready, actions: WhoIsItActions) 
     )
     ClayLink(stringResource(R.string.who_is_it_dont_know), onClick = actions.onDontKnow)
     if (state.myGuess != null) ClayLink(stringResource(R.string.who_is_it_cancel_change), onClick = actions.onCancelEdit)
+}
+
+/** Its author: the hint and the answer to correct, never the photo (the guesses are about it). */
+@Composable
+private fun CorrectForm(state: WhoIsItPostUiState.Ready, actions: WhoIsItActions) {
+    OutlinedTextField(
+        value = state.hint,
+        onValueChange = actions.onHint,
+        label = { Text(stringResource(R.string.who_is_it_hint)) },
+        keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
+        enabled = !state.sending,
+        modifier = Modifier.fillMaxWidth(),
+    )
+    OutlinedTextField(
+        value = state.who,
+        onValueChange = { actions.onWho(it.onOneLine()) },
+        label = { Text(stringResource(R.string.who_is_it_answer_who)) },
+        singleLine = oneLineField(),
+        maxLines = oneLineFieldMaxLines(),
+        keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = oneLineFieldAction()),
+        enabled = !state.sending,
+        modifier = Modifier.fillMaxWidth(),
+    )
+    if (!state.revealed) FormHint(stringResource(R.string.who_is_it_answer_who_help))
+    YearField(state, actions, stringResource(R.string.who_is_it_answer_year_label))
+    if (state.failed) {
+        Text(stringResource(R.string.who_is_it_correct_failed), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+    }
+    FormSubmitButton(text = stringResource(R.string.who_is_it_correct_save), onClick = actions.onSaveCorrection, enabled = !state.sending && state.who.isNotBlank(), busy = state.sending)
+    FormOutlineButton(stringResource(R.string.action_cancel), actions.onCancelEdit, enabled = !state.sending)
 }
 
 /** Its author, until revealed: « Dévoiler maintenant », « Repousser », the early reveal. */
@@ -237,7 +277,10 @@ fun WhoIsItPostScreen(state: WhoIsItPostUiState, actions: WhoIsItActions, onDele
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     PostSections(state, actions)
-                    if (state.canDelete) GlassInk { RemoveButton(onDelete) }
+                    if (state.canCorrect && !state.correcting) {
+                        FormOutlineButton(stringResource(R.string.who_is_it_correct), actions.onCorrect, enabled = !state.sending, icon = Icons.Outlined.Edit)
+                    }
+                    if (state.canDelete && !state.correcting) GlassInk { RemoveButton(onDelete) }
                 }
             }
         }
@@ -263,6 +306,7 @@ private fun ColumnScope.PostSections(state: WhoIsItPostUiState.Ready, actions: W
         if (!state.revealed && state.isAuthor) WhoIsItAnswered(state.answered, state.players)
     }
     when {
+        state.correcting -> GlassSection(stringResource(R.string.who_is_it_correct_title)) { CorrectForm(state, actions) }
         state.revealed -> {
             state.answer?.let { answer ->
                 Column(

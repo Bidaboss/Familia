@@ -103,8 +103,11 @@ class FirestoreWhoIsItRepository(private val db: FamilyRoot) : WhoIsItRepository
         batch.commit().await()
     }
 
-    override suspend fun setAnswer(id: String, answer: WhoIsItAnswer) {
-        post(id).collection(ANSWER).document(MAIN).set(answer.toMap()).await()
+    override suspend fun correct(id: String, hint: String?, answer: WhoIsItAnswer?) {
+        val batch = db.batch()
+        hint?.let { batch.update(post(id), "hint", it) }
+        answer?.let { batch.set(post(id).collection(ANSWER).document(MAIN), it.toMap()) }
+        batch.commit().await()
     }
 
     override suspend fun guess(id: String, guess: WhoIsItGuess) {
