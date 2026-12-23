@@ -242,7 +242,7 @@ private fun Greeting(firstName: String) {
     val stage = LocalSecretStage.current
     val taps = remember { TapCounter() }
     val nudge = with(LocalDensity.current) { 14.dp.toPx() }
-    // The 👋 held 5 s plays the hidden song. Scrolled away, it is no longer there to hold.
+    // The 👋 held 4 s plays the hidden song. Scrolled away, it is no longer there to hold.
     val hand = remember { SecretHand() }
     DisposableEffect(stage) {
         stage?.hand = hand

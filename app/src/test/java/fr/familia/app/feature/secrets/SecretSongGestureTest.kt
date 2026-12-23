@@ -81,9 +81,9 @@ class SecretSongGestureTest {
     }
 
     @Test
-    fun `5 s on the hand start the song, and lifting the finger opens nothing`() {
+    fun `4 s on the hand start the song, and lifting the finger opens nothing`() {
         page()
-        hold(onHand, 4_500)
+        hold(onHand, 3_500)
         assertFalse(playing)
         compose.mainClock.advanceTimeBy(700)
         assertTrue(playing)
@@ -95,7 +95,7 @@ class SecretSongGestureTest {
     @Test
     fun `a thumb that slides keeps holding, and the page stays still`() {
         page()
-        hold(onHand, 5_200, driftY = -60f)
+        hold(onHand, 4_200, driftY = -60f)
         assertTrue(playing)
         assertEquals(0, scroll.value)
         lift()
@@ -118,7 +118,7 @@ class SecretSongGestureTest {
     fun `stopped, the song starts again at each hold, the finger still down`() {
         page()
         repeat(4) { turn ->
-            hold(onHand, 5_200)
+            hold(onHand, 4_200)
             assertTrue("turn $turn", playing)
             lift()
             compose.onNodeWithTag("page").performTouchInput { click(if (turn % 2 == 0) elsewhere else onHand) }
@@ -154,7 +154,7 @@ class SecretSongGestureTest {
         compose.waitForIdle()
         repeat(3) { turn ->
             val at = compose.runOnIdle { stage.hand!!.zone(1f)!!.center }
-            hold(at, 5_200)
+            hold(at, 4_200)
             assertTrue("turn $turn", playing)
             lift()
             compose.onNodeWithTag("page").performTouchInput { click(elsewhere) }
@@ -169,7 +169,7 @@ class SecretSongGestureTest {
     }
 
     @Test
-    fun `5 s anywhere else start nothing`() {
+    fun `4 s anywhere else start nothing`() {
         page()
         hold(elsewhere, 5_500)
         assertFalse(playing)
@@ -193,7 +193,7 @@ class SecretSongGestureTest {
     @Test
     fun `the next touch anywhere stops the song and does nothing else`() {
         page()
-        hold(onHand, 5_200)
+        hold(onHand, 4_200)
         lift()
         compose.onNodeWithTag("page").performTouchInput { click(elsewhere) }
         compose.waitForIdle()

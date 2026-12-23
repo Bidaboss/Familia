@@ -195,7 +195,7 @@ private class SecretSongPlayer(context: Context) {
 }
 
 /**
- * The hidden song of the Accueil: a finger held 5 s on the 👋 of « Bonjour » ([hand]: where it is
+ * The hidden song of the Accueil: a finger held 4 s on the 👋 of « Bonjour » ([hand]: where it is
  * touched, at least so many pixels wide, in the coordinates of the root) starts the song the admin
  * chose; the screen stays on while it plays, and the next touch anywhere on the Accueil stops it
  * (that touch does nothing else). Off in « Voir comme » ([enabled] false). Leaving the Accueil or the
@@ -242,7 +242,7 @@ fun Modifier.secretSongHold(enabled: Boolean, hand: (minPx: Float) -> Rect?): Mo
  * The gesture of the song. A touch, 5 touches in a row or a scroll that starts on the 👋 work as
  * before: the finger is only watched at first. Once it has stayed still for [HOLD_SURE_MS], the gesture
  * is a hold: from then on only lifting the finger gives it up. A thumb that slides or a palm that
- * touches the screen changes nothing, and the page no longer scrolls under it. The song starts at 5 s,
+ * touches the screen changes nothing, and the page no longer scrolls under it. The song starts at 4 s,
  * the finger still down.
  */
 @Composable

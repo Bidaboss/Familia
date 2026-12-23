@@ -268,7 +268,7 @@ fun HomeRoute(
             ShakeOutcome.Nothing -> Unit
         }
     }
-    // La chanson cachée: a finger held 5 s on the 👋 of « Bonjour » plays the admin's song.
+    // La chanson cachée: a finger held 4 s on the 👋 of « Bonjour » plays the admin's song.
     val songHold = Modifier.secretSongHold(enabled = LocalViewAs.current.viewed == null, hand = { stage.hand?.zone(it) })
     Box(songHold.then(if (photo != null) Modifier.nestedScroll(photo.scroll.connection) else Modifier)) {
     CompositionLocalProvider(LocalSecretStage provides stage) {
