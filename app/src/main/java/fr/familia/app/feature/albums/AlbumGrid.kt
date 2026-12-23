@@ -68,6 +68,7 @@ import fr.familia.app.core.album.IndexedAlbum
 import fr.familia.app.core.album.IndexedPhoto
 import fr.familia.app.core.album.PhotoSource
 import fr.familia.app.core.data.Reloads
+import fr.familia.app.core.family.FamilyTag
 import fr.familia.app.core.model.Member
 import fr.familia.app.core.photo.StorageImage
 import fr.familia.app.core.theme.Fam
@@ -92,6 +93,7 @@ import fr.familia.app.core.ui.rememberFabScroll
 import fr.familia.app.core.ui.sendWrite
 import fr.familia.app.core.video.videoDurationLabel
 import fr.familia.app.feature.feed.FeedSocialEnv
+import fr.familia.app.feature.families.FamilyMark
 import fr.familia.app.feature.feed.publish.LocalAddGrimaces
 import java.time.LocalDate
 import kotlinx.coroutines.CancellationException
@@ -114,7 +116,15 @@ import kotlinx.serialization.Serializable
 
 /** One album of Albums v2, any kind (récit 130): its photos in a grid, 30 at a time. */
 @Serializable
-data class AlbumGridDestination(val albumKey: String)
+data class AlbumGridDestination(
+    val albumKey: String,
+    /** Plusieurs familles (récit 145): the other family this album is of; null: the open one. */
+    val familyId: String? = null,
+)
+
+/** The page of [album]: an album of another family than [openFamilyId] opens over the open one. */
+fun albumGridDestination(album: IndexedAlbum, openFamilyId: String?): AlbumGridDestination =
+    AlbumGridDestination(album.key, album.family?.id?.takeIf { it != openFamilyId })
 
 data class AlbumGridUiState(
     val loading: Boolean = true,
@@ -379,6 +389,8 @@ fun AlbumGridScreen(
     initialSelection: List<String> = emptyList(),
     /** The threads of the gazette cards of an event or a trip: « 💬 Commentaires · N » after the grid. */
     commentThreads: List<CommentThread> = emptyList(),
+    /** The mark of the other family this album is of (récit 145); null: the open one. */
+    family: FamilyTag? = null,
 ) {
     var commentsOpen by rememberSaveable { mutableStateOf(false) }
     val album = state.album
@@ -511,7 +523,7 @@ fun AlbumGridScreen(
                     verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
                     item(key = "head", span = { GridItemSpan(maxLineSpan) }) {
-                        if (choosingCover) CoverHint() else AlbumHead(album, onOpenRef)
+                        if (choosingCover) CoverHint() else AlbumHead(album, onOpenRef, family)
                     }
                     itemsIndexed(state.photos, key = { _, photo -> photo.key }) { index, photo ->
                         val mine = actions.rights(photo).any
@@ -778,7 +790,7 @@ private fun AlbumMenu(onRename: (() -> Unit)?, onDelete: (() -> Unit)?, onChange
 /** « ✨ Moments · 14 photos », and the link to the event or the trip, on a cream card. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun AlbumHead(album: IndexedAlbum, onOpenRef: (() -> Unit)?) {
+private fun AlbumHead(album: IndexedAlbum, onOpenRef: (() -> Unit)?, family: FamilyTag?) {
     val tone = kindTone(album.kind)
     val count = pluralStringResource(R.plurals.trip_photo_count, album.photoCount, album.photoCount)
     GlassInk {
@@ -801,6 +813,7 @@ private fun AlbumHead(album: IndexedAlbum, onOpenRef: (() -> Unit)?) {
                         .heightIn(min = 30.dp)
                         .padding(horizontal = 12.dp, vertical = 6.dp),
                 )
+                family?.let { FamilyMark(it, Modifier.align(Alignment.CenterVertically)) }
                 if (onOpenRef != null) {
                     ClayLink(
                         stringResource(if (album.kind == AlbumKind.Trip) R.string.album_grid_open_trip else R.string.album_grid_open_event),

@@ -11,7 +11,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.core.os.bundleOf
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
@@ -22,11 +21,10 @@ import fr.familia.app.core.album.IndexedAlbum
 import fr.familia.app.core.album.IndexedPhoto
 import fr.familia.app.core.data.AppContainer
 import fr.familia.app.core.data.familyToday
-import fr.familia.app.core.family.openInFamily
+import fr.familia.app.core.family.FamilyTag
 import fr.familia.app.core.family.otherFamiliesOf
 import fr.familia.app.core.model.Member
 import fr.familia.app.core.model.isOwner
-import fr.familia.app.core.notifications.FamiliaMessagingService
 import fr.familia.app.core.ui.CONFIRMATION_MILLIS
 import fr.familia.app.core.ui.Confirmation
 import fr.familia.app.core.ui.LocalSnackbarHost
@@ -75,21 +73,6 @@ fun AlbumsRoute(
         }
     }
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    val context = LocalContext.current
-    // An album of another family: the app opens that family, then its trip or event (else its home).
-    val openAlbum: (IndexedAlbum) -> Unit = { album ->
-        val familyId = album.family?.id?.takeIf { it != container?.openFamilyId }
-        if (familyId == null) {
-            onOpenAlbum(album)
-        } else {
-            val extras = when (album.kind) {
-                AlbumKind.Trip -> bundleOf(FamiliaMessagingService.EXTRA_TRIP_ID to album.refId)
-                AlbumKind.Event -> bundleOf(FamiliaMessagingService.EXTRA_EVENT_ID to album.refId)
-                else -> bundleOf()
-            }
-            openInFamily(context, container, familyId, extras)
-        }
-    }
     val snackbar = LocalSnackbarHost.current
     val failed = stringResource(R.string.album_write_failed)
     val scope = rememberCoroutineScope()
@@ -102,7 +85,7 @@ fun AlbumsRoute(
         )
     }
     AlbumsByMonthScreen(
-        state, today, onBack, viewModel::setFilter, viewModel::setQuery, openAlbum, onOpenMonth, onOpenFeedPhotos, onOpenTrips,
+        state, today, onBack, viewModel::setFilter, viewModel::setQuery, onOpenAlbum, onOpenMonth, onOpenFeedPhotos, onOpenTrips,
         onNewAlbum = newAlbum.takeIf { container != null && !readOnly },
         onOpenYear = onOpenYear,
         onRetry = viewModel::retry,
@@ -120,7 +103,11 @@ private fun newCustomAlbum(key: String, title: String, today: LocalDate) = Index
     photoCount = 0,
 )
 
-/** Connects one album to its photos, 30 at a time. */
+/**
+ * Connects one album to its photos, 30 at a time. [elsewhere]: the album is of this other family of the
+ * member, and [container] and [currentMember] are those of that family (see OtherFamilyAlbumRoute):
+ * it is looked at, reacted to and commented, never sorted, and nothing of it goes to the open family.
+ */
 @Composable
 fun AlbumGridRoute(
     container: AppContainer?,
@@ -128,7 +115,9 @@ fun AlbumGridRoute(
     albumKey: String,
     onBack: () -> Unit,
     onOpenRef: (IndexedAlbum) -> Unit,
-    onAdd: (IndexedAlbum) -> Unit,
+    /** « ＋ Ajouter des photos »; null: not offered. */
+    onAdd: ((IndexedAlbum) -> Unit)?,
+    elsewhere: FamilyTag? = null,
 ) {
     val today = familyToday()
     val viewModel: AlbumGridViewModel = viewModel(
@@ -151,7 +140,7 @@ fun AlbumGridRoute(
     // Who may move or remove a photo (spec Albums v2, Droits); nobody in « Voir comme ».
     val me = family?.members?.firstOrNull { it.id == currentMember.id } ?: currentMember
     val rights: (IndexedPhoto) -> AlbumPhotoRights = { photo ->
-        val manages = !readOnly && family?.managesAlbumPhoto(me, photo.authorId) == true
+        val manages = !readOnly && elsewhere == null && family?.managesAlbumPhoto(me, photo.authorId) == true
         album?.let { AlbumPhotoRights.of(manages, it, photo) } ?: AlbumPhotoRights.None
     }
     val owner = family?.isOwner(me) == true
@@ -191,7 +180,7 @@ fun AlbumGridRoute(
             }
         }
     }
-    val custom = album?.takeIf { it.kind == AlbumKind.Custom && !readOnly }
+    val custom = album?.takeIf { it.kind == AlbumKind.Custom && !readOnly && elsewhere == null }
     // The gazette cards of the photos of an event or a trip, one a day: their comments under the grid.
     val folder = album?.let { albumFolder(it) }
     val folderPhotos = remember(container, folder) {
@@ -205,7 +194,7 @@ fun AlbumGridRoute(
         onBack = onBack,
         onLoadMore = viewModel::loadMore,
         onOpenRef = fromAlbum?.let { { onOpenRef(it) } },
-        onAdd = fromAlbum?.let { { onAdd(it) } },
+        onAdd = fromAlbum?.let { from -> onAdd?.let { add -> { add(from) } } },
         social = social,
         memberOf = memberOf,
         actions = AlbumGridActions(
@@ -218,8 +207,9 @@ fun AlbumGridRoute(
             onDelete = viewModel::delete,
             onRename = custom?.takeIf { it.creatorId == me.id }?.let { viewModel::rename },
             onDeleteAlbum = custom?.takeIf { it.creatorId == me.id || owner }?.let { viewModel::deleteAlbum },
-            onSetCover = album?.takeIf { !readOnly && canChooseAlbumCover(me, it) }?.let { viewModel::setCover },
+            onSetCover = album?.takeIf { !readOnly && elsewhere == null && canChooseAlbumCover(me, it) }?.let { viewModel::setCover },
         ),
         commentThreads = commentThreads,
+        family = elsewhere,
     )
 }
