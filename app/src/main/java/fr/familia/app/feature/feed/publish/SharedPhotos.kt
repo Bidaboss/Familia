@@ -32,7 +32,7 @@ private fun Intent.sharedStreams(): List<String>? {
 }
 
 /**
- * The photos kept from a share: only images, only content://, each once, 6 at most like « Publier »
+ * The photos kept from a share: only images, only content://, each once, 20 at most like « Publier »
  * (PRD 119 b). Never one of Familia's own providers ([ownPackage].photos…): another app could
  * otherwise make Familia publish one of its private files. Null when none is left.
  */

@@ -94,7 +94,7 @@ import kotlinx.coroutines.withTimeoutOrNull
 
 /*
  * « Publication » et « Photos » de la gazette (récits 117 et 121, fiches C5, C6, M2, R4): what a
- * member published with « ＋ Publier », a word, up to 6 photos in a carousel « 1 / 3 », or both.
+ * member published with « ＋ Publier », a word, up to 20 photos in a carousel « 1 / 3 », or both.
  * « ⋯ » opens « Ma publication »: « Modifier le texte » for its author, « Supprimer » for its author,
  * a responsible adult of its author and the admin principal, after a confirmation.
  */

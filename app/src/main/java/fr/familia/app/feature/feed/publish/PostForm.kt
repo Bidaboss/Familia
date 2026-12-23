@@ -14,7 +14,7 @@ import java.time.YearMonth
 data class PostForm(
     val text: String = "",
     val photos: List<String> = emptyList(),
-    /** The videos chosen (récit 120), content URIs too: 2 at most, counted with the photos in the 6. */
+    /** The videos chosen (récit 120), content URIs too: 2 at most, counted with the photos in the 20. */
     val videos: List<String> = emptyList(),
     val mentionIds: Set<String> = emptySet(),
     /** « Dire où je suis » (récit 117): the position of the moment and its town. */
@@ -53,11 +53,11 @@ fun PostForm.validate(hasPhotos: Boolean = photos.isNotEmpty() || videos.isNotEm
     if (text.length > GazettePost.TEXT_MAX) add(PostFormError.TextTooLong)
 }
 
-/** Adds the photos just picked, never more than six with the videos (PRD 119 b, récit 120). */
+/** Adds the photos just picked, never more than twenty with the videos (PRD 119 b, récit 120). */
 fun PostForm.withPhotos(picked: List<String>): PostForm =
     copy(photos = (photos + picked).distinct().take(GazettePost.PHOTOS_MAX - videos.size))
 
-/** Adds the videos just picked: 2 at most, and never more than six with the photos (récit 120 b). */
+/** Adds the videos just picked: 2 at most, and never more than twenty with the photos (récit 120 b). */
 fun PostForm.withVideos(picked: List<String>): PostForm =
     copy(videos = (videos + picked).distinct().take(minOf(GazettePost.VIDEOS_MAX, GazettePost.PHOTOS_MAX - photos.size)))
 
@@ -81,7 +81,7 @@ sealed interface PostEditUiState {
         val candidates: List<Member>,
         val mentionGroups: List<PickGroup> = emptyList(),
         val errors: Set<PostFormError> = emptySet(),
-        /** While sending: the photo being sent (1 to 6), or 0 once the photos are sent. */
+        /** While sending: the photo being sent (1 to 20), or 0 once the photos are sent. */
         val sendingPhoto: Int? = null,
         /** Before the photos: the video being reduced on the phone (1 or 2), récit 120 a. */
         val preparingVideo: Int? = null,
@@ -117,7 +117,7 @@ sealed interface PostEditUiState {
         /** What « Publier » sends and shows: every photo, or, without the originals, each copy in place of its original. */
         val photosToSend: List<String> get() = if (keepOriginals) form.photos else form.photos - grimaces.filterValues { it.copy != null }.keys
 
-        /** The originals can come back only while everything fits in the 6 photos. */
+        /** The originals can come back only while everything fits in the 20 photos. */
         val canKeepOriginals: Boolean get() = form.photos.size + form.videos.size <= GazettePost.PHOTOS_MAX
 
         val isNew: Boolean get() = existing == null

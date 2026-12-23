@@ -132,6 +132,19 @@ class GazetteCardsScreenshotTest {
         }
     }
 
+    /** The fullest publication (retour du 23/12): 20 photos, no « ＋ » left, « Publier » stays below. */
+    @Test
+    fun publishSheetTwentyPhotos() = capture("gazette_publier_20_photos") {
+        Box(Modifier.fillMaxSize().background(SheetCream)) {
+            PaperTheme {
+                PostEditScreen(
+                    PostEditUiState.Editing(PostForm(photos = (1..GazettePost.PHOTOS_MAX).map { "content://photos/$it" }), null, adult, listOf(other)),
+                    {}, {}, {}, {}, {}, {}, {}, onClose = {},
+                )
+            }
+        }
+    }
+
     @Test
     fun photoDetailOnBlack() = capture("gazette_detail_photo_noir") {
         val post = GazettePost(

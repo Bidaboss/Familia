@@ -83,13 +83,13 @@ class GazettePostTest {
     }
 
     @Test
-    fun `a word, a photo or both, 1 000 characters and 6 photos at most (PRD 119 b)`() {
+    fun `a word, a photo or both, 1 000 characters and 20 photos at most (PRD 119 b)`() {
         assertEquals(setOf(PostFormError.Empty), PostForm(text = "  ").validate())
         assertTrue(PostForm(text = "Coucou").validate().isEmpty())
         assertTrue(PostForm(photos = listOf("content://a")).validate().isEmpty())
         assertEquals(setOf(PostFormError.TextTooLong), PostForm(text = "x".repeat(1001)).validate())
-        val six = PostForm().withPhotos((1..4).map { "content://$it" }).withPhotos((3..9).map { "content://$it" })
-        assertEquals((1..6).map { "content://$it" }, six.photos)
+        val full = PostForm().withPhotos((1..4).map { "content://$it" }).withPhotos((3..25).map { "content://$it" })
+        assertEquals((1..20).map { "content://$it" }, full.photos)
     }
 
     private class FakeVideos(private val failure: Exception? = null) : VideoPublisher {
@@ -108,12 +108,12 @@ class GazettePostTest {
     }
 
     @Test
-    fun `2 videos at most, and never more than 6 with the photos (récit 120 b)`() {
+    fun `2 videos at most, and never more than 20 with the photos (récit 120 b)`() {
         val two = PostForm().withVideos(listOf("v1", "v2", "v3"))
         assertEquals(listOf("v1", "v2"), two.videos)
-        val full = PostForm().withPhotos((1..5).map { "p$it" }).withVideos(listOf("v1", "v2"))
+        val full = PostForm().withPhotos((1..19).map { "p$it" }).withVideos(listOf("v1", "v2"))
         assertEquals(listOf("v1"), full.videos)
-        assertEquals(4, PostForm(videos = listOf("v1", "v2")).withPhotos((1..9).map { "p$it" }).photos.size)
+        assertEquals(18, PostForm(videos = listOf("v1", "v2")).withPhotos((1..25).map { "p$it" }).photos.size)
         assertTrue(PostForm(videos = listOf("v1")).validate().isEmpty())
     }
 

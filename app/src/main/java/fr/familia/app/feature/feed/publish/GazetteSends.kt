@@ -53,9 +53,9 @@ import java.util.concurrent.atomic.AtomicLong
 interface GazetteSender {
     /**
      * Reduces the photos ([photos]: content URI to photo id) and hands everything to the background.
-     * Returns the id of the send.
+     * [onReduced] hears how many are ready, one by one. Returns the id of the send.
      */
-    suspend fun start(post: GazettePost, photos: List<Pair<String, String>>, videos: List<PreparedVideo>): String
+    suspend fun start(post: GazettePost, photos: List<Pair<String, String>>, videos: List<PreparedVideo>, onReduced: (Int) -> Unit = {}): String
 
     /** The publications on their way, or stopped and still on the phone, newest last. */
     fun pending(): Flow<List<PendingGazetteSend>> = flowOf(emptyList())
@@ -192,16 +192,18 @@ class WorkManagerGazetteSender(context: Context) : GazetteSender {
     private val app = context.applicationContext
     private val encoder = PhotoEncoder(app)
 
-    override suspend fun start(post: GazettePost, photos: List<Pair<String, String>>, videos: List<PreparedVideo>): String {
+    override suspend fun start(post: GazettePost, photos: List<Pair<String, String>>, videos: List<PreparedVideo>, onReduced: (Int) -> Unit): String {
         val folder = gazetteSendFolder(app, post.id).apply { mkdirs() }
-        for ((uri, photoId) in photos) {
+        photos.forEachIndexed { index, (uri, photoId) ->
             val photo = localPhoto(folder, photoId)
             val thumbnail = localThumbnail(folder, photoId)
             // Reduced before (a try cancelled): kept as it is.
-            if (photo.exists() && thumbnail.exists()) continue
-            val (big, small) = encoder.encodeForUpload(Uri.parse(uri))
-            thumbnail.writeBytes(small)
-            photo.writeBytes(big)
+            if (!photo.exists() || !thumbnail.exists()) {
+                val (big, small) = encoder.encodeForUpload(Uri.parse(uri))
+                thumbnail.writeBytes(small)
+                photo.writeBytes(big)
+            }
+            onReduced(index + 1)
         }
         // The family the publication is written in goes with it, also for « Réessayer ».
         val data = withSendFamily(app, GazetteSendData.of(post, videos))

@@ -1318,7 +1318,7 @@ service cloud.firestore {
     // --- La gazette : les publications (récits 117, 119 et 121) ---------------------------------
     //
     // gazettePosts/{postId}: what a member publishes with « ＋ Publier »: a word of up to 1 000
-    // characters, up to 6 photos in Storage (gazettePosts/{authorId}/{postId}/, see storage.rules),
+    // characters, up to 20 photos in Storage (gazettePosts/{authorId}/{postId}/, see storage.rules),
     // the place where the member is (loc, shared 2 h, « Dire où je suis »), and the members named
     // (20 at most). The whole family reads it, a child with the app
     // publishes without approval (PRD 119 a). Its author changes the text and the members named,
@@ -1326,13 +1326,13 @@ service cloud.firestore {
     // after its child author and the admin principal stop the sharing of the place and remove it
     // (récit 121); the server then removes its photos and its
     // thread (onGazettePostDeleted). Its J'aime and comments live on gazetteThreads/post:{postId}.
+    // All the ids are read at once: one isPhotoId per photo would cost too many expressions.
     function isGazettePhotoIds(ids) {
-      return ids is list && ids.size() <= 6
-        && isPhotoId(ids, 0) && isPhotoId(ids, 1) && isPhotoId(ids, 2)
-        && isPhotoId(ids, 3) && isPhotoId(ids, 4) && isPhotoId(ids, 5);
+      return ids is list && ids.size() <= 20
+        && (ids.size() == 0 || ids.join(',').matches('^[A-Za-z0-9_]{1,40}(,[A-Za-z0-9_]{1,40}){0,19}$'));
     }
 
-    // Récit 120: 2 videos at most, each counted as a photo in the 6 of a publication. Their files
+    // Récit 120: 2 videos at most, each counted as a photo in the 20 of a publication. Their files
     // (gazettePosts/{authorId}/{postId}/{videoId}.mp4 and -thumb.jpg) may arrive after the document.
     function gazetteVideoIds(p) {
       return p.get('videoIds', []);
@@ -1347,18 +1347,18 @@ service cloud.firestore {
     function isGazettePost(p) {
       return only(p, ['authorId', 'authorName', 'text', 'photoIds', 'videoIds', 'mentionIds', 'createdAt', 'editedAt', 'loc', 'locLive', 'defi', 'eventId', 'gazetteOnly', 'grimaceOf', 'grimaceFrom'])
         // The copies with grimaces (l'admin, 20/12): some of its photos, kept out of the albums by the server.
-        && (!('gazetteOnly' in p) || (p.gazetteOnly is list && p.gazetteOnly.size() <= 6 && p.photoIds.hasAll(p.gazetteOnly)))
+        && (!('gazetteOnly' in p) || (p.gazetteOnly is list && p.gazetteOnly.size() <= 20 && p.photoIds.hasAll(p.gazetteOnly)))
         // DEV-1: each copy and the file of its original in an album (grimaceFrom: the same files, to find them).
         && (('grimaceOf' in p) == ('grimaceFrom' in p))
-        && (!('grimaceOf' in p) || (p.grimaceOf is map && p.grimaceOf.size() <= 6 && p.gazetteOnly.hasAll(p.grimaceOf.keys())
-          && p.grimaceFrom is list && p.grimaceFrom.size() <= 6
+        && (!('grimaceOf' in p) || (p.grimaceOf is map && p.grimaceOf.size() <= 20 && p.gazetteOnly.hasAll(p.grimaceOf.keys())
+          && p.grimaceFrom is list && p.grimaceFrom.size() <= 20
           && p.grimaceFrom.hasAll(p.grimaceOf.values()) && p.grimaceOf.values().hasAll(p.grimaceFrom)))
         // The chip « 🏆 Défi » (récit 35 ter): the month of the défi, AAAA-MM; the server checks it.
         && (!('defi' in p) || isDefiMonth(p.defi))
         && p.text.size() <= 1000
         && isGazettePhotoIds(p.photoIds)
         && isGazetteVideoIds(gazetteVideoIds(p), p.photoIds)
-        && p.photoIds.size() + gazetteVideoIds(p).size() <= 6
+        && p.photoIds.size() + gazetteVideoIds(p).size() <= 20
         // A word, a photo, a video, a place, or several.
         && (p.text.trim().size() > 0 || p.photoIds.size() > 0 || gazetteVideoIds(p).size() > 0 || 'loc' in p)
         && isIdList(p.mentionIds, 0, 20)
