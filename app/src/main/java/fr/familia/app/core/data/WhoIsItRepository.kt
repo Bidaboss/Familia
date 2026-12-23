@@ -31,8 +31,8 @@ interface WhoIsItRepository {
     /** Writes the photo and its answer, once the files are in Storage. Server time set here. */
     suspend fun publish(post: WhoIsItPost, answer: WhoIsItAnswer)
 
-    /** The author changes the answer, for example to link someone of the tree. */
-    suspend fun setAnswer(id: String, answer: WhoIsItAnswer)
+    /** Its author corrects the hint and the answer, at any time; null leaves that one as it is. */
+    suspend fun correct(id: String, hint: String?, answer: WhoIsItAnswer?)
 
     /** The guess of [guess.memberId], given or changed until the reveal. */
     suspend fun guess(id: String, guess: WhoIsItGuess)

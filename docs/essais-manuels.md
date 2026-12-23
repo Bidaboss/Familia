@@ -540,6 +540,7 @@ Avec l'interrupteur « À découvrir » allumé (l'admin principal le voit même
 3. « Je ne sais pas » : **Attendu :** la réponse s'affiche aussi.
 4. « Ne plus me montrer » : **Attendu :** la puce disparaît sur ce téléphone.
 5. En Voir comme : **Attendu :** on lit, mais on ne devine pas, on ne publie pas et on ne retire rien.
+6. Sur ta photo, « Modifier l'indice ou la réponse », change les deux, « Enregistrer ». **Attendu :** la page et la tuile de la gazette montrent le nouvel indice, avant comme après le dévoilement, et les réponses déjà données restent. Sur la photo d'un autre : pas de bouton.
 
 ## Le petit geste du jour dans « À faire pour moi »
 Avec l'interrupteur « Le petit geste du jour » allumé, et une Actualité avec photo publiée par un autre membre, sans ta réaction.

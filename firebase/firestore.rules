@@ -3970,7 +3970,8 @@ service cloud.firestore {
     // (at most 31 days ahead); before it nobody reads the answer nor the guesses of the others,
     // the author included. A photo without revealAt (published before v2) counts as revealed.
     // [revealEarly]: revealed as soon as every member with the app has answered (the server).
-    // The author may reveal now or push the date back until it is revealed. No score. Removed as a
+    // The author may reveal now or push the date back until it is revealed, and correct the hint and
+    // the answer at any time (never the photo: the guesses are about it). No score. Removed as a
     // publication; the server then removes the answer, the guesses and the files (onWhoIsItDeleted). [guessers] and [revealedAt] are written by the server only.
     function isValidWhoIsIt(p) {
       return only(p, ['authorId', 'authorName', 'hint', 'createdAt', 'revealAt', 'revealEarly'])
@@ -4006,14 +4007,18 @@ service cloud.firestore {
     match /{f=**}/whoIsIt/{postId} {
       allow read: if isMember();
       allow create: if isMember() && postId.matches('^[A-Za-z0-9]{1,40}$') && isValidWhoIsIt(nd());
-      // Its author, until it is revealed: another date (now, or later) and the early reveal.
+      // Its author: the hint at any time (l'admin, 23/12); until it is revealed, another date
+      // (now, or later) and the early reveal.
       allow update: if isMember()
         && wasByMe('authorId')
-        && 'revealAt' in resource.data
-        && !isWhoIsItRevealed(resource.data)
-        && nd().diff(resource.data).affectedKeys().hasOnly(['revealAt', 'revealEarly'])
-        && isWhoIsItRevealDate(nd().revealAt)
-        && nd().get('revealEarly', true) is bool;
+        && ((nd().diff(resource.data).affectedKeys().hasOnly(['hint'])
+              && nd().hint is string
+              && nd().hint.size() <= 140)
+            || ('revealAt' in resource.data
+              && !isWhoIsItRevealed(resource.data)
+              && nd().diff(resource.data).affectedKeys().hasOnly(['revealAt', 'revealEarly'])
+              && isWhoIsItRevealDate(nd().revealAt)
+              && nd().get('revealEarly', true) is bool));
       // As a publication (récit 131, point 10): its author, an adult who looks after its child
       // author (caresFor), the admin principal.
       allow delete: if isMember() && (wasByMe('authorId') || caresFor(resource.data.authorId) || isOwner());

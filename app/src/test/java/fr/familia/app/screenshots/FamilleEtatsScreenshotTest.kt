@@ -22,6 +22,7 @@ import fr.familia.app.core.model.KinLink
 import fr.familia.app.core.model.Member
 import fr.familia.app.core.model.MemberCard
 import fr.familia.app.core.model.MemberProfile
+import fr.familia.app.core.model.WhoIsItAnswer
 import fr.familia.app.core.model.WhoIsItPost
 import fr.familia.app.feature.families.FamiliesScreen
 import fr.familia.app.feature.genealogy.GenealogyUiState
@@ -203,6 +204,11 @@ class FamilleEtatsScreenshotTest {
     fun whoIsItPost() {
         captureLooks("qui_est_ce_a_deviner", height = 1800) { Surface { WhoIsItPostScreen(previewWhoIsIt(revealed = false), WhoIsItActions(), {}, {}) } }
         captureLooks("qui_est_ce_devoile", height = 1800) { Surface { WhoIsItPostScreen(previewWhoIsIt(revealed = true), WhoIsItActions(), {}, {}) } }
+        val mine = previewWhoIsIt(revealed = false).copy(isAuthor = true, canGuess = false, editing = false, canMoveReveal = true, canDelete = true, canCorrect = true, answer = WhoIsItAnswer("Mamie Jeanne", 1961))
+        captureLooks("qui_est_ce_ma_photo", height = 1800) { Surface { WhoIsItPostScreen(mine, WhoIsItActions(), {}, {}) } }
+        captureLooks("qui_est_ce_modifier", height = 1800) {
+            Surface { WhoIsItPostScreen(mine.copy(correcting = true, hint = "Un mariage, au printemps", who = "Mamie Jeanne", year = "1961"), WhoIsItActions(), {}, {}) }
+        }
         captureLooks("qui_est_ce_nouveau", height = 2000) {
             Surface { WhoIsItEditScreen(WhoIsItEditUiState.Editing(), WhoIsItEditActions(), {}, revealDay = LocalDate.of(2026, 12, 26)) }
         }

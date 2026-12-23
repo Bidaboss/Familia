@@ -63,7 +63,14 @@ private class FakeWhoIsIt(private val me: String, private val now: () -> Instant
     override suspend fun publish(post: WhoIsItPost, answer: WhoIsItAnswer) {
         published += post to answer
     }
-    override suspend fun setAnswer(id: String, answer: WhoIsItAnswer) = Unit
+    val corrections = mutableListOf<Pair<String?, WhoIsItAnswer?>>()
+    var refuseCorrections = false
+    override suspend fun correct(id: String, hint: String?, answer: WhoIsItAnswer?) {
+        if (refuseCorrections) throw IOException("refused")
+        corrections += hint to answer
+        hint?.let { h -> posts.value = posts.value.map { if (it.id == id) it.copy(hint = h) else it } }
+        answer?.let { answers.value = answers.value + (id to it) }
+    }
     override suspend fun guess(id: String, guess: WhoIsItGuess) {
         val others = guesses.value[id].orEmpty().filter { it.memberId != guess.memberId }
         guesses.value = guesses.value + (id to others + guess)
@@ -178,6 +185,65 @@ class WhoIsItViewModelsTest {
         assertEquals(null, repo.reveals.last())
         assertTrue(ready().revealed)
         assertFalse(ready().canMoveReveal)
+    }
+
+    @Test
+    fun `its author corrects the hint and the answer, before and after the reveal`() = runTest {
+        val repo = FakeWhoIsIt("adult2")
+        val vm = WhoIsItPostViewModel(repo, "adult2", "Inès", "w1", isOwner = false, thisYear = 2026, clock = { NOW })
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.uiState.collect {} }
+        fun ready() = vm.uiState.value as WhoIsItPostUiState.Ready
+        assertTrue(ready().canCorrect)
+        assertFalse(ready().correcting)
+
+        vm.correct()
+        assertTrue(ready().correcting)
+        assertEquals(listOf("Un mariage", "Mamie Jeanne", "1961"), listOf(ready().hint, ready().who, ready().year))
+        vm.saveCorrection() // Nothing changed: nothing is sent.
+        assertFalse(ready().correcting)
+        assertTrue(repo.corrections.isEmpty())
+
+        vm.correct()
+        vm.setWho(" ")
+        vm.saveCorrection()
+        vm.setWho("Mamie Rose")
+        vm.setYear("1700")
+        vm.saveCorrection()
+        assertTrue(ready().yearInvalid)
+        assertTrue(repo.corrections.isEmpty())
+        vm.setYear("")
+        vm.saveCorrection()
+        assertEquals(listOf<Pair<String?, WhoIsItAnswer?>>(null to WhoIsItAnswer("Mamie Rose", null)), repo.corrections)
+        assertFalse(ready().correcting)
+        assertEquals("Mamie Rose", ready().answer?.who)
+
+        vm.revealNow()
+        assertTrue(ready().revealed)
+        vm.correct()
+        vm.setHint(" Un baptême ")
+        repo.refuseCorrections = true
+        vm.saveCorrection()
+        assertTrue(ready().failed && ready().correcting)
+        assertEquals(" Un baptême ", ready().hint)
+        repo.refuseCorrections = false
+        vm.saveCorrection()
+        assertEquals("Un baptême" to null, repo.corrections.last())
+        assertEquals("Un baptême", ready().post.hint)
+    }
+
+    @Test
+    fun `nobody else corrects it, nor its author in « Voir comme »`() = runTest {
+        for ((me, canWrite) in listOf("adult1" to true, "adult2" to false)) {
+            val repo = FakeWhoIsIt(me)
+            val vm = WhoIsItPostViewModel(repo, me, "Camille", "w1", isOwner = true, canWrite = canWrite, clock = { NOW })
+            backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.uiState.collect {} }
+            vm.correct()
+            vm.setWho("Papi")
+            vm.saveCorrection()
+            val ready = vm.uiState.value as WhoIsItPostUiState.Ready
+            assertFalse(ready.canCorrect || ready.correcting)
+            assertTrue(repo.corrections.isEmpty())
+        }
     }
 
     @Test

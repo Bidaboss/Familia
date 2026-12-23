@@ -306,7 +306,7 @@ class ReadOnlyWhoIsItRepository(private val inner: WhoIsItRepository, private va
     override fun observeMyGuess(id: String, memberId: String): Flow<WhoIsItGuess?> = inner.observeMyGuess(id, memberId)
     override fun newPostId(): String = inner.newPostId()
     override suspend fun publish(post: WhoIsItPost, answer: WhoIsItAnswer) = guard.refuse()
-    override suspend fun setAnswer(id: String, answer: WhoIsItAnswer) = guard.refuse()
+    override suspend fun correct(id: String, hint: String?, answer: WhoIsItAnswer?) = guard.refuse()
     override suspend fun guess(id: String, guess: WhoIsItGuess) = guard.refuse()
     override suspend fun setRevealAt(id: String, at: java.time.Instant?) = guard.refuse()
     override suspend fun setRevealEarly(id: String, early: Boolean) = guard.refuse()

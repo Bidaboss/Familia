@@ -445,6 +445,9 @@ internal object VoyageScreens {
         },
         screen("Qui est-ce ?, the list") { WhoIsItListScreen(WhoIsItListUiState.Ready(listOf(WhoIsItPost("w1", "a", "Camille", "Un mariage, au printemps", null))), {}, onAdd = {}, onBack = {}) },
         screen("Qui est-ce ?, a photo to guess") { WhoIsItPostScreen(previewWhoIsIt(revealed = false), WhoIsItActions(), {}, {}) },
+        screen("Qui est-ce ?, its author corrects it") {
+            WhoIsItPostScreen(previewWhoIsIt(revealed = true).copy(isAuthor = true, canCorrect = true, correcting = true, who = "Mamie Jeanne", year = "1961"), WhoIsItActions(), {}, {})
+        },
         screen("Qui est-ce ?, the answer") { WhoIsItPostScreen(previewWhoIsIt(revealed = true), WhoIsItActions(), {}, {}) },
         // AUDIT-39: the page of a step abroad, with the weather, « Pratique sur place » and « Découvrir… ».
         screen("the page of a step abroad, to read") {
