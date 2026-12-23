@@ -133,6 +133,22 @@ data class WhoIsItActions(
     val onRevealEarly: (Boolean) -> Unit = {},
 )
 
+/** The year, of a guess or of the answer: four digits, or nothing. */
+@Composable
+private fun YearField(state: WhoIsItPostUiState.Ready, actions: WhoIsItActions, label: String) {
+    OutlinedTextField(
+        value = state.year,
+        onValueChange = actions.onYear,
+        label = { Text(label) },
+        singleLine = true,
+        isError = state.yearInvalid,
+        supportingText = { Text(stringResource(if (state.yearInvalid) R.string.who_is_it_year_invalid else R.string.who_is_it_year_help)) },
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+        enabled = !state.sending,
+        modifier = Modifier.fillMaxWidth(),
+    )
+}
+
 /** The name and the year, « Envoyer ma réponse », « Je ne sais pas » (an answer too). */
 @Composable
 private fun GuessForm(state: WhoIsItPostUiState.Ready, actions: WhoIsItActions) {
@@ -146,17 +162,7 @@ private fun GuessForm(state: WhoIsItPostUiState.Ready, actions: WhoIsItActions) 
         enabled = !state.sending,
         modifier = Modifier.fillMaxWidth(),
     )
-    OutlinedTextField(
-        value = state.year,
-        onValueChange = actions.onYear,
-        label = { Text(stringResource(R.string.who_is_it_guess_year)) },
-        singleLine = true,
-        isError = state.yearInvalid,
-        supportingText = { Text(stringResource(if (state.yearInvalid) R.string.who_is_it_year_invalid else R.string.who_is_it_year_help)) },
-        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-        enabled = !state.sending,
-        modifier = Modifier.fillMaxWidth(),
-    )
+    YearField(state, actions, stringResource(R.string.who_is_it_guess_year))
     if (state.failed) {
         Text(stringResource(R.string.who_is_it_guess_failed), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
     }
@@ -191,17 +197,7 @@ private fun CorrectForm(state: WhoIsItPostUiState.Ready, actions: WhoIsItActions
         modifier = Modifier.fillMaxWidth(),
     )
     if (!state.revealed) FormHint(stringResource(R.string.who_is_it_answer_who_help))
-    OutlinedTextField(
-        value = state.year,
-        onValueChange = actions.onYear,
-        label = { Text(stringResource(R.string.who_is_it_answer_year_label)) },
-        singleLine = true,
-        isError = state.yearInvalid,
-        supportingText = { Text(stringResource(if (state.yearInvalid) R.string.who_is_it_year_invalid else R.string.who_is_it_year_help)) },
-        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-        enabled = !state.sending,
-        modifier = Modifier.fillMaxWidth(),
-    )
+    YearField(state, actions, stringResource(R.string.who_is_it_answer_year_label))
     if (state.failed) {
         Text(stringResource(R.string.who_is_it_correct_failed), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
     }
