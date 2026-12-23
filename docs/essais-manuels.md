@@ -3589,3 +3589,14 @@ Sur un vrai téléphone, avec l'APK de publication (l'APK de test n'a pas la cl�
 3. Ouvrir « Voyages », passer aussitôt sur une autre appli pendant 15 secondes, revenir. **Attendu :** le globe satellite, pas la Terre dessinée.
 4. Mode avion, puis ouvrir « Voyages ». **Attendu :** une Terre dessinée ou le paysage, et aucune ligne « TileError » dans Administration > Plantages : un réseau absent n'est pas un plantage.
 5. Carte d'un voyage, « Lancer le voyage » : mêmes images satellite, crédits juste au-dessus de la carte blanche ; le vol, la pause et les boutons ne changent pas.
+
+## Albums : ouvrir un album de l'autre famille sans changer de famille (retour du 23/12)
+
+Avec le compte d'un membre de deux familles, la première famille ouverte.
+
+1. « Albums », toucher un album marqué de l'autre famille : essayer « Moments », un album créé à la main, un événement et un voyage. **Attendu :** l'album s'ouvre aussitôt, l'appli ne redémarre pas, le nom de l'autre famille est sous le titre et les photos s'affichent.
+2. Toucher une photo. **Attendu :** plein écran, on passe d'une photo à l'autre, les vidéos se lisent. « J'aime » et les commentaires marchent et se retrouvent dans l'autre famille, jamais dans la première.
+3. **Attendu :** ni « Ajouter des photos », ni menu ⋯, ni grimaces, ni rangement : pour cela, il faut ouvrir l'autre famille.
+4. Retour. **Attendu :** la liste des albums, toujours dans la première famille.
+5. « Voir le voyage » ou « Voir l'événement » depuis cet album. **Attendu :** l'autre famille s'ouvre, sur ce voyage ou cet événement.
+6. Un album de la famille ouverte. **Attendu :** rien n'a changé.

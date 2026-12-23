@@ -36,7 +36,7 @@ fun NavGraphBuilder.albumsGraph(
             container = container,
             currentMember = currentMember,
             onBack = { navController.popBackStack() },
-            onOpenAlbum = { album -> navController.navigate(AlbumGridDestination(album.key)) },
+            onOpenAlbum = { album -> navController.navigate(albumGridDestination(album, container?.openFamilyId)) },
             onOpenMonth = { month -> navController.navigate(MonthSlideshowDestination(month.year, month.monthValue)) },
             onOpenTrips = ({ navController.navigate(TripsDestination) { launchSingleTop = true } }),
             onOpenFeedPhotos = { month -> navController.navigate(FeedPhotosDestination(month.year, month.monthValue)) },
@@ -47,10 +47,15 @@ fun NavGraphBuilder.albumsGraph(
         )
     }
     composable<AlbumGridDestination> { entry ->
+        val destination = entry.toRoute<AlbumGridDestination>()
+        if (destination.familyId != null) {
+            OtherFamilyAlbumRoute(container, currentMember, destination.familyId, destination.albumKey, onBack = { navController.popBackStack() })
+            return@composable
+        }
         AlbumGridRoute(
             container = container,
             currentMember = currentMember,
-            albumKey = entry.toRoute<AlbumGridDestination>().albumKey,
+            albumKey = destination.albumKey,
             onBack = { navController.popBackStack() },
             onOpenRef = { album ->
                 when (album.kind) {
