@@ -3600,3 +3600,14 @@ Avec le compte d'un membre de deux familles, la première famille ouverte.
 4. Retour. **Attendu :** la liste des albums, toujours dans la première famille.
 5. « Voir le voyage » ou « Voir l'événement » depuis cet album. **Attendu :** l'autre famille s'ouvre, sur ce voyage ou cet événement.
 6. Un album de la famille ouverte. **Attendu :** rien n'a changé.
+
+## Gazette : jusqu'à 20 photos par publication (retour du 23/12)
+
+« Publier Firebase » d'abord, l'APK ensuite : sans les règles, une publication de plus de 6 photos est refusée.
+
+1. Accueil, « ＋ Publier », « Photo », choisir 20 photos. **Attendu :** les 20 vignettes s'affichent, « Publier » reste visible en bas et le carré ＋ disparaît.
+2. En retirer une. **Attendu :** le carré ＋ revient.
+3. « Publier ». **Attendu :** « Envoi de la photo 1 sur 19… » avance photo par photo, la fenêtre se ferme, puis la publication arrive dans la gazette.
+4. **Attendu :** la tuile montre 4 photos et « +15 » ; un toucher ouvre les 19 photos, avec le compteur et la bande de vignettes.
+5. Avec 2 vidéos, 18 photos au plus. Depuis la galerie, partager plus de 20 photos vers Familia : les 20 premières sont prises.
+6. Sur un téléphone pas encore à jour. **Attendu :** les 19 photos s'affichent aussi.

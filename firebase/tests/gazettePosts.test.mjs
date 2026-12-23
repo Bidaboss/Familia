@@ -12,6 +12,9 @@ after(async () => { await env.cleanup(); });
 
 const KID = { memberId: 'kid1', email: 'kid1@example.com', uid: 'uid-kid1' };
 
+/** [n] photo ids of 20 characters, as the app makes them. */
+const ids = (n) => Array.from({ length: n }, (_, i) => `Photo${String(i).padStart(15, '0')}`);
+
 const ref = (db, id = 'p1') => doc(db, `gazettePosts/${id}`);
 
 /** A valid new publication by [by]. */
@@ -43,18 +46,23 @@ describe('publish (récit 117)', () => {
   test('a member publishes a word, photos, or both, for the whole family', async () => {
     await assertSucceeds(setDoc(ref(as(env, ADULT), 'p1'), post(ADULT)));
     await assertSucceeds(setDoc(ref(as(env, ADULT), 'p2'), post(ADULT, { photoIds: [] })));
-    await assertSucceeds(setDoc(ref(as(env, ADULT), 'p3'), post(ADULT, { text: '', photoIds: ['a1', 'a2', 'a3', 'a4', 'a5', 'a6'] })));
+    await assertSucceeds(setDoc(ref(as(env, ADULT), 'p3'), post(ADULT, { text: '', photoIds: ids(20) })));
     await assertSucceeds(setDoc(ref(as(env, KID), 'p4'), post(KID, { mentionIds: ['adult1', 'adult2'] })));
     await assertSucceeds(getDoc(ref(as(env, NEIGHBOUR), 'p1')));
     await assertSucceeds(getDocs(collection(as(env, KID), 'gazettePosts')));
   });
 
-  test('never empty, nor too long, nor more than 6 photos (PRD 119 b)', async () => {
+  test('never empty, nor too long, nor more than 20 photos (PRD 119 b)', async () => {
     const db = as(env, ADULT);
     await assertFails(setDoc(ref(db), post(ADULT, { text: '  ', photoIds: [] })));
     await assertSucceeds(setDoc(ref(db, 'long'), post(ADULT, { text: 'x'.repeat(1000) })));
     await assertFails(setDoc(ref(db), post(ADULT, { text: 'x'.repeat(1001) })));
-    await assertFails(setDoc(ref(db), post(ADULT, { photoIds: ['a1', 'a2', 'a3', 'a4', 'a5', 'a6', 'a7'] })));
+    await assertFails(setDoc(ref(db), post(ADULT, { photoIds: ids(21) })));
+    // A wrong id is refused wherever it stands.
+    for (const bad of ['../x', 'a,b/c', '', 'x'.repeat(41)]) {
+      await assertFails(setDoc(ref(db), post(ADULT, { photoIds: [...ids(19), bad] })));
+      await assertFails(setDoc(ref(db), post(ADULT, { photoIds: [bad] })));
+    }
     await assertFails(setDoc(ref(db), post(ADULT, { photoIds: ['../x'] })));
     await assertFails(setDoc(ref(db), post(ADULT, { mentionIds: ['adult2', 'adult2'] })));
     await assertFails(setDoc(ref(db), post(ADULT, { mentionIds: ['adult1'] })));
@@ -99,6 +107,16 @@ describe('« 📅 Événement » (Albums v2, Q1)', () => {
     await assertFails(updateDoc(ref(db, 'p5'), { gazetteOnly: ['a1'], editedAt: serverTimestamp() }));
   });
 
+  test('20 photos, each a copy with grimaces, then its text changes', async () => {
+    const db = as(env, ADULT);
+    const copies = ids(20);
+    const files = copies.map((_, i) => `events/e1/x/${i}.jpg`);
+    await assertSucceeds(setDoc(ref(db, 'p9'), post(ADULT, {
+      photoIds: copies, gazetteOnly: copies, grimaceOf: Object.fromEntries(copies.map((c, i) => [c, files[i]])), grimaceFrom: files, eventId: 'e1',
+    })));
+    await assertSucceeds(updateDoc(ref(db, 'p9'), { text: 'Au parc', editedAt: serverTimestamp() }));
+  });
+
   test('DEV-1: each copy names the file of its original, with grimaceFrom the same files', async () => {
     const db = as(env, ADULT);
     const links = { gazetteOnly: ['a2'], grimaceOf: { a2: 'events/e1/x/3.jpg' }, grimaceFrom: ['events/e1/x/3.jpg'] };
@@ -118,12 +136,12 @@ describe('« 📅 Événement » (Albums v2, Q1)', () => {
 });
 
 describe('videos (récit 120)', () => {
-  test('2 videos at most, each counted in the 6 of a publication', async () => {
+  test('2 videos at most, each counted in the 20 of a publication', async () => {
     const db = as(env, ADULT);
     await assertSucceeds(setDoc(ref(db, 'v1'), post(ADULT, { text: '', photoIds: [], videoIds: ['v1'] })));
-    await assertSucceeds(setDoc(ref(db, 'v2'), post(ADULT, { photoIds: ['a1', 'a2', 'a3', 'a4'], videoIds: ['v1', 'v2'] })));
+    await assertSucceeds(setDoc(ref(db, 'v2'), post(ADULT, { photoIds: ids(18), videoIds: ['v1', 'v2'] })));
     await assertFails(setDoc(ref(db, 'v3'), post(ADULT, { photoIds: [], videoIds: ['v1', 'v2', 'v3'] })));
-    await assertFails(setDoc(ref(db, 'v4'), post(ADULT, { photoIds: ['a1', 'a2', 'a3', 'a4', 'a5'], videoIds: ['v1', 'v2'] })));
+    await assertFails(setDoc(ref(db, 'v4'), post(ADULT, { photoIds: ids(19), videoIds: ['v1', 'v2'] })));
     await assertFails(setDoc(ref(db, 'v5'), post(ADULT, { videoIds: ['../x'] })));
     await assertFails(setDoc(ref(db, 'v6'), post(ADULT, { videoIds: 'v1' })));
     // Each once, never the id of a photo (C1 de la relecture du 30/11).

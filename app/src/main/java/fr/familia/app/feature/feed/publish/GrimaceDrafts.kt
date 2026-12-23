@@ -51,7 +51,7 @@ fun originalOf(photo: String, grimaces: Map<String, PhotoGrimaces>): String =
     grimaces.entries.firstOrNull { it.value.copy == photo }?.key ?: photo
 
 /**
- * The originals whose new copy « Terminé » can add (PRD 160 bis: originals, copies and videos, 6 at
+ * The originals whose new copy « Terminé » can add (PRD 160 bis: originals, copies and videos, 20 at
  * most together). The copies already there keep their place; those that wait for one get it in the
  * order of the photos, as long as there is room: with 4 photos and 3 dressed, 2 copies, not none.
  */

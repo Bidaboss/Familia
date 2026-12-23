@@ -49,9 +49,13 @@ class GazetteBackgroundSendTest {
     }
 
     private class Sender : GazetteSender {
+        /** What the window says after each photo reduced. */
+        val steps = mutableListOf<Pair<Int?, Float?>>()
+        var progress: () -> Pair<Int?, Float?> = { null to null }
         val started = mutableListOf<Pair<GazettePost, List<Pair<String, String>>>>()
-        override suspend fun start(post: GazettePost, photos: List<Pair<String, String>>, videos: List<PreparedVideo>): String {
+        override suspend fun start(post: GazettePost, photos: List<Pair<String, String>>, videos: List<PreparedVideo>, onReduced: (Int) -> Unit): String {
             started += post to photos
+            photos.indices.forEach { onReduced(it + 1); steps += progress() }
             return "send${started.size}"
         }
     }
@@ -82,6 +86,30 @@ class GazetteBackgroundSendTest {
         // The work writes the publication, not the screen, and the screen does not wait for it.
         assertTrue(posts.published.isEmpty())
         assertEquals(PostEditUiState.Done, vm.uiState.value)
+    }
+
+    @Test
+    fun `the window follows the photos while the phone reduces them`() = runTest {
+        val sender = Sender()
+        val vm = viewModel(Posts(), sender)
+        sender.progress = { (vm.uiState.value as PostEditUiState.Editing).let { it.sendingPhoto to it.progress } }
+        vm.addPhotos((1..4).map { "content://$it" })
+        vm.save()
+
+        assertEquals(listOf(2 to 0.25f, 3 to 0.5f, 4 to 0.75f, 4 to 1f), sender.steps)
+    }
+
+    /** WorkManager refuses more than 10 Ko: 20 photos, each a copy with grimaces, and a long text of accents fit. */
+    @Test
+    fun `the fullest publication fits in the data of the work`() {
+        fun id(kind: String, i: Int) = kind + i.toString().padStart(20 - kind.length, '0')
+        val photos = (1..20).map { id("p", it) }
+        val post = GazettePost(
+            id = id("post", 1), authorId = id("m", 1), authorName = "Inès", text = "é".repeat(GazettePost.TEXT_MAX), photoIds = photos,
+            mentionIds = (1..GazettePost.MENTIONS_MAX).map { id("m", it) }, eventId = id("e", 1), gazetteOnly = photos,
+            grimaceOf = photos.associateWith { "families/${id("f", 1)}/gazettePosts/${id("m", 1)}/${id("post", 1)}/$it.jpg" },
+        )
+        assertEquals(post, GazetteSendData.post(GazetteSendData.of(post, emptyList())))
     }
 
     @Test

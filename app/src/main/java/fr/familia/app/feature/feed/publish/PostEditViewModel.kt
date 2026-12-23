@@ -229,7 +229,7 @@ class PostEditViewModel(
 
     /**
      * « Publier aussi la photo d'origine »: off, only the copies with grimaces go, not their originals.
-     * Back on only while the originals fit in the 6 photos.
+     * Back on only while the originals fit in the 20 photos.
      */
     fun keepOriginals(keep: Boolean) = edit { s ->
         if (!s.isNew || (keep && !s.canKeepOriginals)) s else s.copy(keepOriginals = keep)
@@ -318,7 +318,7 @@ class PostEditViewModel(
     /**
      * « Terminé », or « ‹ » and « retour » with nothing changed: back to « Publier », keeping what is on. Each original wearing
      * grimaces gets its copy just after it (drawn again only when its grimaces changed); one with none
-     * left loses its copy. New copies are added in the order of the photos while there is room (6
+     * left loses its copy. New copies are added in the order of the photos while there is room (20
      * photos at most); the others wait.
      */
     fun finishGrimaces() {
@@ -559,7 +559,12 @@ class PostEditViewModel(
                 // The same ids at the next try: what already arrived is not sent again.
                 photos.zip(draft.photoIds).forEach { (uri, photoId) -> sentPhotos[uri] = photoId }
                 state.value = sendingState(s, 1, 0f)
-                sender.start(draft, photos.zip(draft.photoIds), prepared)
+                sender.start(draft, photos.zip(draft.photoIds), prepared) { ready ->
+                    state.update { cur ->
+                        // Cancelled meanwhile: the window stays as it is.
+                        if (cur is PostEditUiState.Editing && cur.isSaving) cur.copy(sendingPhoto = minOf(ready + 1, total), progress = ready.toFloat() / total) else cur
+                    }
+                }
                 // The reduced videos are the work's now: they leave the phone once sent, even if this screen goes.
                 preparedVideos.clear()
                 // The window closes at once (l'admin, 12/12): the gazette shows the publication on its way.

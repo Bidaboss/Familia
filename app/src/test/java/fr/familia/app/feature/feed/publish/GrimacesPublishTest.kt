@@ -30,7 +30,7 @@ import org.junit.Test
 
 /**
  * The grimaces in « Publier » (récit 160, PRD 160 bis): the original stays, the copy with grimaces
- * comes just after it, each can be taken away, the copies count in the 6 photos. Drawn faces only.
+ * comes just after it, each can be taken away, the copies count in the 20 photos. Drawn faces only.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 class GrimacesPublishTest {
@@ -225,8 +225,8 @@ class GrimacesPublishTest {
     }
 
     @Test
-    fun `the copies count in the 6 photos, without room the new copy waits`() = runTest {
-        val photos = (1..4).map { "content://g/$it" }
+    fun `the copies count in the 20 photos, without room the new copy waits`() = runTest {
+        val photos = (1..18).map { "content://g/$it" }
         val studio = FakeStudio(faces = 1)
         val vm = newPublication(studio, photos)
         advanceUntilIdle()
@@ -252,8 +252,8 @@ class GrimacesPublishTest {
     }
 
     @Test
-    fun `with 4 photos and 3 dressed, the 2 copies that fit are made, the third waits`() = runTest {
-        val photos = (1..4).map { "content://g/$it" }
+    fun `with 18 photos and 3 dressed, the 2 copies that fit are made, the third waits`() = runTest {
+        val photos = (1..18).map { "content://g/$it" }
         val studio = FakeStudio(faces = 1)
         val vm = newPublication(studio, photos)
         advanceUntilIdle()
@@ -271,7 +271,7 @@ class GrimacesPublishTest {
         vm.finishGrimaces()
         advanceUntilIdle()
         assertEquals(
-            listOf("content://g/1", "file:///grimaces/copy0.jpg", "content://g/2", "file:///grimaces/copy1.jpg", "content://g/3", "content://g/4"),
+            listOf("content://g/1", "file:///grimaces/copy0.jpg", "content://g/2", "file:///grimaces/copy1.jpg") + photos.drop(2),
             editing(vm).form.photos,
         )
         assertEquals(listOf("content://g/1", "content://g/2"), studio.made.map { it.first })
@@ -395,8 +395,8 @@ class GrimacesPublishTest {
     }
 
     @Test
-    fun `without the originals every copy fits, and the originals cannot come back past 6`() = runTest {
-        val photos = (1..4).map { "content://g/$it" }
+    fun `without the originals every copy fits, and the originals cannot come back past 20`() = runTest {
+        val photos = (1..18).map { "content://g/$it" }
         val vm = newPublication(FakeStudio(faces = 1), photos)
         advanceUntilIdle()
         vm.keepOriginals(false)
@@ -411,8 +411,8 @@ class GrimacesPublishTest {
         vm.finishGrimaces()
         advanceUntilIdle()
         val s = editing(vm)
-        assertEquals(4, s.photosToSend.size)
-        assertEquals(7, s.form.photos.size)
+        assertEquals(18, s.photosToSend.size)
+        assertEquals(21, s.form.photos.size)
         assertFalse(s.canKeepOriginals)
         vm.keepOriginals(true)
         assertFalse(editing(vm).keepOriginals)

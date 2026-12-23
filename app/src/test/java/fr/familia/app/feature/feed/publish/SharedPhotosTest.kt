@@ -28,8 +28,8 @@ class SharedPhotosTest {
 
     @Test
     fun `no more than the photos a publication takes`() {
-        val many = (1..10).map { "content://media/$it" }
-        assertEquals(many.take(GazettePost.PHOTOS_MAX), sharedPhotoUris("image/jpeg", many, OWN))
+        val many = (1..25).map { "content://media/$it" }
+        assertEquals(many.take(20), sharedPhotoUris("image/jpeg", many, OWN))
     }
 
     @Test

@@ -19,7 +19,7 @@ data class PostPlace(val label: String, val lat: Double? = null, val lng: Double
 }
 
 /**
- * Une publication de la gazette (récits 115, 117, 119 b et 121): a word, up to 6 photos, or both,
+ * Une publication de la gazette (récits 115, 117, 119 b et 121): a word, up to 20 photos, or both,
  * with the members named. The whole family sees it. Its author changes the text (« modifié »);
  * its author, a responsible adult of its author and the admin principal remove it.
  */
@@ -40,7 +40,7 @@ data class GazettePost(
     val place: PostPlace? = null,
     /** The défi of the month it was shared for (« 🏆 Défi », récit 35 ter), AAAA-MM, or null. */
     val defi: String? = null,
-    /** Its videos (récit 120), 2 at most, each counted as a photo in the 6; their files may come later. */
+    /** Its videos (récit 120), 2 at most, each counted as a photo in the 20; their files may come later. */
     val videoIds: List<String> = emptyList(),
     /** « 🗓️ Événement » (Albums v2, Q1): its photos go to the album of this event, not to Moments. */
     val eventId: String? = null,
@@ -64,12 +64,12 @@ data class GazettePost(
     fun videoPath(videoId: String): String = "gazettePosts/$authorId/$id/$videoId.mp4"
 
     companion object {
-        /** PRD 119 b: 1 000 characters and 6 photos at most. */
+        /** PRD 119 b: 1 000 characters and 20 photos at most (6 until 23/12), as in the rules (isGazettePost). */
         const val TEXT_MAX = 1000
-        const val PHOTOS_MAX = 6
+        const val PHOTOS_MAX = 20
         const val MENTIONS_MAX = 20
 
-        /** Récit 120 b: 2 videos at most per publication, within the 6. */
+        /** Récit 120 b: 2 videos at most per publication, within the 20. */
         const val VIDEOS_MAX = 2
     }
 }
