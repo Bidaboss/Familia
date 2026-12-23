@@ -125,6 +125,7 @@ internal fun DocumentSnapshot.toTale(): Tale? {
         ends = taleBallotOf(get("ends")),
         end = (get("end") as? Map<*, *>)?.let { taleEndOf(it) },
         otherEnds = (get("otherEnds") as? List<*>).orEmpty().mapNotNull { (it as? Map<*, *>)?.let(::taleEndOf) },
+        updatedAt = getTimestamp("updatedAt")?.toInstant(),
     )
 }
 

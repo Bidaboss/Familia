@@ -41,7 +41,20 @@ data class Tale(
     val end: TaleLine? = null,
     /** Once revealed: the other ends, mixed, with their authors (« Les autres fins »). */
     val otherEnds: List<TaleLine> = emptyList(),
+    /** When the server last wrote the story; while it is written, the time of its last sentence. */
+    val updatedAt: Instant? = null,
 ) {
+    /**
+     * When the story being written last moved: its last sentence, then the opening of the ends, then
+     * of the vote. An end written or a vote does not count, though the server changes [updatedAt].
+     */
+    val movedAt: Instant? get() = when (status) {
+        TaleStatus.Open -> updatedAt
+        TaleStatus.Ending -> endingAt
+        TaleStatus.Voting -> votingAt
+        TaleStatus.Revealed -> revealedAt
+    } ?: startedAt
+
     /** Sentences are still written (« Écrire la suite »). */
     val writing: Boolean get() = status == TaleStatus.Open
 

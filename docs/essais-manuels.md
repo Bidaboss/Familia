@@ -3611,3 +3611,9 @@ Avec le compte d'un membre de deux familles, la première famille ouverte.
 4. **Attendu :** la tuile montre 4 photos et « +15 » ; un toucher ouvre les 19 photos, avec le compteur et la bande de vignettes.
 5. Avec 2 vidéos, 18 photos au plus. Depuis la galerie, partager plus de 20 photos vers Familia : les 20 premières sont prises.
 6. Sur un téléphone pas encore à jour. **Attendu :** les 19 photos s'affichent aussi.
+
+## Gazette : l'histoire sans fin remonte à chaque phrase (retour du 23/12)
+
+1. Une histoire est en cours depuis un autre jour, et une publication plus récente est au-dessus d'elle. Écrire la suite. **Attendu :** la tuile passe en haut de la gazette, sous « Aujourd'hui », avec la nouvelle phrase. Elle n'apparaît qu'une fois.
+2. Sur le téléphone d'un autre membre. **Attendu :** la tuile est en haut aussi, sans notification.
+3. Quand on écrit la fin, puis quand on vote. **Attendu :** la tuile remonte à l'ouverture de chaque temps, pas à chaque fin écrite ni à chaque voix.
