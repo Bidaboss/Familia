@@ -1,8 +1,10 @@
 package fr.familia.app.feature.secrets
 
+import androidx.compose.ui.geometry.Rect
+
 /**
- * La chanson cachée de l'Accueil: a finger held still for 5 s anywhere on the Accueil starts the song
- * the admin chose; the next touch stops it. Pure rules, tested in SecretSongRulesTest.
+ * La chanson cachée de l'Accueil: a finger held still for 5 s on the 👋 of « Bonjour » starts the
+ * song the admin chose; the next touch, anywhere, stops it. Pure rules, tested in SecretSongRulesTest.
  */
 object SecretSongRules {
     /** How long the finger stays down, still, before the song starts. */
@@ -21,6 +23,13 @@ object SecretSongRules {
      */
     fun stillHeld(pointers: Int, movedPx: Float, slopPx: Float, windowFocused: Boolean): Boolean =
         pointers == 1 && movedPx <= slopPx && windowFocused
+
+    /** Where the finger may land for the 👋 drawn in [hand]: around its middle, at least [minPx] wide and high. */
+    fun touchZone(hand: Rect, minPx: Float): Rect {
+        val width = maxOf(hand.width, minPx)
+        val height = maxOf(hand.height, minPx)
+        return Rect(hand.center.x - width / 2f, hand.center.y - height / 2f, hand.center.x + width / 2f, hand.center.y + height / 2f)
+    }
 
     /** Whether a file picked by the admin may be sent: a sound, not empty, not over [MAX_BYTES]. */
     fun acceptable(mimeType: String?, sizeBytes: Long?): Boolean =

@@ -20,6 +20,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -31,6 +32,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -40,6 +42,9 @@ import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.layout.positionInRoot
+import androidx.compose.ui.unit.toSize
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.colorResource
@@ -70,6 +75,7 @@ import fr.familia.app.feature.families.FamilySwitch
 import fr.familia.app.feature.families.FamilyTreeSwitch
 import fr.familia.app.feature.secrets.LocalSecretStage
 import fr.familia.app.feature.secrets.SecretShow
+import fr.familia.app.feature.secrets.SecretSongRules
 import fr.familia.app.feature.secrets.TapCounter
 import java.time.LocalDate
 import java.util.Locale
@@ -240,11 +246,20 @@ private fun Greeting(firstName: String) {
     val stage = LocalSecretStage.current
     val taps = remember { TapCounter() }
     val nudge = with(LocalDensity.current) { 14.dp.toPx() }
+    val minTouch = with(LocalDensity.current) { 56.dp.toPx() }
+    var layout by remember { mutableStateOf<TextLayoutResult?>(null) }
+    // Scrolled away, the 👋 is no longer there to hold.
+    DisposableEffect(stage) { onDispose { stage?.hand = null } }
     val secretTouch = if (stage == null) {
         Modifier
     } else {
         Modifier
-            .onGloballyPositioned { stage.bloomFrom = it.boundsInRoot().let { box -> Offset(box.right - nudge, box.center.y) } }
+            .onGloballyPositioned {
+                stage.bloomFrom = it.boundsInRoot().let { box -> Offset(box.right - nudge, box.center.y) }
+                // The 👋 held 5 s plays the hidden song; the whole greeting in a theme that has no 👋.
+                val glyph = layout?.let { text -> handIn(text) } ?: Rect(Offset.Zero, it.size.toSize())
+                stage.hand = SecretSongRules.touchZone(glyph.translate(it.positionInRoot()), minTouch)
+            }
             .pointerInput(stage) {
                 detectTapGestures {
                     val now = SystemClock.uptimeMillis()
@@ -257,8 +272,13 @@ private fun Greeting(firstName: String) {
         style = if (special == null) style else style.copy(fontFamily = special.titleFont, fontWeight = special.titleWeight),
         color = ink ?: Fam.OnDark,
         modifier = Modifier.semantics { heading() }.then(secretTouch),
+        onTextLayout = { layout = it },
     )
 }
+
+/** Where the 👋 is drawn in the greeting; null without one. */
+private fun handIn(text: TextLayoutResult): Rect? =
+    text.layoutInput.text.text.lastIndexOf("👋").takeIf { it >= 0 }?.let(text::getBoundingBox)
 
 /** The brown of the texts on the cream of the photo cards (A1: rgb(90,58,46)). */
 internal val PhotoBrown = Fam.Ink
