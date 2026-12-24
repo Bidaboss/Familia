@@ -141,6 +141,8 @@ class FeedSocial(
     val dark: Boolean = false,
     /** Whether I may read and write its comments yet; null: always (every card but « Qui est-ce ? »). */
     val commentsGate: FeedCommentsGate? = null,
+    /** The reactions offered by a long press: the six, fewer when the thing cannot keep them all. */
+    val reactions: List<String> = GazetteReactions,
 )
 
 /**
@@ -294,6 +296,7 @@ fun FeedSocialBar(
         commentCount = comments.count,
         comments = footComments,
         readOnly = env.readOnly,
+        choices = social.reactions,
     )
     if (inDetail) {
         // In the detail (état O): the two same buttons, then the summary; the comments in full under it.

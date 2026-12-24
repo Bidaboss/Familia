@@ -3626,3 +3626,13 @@ Après « Publier Firebase ». L'appli n'a pas besoin d'être mise à jour, sauf
 2. Un autre membre participe. **Attendu :** le compteur « x / y ont participé » avance, sans nouvelle annonce.
 3. Le 1er du mois suivant. **Attendu :** un animal de plus dans l'arbre.
 4. Le 15, sans avoir participé. **Attendu :** le résumé du jour dit toujours « le défi du mois t'attend ».
+
+## Gazette : la tuile « L'arbre grandit » (retour du 24/12)
+
+Après « APK de publication ».
+
+1. Accueil, l'annonce « L'arbre grandit » de décembre, déjà publiée. **Attendu :** le même style que les autres tuiles : bandeau bleu, « DÉCEMBRE » en jaune, le sapin à droite, « Le mois de Noël », « Voir l'arbre », puis « J'aime » et « Commenter ». Les cœurs déjà donnés sont là.
+2. « Voir l'arbre ». **Attendu :** la page Défis.
+3. Toucher « J'aime », puis appui long. **Attendu :** le cœur se pose ; l'appui long propose cinq réactions.
+4. « Commenter ». **Attendu :** le champ s'ouvre dans la tuile, et le commentaire s'affiche dessous.
+5. Le mois suivant. **Attendu :** « Chacun peut encore participer ! » n'est plus affiché.

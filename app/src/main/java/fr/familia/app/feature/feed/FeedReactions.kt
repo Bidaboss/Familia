@@ -121,11 +121,11 @@ internal fun reactorsText(line: ReactorsLine): String {
  * the screen), never past the edges. A touch on one chooses it; on mine, takes it back.
  */
 @Composable
-internal fun ReactionPicker(mine: String?, onPick: (String) -> Unit, onDismiss: () -> Unit) {
+internal fun ReactionPicker(mine: String?, onPick: (String) -> Unit, onDismiss: () -> Unit, choices: List<String> = GazetteReactions) {
     val margin = with(LocalDensity.current) { 4.dp.roundToPx() }
     val position = remember(margin) { AboveAnchor(margin) }
     Popup(popupPositionProvider = position, onDismissRequest = onDismiss, properties = PopupProperties(focusable = true)) {
-        ReactionPickerPill(mine, onPick)
+        ReactionPickerPill(mine, onPick, choices)
     }
 }
 
@@ -142,7 +142,7 @@ private class AboveAnchor(private val margin: Int) : PopupPositionProvider {
 
 /** The cream pill, rounded, thin edge and shadow, six targets of 56 × 56 dp (maquette, écran 1; 56 dp, rule of the project). */
 @Composable
-fun ReactionPickerPill(mine: String?, onPick: (String) -> Unit) {
+fun ReactionPickerPill(mine: String?, onPick: (String) -> Unit, choices: List<String> = GazetteReactions) {
     val shape = FamRadius.Circle
     Row(
         Modifier
@@ -156,7 +156,7 @@ fun ReactionPickerPill(mine: String?, onPick: (String) -> Unit) {
             .border(1.dp, ReactionEdge, shape)
             .padding(horizontal = 4.dp, vertical = 4.dp),
     ) {
-        GazetteReactions.forEach { reaction ->
+        choices.forEach { reaction ->
             val label = stringResource(reactionLabel(reaction))
             val chosen = reaction == mine
             Box(

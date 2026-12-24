@@ -72,6 +72,8 @@
         <item quantity="other">✓ Tu as partagé %1$d choses · merci !</item>
     </plurals>
     <string name="defi_card_share_another">En partager une autre</string>
+    <string name="defi_tree_grows_title">L’arbre grandit</string>
+    <string name="defi_tree_grows_see">Voir l’arbre</string>
     <string name="defi_myday_line">Défi du mois : %1$s</string>
     <string name="defi_myday_detail">%1$d / %2$d · %3$s</string>
     <string name="defi_myday_share">Partager</string>

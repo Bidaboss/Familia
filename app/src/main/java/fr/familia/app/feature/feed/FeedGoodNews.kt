@@ -41,6 +41,7 @@ import fr.familia.app.core.ui.formatTime
 import fr.familia.app.feature.goodnews.HeartReaction
 import fr.familia.app.feature.goodnews.nextReaction
 import java.time.Instant
+import java.time.YearMonth
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
@@ -62,8 +63,14 @@ class GoodNewsFeedSource(
 ) : FeedSource {
     override fun cards(window: FeedWindow): Flow<List<FeedCard>> =
         goodNews.observeLatest(window.limit).map { list ->
-            goodNewsForFeed(list, meId, window.since).map { GoodNewsFeedCard(it, goodNews, comments) }
+            goodNewsForFeed(list, meId, window.since).map { goodNewsCard(it, goodNews, comments) }
         }
+}
+
+/** The announcement of the défi is a tile of its own (24/12); any other good news keeps its card. */
+internal fun goodNewsCard(news: GoodNews, goodNews: GoodNewsRepository?, comments: EventCommentRepository?): FeedCard {
+    val month = news.challengeMonth?.let { runCatching { YearMonth.parse(it) }.getOrNull() }
+    return if (month != null) TreeGrowsFeedCard(news, month, goodNews, comments) else GoodNewsFeedCard(news, goodNews, comments)
 }
 
 /** The good news of the fil: since [since], not hidden by [meId], not a birthday of Familia. */
