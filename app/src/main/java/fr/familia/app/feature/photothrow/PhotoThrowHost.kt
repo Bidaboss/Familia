@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
@@ -38,14 +39,15 @@ class PhotoThrow internal constructor(
     val members: List<Member>,
     internal val link: PhotoThrowLink,
     private val prefs: ThrowPreferences,
+    /** One answer per phone, whatever the family: shared with [elsewhere]. */
+    private val catchingState: MutableState<Boolean> = mutableStateOf(prefs.catching),
 ) {
     /** Whether this phone catches the photos thrown nearby (G or B said « Autoriser », or Apparence). */
-    var catching by mutableStateOf(prefs.catching)
-        private set
+    val catching: Boolean by catchingState
 
     fun turnCatching(on: Boolean) {
         prefs.catching = on
-        catching = on
+        catchingState.value = on
     }
 
     /** The sheet asking for the permission was shown once (G or B): never again by itself. */
@@ -57,6 +59,13 @@ class PhotoThrow internal constructor(
 
     /** A member of this family, null for anyone else. */
     fun member(id: String): Member? = members.firstOrNull { it.id == id }
+
+    /**
+     * The throw of a photo of another family of mine ([familyId]), as [self] there: only a phone open
+     * on that same family is found or catches it, nothing goes to the open family (étanchéité).
+     */
+    fun elsewhere(familyId: String, self: Member, members: List<Member>): PhotoThrow =
+        PhotoThrow(ThrowProtocol.familyMark(familyId), self, members, link, prefs, catchingState)
 }
 
 val LocalPhotoThrow = compositionLocalOf<PhotoThrow?> { null }

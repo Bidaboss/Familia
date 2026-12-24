@@ -1,12 +1,21 @@
 package fr.familia.app.feature.albums
 
+import android.content.Context
 import androidx.compose.material3.Surface
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.click
+import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTouchInput
+import androidx.test.core.app.ApplicationProvider
 import com.github.takahirom.roborazzi.captureRoboImage
 import fr.familia.app.core.album.AlbumIndexRepository
 import fr.familia.app.core.album.AlbumKind
@@ -21,6 +30,10 @@ import fr.familia.app.core.model.Member
 import fr.familia.app.core.theme.FamiliaTheme
 import fr.familia.app.feature.events.FakeMembers
 import fr.familia.app.feature.events.TestFamily
+import fr.familia.app.feature.photothrow.LocalPhotoThrow
+import fr.familia.app.feature.photothrow.PhotoThrow
+import fr.familia.app.feature.photothrow.PhotoThrowLink
+import fr.familia.app.feature.photothrow.ThrowPreferences
 import java.lang.reflect.Proxy
 import java.time.LocalDate
 import java.time.YearMonth
@@ -132,6 +145,31 @@ class OtherFamilyAlbumTest {
         compose.onNodeWithContentDescription("Plus d’actions sur l’album").assertDoesNotExist()
         compose.onNodeWithText("Ajouter des photos").assertDoesNotExist()
         compose.onRoot().captureRoboImage("build/outputs/roborazzi/album_autre_famille.png")
+    }
+
+    @Test
+    fun `five touches on one of its photos show Lancer, as in the open family`() {
+        val index = Index(album("custom:a1"))
+        val container = twoFamilies(index)
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val toss = PhotoThrow("racine", here, TestFamily.family.members, PhotoThrowLink.of(context), ThrowPreferences(context))
+        compose.setContent {
+            FamiliaTheme(darkTheme = false) {
+                CompositionLocalProvider(LocalPhotoThrow provides toss) {
+                    Surface { OtherFamilyAlbumRoute(container, here, "f2", "custom:a1", onBack = {}) }
+                }
+            }
+        }
+        compose.waitUntil(5_000) { index.readers.isNotEmpty() }
+        compose.waitForIdle()
+        compose.onAllNodesWithContentDescription("Camille", substring = true).onFirst().performClick()
+        compose.onNode(isDialog()).performTouchInput {
+            repeat(5) {
+                click(Offset(width / 2f, height / 3f))
+                advanceEventTime(150)
+            }
+        }
+        compose.onNodeWithText("Lancer", substring = true).assertIsDisplayed()
     }
 
     @Test

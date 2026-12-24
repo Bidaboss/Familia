@@ -47,8 +47,9 @@ import kotlinx.coroutines.flow.flowOf
  * Plusieurs familles (récit 145): an album of another family of the member, looked at without
  * leaving the open family (retour d'essai du 23/12: the app used to restart on the other family, on
  * its Accueil for « Moments » and the albums made by hand). Photos, J'aime and comments are read and
- * written in the album's own family, as the member they are there; what would bring a photo to the
- * open family (grimaces, « Lancer ») is not offered. The trip or the event itself still opens its family.
+ * written in the album's own family, as the member they are there. « Lancer » finds only the phones
+ * open on that same family; the grimaces, which would bring a photo to the open family, are not
+ * offered. The trip or the event itself still opens its family.
  */
 @Composable
 fun OtherFamilyAlbumRoute(container: AppContainer?, currentMember: Member, familyId: String, albumKey: String, onBack: () -> Unit) {
@@ -77,6 +78,9 @@ fun OtherFamilyAlbumRoute(container: AppContainer?, currentMember: Member, famil
     val familyFlow = remember(other) { other.container.memberRepository?.observeFamily()?.catch { } ?: flowOf(null) }
     val family by familyFlow.collectAsStateWithLifecycle(initialValue = null)
     val faces by rememberMemberPhotos(other.container.memberPhotoRepository)
+    // Null while « Voir comme » shows the app as another member, as in the open family.
+    val thrownHere = LocalPhotoThrow.current
+    val thrownThere = remember(thrownHere, familyId, me, family) { thrownHere?.elsewhere(familyId, me, family?.members.orEmpty()) }
     FamilyPhotos(familyId) {
         CompositionLocalProvider(
             LocalMemberPhotos provides faces,
@@ -85,7 +89,7 @@ fun OtherFamilyAlbumRoute(container: AppContainer?, currentMember: Member, famil
             // The card of a member opens in the open family only.
             LocalOpenMember provides null,
             LocalAddGrimaces provides null,
-            LocalPhotoThrow provides null,
+            LocalPhotoThrow provides thrownThere,
         ) {
             AlbumGridRoute(
                 container = other.container,

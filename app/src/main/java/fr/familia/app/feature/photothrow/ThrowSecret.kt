@@ -61,9 +61,11 @@ class ThrowSecret internal constructor(talkBack: Boolean) {
 /** The secret of one viewer; null when nothing can be thrown (« Voir comme », no Firebase). */
 @Composable
 fun rememberThrowSecret(): ThrowSecret? {
-    val toss = LocalPhotoThrow.current ?: return null
+    if (LocalPhotoThrow.current == null) return null
     val context = LocalContext.current
-    return remember(toss) { ThrowSecret(talkBackOn(context)) }
+    // Never tied to the throw itself, made again each time the family is read: the touches already
+    // counted and the button already shown would be lost.
+    return remember { ThrowSecret(talkBackOn(context)) }
 }
 
 /** Counts the touches on the photo for [secret], without taking them from the zoom or the pager. */
