@@ -47,6 +47,47 @@ class CrashTest {
         assertTrue(crashTrace(error).length <= CrashReport.TRACE_MAX)
     }
 
+    private fun refusedComposition(): IllegalStateException = IllegalStateException("secret").apply {
+        stackTrace = Array(209) {
+            if (it == 0) StackTraceElement("androidx.compose.runtime.Recomposer", "applyAndCheck", "SourceFile", 16) else StackTraceElement("a.B", "m$it", "F.kt", it)
+        }
+    }
+
+    @Test
+    fun `a long trace keeps its end, which says what started it`() {
+        val trace = crashTrace(refusedComposition())
+        assertTrue(trace.contains("m29("))
+        assertFalse(trace.contains("m30("))
+        assertTrue(trace.contains("… 169 de plus"))
+        assertFalse(trace.contains("m198("))
+        assertTrue(trace.contains("m199("))
+        assertTrue(trace.contains("m208("))
+    }
+
+    @Test
+    fun `a refused composition says which states changed in the background, another error does not`() {
+        val writes = listOf("3 ms avant : fr.familia.app.Exemple.load:12")
+        assertTrue(crashTrace(refusedComposition(), writes).endsWith("États changés hors du fil principal : \n\t- 3 ms avant : fr.familia.app.Exemple.load:12"))
+        assertTrue(crashTrace(refusedComposition()).endsWith("États changés hors du fil principal : aucun"))
+        assertFalse(crashTrace(boom("x"), writes).contains("États changés"))
+    }
+
+    @Test
+    fun `the background writes keep the last five places, each once, without the writing itself`() {
+        var now = 1_000L
+        val writes = BackgroundWrites { now }
+        fun write(line: Int) = writes.note(
+            arrayOf(
+                StackTraceElement("androidx.compose.runtime.SnapshotMutableStateImpl", "setValue", "SnapshotState.kt", 1),
+                StackTraceElement("fr.familia.app.Exemple", "load", "Exemple.kt", line),
+            ),
+        )
+        (1..6).forEach(::write)
+        write(3)
+        now += 20
+        assertEquals(listOf(3, 6, 5, 4, 2).map { "20 ms avant : fr.familia.app.Exemple.load:$it" }, writes.recent())
+    }
+
     @Test
     fun `the same error at the same place has the same signature, whatever its message`() {
         val a = crashSignature(boom("un"))
