@@ -3600,6 +3600,7 @@ Avec le compte d'un membre de deux familles, la première famille ouverte.
 4. Retour. **Attendu :** la liste des albums, toujours dans la première famille.
 5. « Voir le voyage » ou « Voir l'événement » depuis cet album. **Attendu :** l'autre famille s'ouvre, sur ce voyage ou cet événement.
 6. Un album de la famille ouverte. **Attendu :** rien n'a changé.
+7. Une photo de cet album de l'autre famille en plein écran, 5 touchers rapides (retour du 24/12). **Attendu :** « ✨ Lancer » apparaît, comme sur une photo de la famille ouverte. Seul un téléphone ouvert sur cette autre famille est trouvé ; un téléphone ouvert sur la première ne reçoit rien.
 
 ## Gazette : jusqu'à 20 photos par publication (retour du 23/12)
 
