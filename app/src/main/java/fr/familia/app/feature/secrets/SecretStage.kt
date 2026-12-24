@@ -8,6 +8,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.layout.positionInRoot
+import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.unit.toSize
 import fr.familia.app.feature.defis.tree.DefiAnimal
 
 /** One little show over the Accueil (récit 159 ter): at most 5 s, never in a loop. */
@@ -57,8 +61,8 @@ class SecretStage {
     /** Where the leaves of [SecretShow.Bloom] fall from (the 👋 of « Bonjour »), in the coordinates of the root. */
     var bloomFrom by mutableStateOf<Offset?>(null)
 
-    /** Where the 👋 of « Bonjour » is touched, in the coordinates of the root; null while it is not on screen. */
-    var hand by mutableStateOf<Rect?>(null)
+    /** The 👋 of « Bonjour », held for the hidden song; null while it is not on screen. */
+    var hand: SecretHand? = null
 
     /** Plays [next] unless a show is already playing; true when it starts. */
     fun play(next: SecretShow): Boolean {
@@ -75,6 +79,24 @@ class SecretStage {
 
     fun end() {
         show = null
+    }
+}
+
+/** Where the 👋 of the greeting is, asked at the moment of the touch: a place kept from before could be out of date. */
+class SecretHand {
+    var place: LayoutCoordinates? = null
+    var text: TextLayoutResult? = null
+
+    /**
+     * Where the finger may land, in the coordinates of the root: around the 👋, at least [minPx] wide
+     * and high; around the whole greeting in a theme that has no 👋.
+     */
+    fun zone(minPx: Float): Rect? {
+        val at = place?.takeIf { it.isAttached } ?: return null
+        val drawn = text
+        val glyph = drawn?.layoutInput?.text?.text?.lastIndexOf("👋") ?: -1
+        val box = if (drawn != null && glyph >= 0) drawn.getBoundingBox(glyph) else Rect(Offset.Zero, at.size.toSize())
+        return SecretSongRules.touchZone(box.translate(at.positionInRoot()), minPx)
     }
 }
 

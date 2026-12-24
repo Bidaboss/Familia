@@ -3,12 +3,12 @@ package fr.familia.app.feature.secrets
 import androidx.compose.ui.geometry.Rect
 
 /**
- * La chanson cachée de l'Accueil: a finger held still for 5 s on the 👋 of « Bonjour » starts the
+ * La chanson cachée de l'Accueil: a finger held still for 4 s on the 👋 of « Bonjour » starts the
  * song the admin chose; the next touch, anywhere, stops it. Pure rules, tested in SecretSongRulesTest.
  */
 object SecretSongRules {
     /** How long the finger stays down, still, before the song starts. */
-    const val HOLD_MS = 5_000L
+    const val HOLD_MS = 4_000L
 
     /** The biggest song the admin may send (a song of a few minutes is 3 to 8 Mo). */
     const val MAX_BYTES = 15L * 1024 * 1024

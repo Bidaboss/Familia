@@ -33,11 +33,12 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.input.pointer.AwaitPointerEventScope
+import androidx.compose.ui.input.pointer.PointerEvent
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.PointerInputChange
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onGloballyPositioned
-import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
@@ -77,6 +78,12 @@ class SecretSongStore(context: Context) {
 
     /** The copy on this phone, or null while there is none. */
     fun keptFile(): File? = kept.takeIf { it.isFile && it.length() > 0 }
+
+    /** Drops the copy of this phone. */
+    suspend fun forget() = lock.withLock {
+        withContext(Dispatchers.IO) { kept.delete() }
+        prefs.edit { remove(HASH_KEY) }
+    }
 
     /** Fetches the song again if the admin changed it; true when a copy is on the phone afterwards. */
     suspend fun refresh(): Boolean = lock.withLock {
@@ -152,23 +159,31 @@ private class SecretSongPlayer(context: Context) {
     // The music of another app pauses, and a call stops the song (ACC-111).
     private val focus = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT)
         .setAudioAttributes(SONG_AUDIO)
-        .setOnAudioFocusChangeListener { change -> if (change < 0) stop() }
+        .setOnAudioFocusChangeListener { change ->
+            // The sound of a notification only passes over the song.
+            if (change < 0 && change != AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK) stop()
+        }
         .build()
 
-    fun play(file: File) {
+    /** Plays [file] from its start; false when it cannot be read. */
+    fun play(file: File): Boolean {
         stop()
-        if (audio?.requestAudioFocus(focus) == AudioManager.AUDIOFOCUS_REQUEST_FAILED) return
+        val refused = audio?.requestAudioFocus(focus) == AudioManager.AUDIOFOCUS_REQUEST_FAILED
+        // Refused during a call: the song stays quiet. Refused otherwise, it plays all the same.
+        if (refused && audio?.mode != AudioManager.MODE_NORMAL) return true
         player = runCatching {
             MediaPlayer().apply {
                 setAudioAttributes(SONG_AUDIO)
                 setDataSource(file.absolutePath)
-                setOnCompletionListener { stop() }
+                // This player, not the MediaPlayer: at its end the song is over, and the next hold starts it again.
+                setOnCompletionListener { this@SecretSongPlayer.stop() }
                 prepare()
                 start()
             }
         }.getOrNull()
         playing = player != null
         if (player == null) audio?.abandonAudioFocusRequest(focus)
+        return playing
     }
 
     fun stop() {
@@ -180,13 +195,14 @@ private class SecretSongPlayer(context: Context) {
 }
 
 /**
- * The hidden song of the Accueil: a finger held 5 s on the 👋 of « Bonjour » ([hand], in the
- * coordinates of the root) starts the song the admin chose; the screen stays on while it plays, and
- * the next touch anywhere on the Accueil stops it (that touch does nothing else). Off in « Voir
- * comme » ([enabled] false). Leaving the Accueil or the app stops the song.
+ * The hidden song of the Accueil: a finger held 4 s on the 👋 of « Bonjour » ([hand]: where it is
+ * touched, at least so many pixels wide, in the coordinates of the root) starts the song the admin
+ * chose; the screen stays on while it plays, and the next touch anywhere on the Accueil stops it
+ * (that touch does nothing else). Off in « Voir comme » ([enabled] false). Leaving the Accueil or the
+ * app stops the song.
  */
 @Composable
-fun Modifier.secretSongHold(enabled: Boolean, hand: () -> Rect?): Modifier {
+fun Modifier.secretSongHold(enabled: Boolean, hand: (minPx: Float) -> Rect?): Modifier {
     val context = LocalContext.current
     val store = remember(context) { SecretSongStore(context) }
     val player = remember(context) { SecretSongPlayer(context) }
@@ -205,16 +221,18 @@ fun Modifier.secretSongHold(enabled: Boolean, hand: () -> Rect?): Modifier {
     LifecycleEventEffect(Lifecycle.Event.ON_STOP) { player.stop() }
     val start by rememberUpdatedState {
         val file = store.keptFile()
-        if (file != null) {
-            player.play(file)
-        } else {
-            scope.launch { if (store.refresh()) store.keptFile()?.let(player::play) }
+        if (file == null || !player.play(file)) {
+            scope.launch {
+                // A copy that cannot be read is fetched again.
+                if (file != null) store.forget()
+                if (store.refresh()) store.keptFile()?.let(player::play)
+            }
         }
     }
     if (!enabled && !playing) return this
     return this.then(mark).secretSongGesture(
         playing = { player.playing },
-        hand = { if (enabled) hand() else null },
+        hand = { minPx -> if (enabled) hand(minPx) else null },
         onHeld = { start() },
         onStop = player::stop,
     )
@@ -222,18 +240,20 @@ fun Modifier.secretSongHold(enabled: Boolean, hand: () -> Rect?): Modifier {
 
 /**
  * The gesture of the song. A touch, 5 touches in a row or a scroll that starts on the 👋 work as
- * before: the finger is only watched at first. Once it has stayed still as long as a long press, the
- * gesture is a hold: its small drifts no longer scroll the page, which cancelled it within the 5 s.
+ * before: the finger is only watched at first. Once it has stayed still for [HOLD_SURE_MS], the gesture
+ * is a hold: from then on only lifting the finger gives it up. A thumb that slides or a palm that
+ * touches the screen changes nothing, and the page no longer scrolls under it. The song starts at 4 s,
+ * the finger still down.
  */
 @Composable
-internal fun Modifier.secretSongGesture(playing: () -> Boolean, hand: () -> Rect?, onHeld: () -> Unit, onStop: () -> Unit): Modifier {
+internal fun Modifier.secretSongGesture(playing: () -> Boolean, hand: (minPx: Float) -> Rect?, onHeld: () -> Unit, onStop: () -> Unit): Modifier {
     val windowInfo = LocalWindowInfo.current
     val isPlaying by rememberUpdatedState(playing)
     val zone by rememberUpdatedState(hand)
     val held by rememberUpdatedState(onHeld)
     val stop by rememberUpdatedState(onStop)
-    var origin by remember { mutableStateOf(Offset.Zero) }
-    return this.onGloballyPositioned { origin = it.positionInRoot() }.pointerInput(windowInfo) {
+    val page = remember { arrayOfNulls<LayoutCoordinates>(1) }
+    return this.onGloballyPositioned { page[0] = it }.pointerInput(windowInfo) {
         awaitEachGesture {
             val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
             if (isPlaying()) {
@@ -243,14 +263,23 @@ internal fun Modifier.secretSongGesture(playing: () -> Boolean, hand: () -> Rect
                 consumeUntilUp()
                 return@awaitEachGesture
             }
-            if (zone()?.contains(down.position + origin) != true) return@awaitEachGesture
-            val focused = { windowInfo.isWindowFocused }
+            val at = page[0]?.takeIf { it.isAttached }?.localToRoot(down.position)
+            if (at == null || zone(HAND_ZONE.toPx())?.contains(at) != true) return@awaitEachGesture
             val released = withTimeoutOrNull(SecretSongRules.HOLD_MS) {
-                val touched = withTimeoutOrNull(viewConfiguration.longPressTimeoutMillis) {
-                    watchFinger(down, viewConfiguration.touchSlop, PointerEventPass.Final, take = false, focused)
+                val gone = withTimeoutOrNull(HOLD_SURE_MS) {
+                    watchFinger(down, PointerEventPass.Final) { event, moved ->
+                        SecretSongRules.stillHeld(event.changes.count { it.pressed }, moved, viewConfiguration.touchSlop, windowInfo.isWindowFocused)
+                    }
                     true
                 }
-                if (touched == null) watchFinger(down, HOLD_DRIFT.toPx(), PointerEventPass.Initial, take = true, focused)
+                if (gone == null) {
+                    watchFinger(down, PointerEventPass.Initial) { event, moved ->
+                        // The finger itself is left alone while it stays in place: a slow touch on what lies
+                        // beside the 👋 (the avatar, the banner) is still a touch.
+                        event.changes.forEach { if (it.id != down.id || moved > viewConfiguration.touchSlop) it.consume() }
+                        true
+                    }
+                }
                 true
             }
             if (released == null && windowInfo.isWindowFocused) {
@@ -262,18 +291,19 @@ internal fun Modifier.secretSongGesture(playing: () -> Boolean, hand: () -> Rect
     }
 }
 
-/** How far a thumb may drift on the 👋 once it is held. */
-private val HOLD_DRIFT = 24.dp
+/** How wide and high the 👋 is touched: a thumb covers it and lands beside it. */
+private val HAND_ZONE = 88.dp
 
-/** Returns once the finger of [down] is no longer held; meanwhile its moves are taken if [take]. */
-private suspend fun AwaitPointerEventScope.watchFinger(down: PointerInputChange, slopPx: Float, pass: PointerEventPass, take: Boolean, focused: () -> Boolean) {
+/** A scroll has started long before this: past it, a finger on the 👋 is holding it. */
+private const val HOLD_SURE_MS = 200L
+
+/** Returns once the finger of [down] is lifted, or [holds] says no to how far it moved. */
+private suspend fun AwaitPointerEventScope.watchFinger(down: PointerInputChange, pass: PointerEventPass, holds: (event: PointerEvent, moved: Float) -> Boolean) {
     while (true) {
         val event = awaitPointerEvent(pass)
         val finger = event.changes.firstOrNull { it.id == down.id }
         if (finger == null || !finger.pressed) return
-        val moved = (finger.position - down.position).getDistance()
-        if (!SecretSongRules.stillHeld(event.changes.count { it.pressed }, moved, slopPx, focused())) return
-        if (take) event.changes.forEach { it.consume() }
+        if (!holds(event, (finger.position - down.position).getDistance())) return
     }
 }
 
@@ -283,24 +313,24 @@ private suspend fun AwaitPointerEventScope.watchFinger(down: PointerInputChange,
  * turns animations off. Drawn over the screen, it takes no touch.
  */
 @Composable
-private fun songMark(playing: Boolean): Modifier {
+internal fun songMark(playing: Boolean): Modifier {
     if (!playing) return Modifier
     val context = LocalContext.current
     val measurer = rememberTextMeasurer()
     val style = MaterialTheme.typography.titleLarge.copy(color = Fam.Accent, fontWeight = FontWeight.ExtraBold)
     val top = WindowInsets.statusBars.getTop(LocalDensity.current)
+    // Read while drawing only: read here, each beat composed the whole Accueil again.
     val beat = if (animationsOff(context)) {
-        1f
+        null
     } else {
-        val transition = rememberInfiniteTransition(label = "song")
-        val scale by transition.animateFloat(1f, 1.18f, infiniteRepeatable(tween(SONG_BEAT_MS), RepeatMode.Reverse), label = "beat")
-        scale
+        rememberInfiniteTransition(label = "song")
+            .animateFloat(1f, 1.18f, infiniteRepeatable(tween(SONG_BEAT_MS), RepeatMode.Reverse), label = "beat")
     }
     return Modifier.drawWithContent {
         drawContent()
         val radius = SONG_MARK_RADIUS.toPx()
         val center = Offset(size.width / 2f, top + SONG_MARK_TOP.toPx() + radius)
-        scale(beat, center) {
+        scale(beat?.value ?: 1f, center) {
             drawCircle(Fam.Filet, radius + 2.dp.toPx(), center)
             drawCircle(Fam.OnDark, radius, center)
             val note = measurer.measure("♪", style)
