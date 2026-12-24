@@ -19,9 +19,14 @@ describe('the résumé of the day, without the emulator', () => {
     assert.equal(n?.weeklyQuestionId, undefined);
   });
 
+  test('the tree of the défi grew: those who have not taken part are still reminded', () => {
+    const n = digestNotice({ souvenirs: [], challengeDone: true, weekly: null, defiReminder: true }, quiet, 0);
+    assert.equal(n?.body, 'L\'arbre du défi grandit, le défi du mois t\'attend.');
+  });
+
   test('a challenge achieved replaces its gauge; the question alone opens it', () => {
     const done = digestNotice({ souvenirs: ['a', 'b'], challengeDone: true, weekly: null }, { challengePercent: null, leaves: 0 }, 0);
-    assert.equal(done?.body, '2 nouveaux souvenirs, défi réussi, l\'arbre fleurit.');
+    assert.equal(done?.body, '2 nouveaux souvenirs, l\'arbre du défi grandit.');
     assert.equal(digestNotice({ souvenirs: [], challengeDone: false, weekly: '2026-11-23' }, quiet, 0)?.weeklyQuestionId, '2026-11-23');
   });
 });

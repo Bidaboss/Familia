@@ -67,7 +67,7 @@ import {
 } from './souvenirs';
 import { queueAlbumInvitations } from './albumInvites';
 import { deleteDigestOf, sendDigests } from './digest';
-import { onDefiPost, onDefiPostEdited, runDefis } from './defis';
+import { growMissedMonths, onDefiPost, onDefiPostEdited, runDefis } from './defis';
 import { sendWeeklyRecap } from './recap';
 import { deleteGazetteThreadsOfThing, refreshGazetteThread, refreshOwnCommenters } from './gazetteThreads';
 import { clearEndedPostPlaces, GazettePostData, onGazettePostRemoved } from './gazettePosts';
@@ -1179,6 +1179,7 @@ async function everyHalfHour(): Promise<void> {
     const launched = await runDefis(getFirestore(), new Date());
     // Chaque tuile prévient la famille (l'admin, 18/12): the défi just launched.
     if (launched) await announceDefi(getFirestore(), send, launched, new Date());
+    await growMissedMonths(getFirestore(), send, new Date());
   } catch (e) {
     console.error('defis', e);
   }

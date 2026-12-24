@@ -1,11 +1,11 @@
 // Les défis du mois (récit 35 ter): the list, the launch on the 1st, who takes part, the tree that
-// blooms at 2/3, the reminder of the 15th. Runs against the Firestore emulator. Fictional data only.
+// blooms from the first member, the reminder of the 15th. Runs against the Firestore emulator. Fictional data only.
 import { after, beforeEach, describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { deleteApp, initializeApp } from 'firebase-admin/app';
 import { getFirestore } from 'firebase-admin/firestore';
 import {
-  bloomThreshold, countDefiPost, defiOf, defiReminderOnce, launchDefiOfMonth, onDefiPost, onDefiPostEdited, previousMonth, runDefis, seedDefiListOnce,
+  countDefiPost, defiOf, defiReminderOnce, growMissedMonths, launchDefiOfMonth, onDefiPost, onDefiPostEdited, previousMonth, runDefis, seedDefiListOnce,
   STARTING_LIST, uncountDefiPost,
 } from '../src/defis';
 import type { Sender } from '../src/store';
@@ -31,11 +31,7 @@ async function list(...titles: string[]) {
 }
 
 describe('the rules of the month', () => {
-  test('two thirds, rounded up, and the month before', () => {
-    assert.equal(bloomThreshold(9), 6);
-    assert.equal(bloomThreshold(10), 7);
-    assert.equal(bloomThreshold(1), 1);
-    assert.equal(bloomThreshold(0), 1);
+  test('the month before', () => {
     assert.equal(previousMonth('2027-01'), '2026-12');
     assert.equal(previousMonth('2026-12'), '2026-11');
   });
@@ -140,18 +136,18 @@ describe('the launch', () => {
 describe('taking part', () => {
   const withApp = ['m1', 'm2', 'm3'];
 
-  test('each member once, each post once, the tree blooms at two thirds, once', async () => {
+  test('each member once, each post once, the tree blooms from the first member, once', async () => {
     await list('Premier');
     await launchDefiOfMonth(db, FIRST);
-    assert.equal(await countDefiPost(db, '2026-12', 'p1', 'm1', withApp, FIRST), null);
+    // Someone who no longer has the app does not make it grow.
+    assert.equal(await countDefiPost(db, '2026-12', 'p0', 'gone', withApp, FIRST), null);
+    assert.equal((await countDefiPost(db, '2026-12', 'p1', 'm1', withApp, FIRST))?.month, '2026-12');
     assert.equal(await countDefiPost(db, '2026-12', 'p1', 'm1', withApp, FIRST), null);
     assert.equal(await countDefiPost(db, '2026-12', 'p2', 'm1', withApp, FIRST), null);
     let defi = await db.doc('defis/2026-12').get();
-    assert.deepEqual(defi.get('participantIds'), ['m1']);
-    assert.equal(defi.get('posts'), 2);
-    const bloom = await countDefiPost(db, '2026-12', 'p3', 'm2', withApp, FIRST);
-    assert.equal(bloom?.month, '2026-12');
-    assert.equal(await countDefiPost(db, '2026-12', 'p4', 'm3', withApp, FIRST), null);
+    assert.deepEqual(defi.get('participantIds'), ['gone', 'm1']);
+    assert.equal(defi.get('posts'), 3);
+    assert.equal(await countDefiPost(db, '2026-12', 'p3', 'm2', withApp, FIRST), null);
     defi = await db.doc('defis/2026-12').get();
     assert.ok(defi.get('bloomedAt'));
     assert.equal(defi.get('posts'), 4);
@@ -227,19 +223,55 @@ describe('the run of every 30 minutes and the gazette', () => {
     await onDefiPost(db, send, 'p1', { authorId: 'm1', defi: '2026-12' }, new Date('2026-12-03T10:00:00Z'));
     await runDefis(db, new Date('2026-12-15T10:00:00Z'));
     assert.equal((await db.doc('engagementDigests/m2').get()).get('defiReminder'), '2026-12');
-    assert.equal((await db.doc('engagementDigests/m1').get()).exists, false);
+    assert.equal((await db.doc('engagementDigests/m1').get()).get('defiReminder') ?? null, null);
     assert.equal((await db.doc('engagementDigests/m3').get()).exists, false);
   });
 
-  test('a publication with the chip counts; at two thirds the Bonne nouvelle « Défi réussi » is there', async () => {
+  test('a publication with the chip counts; from the first member the Bonne nouvelle says the tree grows', async () => {
     await members('m1', 'm2', 'm3');
     await runDefis(db, FIRST);
     const at = new Date('2026-12-05T10:00:00Z');
     assert.equal(await onDefiPost(db, send, 'p0', { authorId: 'm1' }, at), null);
-    assert.equal(await onDefiPost(db, send, 'p1', { authorId: 'm1', defi: '2026-12' }, at), null);
-    assert.equal((await onDefiPost(db, send, 'p2', { authorId: 'm2', defi: '2026-12' }, at))?.month, '2026-12');
+    assert.equal((await onDefiPost(db, send, 'p1', { authorId: 'm1', defi: '2026-12' }, at))?.month, '2026-12');
+    assert.equal(await onDefiPost(db, send, 'p2', { authorId: 'm2', defi: '2026-12' }, at), null);
     const news = await db.doc('goodNews/challenge-2026-12').get();
-    assert.match(String(news.get('text')), /Défi réussi : Le mois de Noël/);
+    assert.match(String(news.get('text')), /^🎄 L'arbre grandit grâce au défi\s: Le mois de Noël\. Chacun peut encore participer\s!$/);
     assert.deepEqual((await db.doc('defis/2026-12').get()).get('participantIds'), ['m1', 'm2']);
+  });
+
+  // The members who took part while two thirds were needed (rule of before 24/12).
+  async function tookPart(month: string, ...ids: string[]) {
+    await db.doc(`defis/${month}`).update({ participantIds: ids, posts: ids.length });
+  }
+  const bloomedMonths = async () => (await db.doc('familyTree/current').get()).get('bloomedMonths');
+
+  test('the month in progress where someone took part before the new rule: the tree grows, told once', async () => {
+    await members('m1', 'm2', 'm3');
+    await runDefis(db, FIRST);
+    await growMissedMonths(db, send, new Date('2026-12-24T10:00:00Z'));
+    assert.equal(await bloomedMonths(), undefined);
+    await tookPart('2026-12', 'm1');
+    await growMissedMonths(db, send, new Date('2026-12-24T10:00:00Z'));
+    assert.deepEqual(await bloomedMonths(), ['2026-12']);
+    assert.ok((await db.doc('defis/2026-12').get()).get('bloomedAt'));
+    const news = db.doc('goodNews/challenge-2026-12');
+    assert.ok((await news.get()).exists);
+    await news.delete();
+    await growMissedMonths(db, send, new Date('2026-12-24T10:00:00Z'));
+    assert.equal((await news.get()).exists, false);
+  });
+
+  test('the month just over grows too, without a word; not for someone without the app', async () => {
+    await members('m1', 'm2', 'm3');
+    await runDefis(db, FIRST);
+    await tookPart('2026-12', 'c1');
+    const january = new Date('2027-01-02T10:00:00Z');
+    await runDefis(db, january);
+    await growMissedMonths(db, send, january);
+    assert.equal(await bloomedMonths(), undefined);
+    await tookPart('2026-12', 'c1', 'm1');
+    await growMissedMonths(db, send, january);
+    assert.deepEqual(await bloomedMonths(), ['2026-12']);
+    assert.equal((await db.doc('goodNews/challenge-2026-12').get()).exists, false);
   });
 });

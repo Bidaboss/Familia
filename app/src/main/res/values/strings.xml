@@ -1616,7 +1616,7 @@
     <string name="channel_souvenirs">Souvenirs</string>
     <string name="channel_souvenirs_description">Quand tu gagnes un nouveau souvenir.</string>
     <string name="channel_tree">Défi du mois</string>
-    <string name="channel_tree_description">Quand la famille réussit le défi du mois.</string>
+    <string name="channel_tree_description">Quand l’arbre grandit grâce au défi du mois.</string>
     <string name="channel_recap">La semaine de la famille</string>
     <string name="channel_recap_description">Le dimanche à 18 h, les nouvelles de la semaine.</string>
     <string name="channel_feedback">Mes demandes</string>
@@ -3194,7 +3194,7 @@
     <string name="tree_challenge_done">Défi réussi : l’arbre est en fleurs !</string>
     <!-- R1 bis, maquette R7 : l'écran Défis -->
     <string name="notifications_tree">Défi du mois</string>
-    <string name="notifications_tree_help">Quand la famille réussit le défi du mois.</string>
+    <string name="notifications_tree_help">Quand l’arbre grandit grâce au défi du mois.</string>
     <string name="notifications_recap">La semaine de la famille</string>
     <string name="notifications_recap_help">Le dimanche à 18 h : les photos, les anniversaires à venir, le défi et les voyages.</string>
     <string name="recap_title">La semaine de la famille</string>
@@ -3271,7 +3271,7 @@
     <string name="recap_trip_open">voir le voyage</string>
     <string name="recap_quiet">Une semaine calme. Les nouvelles de la famille apparaîtront ici.</string>
     <string name="help_topic_tree_title">L’arbre de la famille et le défi du mois</string>
-    <string name="help_topic_tree_body">L’arbre, sur l’Accueil, grandit avec les gestes de tous : une réaction, un « Je viens » ou un « bien arrivé » lui ajoutent chacun une feuille, 5 par jour au plus pour chaque personne. Il ne rétrécit jamais et change avec les saisons. Chaque mois a son défi, par exemple « 20 photos de Noël » : publie des photos dans la gazette et la jauge avance toute seule. Quand le défi est réussi, l’arbre fleurit et toute la famille est prévenue. Personne ne voit qui a le plus aidé.</string>
+    <string name="help_topic_tree_body">L’arbre, sur l’Accueil, grandit avec les gestes de tous : une réaction, un « Je viens » ou un « bien arrivé » lui ajoutent chacun une feuille, 5 par jour au plus pour chaque personne. Il ne rétrécit jamais et change avec les saisons. Chaque mois a son défi, par exemple « 20 photos de Noël » : publie des photos dans la gazette et la jauge avance toute seule. Dès qu’une personne participe, l’arbre grandit et toute la famille est prévenue. Personne ne voit qui a le plus aidé.</string>
     <!-- Capsule temporelle (récit 39) -->
     <string name="capsules_title">Capsules temporelles</string>
     <string name="capsules_add">Nouvelle capsule</string>
@@ -3358,7 +3358,7 @@
     <string name="help_group_gifts">Cadeaux</string>
     <string name="help_group_family">La famille</string>
     <string name="help_group_phone">Mon téléphone et mes réglages</string>
-    <string name="help_screen_defis_body">• Chaque mois, un défi pour toute la famille\n• Publie avec « ＋ Publier » et coche « Je participe au défi du mois »\n• La jauge avance avec tout le monde, l’arbre fleurit quand le défi est réussi</string>
+    <string name="help_screen_defis_body">• Chaque mois, un défi pour toute la famille\n• Publie avec « ＋ Publier » et coche « Je participe au défi du mois »\n• La jauge avance avec tout le monde, et l’arbre grandit dès qu’une personne participe</string>
     <string name="help_screen_usage_body">• Le temps passé dans l’appli, jamais ce que chacun lit ou écrit\n• L’admin voit chaque membre, les parents voient leurs enfants</string>
     <string name="help_topic_joinme_title">Rejoignez-moi</string>
     <string name="help_topic_joinme_body">• Dans « ＋ Publier », touche « 📍 Dire où je suis »\n• Ta position du moment, une adresse ou un lien Google Maps\n• Coche qui doit te rejoindre, puis « Envoyer »\n• Ils reçoivent une notification avec « Itinéraire » (Google Maps ou Waze)\n• Jamais de suivi : ta position n’est prise qu’au moment où tu touches le bouton\n• Le partage s’efface après 2\u00A0h, ou avec « Ne plus partager »</string>

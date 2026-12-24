@@ -6,7 +6,7 @@ import java.time.temporal.ChronoUnit
 /**
  * The years of the défis (récit 35 ter, arbres-defis-v2): a year runs from December to November,
  * the first from December 2026. Its tree grows one stage a month (1 in December … 12 in November),
- * bears fruit the months that bloomed (2/3 of the members with the app took part), and welcomes one
+ * bears fruit the months that bloomed (one member with the app took part is enough), and welcomes one
  * more animal after each month that bloomed, once that month is over.
  */
 data class DefiYear(
