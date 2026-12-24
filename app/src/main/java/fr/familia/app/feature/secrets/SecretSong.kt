@@ -81,7 +81,7 @@ class SecretSongStore(context: Context) {
 
     /** Drops the copy of this phone. */
     suspend fun forget() = lock.withLock {
-        kept.delete()
+        withContext(Dispatchers.IO) { kept.delete() }
         prefs.edit { remove(HASH_KEY) }
     }
 
@@ -273,8 +273,10 @@ internal fun Modifier.secretSongGesture(playing: () -> Boolean, hand: (minPx: Fl
                     true
                 }
                 if (gone == null) {
-                    watchFinger(down, PointerEventPass.Initial) { event, _ ->
-                        event.changes.forEach { it.consume() }
+                    watchFinger(down, PointerEventPass.Initial) { event, moved ->
+                        // The finger itself is left alone while it stays in place: a slow touch on what lies
+                        // beside the 👋 (the avatar, the banner) is still a touch.
+                        event.changes.forEach { if (it.id != down.id || moved > viewConfiguration.touchSlop) it.consume() }
                         true
                     }
                 }

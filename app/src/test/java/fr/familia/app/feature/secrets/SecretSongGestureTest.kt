@@ -169,6 +169,18 @@ class SecretSongGestureTest {
     }
 
     @Test
+    fun `a slow touch that trembles on the hand still opens what lies under it`() {
+        page()
+        compose.onNodeWithTag("page").performTouchInput { down(onHand) }
+        compose.mainClock.advanceTimeBy(300)
+        compose.onNodeWithTag("page").performTouchInput { moveBy(Offset(1f, 2f)) }
+        compose.mainClock.advanceTimeBy(100)
+        lift()
+        assertFalse(playing)
+        assertEquals(1, opened)
+    }
+
+    @Test
     fun `4 s anywhere else start nothing`() {
         page()
         hold(elsewhere, 5_500)
