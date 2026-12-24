@@ -20,12 +20,15 @@ object CrashCatcher {
     @Volatile
     var screen: String = ""
 
+    private val backgroundWrites = BackgroundWrites()
+
     fun install(context: Context) {
+        backgroundWrites.install()
         val store = PendingCrashStore(context.applicationContext)
         val previous = Thread.getDefaultUncaughtExceptionHandler()
         Thread.setDefaultUncaughtExceptionHandler { thread, error ->
             try {
-                store.add(pendingCrash(error, screen, System.currentTimeMillis()))
+                store.add(pendingCrash(error, screen, System.currentTimeMillis(), backgroundWrites.recent()))
             } catch (_: Throwable) {
                 // Never let the report hide the crash itself.
             }
@@ -48,26 +51,30 @@ data class PendingCrash(
     val crashedAtMillis: Long,
 )
 
-internal fun pendingCrash(error: Throwable, screen: String, nowMillis: Long): PendingCrash = PendingCrash(
+internal fun pendingCrash(error: Throwable, screen: String, nowMillis: Long, backgroundWrites: List<String> = emptyList()): PendingCrash = PendingCrash(
     id = UUID.randomUUID().toString().replace("-", ""),
     appVersion = BuildConfig.VERSION_NAME.take(40),
     versionCode = BuildConfig.VERSION_CODE.toLong(),
     android = Build.VERSION.RELEASE.orEmpty().take(20),
     device = "${Build.MANUFACTURER.orEmpty()} ${Build.MODEL.orEmpty()}".trim().take(80),
     screen = screen.take(80),
-    trace = crashTrace(error),
+    trace = crashTrace(error, backgroundWrites),
     signature = crashSignature(error),
     crashedAtMillis = nowMillis,
 )
 
 private const val FRAMES_PER_CAUSE = 30
+
+/** The end of a long trace says what started it: a scroll, an animation, a touch. */
+private const val LAST_FRAMES = 10
 private const val MAX_CAUSES = 5
 
 /**
  * The trace without any message: the class of each error, its causes, and the lines of code. A
  * message can hold what the member typed (a title, a name), so it never leaves the phone.
+ * [backgroundWrites] ([BackgroundWrites]) goes under the refusal of a composition, the only error it explains.
  */
-fun crashTrace(error: Throwable): String = buildString {
+fun crashTrace(error: Throwable, backgroundWrites: List<String> = emptyList()): String = buildString {
     var current: Throwable? = error
     var depth = 0
     val seen = HashSet<Throwable>()
@@ -75,7 +82,13 @@ fun crashTrace(error: Throwable): String = buildString {
         if (depth > 0) append("Caused by: ")
         append(current.javaClass.name)
         current.stackTrace.take(FRAMES_PER_CAUSE).forEach { append("\n\tat ").append(it.toString()) }
-        if (current.stackTrace.size > FRAMES_PER_CAUSE) append("\n\t… ${current.stackTrace.size - FRAMES_PER_CAUSE} de plus")
+        val rest = current.stackTrace.drop(FRAMES_PER_CAUSE)
+        if (rest.size > LAST_FRAMES) append("\n\t… ${rest.size - LAST_FRAMES} de plus")
+        rest.takeLast(LAST_FRAMES).forEach { append("\n\tat ").append(it.toString()) }
+        if (current.stackTrace.any { it.className.startsWith("androidx.compose.runtime.Recomposer") && it.methodName == "applyAndCheck" }) {
+            append("\n\tÉtats changés hors du fil principal : ").append(if (backgroundWrites.isEmpty()) "aucun" else "")
+            backgroundWrites.forEach { append("\n\t- ").append(it) }
+        }
         append('\n')
         current = current.cause
         depth++
