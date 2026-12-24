@@ -107,6 +107,8 @@ data class FootState(
     val commentCount: Int,
     val comments: FootComments,
     val readOnly: Boolean,
+    /** What a long press on J'aime offers. */
+    val choices: List<String> = GazetteReactions,
 )
 
 /** 56 dp high, radius 28 (rule 2). */
@@ -383,6 +385,7 @@ private fun RowScope.LikeButton(state: FootState, iconsOnly: Boolean, ink: Color
         if (choosing) {
             ReactionPicker(
                 mine = state.mine,
+                choices = state.choices,
                 onPick = { reaction ->
                     choosing = false
                     onReact(if (reaction == state.mine) null else reaction)
