@@ -67,8 +67,10 @@ import fr.familia.app.core.album.AlbumKind
 import fr.familia.app.core.album.IndexedAlbum
 import fr.familia.app.core.album.IndexedPhoto
 import fr.familia.app.core.album.PhotoSource
+import fr.familia.app.core.data.EventRepository
 import fr.familia.app.core.data.Reloads
 import fr.familia.app.core.family.FamilyTag
+import fr.familia.app.core.model.Event
 import fr.familia.app.core.model.Member
 import fr.familia.app.core.photo.StorageImage
 import fr.familia.app.core.theme.Fam
@@ -97,6 +99,7 @@ import fr.familia.app.feature.families.FamilyMark
 import fr.familia.app.feature.feed.publish.LocalAddGrimaces
 import java.time.LocalDate
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
@@ -106,6 +109,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.receiveAsFlow
@@ -145,6 +149,7 @@ class AlbumGridViewModel(
     private val index: AlbumIndexRepository?,
     private val memberId: String,
     albumKey: String,
+    private val events: EventRepository? = null,
 ) : ViewModel() {
     private val state = MutableStateFlow(AlbumGridUiState(loading = index != null))
     val uiState: StateFlow<AlbumGridUiState> = state.asStateFlow()
@@ -186,10 +191,10 @@ class AlbumGridViewModel(
         load(album)
     }
 
-    private val events = Channel<AlbumGridEvent>(Channel.BUFFERED)
+    private val messageQueue = Channel<AlbumGridEvent>(Channel.BUFFERED)
 
     /** What the screen tells once a write is done: « 3 photos déplacées vers … · Annuler », a failure. */
-    val messages: Flow<AlbumGridEvent> = events.receiveAsFlow()
+    val messages: Flow<AlbumGridEvent> = messageQueue.receiveAsFlow()
 
     private val albumReloads = Reloads()
 
@@ -201,6 +206,24 @@ class AlbumGridViewModel(
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     fun retryAlbums() = albumReloads.again()
+
+    private val pastEventsUntil = MutableStateFlow<LocalDate?>(null)
+
+    /** « Déplacer N photos » opens: from now on [pastEvents] reads the events up to [today]. */
+    fun readPastEvents(today: LocalDate) {
+        pastEventsUntil.value = today
+    }
+
+    /**
+     * The events of the last year, for the albums still empty of « Déplacer N photos ». Empty until
+     * [readPastEvents], so that looking at an album reads none, and when they cannot be read.
+     */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val pastEvents: StateFlow<List<Event>> = pastEventsUntil.flatMapLatest { today ->
+        if (today == null || events == null) return@flatMapLatest flowOf(emptyList())
+        events.observeBetween(today.minusYears(PAST_EVENTS_YEARS), today)
+            .catch { e -> if (e is CancellationException) throw e else emit(emptyList()) }
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     /**
      * Moves [photos] to [choice] in one write, making the album first when it is a new one;
@@ -216,10 +239,10 @@ class AlbumGridViewModel(
                     is MoveChoice.To -> choice.album.key
                     is MoveChoice.New -> repository.createAlbum(choice.title, memberId, today)
                 }
-                events.trySend(AlbumGridEvent.Target(to))
+                messageQueue.trySend(AlbumGridEvent.Target(to))
                 repository.movePhotos(photos.associate { it.key to to }, memberId)
             }
-            events.send(
+            messageQueue.send(
                 when (sent) {
                     null -> AlbumGridEvent.Failed
                     WriteSent.Queued -> AlbumGridEvent.Queued
@@ -233,7 +256,7 @@ class AlbumGridViewModel(
     fun undo(back: Map<String, String>) {
         val repository = index ?: return
         viewModelScope.launch {
-            if (sendWrite(WRITE_TIMEOUT_MILLIS) { repository.movePhotos(back, memberId) } == null) events.send(AlbumGridEvent.Failed)
+            if (sendWrite(WRITE_TIMEOUT_MILLIS) { repository.movePhotos(back, memberId) } == null) messageQueue.send(AlbumGridEvent.Failed)
         }
     }
 
@@ -243,7 +266,7 @@ class AlbumGridViewModel(
         if (photos.isEmpty()) return
         viewModelScope.launch {
             val sent = sendWrite(WRITE_TIMEOUT_MILLIS) { repository.deletePhotos(photos) }
-            events.send(
+            messageQueue.send(
                 when (sent) {
                     null -> AlbumGridEvent.Failed
                     WriteSent.Queued -> AlbumGridEvent.Queued
@@ -258,7 +281,7 @@ class AlbumGridViewModel(
         val repository = index ?: return
         val album = state.value.album ?: return
         viewModelScope.launch {
-            if (sendWrite(WRITE_TIMEOUT_MILLIS) { repository.renameAlbum(album.key, title) } == null) events.send(AlbumGridEvent.Failed)
+            if (sendWrite(WRITE_TIMEOUT_MILLIS) { repository.renameAlbum(album.key, title) } == null) messageQueue.send(AlbumGridEvent.Failed)
         }
     }
 
@@ -268,7 +291,7 @@ class AlbumGridViewModel(
         val album = state.value.album ?: return
         if (album.coverPhotoKey == photoKey) return
         viewModelScope.launch {
-            events.send(
+            messageQueue.send(
                 when (sendWrite(WRITE_TIMEOUT_MILLIS) { repository.setCover(album.key, photoKey) }) {
                     null -> AlbumGridEvent.Failed
                     WriteSent.Queued -> AlbumGridEvent.Queued
@@ -284,8 +307,8 @@ class AlbumGridViewModel(
         val album = state.value.album ?: return
         viewModelScope.launch {
             when (sendWrite(WRITE_TIMEOUT_MILLIS) { repository.deleteAlbum(album.key) }) {
-                null -> events.send(AlbumGridEvent.Failed)
-                else -> events.send(AlbumGridEvent.AlbumDeleted)
+                null -> messageQueue.send(AlbumGridEvent.Failed)
+                else -> messageQueue.send(AlbumGridEvent.AlbumDeleted)
             }
         }
     }
@@ -344,6 +367,8 @@ sealed interface AlbumGridEvent {
 /** What the grid offers to do with photos, and who may (spec Albums v2, Droits). */
 data class AlbumGridActions(
     val rights: (IndexedPhoto) -> AlbumPhotoRights = { AlbumPhotoRights.None },
+    /** « Déplacer N photos » opens: what only it needs is read now. */
+    val onChooseTarget: () -> Unit = {},
     /** Albums a photo may go to, for « Déplacer N photos ». */
     val targets: List<IndexedAlbum> = emptyList(),
     val recent: List<String> = emptyList(),
@@ -596,6 +621,7 @@ fun AlbumGridScreen(
         AlbumCommentsSheet(commentThreads, social, onClose = { commentsOpen = false })
     }
     moving?.let { photos ->
+        LaunchedEffect(Unit) { actions.onChooseTarget() }
         val titles = actions.targets.associate { it.key to albumTitle(it) }
         MovePhotosSheet(
             count = photos.size,

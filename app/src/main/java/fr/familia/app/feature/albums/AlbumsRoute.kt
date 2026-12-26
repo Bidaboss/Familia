@@ -24,6 +24,7 @@ import fr.familia.app.core.data.familyToday
 import fr.familia.app.core.family.FamilyTag
 import fr.familia.app.core.family.otherFamiliesOf
 import fr.familia.app.core.model.Member
+import fr.familia.app.core.model.canSee
 import fr.familia.app.core.model.isOwner
 import fr.familia.app.core.ui.CONFIRMATION_MILLIS
 import fr.familia.app.core.ui.Confirmation
@@ -123,7 +124,7 @@ fun AlbumGridRoute(
     val viewModel: AlbumGridViewModel = viewModel(
         key = "album-$albumKey",
         factory = viewModelFactory {
-            initializer { AlbumGridViewModel(container?.albumIndexRepository, currentMember.id, albumKey) }
+            initializer { AlbumGridViewModel(container?.albumIndexRepository, currentMember.id, albumKey, container?.eventRepository) }
         },
     )
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -149,7 +150,12 @@ fun AlbumGridRoute(
     var recent by remember { mutableStateOf(recentStore.keys()) }
     val albums by viewModel.albums.collectAsStateWithLifecycle()
     val month = momentsMonth(state.photos.firstOrNull(), today)
-    val targets = remember(albums, album, month) { moveTargets(albums.orEmpty(), album, month) }
+    // The past events without photos (retour du 26/12): read once « Déplacer » opens, only those I see.
+    val pastEvents by viewModel.pastEvents.collectAsStateWithLifecycle()
+    val targets = remember(albums, album, month, pastEvents, family, me, today) {
+        val empty = pastEventAlbums(pastEvents, today) { event -> family?.let { canSee(event, me, it) } == true }
+        moveTargets(albums.orEmpty(), album, month, empty)
+    }
     val snackbar = LocalSnackbarHost.current
     val undo = stringResource(R.string.album_undo)
     val failed = stringResource(R.string.album_write_failed)
@@ -199,6 +205,7 @@ fun AlbumGridRoute(
         memberOf = memberOf,
         actions = AlbumGridActions(
             rights = rights,
+            onChooseTarget = { viewModel.readPastEvents(today) },
             targets = targets,
             recent = recent,
             onRetryTargets = if (albums == null) viewModel::retryAlbums else null,
