@@ -483,13 +483,22 @@ service firebase.storage {
       allow delete: if isFamMember() && authorIn(resource.name.split('/')) == famMemberId();
     }
 
-    // La chanson cachée de l'Accueil (surprises cachées): secrets/song, the song of the family of
-    // today, played after a finger held 5 s on the Accueil. Only its members fetch it, by its exact
-    // path (no listing): never a stranger, nor (for now) a member of another family, where nothing
-    // plays. Only the admin principal sends it, in place of the old one: a sound (audio/*) of at most
-    // 15 Mo. Never kept in the public repository: the admin picks it on the phone.
+    // La chanson cachée de l'Accueil (surprises cachées): secrets/song, one song for every family,
+    // played after a finger held 4 s on the Accueil. A member of the family of today or of another
+    // one fetches it, by its exact path (no listing): never a stranger. The other families of an
+    // address are in familyAccess/{email}, written by the admin principal only; someone taken out of
+    // their last one keeps an empty list there. Two documents read at most (LIMIT above). Only the
+    // admin principal sends it, in place of the old one: a sound (audio/*) of at most 15 Mo. Never
+    // kept in the public repository: the admin picks it on the phone.
     match /secrets/song {
+      function familyAccessPath() {
+        return docPath('familyAccess/' + request.auth.token.email.lower());
+      }
       allow get: if isMember();
+      // A line of its own: the family of today never depends on it.
+      allow get: if hasVerifiedEmail()
+        && firestore.exists(familyAccessPath())
+        && firestore.get(familyAccessPath()).data.families.size() > 0;
       allow create, update: if isMember() && isOwner()
         && request.resource.contentType.matches('audio/.*')
         && request.resource.size > 0
