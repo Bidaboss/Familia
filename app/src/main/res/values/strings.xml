@@ -721,7 +721,7 @@
     <string name="feedback_screenshot_save_failed">Capture non enregistrée. Vérifie la connexion et réessaie.</string>
     <!-- « Plantages » (récit 6 sexies, rév. 220) -->
     <string name="crashes_title">Plantages</string>
-    <string name="crashes_help">Les erreurs qui ont fermé l’appli, envoyées au lancement suivant.</string>
+    <string name="crashes_help">Les erreurs qui ont fermé l’appli et les mises à jour ratées, envoyées au lancement suivant.</string>
     <string name="crashes_empty_title">Aucun plantage</string>
     <string name="crashes_empty_body">Si l’appli se ferme toute seule chez quelqu’un, le rapport arrive ici au lancement suivant. Il ne contient ni texte saisi, ni photo, ni liste.</string>
     <string name="crashes_error_title">Plantages indisponibles</string>
@@ -925,6 +925,11 @@
     <string name="update_downloading_help">Ensuite, Familia s’installe toute seule et se ferme : rouvre-la, la nouvelle version t’attend. Si Android pose quand même une question, touche « Mettre à jour » ou « Installer sans analyser ». Tes données ne bougent pas.</string>
     <string name="update_failed_title">La mise à jour n’a pas abouti</string>
     <string name="update_failed_body">La connexion a peut-être coupé. Rien n’est perdu : touche « Réessayer » pour recommencer.</string>
+    <string name="update_failed_cancelled">L’installation s’est arrêtée avant la fin. Touche « Réessayer », puis « Mettre à jour » si Android pose la question.</string>
+    <string name="update_failed_no_space">Il n’y a plus assez de place sur ce téléphone. Efface des vidéos ou des applis dont tu ne te sers plus, puis touche « Réessayer ».</string>
+    <string name="update_failed_blocked">La nouvelle version est bien téléchargée, mais le téléphone a bloqué son installation. Touche « Installer autrement » et suis ce qu’il affiche.</string>
+    <string name="update_failed_refused">La nouvelle version est bien téléchargée, mais le téléphone a refusé de l’installer. Touche « Installer autrement » et suis ce qu’il affiche.</string>
+    <string name="update_install_otherwise">Installer autrement</string>
     <string name="update_action">Mettre à jour</string>
     <string name="update_banner_title">Une nouvelle version est prête</string>
     <string name="update_later">Plus tard</string>

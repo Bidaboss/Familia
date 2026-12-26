@@ -6,6 +6,8 @@
     <cache-path name="photos" path="photos/" />
     <cache-path name="films" path="films/" />
     <cache-path name="shares" path="shares/" />
+    <!-- The downloaded APK, for « Installer autrement »: the installer of the phone reads it. -->
+    <cache-path name="updates" path="updates/" />
     <!-- A document of a trip opened in the viewer of the phone (récit 105), emptied at each visit. -->
     <cache-path name="documents" path="documents/" />
     <!-- The copies kept to open the documents without network (récit 137), private to the app. -->

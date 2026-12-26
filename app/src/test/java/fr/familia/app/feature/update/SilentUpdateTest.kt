@@ -6,6 +6,7 @@ import android.content.pm.PackageInstaller
 import android.content.pm.PackageManager
 import androidx.test.core.app.ApplicationProvider
 import android.app.Application
+import fr.familia.app.core.crash.PendingCrashStore
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -69,7 +70,8 @@ class SilentUpdateTest {
         InstallResultReceiver().onReceive(app, intent)
         assertNull(shadowOf(app).nextStartedActivity)
         assertEquals(42L, SilentUpdate.refusedVersion(app).value)
-        assertFalse(ApkInstaller.failed.value)
+        assertNull(ApkInstaller.failed.value)
+        assertEquals(emptyList<Any>(), PendingCrashStore(app).all())
     }
 
     @Test

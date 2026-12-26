@@ -6,8 +6,11 @@ import java.net.HttpURLConnection
 import java.net.URL
 import java.security.MessageDigest
 
-/** Why the app could not get the APK itself: « Réessayer » is then offered. */
-class ApkDownloadException(message: String) : Exception(message)
+/**
+ * Why the app could not get the APK itself: « Réessayer » is then offered. [network]: the connection
+ * was cut or slow; otherwise the server refused or the file is not the one announced.
+ */
+class ApkDownloadException(message: String, val network: Boolean = false) : Exception(message)
 
 /**
  * Downloads [apk] from [url] (the Firebase Storage link) to [target] and checks it (PRD, récit 6 quater). The size and the SHA-256 come from
@@ -29,7 +32,7 @@ fun downloadApk(url: String, apk: ApkFile, target: File, onProgress: (Float) -> 
         connection.inputStream.use { input -> target.outputStream().use { copyChecked(input, it, apk, onProgress) } }
     } catch (e: Exception) {
         target.delete()
-        throw if (e is ApkDownloadException) e else ApkDownloadException(e.javaClass.simpleName)
+        throw if (e is ApkDownloadException) e else ApkDownloadException(e.javaClass.simpleName, network = e is java.io.IOException)
     } finally {
         connection.disconnect()
     }
@@ -52,7 +55,7 @@ internal fun copyChecked(input: InputStream, output: java.io.OutputStream, apk: 
         output.write(buffer, 0, read)
         onProgress(total.toFloat() / apk.size)
     }
-    if (total != apk.size) throw ApkDownloadException("Size $total")
+    if (total != apk.size) throw ApkDownloadException("Size $total", network = true)
     val sha = digest.digest().joinToString("") { "%02x".format(it) }
     if (sha != apk.sha256) throw ApkDownloadException("Checksum")
 }

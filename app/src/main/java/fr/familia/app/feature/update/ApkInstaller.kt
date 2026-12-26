@@ -7,6 +7,7 @@ import android.content.Intent
 import android.content.pm.PackageInstaller
 import android.os.Build
 import android.provider.Settings
+import androidx.core.content.FileProvider
 import androidx.core.net.toUri
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -41,14 +42,28 @@ object ApkInstaller {
         runCatching { context.startActivity(intent) }
     }
 
-    private val _failed = MutableStateFlow(false)
+    private val _failed = MutableStateFlow<UpdateRefusal?>(null)
 
-    /** True when Android refused or cancelled the install: the screen offers « Réessayer ». */
-    val failed: StateFlow<Boolean> = _failed.asStateFlow()
+    /** Why Android refused or cancelled the install, or null: the screen says it and offers « Réessayer ». */
+    val failed: StateFlow<UpdateRefusal?> = _failed.asStateFlow()
 
     fun failureShown() {
-        _failed.value = false
+        _failed.value = null
     }
+
+    /**
+     * « Installer autrement »: opens [apk] with the installer of the phone, as a file received from
+     * someone. It does not go through a session of the app, and says itself what it refuses. False
+     * when the phone cannot open it.
+     */
+    fun openWithPhoneInstaller(context: Context, apk: File): Boolean = runCatching {
+        val uri = FileProvider.getUriForFile(context, "${context.packageName}.photos", apk)
+        context.startActivity(
+            Intent(Intent.ACTION_VIEW)
+                .setDataAndType(uri, "application/vnd.android.package-archive")
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_GRANT_READ_URI_PERMISSION),
+        )
+    }.isSuccess
 
     /**
      * Streams [apk] into an install session; the result comes back to [InstallResultReceiver]. With
@@ -56,7 +71,7 @@ object ApkInstaller {
      * never shown: [SilentUpdate] notes it and the update is offered on screen instead.
      */
     fun install(context: Context, apk: File, silent: Boolean = false, versionCode: Long = 0L) {
-        if (!silent) _failed.value = false
+        if (!silent) _failed.value = null
         val installer = context.packageManager.packageInstaller
         val params = PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL).apply {
             setAppPackageName(context.packageName)
@@ -79,8 +94,8 @@ object ApkInstaller {
         }
     }
 
-    internal fun reportFailure() {
-        _failed.value = true
+    internal fun reportFailure(refusal: UpdateRefusal) {
+        _failed.value = refusal
     }
 
     internal const val EXTRA_SILENT = "fr.familia.app.update.SILENT"
@@ -94,22 +109,27 @@ object ApkInstaller {
 class InstallResultReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val status = intent.getIntExtra(PackageInstaller.EXTRA_STATUS, PackageInstaller.STATUS_FAILURE)
-        if (intent.getBooleanExtra(ApkInstaller.EXTRA_SILENT, false)) {
-            if (status != PackageInstaller.STATUS_SUCCESS) {
-                SilentUpdate.noteRefused(context, intent.getLongExtra(ApkInstaller.EXTRA_VERSION_CODE, 0L))
-            }
+        val versionCode = intent.getLongExtra(ApkInstaller.EXTRA_VERSION_CODE, 0L)
+        val silent = intent.getBooleanExtra(ApkInstaller.EXTRA_SILENT, false)
+        val refusal = UpdateRefusal.of(status, intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE))
+        // A question of Android is not a refusal: nothing to report.
+        if (status != PackageInstaller.STATUS_SUCCESS && status != PackageInstaller.STATUS_PENDING_USER_ACTION) {
+            UpdateReports.installRefused(context, refusal, versionCode, silent)
+        }
+        if (silent) {
+            if (status != PackageInstaller.STATUS_SUCCESS) SilentUpdate.noteRefused(context, versionCode)
             return
         }
         when (status) {
             PackageInstaller.STATUS_PENDING_USER_ACTION -> {
                 @Suppress("DEPRECATION")
-                val confirm = intent.getParcelableExtra<Intent>(Intent.EXTRA_INTENT) ?: return ApkInstaller.reportFailure()
+                val confirm = intent.getParcelableExtra<Intent>(Intent.EXTRA_INTENT) ?: return ApkInstaller.reportFailure(refusal)
                 runCatching { context.startActivity(confirm.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
-                    .onFailure { ApkInstaller.reportFailure() }
+                    .onFailure { ApkInstaller.reportFailure(refusal) }
             }
             // On success Android restarts nothing: the new version opens next time, with « C'est à jour ».
             PackageInstaller.STATUS_SUCCESS -> Unit
-            else -> ApkInstaller.reportFailure()
+            else -> ApkInstaller.reportFailure(refusal)
         }
     }
 }
