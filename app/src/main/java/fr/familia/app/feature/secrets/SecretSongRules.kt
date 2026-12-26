@@ -13,7 +13,7 @@ object SecretSongRules {
     /** The biggest song the admin may send (a song of a few minutes is 3 to 8 Mo). */
     const val MAX_BYTES = 15L * 1024 * 1024
 
-    /** Where the song lives in Cloud Storage: the family of today only (storage.rules, secrets/song). */
+    /** Where the song lives in Cloud Storage: one song for every family (storage.rules, secrets/song). */
     const val STORAGE_PATH = "secrets/song"
 
     /**

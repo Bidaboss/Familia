@@ -951,7 +951,7 @@ describe('secret song of the Accueil (surprises cachées)', () => {
     await assertFails(uploadString(ref(storageAs(ADMIN), 'secrets/other'), 'x', 'raw', mp3));
   });
 
-  test('only a member of the family fetches it, nobody removes it', async () => {
+  test('a member of the family fetches it, a stranger does not, nobody removes it', async () => {
     await uploadString(ref(storageAs(ADMIN), song), 'x', 'raw', mp3);
     await assertSucceeds(getBytes(ref(storageAs(ADULT), song)));
     await assertSucceeds(getMetadata(ref(storageAs(NEIGHBOUR), song)));
@@ -960,5 +960,22 @@ describe('secret song of the Accueil (surprises cachées)', () => {
     await assertFails(getBytes(ref(env.unauthenticatedContext().storage(), song)));
     await assertFails(getBytes(ref(unverified(ADULT), song)));
     await assertFails(deleteObject(ref(storageAs(ADMIN), song)));
+  });
+
+  test('a member of another family fetches it too, but never sends it', async () => {
+    const onlyF2 = { uid: 'uid-song-f2', email: 'song-f2@example.com' };
+    const left = { uid: 'uid-song-left', email: 'song-left@example.com' };
+    const access = (account, families) => env.withSecurityRulesDisabled((ctx) =>
+      setDoc(doc(ctx.firestore(), `familyAccess/${account.email}`), { families }));
+    await access(onlyF2, ['f2']);
+    await access(left, []);
+    await uploadString(ref(storageAs(ADMIN), song), 'x', 'raw', mp3);
+    await assertSucceeds(getMetadata(ref(storageAs(onlyF2), song)));
+    await assertSucceeds(getBytes(ref(storageAs(onlyF2), song)));
+    await assertFails(uploadString(ref(storageAs(onlyF2), song), 'y', 'raw', mp3));
+    await assertFails(getBytes(ref(unverified(onlyF2), song)));
+    // Taken out of their last other family: a stranger again.
+    await assertFails(getMetadata(ref(storageAs(left), song)));
+    await assertFails(getBytes(ref(storageAs(left), song)));
   });
 });
