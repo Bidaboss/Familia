@@ -17,11 +17,13 @@ import androidx.media3.transformer.DefaultEncoderFactory
 import androidx.media3.transformer.EditedMediaItem
 import androidx.media3.transformer.EditedMediaItemSequence
 import androidx.media3.transformer.Effects
+import androidx.media3.transformer.EncoderSelector
+import androidx.media3.transformer.EncoderUtil
 import androidx.media3.transformer.ExportException
 import androidx.media3.transformer.ExportResult
 import androidx.media3.transformer.ProgressHolder
 import androidx.media3.transformer.Transformer
-import androidx.media3.transformer.VideoEncoderSettings
+import com.google.common.collect.ImmutableList
 import fr.familia.app.core.crash.PendingCrashStore
 import fr.familia.app.core.crash.pendingCrash
 import kotlinx.coroutines.Dispatchers
@@ -63,7 +65,7 @@ class Media3VideoReducer(context: Context) : VideoReducer {
     override suspend fun reduce(source: String, output: File, onProgress: (Float) -> Unit): ReducedVideo {
         val uri = Uri.parse(source)
         // Unknown facts are no reason to give up: Transformer often reads what the retriever cannot.
-        val facts = withContext(Dispatchers.IO) { runCatching { readFacts(uri) }.onFailure(::report).getOrNull() }
+        val facts = withContext(Dispatchers.IO) { runCatching { readFacts(uri) }.onFailure { report(it) }.getOrNull() }
         if (facts != null && facts.durationMs > VideoLimits.MAX_DURATION_MS) throw VideoTooLongException(facts.durationMs)
         output.parentFile?.mkdirs()
         output.delete()
@@ -73,21 +75,8 @@ class Media3VideoReducer(context: Context) : VideoReducer {
             ?.let { (w, h) -> Effects(emptyList(), listOf(Presentation.createForWidthAndHeight(w, h, Presentation.LAYOUT_SCALE_TO_FIT))) }
             ?: Effects.EMPTY
         val item = EditedMediaItem.Builder(MediaItem.fromUri(uri)).setEffects(effects).build()
-        val reduced = try {
-            export(item, output, onProgress, Composition.HDR_MODE_KEEP_HDR)
-            true
-        } catch (first: VideoNotReadableException) {
-            report(first)
-            // A second try in plain colours (an HDR video on a phone that cannot edit it), then the video as it is.
-            try {
-                export(item, output, onProgress, Composition.HDR_MODE_TONE_MAP_HDR_TO_SDR_USING_OPEN_GL)
-                true
-            } catch (second: VideoNotReadableException) {
-                report(second)
-                false
-            }
-        }
-        if (!reduced) withContext(Dispatchers.IO) { copyAsIs(uri, output) }
+        val worked = firstTryThatWorks(onFailure = { attempt, error -> report(error, attempt) }) { export(item, output, onProgress, it) }
+        if (worked == null) withContext(Dispatchers.IO) { copyAsIs(uri, output) }
 
         val durationMs = facts?.durationMs ?: withContext(Dispatchers.IO) { runCatching { readFacts(Uri.fromFile(output)).durationMs }.getOrNull() }
         if (durationMs == null) {
@@ -140,10 +129,15 @@ class Media3VideoReducer(context: Context) : VideoReducer {
 
     /**
      * A video the phone could not reduce leaves a report in « Plantages » (without any name or
-     * message), so that the admin sees on which phone and why.
+     * message), so that the admin sees on which phone and why: which [attempt], which encoder.
      */
-    private fun report(error: Throwable) {
-        runCatching { PendingCrashStore(appContext).add(pendingCrash(error, REPORT_SCREEN, System.currentTimeMillis())) }
+    private fun report(error: Throwable, attempt: ReduceTry? = null) {
+        runCatching {
+            val crash = pendingCrash(error, REPORT_SCREEN, System.currentTimeMillis())
+            val failure = error.cause as? ExportException
+            val line = attempt?.let { reduceTryLine(it, failure?.errorCodeName, failure?.codecInfo?.name) }
+            PendingCrashStore(appContext).add(if (line == null) crash else crash.copy(trace = withLastLine(crash.trace, line)))
+        }
     }
 
     private data class Facts(val durationMs: Long, val width: Int, val height: Int, val rotation: Int)
@@ -171,10 +165,11 @@ class Media3VideoReducer(context: Context) : VideoReducer {
     }
 
     /** H.264 around 1,5 Mbit/s and AAC, driven from the main thread as Transformer wants. */
-    private suspend fun export(item: EditedMediaItem, output: File, onProgress: (Float) -> Unit, hdrMode: Int) = withContext(Dispatchers.Main) {
+    private suspend fun export(item: EditedMediaItem, output: File, onProgress: (Float) -> Unit, attempt: ReduceTry) = withContext(Dispatchers.Main) {
         suspendCancellableCoroutine { continuation ->
             val encoders = DefaultEncoderFactory.Builder(appContext)
-                .setRequestedVideoEncoderSettings(VideoEncoderSettings.Builder().setBitrate(VideoLimits.VIDEO_BITRATE).build())
+                .setRequestedVideoEncoderSettings(encoderSettings(attempt))
+                .apply { if (attempt == ReduceTry.Software) setVideoEncoderSelector(SOFTWARE_ENCODERS) }
                 .build()
             val progress = ProgressHolder()
             lateinit var poll: Runnable
@@ -209,6 +204,7 @@ class Media3VideoReducer(context: Context) : VideoReducer {
                 }
             }
             output.delete()
+            val hdrMode = if (attempt == ReduceTry.Fast) Composition.HDR_MODE_KEEP_HDR else Composition.HDR_MODE_TONE_MAP_HDR_TO_SDR_USING_OPEN_GL
             val composition = Composition.Builder(EditedMediaItemSequence(item)).setHdrMode(hdrMode).build()
             transformer.start(composition, output.absolutePath)
             mainHandler.postDelayed(poll, PROGRESS_EVERY_MS)
@@ -248,5 +244,10 @@ class Media3VideoReducer(context: Context) : VideoReducer {
         const val PLAIN_WIDTH = 320
         const val PLAIN_HEIGHT = 180
         const val PLAIN_COLOR = 0xFF2B2420.toInt()
+
+        /** The encoders of Android itself, which do not depend on the chip of the phone. */
+        val SOFTWARE_ENCODERS = EncoderSelector { mimeType ->
+            ImmutableList.copyOf(EncoderUtil.getSupportedEncoders(mimeType).filterNot { EncoderUtil.isHardwareAccelerated(it, mimeType) })
+        }
     }
 }
