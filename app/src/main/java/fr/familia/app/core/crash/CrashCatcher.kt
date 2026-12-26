@@ -107,9 +107,12 @@ fun crashSignature(error: Throwable): String {
     val ours = root.stackTrace.filter { it.className.startsWith("fr.familia.") }
     val frames = (ours.ifEmpty { root.stackTrace.toList() }).take(3)
     val key = root.javaClass.name + frames.joinToString("") { "|${it.className}.${it.methodName}:${it.lineNumber}" }
-    val digest = MessageDigest.getInstance("SHA-256").digest(key.toByteArray())
-    return digest.take(8).joinToString("") { "%02x".format(it) }
+    return shortDigest(key)
 }
+
+/** The 16 hex characters of a signature. */
+internal fun shortDigest(key: String): String =
+    MessageDigest.getInstance("SHA-256").digest(key.toByteArray()).take(8).joinToString("") { "%02x".format(it) }
 
 /** The crashes waiting on this phone, in SharedPreferences: written at once, before Android closes the app. */
 class PendingCrashStore(context: Context) {

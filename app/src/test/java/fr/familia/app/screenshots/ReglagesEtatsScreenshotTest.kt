@@ -58,6 +58,7 @@ import fr.familia.app.feature.update.LocalInAppUpdater
 import fr.familia.app.feature.update.LocalUpdateOffer
 import fr.familia.app.feature.update.UpdateChangeLine
 import fr.familia.app.feature.update.UpdateChanges
+import fr.familia.app.feature.update.UpdateRefusal
 import fr.familia.app.feature.update.UpdateRequiredScreen
 import fr.familia.app.feature.update.UpdateSheetContent
 import fr.familia.app.feature.usage.UsageReportScreen
@@ -120,7 +121,10 @@ class ReglagesEtatsScreenshotTest {
     fun updateDownloading() = updateDialog("mise_a_jour_etat_en_cours") { it.start(update) }
 
     @Test
-    fun updateFailed() = updateDialog("mise_a_jour_etat_echec") { it.installFailed(update) }
+    fun updateFailed() = updateDialog("mise_a_jour_etat_echec") { it.installFailed(update, null) }
+
+    @Test
+    fun updateRefused() = updateDialog("mise_a_jour_etat_refus_android") { it.installFailed(update, UpdateRefusal(UpdateRefusal.Kind.Other)) }
 
     @Test
     fun updateSheet() = captureLooks("mise_a_jour_etat_feuille", looks = listOf(Look.Text200, Look.Narrow)) {

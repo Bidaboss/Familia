@@ -5,7 +5,9 @@ import fr.familia.app.core.ui.FamWindow
 import fr.familia.app.core.ui.FamButtonKind
 import fr.familia.app.core.ui.FamButton
 import fr.familia.app.core.ui.FamConfirmDialog
+import fr.familia.app.core.ui.FamDialogAction
 import android.content.Context
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -66,8 +68,8 @@ sealed interface UpdateStep {
     data class Downloading(val progress: Float) : UpdateStep
     /** Downloaded and checked while the member went on in the app: the band « Installer » waits. */
     data class Downloaded(val update: AppUpdate, val file: File) : UpdateStep
-    /** The download, the checks or the install failed: « Réessayer » is offered. */
-    data class Failed(val update: AppUpdate) : UpdateStep
+    /** The download failed ([refusal] null), or Android refused the install: « Réessayer » is offered. */
+    data class Failed(val update: AppUpdate, val refusal: UpdateRefusal? = null) : UpdateStep
 }
 
 /**
@@ -150,15 +152,19 @@ class InAppUpdater internal constructor(
         scope.launch {
             val file = SilentUpdate.fileFor(context, update.versionCode)
             try {
-                val url = storageUrl(apk.storagePath)
-                withContext(Dispatchers.IO) {
-                    var shown = -1
-                    downloadApk(url, apk, file) { progress ->
-                        // Compose state may be written from another thread; one update per percent is enough.
-                        val percent = (progress * 100).toInt()
-                        if (percent != shown) {
-                            shown = percent
-                            step = UpdateStep.Downloading(progress)
+                // Refused by Android after a complete download: « Réessayer » installs the same file.
+                val intact = withContext(Dispatchers.IO) { runCatching { apkMatches(file, apk) }.getOrDefault(false) }
+                if (!intact) {
+                    val url = storageUrl(apk.storagePath)
+                    withContext(Dispatchers.IO) {
+                        var shown = -1
+                        downloadApk(url, apk, file) { progress ->
+                            // Compose state may be written from another thread; one update per percent is enough.
+                            val percent = (progress * 100).toInt()
+                            if (percent != shown) {
+                                shown = percent
+                                step = UpdateStep.Downloading(progress)
+                            }
                         }
                     }
                 }
@@ -166,13 +172,26 @@ class InAppUpdater internal constructor(
                     step = UpdateStep.Downloaded(update, file)
                     return@launch
                 }
-                withContext(Dispatchers.IO) { ApkInstaller.install(context, file, versionCode = update.versionCode) }
-                step = UpdateStep.Idle
+                install(update, file)
             } catch (e: Exception) {
                 if (e is kotlinx.coroutines.CancellationException) throw e
+                UpdateReports.downloadFailed(context, e, update.versionCode)
                 // Nobody asked for a silent download: no failure dialog, the next opening tries again.
                 step = if (silent) UpdateStep.Idle else UpdateStep.Failed(update)
             }
+        }
+    }
+
+    /** Hands [file] to Android; the answer comes later, unless the session could not even be opened. */
+    private suspend fun install(update: AppUpdate, file: File) {
+        try {
+            withContext(Dispatchers.IO) { ApkInstaller.install(context, file, versionCode = update.versionCode) }
+            step = UpdateStep.Idle
+        } catch (e: Exception) {
+            if (e is kotlinx.coroutines.CancellationException) throw e
+            val refusal = UpdateRefusal.of(e)
+            UpdateReports.installRefused(context, refusal, update.versionCode, silent = false)
+            step = UpdateStep.Failed(update, refusal)
         }
     }
 
@@ -187,14 +206,7 @@ class InAppUpdater internal constructor(
         inBackground = false
         silent = false
         step = UpdateStep.Idle
-        scope.launch {
-            try {
-                withContext(Dispatchers.IO) { ApkInstaller.install(context, ready.file, versionCode = ready.update.versionCode) }
-            } catch (e: Exception) {
-                if (e is kotlinx.coroutines.CancellationException) throw e
-                step = UpdateStep.Failed(ready.update)
-            }
-        }
+        scope.launch { install(ready.update, ready.file) }
     }
 
     internal fun openSetting() = ApkInstaller.openInstallSetting(context)
@@ -205,15 +217,21 @@ class InAppUpdater internal constructor(
         if (ApkInstaller.canInstall(context)) start(asked.update)
     }
 
-    /** « Réessayer » after a failure: the download starts again from the beginning. */
+    /** « Réessayer » after a failure: a file already complete is installed again, not downloaded again. */
     internal fun retry(update: AppUpdate) {
         step = UpdateStep.Idle
         start(update)
     }
 
-    internal fun installFailed(update: AppUpdate?) {
+    /** « Installer autrement »: the installer of the phone takes the file and says itself what it refuses. */
+    internal fun installOtherwise(update: AppUpdate) {
+        val file = SilentUpdate.fileFor(context, update.versionCode)
+        if (file.isFile && ApkInstaller.openWithPhoneInstaller(context, file)) step = UpdateStep.Idle else retry(update)
+    }
+
+    internal fun installFailed(update: AppUpdate?, refusal: UpdateRefusal?) {
         ApkInstaller.failureShown()
-        step = if (update != null) UpdateStep.Failed(update) else UpdateStep.Idle
+        step = if (update != null) UpdateStep.Failed(update, refusal) else UpdateStep.Idle
     }
 
     fun dismiss() {
@@ -248,7 +266,7 @@ fun InAppUpdateDialogs(
 ) {
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { updater.resumeAfterSetting() }
     val installFailed by ApkInstaller.failed.collectAsState()
-    LaunchedEffect(installFailed) { if (installFailed) updater.installFailed(lastUpdate) }
+    LaunchedEffect(installFailed) { installFailed?.let { updater.installFailed(lastUpdate, it) } }
 
     when (val step = updater.step) {
         UpdateStep.Idle -> Unit
@@ -273,12 +291,26 @@ fun InAppUpdateDialogs(
         )
         is UpdateStep.Failed -> FamConfirmDialog(
             title = stringResource(R.string.update_failed_title),
-            body = stringResource(R.string.update_failed_body),
+            body = stringResource(failureBody(step.refusal)),
             confirm = stringResource(R.string.action_retry),
             onConfirm = { updater.retry(step.update) },
             onDismiss = updater::dismiss,
+            // Without a complete file, or without room for it, the installer of the phone would do no better.
+            other = if (step.refusal == null || step.refusal.kind == UpdateRefusal.Kind.NoSpace) null else {
+                FamDialogAction(stringResource(R.string.update_install_otherwise), { updater.installOtherwise(step.update) })
+            },
         )
     }
+}
+
+/** What went wrong and what to do: the connection only when the download itself failed. */
+@StringRes
+internal fun failureBody(refusal: UpdateRefusal?): Int = when (refusal?.kind) {
+    null -> R.string.update_failed_body
+    UpdateRefusal.Kind.Cancelled -> R.string.update_failed_cancelled
+    UpdateRefusal.Kind.NoSpace -> R.string.update_failed_no_space
+    UpdateRefusal.Kind.Blocked -> R.string.update_failed_blocked
+    UpdateRefusal.Kind.Other -> R.string.update_failed_refused
 }
 
 /**
