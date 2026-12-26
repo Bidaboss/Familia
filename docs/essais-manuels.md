@@ -1564,7 +1564,7 @@ Un téléphone avec l'appli d'avant, puis « APK de publication » lancé pour u
 4. Touche le rond Retour, puis refais l'étape 3 et utilise le retour d'Android : les deux ramènent à l'Accueil.
 5. Touche une notification d'événement ou d'un sondage : l'événement ou le Planning s'ouvre comme avant.
 6. TalkBack sur le rond : « Tout Familia, 3 nouveautés » (ou « Tout Familia » sans nouveauté).
-7. Avec le texte à 130 % puis au maximum : les libellés des 4 onglets tiennent sur une ligne. Sur une tablette, le rond est en bas de la barre latérale, sous les onglets.
+7. Avec le texte à 130 % puis au maximum : les libellés des 4 onglets restent visibles, entiers, sur une ligne et tous de la même taille (jamais plus petits qu'au réglage normal), et les dessins ne sont pas coupés. Sur une tablette, le rond est en bas de la barre latérale, sous les onglets.
 
 ## Formulaires Bon plan et Bonne adresse en tuiles (récit 78, DESIGN-51)
 

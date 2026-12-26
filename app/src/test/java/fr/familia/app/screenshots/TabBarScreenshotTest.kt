@@ -47,6 +47,14 @@ class TabBarScreenshotTest {
     fun bar200() = capture("barre_du_bas_police_200")
 
     @Test
+    @Config(qualifiers = "w412dp-h200dp-420dpi", fontScale = 1.3f)
+    fun barPixel130() = capture("barre_du_bas_412dp_police_130")
+
+    @Test
+    @Config(qualifiers = "w412dp-h200dp-420dpi", fontScale = 2f)
+    fun barPixel200() = capture("barre_du_bas_412dp_police_200")
+
+    @Test
     @Config(qualifiers = "w320dp-h200dp-xxhdpi")
     fun bar320() = capture("barre_du_bas_320dp")
 
