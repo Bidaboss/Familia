@@ -39,13 +39,16 @@ data class UpdateRefusal(val kind: Kind, val status: Int? = null, val message: S
         /** The install session could not be opened or filled: no room left, or a refusal of the phone. */
         fun of(error: Exception): UpdateRefusal {
             val text = "${error.javaClass.simpleName} ${error.message.orEmpty()}".trim()
-            val full = error is IOException && NO_SPACE.any { text.contains(it, ignoreCase = true) }
-            return UpdateRefusal(if (full) Kind.NoSpace else Kind.Other, message = text)
+            return UpdateRefusal(if (isPhoneFull(error)) Kind.NoSpace else Kind.Other, message = text)
         }
-
-        private val NO_SPACE = listOf("ENOSPC", "No space", "not enough space")
     }
 }
+
+private val NO_SPACE = listOf("ENOSPC", "No space", "not enough space")
+
+/** True when [error] says there is no room left on the phone, whether it was downloading or installing. */
+internal fun isPhoneFull(error: Exception): Boolean =
+    error is IOException && NO_SPACE.any { error.message.orEmpty().contains(it, ignoreCase = true) }
 
 /** The kinds of the reports of a failed update in « Plantages »: the app did not close. */
 class UpdateInstallRefused : Exception()
