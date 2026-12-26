@@ -1,6 +1,7 @@
 package fr.familia.app.feature.update
 
 import java.io.File
+import java.io.IOException
 import java.io.InputStream
 import java.net.HttpURLConnection
 import java.net.URL
@@ -8,9 +9,10 @@ import java.security.MessageDigest
 
 /**
  * Why the app could not get the APK itself: « Réessayer » is then offered. [network]: the connection
- * was cut or slow; otherwise the server refused or the file is not the one announced.
+ * was cut or slow; [noSpace]: the phone is full; otherwise the server refused or the file is not the
+ * one announced.
  */
-class ApkDownloadException(message: String, val network: Boolean = false) : Exception(message)
+class ApkDownloadException(message: String, val network: Boolean = false, val noSpace: Boolean = false) : Exception(message)
 
 /**
  * Downloads [apk] from [url] (the Firebase Storage link) to [target] and checks it (PRD, récit 6 quater). The size and the SHA-256 come from
@@ -32,10 +34,16 @@ fun downloadApk(url: String, apk: ApkFile, target: File, onProgress: (Float) -> 
         connection.inputStream.use { input -> target.outputStream().use { copyChecked(input, it, apk, onProgress) } }
     } catch (e: Exception) {
         target.delete()
-        throw if (e is ApkDownloadException) e else ApkDownloadException(e.javaClass.simpleName, network = e is java.io.IOException)
+        throw if (e is ApkDownloadException) e else downloadFailure(e)
     } finally {
         connection.disconnect()
     }
+}
+
+/** A full phone also throws an IOException: it is not the network, and trying again changes nothing. */
+internal fun downloadFailure(e: Exception): ApkDownloadException {
+    val full = isPhoneFull(e)
+    return ApkDownloadException(if (full) "ENOSPC" else e.javaClass.simpleName, network = e is IOException && !full, noSpace = full)
 }
 
 /**

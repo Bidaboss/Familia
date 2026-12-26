@@ -7,6 +7,7 @@ import androidx.test.core.app.ApplicationProvider
 import fr.familia.app.R
 import fr.familia.app.core.crash.PendingCrashStore
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -81,6 +82,16 @@ class UpdateRefusalTest {
         assertTrue(store.all().isEmpty())
         UpdateReports.downloadFailed(app, ApkDownloadException("Checksum"), 42)
         assertEquals(1, store.all().size)
+    }
+
+    @Test
+    fun `a full phone during the download is not told as a cut connection, and leaves a report`() {
+        val full = downloadFailure(IOException("write failed: ENOSPC (No space left on device)"))
+        assertTrue(full.noSpace)
+        assertFalse(full.network)
+        UpdateReports.downloadFailed(app, full, 42)
+        assertEquals(1, store.all().size)
+        assertTrue(downloadFailure(java.net.SocketTimeoutException("timeout")).network)
     }
 
     @Test

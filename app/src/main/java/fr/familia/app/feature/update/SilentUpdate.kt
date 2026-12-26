@@ -198,6 +198,7 @@ class SilentInstallWorker(context: Context, params: WorkerParameters) : Coroutin
             Result.success()
         } catch (e: Exception) {
             if (e is kotlinx.coroutines.CancellationException) throw e
+            UpdateReports.installRefused(applicationContext, UpdateRefusal.of(e), versionCode, silent = true)
             SilentUpdate.noteRefused(applicationContext, versionCode)
             Result.success()
         }

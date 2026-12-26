@@ -68,7 +68,7 @@ sealed interface UpdateStep {
     data class Downloading(val progress: Float) : UpdateStep
     /** Downloaded and checked while the member went on in the app: the band « Installer » waits. */
     data class Downloaded(val update: AppUpdate, val file: File) : UpdateStep
-    /** The download failed ([refusal] null), or Android refused the install: « Réessayer » is offered. */
+    /** The download failed ([refusal] null, or a full phone), or Android refused the install: « Réessayer » is offered. */
     data class Failed(val update: AppUpdate, val refusal: UpdateRefusal? = null) : UpdateStep
 }
 
@@ -177,7 +177,8 @@ class InAppUpdater internal constructor(
                 if (e is kotlinx.coroutines.CancellationException) throw e
                 UpdateReports.downloadFailed(context, e, update.versionCode)
                 // Nobody asked for a silent download: no failure dialog, the next opening tries again.
-                step = if (silent) UpdateStep.Idle else UpdateStep.Failed(update)
+                val refusal = if (e is ApkDownloadException && e.noSpace) UpdateRefusal(UpdateRefusal.Kind.NoSpace, message = e.message) else null
+                step = if (silent) UpdateStep.Idle else UpdateStep.Failed(update, refusal)
             }
         }
     }
