@@ -4,6 +4,8 @@ import fr.familia.app.core.album.AlbumKind
 import fr.familia.app.core.album.IndexedAlbum
 import fr.familia.app.core.album.IndexedPhoto
 import fr.familia.app.core.album.PhotoSource
+import fr.familia.app.core.model.Event
+import fr.familia.app.core.model.EventTarget
 import fr.familia.app.core.model.Family
 import fr.familia.app.core.model.Member
 import fr.familia.app.core.model.MemberProfile
@@ -116,5 +118,67 @@ class AlbumActionsTest {
         assertEquals(YearMonth.of(2026, 11), momentsMonth(photo("ines", shotAt = "2026-10-31T23:30:00Z"), today))
         assertEquals(YearMonth.of(2026, 11), momentsMonth(photo("ines"), today))
         assertEquals("moments:2026-11", momentsAlbum(YearMonth.of(2026, 11)).key)
+    }
+
+    private val today = LocalDate.of(2026, 12, 26)
+
+    private fun event(id: String, day: String, title: String = id, target: EventTarget = EventTarget.ForFamily) =
+        Event(id, title, LocalDate.parse(day), null, null, null, target, "ines", "ines")
+
+    @Test
+    fun `an event of today or before gives an empty album, never one to come, one I do not see, a coup de main`() {
+        val albums = pastEventAlbums(
+            listOf(
+                event("noel", "2026-12-25"),
+                event("today", "2026-12-26"),
+                event("tomorrow", "2026-12-27"),
+                event("hidden", "2026-12-20"),
+                event("help", "2026-12-20", target = EventTarget.ForMembers(listOf("ines"))),
+            ),
+            today,
+        ) { it.id != "hidden" }
+        assertEquals(listOf("events:noel", "events:today"), albums.map { it.key })
+        assertEquals(0, albums.first().photoCount)
+        assertEquals(LocalDate.of(2026, 12, 25), albums.first().date)
+        assertEquals(YearMonth.of(2026, 12), albums.first().month)
+    }
+
+    @Test
+    fun `a past event without photos is a target, one that has an album is not doubled`() {
+        val from = album("moments:2026-12", month = "2026-12", day = "2026-12-01")
+        val targets = moveTargets(
+            listOf(from, album("events:e1", month = "2026-12", day = "2026-12-20"), album("events:help", movable = false, restricted = true)),
+            from,
+            YearMonth.of(2026, 12),
+            pastEventAlbums(listOf(event("e1", "2026-12-20"), event("help", "2026-11-20"), event("noel", "2026-12-25")), today) { true },
+        )
+        assertEquals(listOf("events:noel", "events:e1"), targets.map { it.key })
+        assertEquals(2, targets.last().photoCount)
+    }
+
+    @Test
+    fun `without a search, past events without photos have their own list, a weekly one once, none twice`() {
+        val month = YearMonth.of(2026, 12)
+        val empty = pastEventAlbums(
+            listOf(
+                event("judo1", "2026-12-23", "Judo"), event("judo2", "2026-12-16", "Judo"), event("noel", "2026-12-25", "Noël"),
+                event("marche", "2026-12-12", "Marché"), event("ecole", "2026-12-10", "École"), event("cirque", "2026-12-05", "Cirque"),
+            ),
+            today,
+        ) { true }
+        val targets = moveTargets(listOf(album("custom:a1", month = "2026-10", day = "2026-10-01")), null, month, empty)
+        val title: (IndexedAlbum) -> String = { it.title }
+        // Never among the albums « used last » when nothing was used yet.
+        val shown = moveSheetAlbums(targets, emptyList(), month, "", title)
+        assertEquals(listOf("moments:2026-12", "custom:a1"), shown.map { it.key })
+        assertEquals(listOf("events:noel", "events:judo1", "events:marche"), moveSheetEmptyEvents(targets, shown, "").map { it.key })
+        // Used once then emptied (« Annuler »): among the last used, not a second time below.
+        val used = moveSheetAlbums(targets, listOf("events:noel"), month, "", title)
+        assertEquals(listOf("moments:2026-12", "events:noel"), used.map { it.key })
+        assertEquals(listOf("events:judo1", "events:marche", "events:ecole"), moveSheetEmptyEvents(targets, used, "").map { it.key })
+        // A search finds them all, in one list.
+        val found = moveSheetAlbums(targets, emptyList(), month, "judo", title)
+        assertEquals(listOf("events:judo1", "events:judo2"), found.map { it.key })
+        assertEquals(emptyList<IndexedAlbum>(), moveSheetEmptyEvents(targets, found, "judo"))
     }
 }

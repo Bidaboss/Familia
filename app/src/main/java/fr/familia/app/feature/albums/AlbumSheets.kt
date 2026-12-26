@@ -60,8 +60,10 @@ import fr.familia.app.core.ui.FormSubmitButton
 import fr.familia.app.core.ui.GlassButton
 import fr.familia.app.core.ui.GlassColors
 import fr.familia.app.core.ui.GlassInk
+import fr.familia.app.core.ui.Picto
 import fr.familia.app.core.ui.elidedStringResource
 import fr.familia.app.core.ui.form.onOneLine
+import fr.familia.app.core.ui.frenchDate
 import fr.familia.app.core.ui.form.oneLineField
 import fr.familia.app.core.ui.form.oneLineFieldMaxLines
 import fr.familia.app.feature.month.monthName
@@ -78,7 +80,8 @@ sealed interface MoveChoice {
 /**
  * « Déplacer N photos » (spec Albums v2, « Déplacer : UNE seule feuille », maquette écrans 8 et 9):
  * « Chercher un album… », the Moments of the month and the albums used last, « ＋ Nouvel album »,
- * one album chosen, then « Déplacer ». Its height follows its rows up to about 60 % of the screen,
+ * then the past events without photos (retour du 26/12),
+ * one album chosen, then « Déplacer ». Its height follows its rows up to about 75 % of the screen,
  * the list then scrolls under the title that stays.
  */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -100,8 +103,9 @@ fun MovePhotosSheet(
     var newTitle by rememberSaveable { mutableStateOf("") }
     val titles = sheetTitles(targets)
     val shown = remember(targets, recent, month, query, titles) { moveSheetAlbums(targets, recent, month, query) { titles[it.key].orEmpty() } }
+    val emptyEvents = remember(targets, shown, query) { moveSheetEmptyEvents(targets, shown, query) }
     val chosen = targets.firstOrNull { it.key == chosenKey }
-    val maxHeight = (LocalConfiguration.current.screenHeightDp * 0.6f).dp
+    val maxHeight = (LocalConfiguration.current.screenHeightDp * 0.75f).dp
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheet, containerColor = GlassColors.Cream) {
         GlassInk {
             Column(Modifier.heightIn(max = maxHeight).navigationBarsPadding().padding(horizontal = 16.dp)) {
@@ -117,14 +121,7 @@ fun MovePhotosSheet(
                 )
                 LazyColumn(Modifier.weight(1f, fill = false).selectableGroup()) {
                     if (query.isBlank()) {
-                        item(key = "label") {
-                            Text(
-                                stringResource(R.string.album_move_recent),
-                                style = MaterialTheme.typography.labelLarge,
-                                color = GlassColors.Soft,
-                                modifier = Modifier.padding(top = 12.dp, bottom = 4.dp).semantics { heading() },
-                            )
-                        }
+                        item(key = "label") { MoveSection(stringResource(R.string.album_move_recent)) }
                     }
                     if (onRetry != null) {
                         item(key = "failed") {
@@ -138,12 +135,13 @@ fun MovePhotosSheet(
                             Text(stringResource(R.string.albums_search_none), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(vertical = 16.dp))
                         }
                     }
-                    items(shown, key = { it.key }) { album ->
+                    val row: @Composable (IndexedAlbum) -> Unit = { album ->
                         MoveRow(album, titles[album.key].orEmpty(), selected = !creating && chosenKey == album.key) {
                             chosenKey = album.key
                             creating = false
                         }
                     }
+                    items(shown, key = { it.key }) { row(it) }
                     item(key = "new") {
                         Column {
                             Row(
@@ -169,6 +167,10 @@ fun MovePhotosSheet(
                                 )
                             }
                         }
+                    }
+                    if (emptyEvents.isNotEmpty()) {
+                        item(key = "events") { MoveSection(stringResource(R.string.album_move_empty_events)) }
+                        items(emptyEvents, key = { it.key }) { row(it) }
                     }
                 }
                 val choice = when {
@@ -197,9 +199,22 @@ private fun sheetTitles(albums: List<IndexedAlbum>): Map<String, String> = album
     }
 }
 
+/** The name of a part of the list of « Déplacer ». */
+@Composable
+private fun MoveSection(title: String) {
+    Text(
+        title,
+        style = MaterialTheme.typography.labelLarge,
+        color = GlassColors.Soft,
+        modifier = Modifier.padding(top = 12.dp, bottom = 4.dp).semantics { heading() },
+    )
+}
+
 @Composable
 private fun MoveRow(album: IndexedAlbum, title: String, selected: Boolean, onClick: () -> Unit) {
-    val count = pluralStringResource(R.plurals.trip_photo_count, album.photoCount, album.photoCount)
+    // An event without photos says its day: « Judo » comes back every week. The 🗓️ says what it is.
+    val detail = album.date?.takeIf { album.isEmptyEvent }?.let { stringResource(R.string.album_move_empty_event, Picto.Calendar.emoji, frenchDate(it, "d MMMM")) }
+        ?: "${kindLabel(album.kind)} · ${pluralStringResource(R.plurals.trip_photo_count, album.photoCount, album.photoCount)}"
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -214,7 +229,7 @@ private fun MoveRow(album: IndexedAlbum, title: String, selected: Boolean, onCli
         }
         Column(Modifier.weight(1f)) {
             Text(title, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
-            fr.familia.app.core.ui.PictoText("${kindLabel(album.kind)} · $count", style = MaterialTheme.typography.bodyMedium, color = GlassColors.Soft)
+            fr.familia.app.core.ui.PictoText(detail, style = MaterialTheme.typography.bodyMedium, color = GlassColors.Soft)
         }
     }
 }

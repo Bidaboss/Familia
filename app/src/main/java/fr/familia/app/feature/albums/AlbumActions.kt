@@ -5,6 +5,8 @@ import fr.familia.app.core.album.AlbumKind
 import fr.familia.app.core.album.IndexedAlbum
 import fr.familia.app.core.album.IndexedPhoto
 import fr.familia.app.core.data.FAMILY_ZONE
+import fr.familia.app.core.model.Event
+import fr.familia.app.core.model.EventTarget
 import fr.familia.app.core.model.Family
 import fr.familia.app.core.model.Member
 import fr.familia.app.core.model.MemberProfile
@@ -67,13 +69,43 @@ fun momentsAlbum(month: YearMonth): IndexedAlbum = IndexedAlbum(
     photoCount = 0,
 )
 
+/** How far back « Déplacer » looks for events without photos. */
+const val PAST_EVENTS_YEARS = 1L
+
+/**
+ * The albums, still empty, of the [events] of [today] or before that I may see ([sees]): the server
+ * makes the album of an event at its first photo, moved ones included. Never an event « pour quelques
+ * membres » (a coup de main), as the rules ask (isAlbumMoveTarget).
+ */
+fun pastEventAlbums(events: List<Event>, today: LocalDate, sees: (Event) -> Boolean): List<IndexedAlbum> =
+    events.filter { !it.date.isAfter(today) && it.target !is EventTarget.ForMembers && sees(it) }.map { event ->
+        IndexedAlbum(
+            key = "${AlbumKind.Event.prefix}:${event.id}",
+            kind = AlbumKind.Event,
+            refId = event.id,
+            title = event.title,
+            date = event.date,
+            month = YearMonth.from(event.date),
+            photoCount = 0,
+        )
+    }
+
+/** The album of an event that has no photo yet. */
+val IndexedAlbum.isEmptyEvent: Boolean get() = kind == AlbumKind.Event && photoCount == 0
+
 /**
  * The albums a photo of [from] may go to: any album that takes photos (never a surprise trip nor a
  * coup de main, never an event only some see), the Moments of [month] even before it exists, never
- * [from] itself. Newest first.
+ * [from] itself, and the [pastEvents] without an album yet ([pastEventAlbums]). Newest first.
  */
-fun moveTargets(albums: List<IndexedAlbum>, from: IndexedAlbum?, month: YearMonth): List<IndexedAlbum> {
-    val open = albums.filter { it.movable && !(it.kind == AlbumKind.Event && it.restricted) }
+fun moveTargets(
+    albums: List<IndexedAlbum>,
+    from: IndexedAlbum?,
+    month: YearMonth,
+    pastEvents: List<IndexedAlbum> = emptyList(),
+): List<IndexedAlbum> {
+    val known = albums.mapTo(HashSet()) { it.key }
+    val open = (albums + pastEvents.filter { it.key !in known }).filter { it.movable && !(it.kind == AlbumKind.Event && it.restricted) }
     val withMoments = if (open.any { it.key == momentsAlbum(month).key }) open else open + momentsAlbum(month)
     return withMoments
         .filter { it.key != from?.key }
@@ -83,7 +115,7 @@ fun moveTargets(albums: List<IndexedAlbum>, from: IndexedAlbum?, month: YearMont
 /**
  * What the sheet « Déplacer N photos » lists: the albums found by [query] among all [targets], or,
  * without a query, the Moments of [month] then the three albums used last ([recent], newest first),
- * else the three newest.
+ * else the three newest that have photos.
  */
 fun moveSheetAlbums(
     targets: List<IndexedAlbum>,
@@ -99,12 +131,25 @@ fun moveSheetAlbums(
     }
     val moments = targets.firstOrNull { it.key == momentsAlbum(month).key }
     val used = recent.mapNotNull { key -> targets.firstOrNull { it.key == key } }.filter { it != moments }
-    val others = (used.ifEmpty { targets.filter { it != moments } }).take(RECENT_ALBUMS)
+    val others = (used.ifEmpty { targets.filter { it != moments && !it.isEmptyEvent } }).take(RECENT_ALBUMS)
     return listOfNotNull(moments) + others
+}
+
+/**
+ * « Événements passés sans photos » under the albums already [shown]: the newest three, an event that
+ * comes back every week once. Nothing during a search ([query]), which finds them all in its own list.
+ */
+fun moveSheetEmptyEvents(targets: List<IndexedAlbum>, shown: List<IndexedAlbum>, query: String): List<IndexedAlbum> {
+    if (query.isNotBlank()) return emptyList()
+    val keys = shown.mapTo(HashSet()) { it.key }
+    return targets.filter { it.isEmptyEvent && it.key !in keys }.distinctBy { searchable(it.title) }.take(EMPTY_EVENTS)
 }
 
 /** How many « Derniers albums utilisés » the sheet shows. */
 const val RECENT_ALBUMS = 3
+
+/** How many « Événements passés sans photos » the sheet shows. */
+const val EMPTY_EVENTS = 3
 
 /** The albums this phone moved photos into last, newest first (« Derniers albums utilisés »). */
 class RecentAlbums(context: Context) {

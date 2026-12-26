@@ -3637,3 +3637,12 @@ Après « APK de publication ».
 3. Toucher « J'aime », puis appui long. **Attendu :** le cœur se pose ; l'appui long propose cinq réactions.
 4. « Commenter ». **Attendu :** le champ s'ouvre dans la tuile, et le commentaire s'affiche dessous.
 5. Le mois suivant. **Attendu :** « Chacun peut encore participer ! » n'est plus affiché.
+
+## Albums : déplacer des photos vers un événement passé sans photos (retour du 26/12)
+
+Après « APK de publication ». Il faut un événement passé, visible par toi, sans aucune photo.
+
+1. Albums, « Moments », appui long sur une de tes photos, « Déplacer vers un autre album ». **Attendu :** sous « Nouvel album », la partie « Événements passés sans photos » montre les trois plus récents, avec leur jour et « aucune photo ». Un rendez-vous de chaque semaine n'y est qu'une fois.
+2. Écris le nom d'un événement plus ancien dans « Chercher un album… ». **Attendu :** il est trouvé, même sans photo, jusqu'à un an en arrière. Un événement à venir n'y est pas.
+3. Choisis-le, « Déplacer ». **Attendu :** « 1 photo déplacée vers … », avec « Annuler ». L'événement apparaît dans Albums, avec sa photo.
+4. « Annuler » juste après un autre déplacement. **Attendu :** la photo revient, et l'événement redevient « aucune photo ».
