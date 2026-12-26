@@ -2,6 +2,7 @@ package fr.familia.app.core.navigation
 
 import fr.familia.app.core.theme.Fam
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.WindowInsets
@@ -16,6 +17,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.tappableElement
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBarDefaults
@@ -36,7 +38,11 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import fr.familia.app.core.model.Member
@@ -57,14 +63,15 @@ internal fun FamiliaTabBar(
     selected: (TopLevelDestination) -> Boolean,
     onTab: (TopLevelDestination) -> Unit,
 ) {
-    // The names that do not fit. Once none does, the pictos take the middle of the bar: the room kept
-    // for the names pushed them over its top, where they were cut (DEV-1, 22/12).
-    val names = MaterialTheme.typography.labelMedium
-    var unfit by remember(tabs, names, LocalDensity.current) { mutableStateOf(emptySet<TopLevelDestination>()) }
-    val pictosAlone = unfit.containsAll(tabs)
-    CompactNavigationBar {
+    val names = tabs.map { stringResource(it.labelFor(member)) }
+    CompactNavigationBar { width ->
+        // Each tab has a fifth of the width, the round the one in the middle.
+        val shown = tabNames(names, width / (tabs.size + 1))
+        // Once no name fits, the pictos take the middle of the bar: the room kept for the names pushed
+        // them over its top, where they were cut (DEV-1, 22/12).
+        val pictosAlone = shown.whole.isEmpty()
         tabs.forEachIndexed { index, destination ->
-            val name = stringResource(destination.labelFor(member))
+            val name = names[index]
             // « Tout Familia » takes the center: 2 tabs on each side (DESIGN-55, variante A).
             if (index == tabs.size / 2) Box(Modifier.weight(1f))
             NavigationBarItem(
@@ -75,46 +82,104 @@ internal fun FamiliaTabBar(
                 // The label below already names the tab: the picto is decorative. Without it, TalkBack reads the tab.
                 modifier = if (pictosAlone) Modifier.semantics { contentDescription = name } else Modifier,
                 icon = { TabPicto(destination) },
-                label = if (pictosAlone) null else ({ TabLabel(name, onHidden = { unfit = unfit + destination }) }),
+                label = if (pictosAlone) null else ({ BarName(name, shown.style, visible = name in shown.whole) }),
             )
         }
     }
 }
 
+/** The names of the bar: their one [style], and those that are [whole] with it. */
+private class TabNames(val style: TextStyle, val whole: Set<String>)
+
 /**
- * A tab name always on one line and always whole: with a large font setting, a wide theme font or a
- * narrow phone, « Planning » used to break into « Plannin / g » and « Cadeaux » ended in « Cadea… ».
- * The text shrinks a little until it fits, never under 14 sp (AUDIT-25, TRA-02); past that, the tab
- * keeps its picto alone and TalkBack still says the whole name (audit design 19/12, AUDIT-1); [onHidden]
- * tells the bar.
+ * One size for all the names, bigger with the text setting of the phone as long as every name keeps a
+ * gap with its neighbour and its line stays under the picto, and never under [tabNameFloor]. At that
+ * size a name may take the whole [width] of its tab; a longer one is not shown.
  */
 @Composable
-internal fun TabLabel(text: String, onHidden: () -> Unit = {}) {
+private fun tabNames(names: List<String>, width: Dp): TabNames {
     val base = MaterialTheme.typography.labelMedium
-    var size by remember(text, base) { mutableStateOf(base.fontSize) }
-    var hidden by remember(text, base) { mutableStateOf(false) }
+    val density = LocalDensity.current
+    val measurer = rememberTextMeasurer()
+    return remember(names, width, base, density, measurer) {
+        with(density) {
+            val wanted = base.fontSize.toDp()
+            val line = base.lineHeight.toDp() / wanted
+            val floor = tabNameFloor(base)
+            val room = (width - TAB_NAME_GAP).roundToPx()
+            fun at(size: Dp) = base.copy(fontSize = size.toSp(), lineHeight = (size * line).toSp())
+            fun measure(name: String, size: Dp) = measurer.measure(name, at(size), softWrap = false, maxLines = 1).size
+            fun fits(size: Dp) = names.all { name ->
+                measure(name, size).let { it.width <= room && it.height <= TAB_NAME_ROOM.roundToPx() }
+            }
+            var size = wanted
+            while (size > floor && !fits(size)) size = maxOf(size - 0.5.dp, floor)
+            TabNames(at(size), names.filterTo(mutableSetOf()) { measure(it, size).width <= width.roundToPx() })
+        }
+    }
+}
+
+/**
+ * A name under its picto, already sized by [tabNames]. It may go over the 4 dp that Material keeps on each
+ * side. Not [visible], it keeps its room, so the pictos stay in line, and TalkBack still says it.
+ */
+@Composable
+private fun BarName(text: String, style: TextStyle, visible: Boolean) {
     Text(
         text = text,
-        style = base.copy(fontSize = size),
+        style = style,
+        maxLines = 1,
+        softWrap = false,
+        modifier = Modifier.wrapContentWidth(unbounded = true).alpha(if (visible) 1f else 0f),
+    )
+}
+
+/**
+ * The smallest size of a tab name: the one it has at the normal text setting, 14 dp (FamSize.Note, the
+ * smallest text of the app). In sp, this floor grew with the setting and the names were hidden as soon
+ * as the text was big (retour d'essai, 26/12).
+ */
+private fun Density.tabNameFloor(base: TextStyle): Dp = minOf(MIN_TAB_NAME, base.fontSize.toDp())
+
+/**
+ * A tab name of the rail of a tablet, always on one line and always whole: with a large font setting or a
+ * wide theme font, « Planning » used to break into « Plannin / g » and « Cadeaux » ended in « Cadea… ».
+ * The text shrinks a little until it fits, never under [tabNameFloor] (AUDIT-25, TRA-02); past that, the
+ * tab keeps its picto alone and TalkBack still says the whole name (audit design 19/12, AUDIT-1).
+ */
+@Composable
+internal fun TabLabel(text: String) {
+    val style = MaterialTheme.typography.labelMedium
+    val density = LocalDensity.current
+    val floor = with(density) { tabNameFloor(style).toSp() }
+    var size by remember(text, style, density) { mutableStateOf(style.fontSize) }
+    var hidden by remember(text, style, density) { mutableStateOf(false) }
+    Text(
+        text = text,
+        style = style.copy(fontSize = size),
         maxLines = 1,
         softWrap = false,
         overflow = TextOverflow.Clip,
         modifier = if (hidden) Modifier.alpha(0f) else Modifier,
         onTextLayout = { layout ->
             if (layout.hasVisualOverflow) {
-                if (size.value > MIN_TAB_LABEL_SP) {
-                    size = maxOf(size.value * 0.9f, MIN_TAB_LABEL_SP).sp
-                } else if (!hidden) {
+                if (size.value > floor.value) {
+                    size = maxOf(size.value * 0.9f, floor.value).sp
+                } else {
                     hidden = true
-                    onHidden()
                 }
             }
         },
     )
 }
 
-/** The smallest text of the app (FamSize.Note), also on the bottom bar. */
-private const val MIN_TAB_LABEL_SP = 14f
+private val MIN_TAB_NAME = 14.dp
+
+/** Between two names, when the text is bigger than at the normal setting. */
+private val TAB_NAME_GAP = 8.dp
+
+/** What the bar of 64 dp leaves for the line of a name under its picto; more would push the picto over the top. */
+private val TAB_NAME_ROOM = 24.dp
 
 /** The picto of a tab in the rail of a tablet (récit 120): an emoji in color, 24 sp, or the double one of Cadeaux and Voyages. */
 @Composable
@@ -152,21 +217,23 @@ internal const val TAB_PICTO_TAG = "tab_picto"
  * the bar stays above them ([WindowInsets.tappableElement]).
  */
 @Composable
-private fun CompactNavigationBar(content: @Composable RowScope.() -> Unit) {
+private fun CompactNavigationBar(content: @Composable RowScope.(width: Dp) -> Unit) {
     val density = LocalDensity.current
     val buttons = with(density) { WindowInsets.tappableElement.getBottom(density).toDp() }
     Surface(color = NavigationBarDefaults.containerColor, tonalElevation = NavigationBarDefaults.Elevation) {
-        Row(
-            modifier = Modifier
+        BoxWithConstraints(
+            Modifier
                 .fillMaxWidth()
                 .windowInsetsPadding(WindowInsets.navigationBars.only(WindowInsetsSides.Horizontal))
-                .padding(bottom = maxOf(buttons, 8.dp))
-                .height(64.dp)
-                .selectableGroup(),
-            // No gap between the tabs: each takes a fifth of the width, so « Cadeaux » keeps its whole
-            // word at 14 sp on 360 dp (audit design 19/12, AUDIT-1); the 64 dp pills stay apart.
-            verticalAlignment = Alignment.CenterVertically,
-            content = content,
-        )
+                .padding(bottom = maxOf(buttons, 8.dp)),
+        ) {
+            val width = maxWidth
+            Row(
+                modifier = Modifier.fillMaxWidth().height(64.dp).selectableGroup(),
+                // No gap between the tabs: each takes a fifth of the width, so « Cadeaux » keeps its whole
+                // word at 14 sp on 360 dp (audit design 19/12, AUDIT-1); the 64 dp pills stay apart.
+                verticalAlignment = Alignment.CenterVertically,
+            ) { content(width) }
+        }
     }
 }
