@@ -78,9 +78,10 @@ fun rememberTaleDayLine(container: AppContainer?, currentMember: Member, onWrite
         else -> stringResource(R.string.tale_day_title)
     }
     val detail = taleDayDetail(open, row.mine, kids, today)
+    val kidsLeft = taleKidsLeft(open, row.mine, kids)
     val action = when (open.status) {
-        TaleStatus.Ending -> stringResource(R.string.tale_write_end)
-        TaleStatus.Voting -> stringResource(R.string.tale_vote)
+        TaleStatus.Ending -> if (kidsLeft != null) stringResource(R.string.tale_write_end_kid, kidsLeft) else stringResource(R.string.tale_write_end)
+        TaleStatus.Voting -> if (kidsLeft != null) stringResource(R.string.tale_choose_kid, kidsLeft) else stringResource(R.string.tale_vote)
         else -> stringResource(if (open.countdown == 1) R.string.tale_write_last else R.string.tale_write)
     }
     val icon = if (open.status == TaleStatus.Voting) TaleUrnPicto else TaleQuillPicto
@@ -121,12 +122,18 @@ fun rememberTaleKids(container: AppContainer?, me: Member): List<Member> {
 
 /**
  * « 4 phrases · se dévoile dim. 27 déc. », « Plus que 3 phrases avant la fin », « Demain, on écrit la
- * fin », « L'histoire sans fin · jusqu'à demain 9 h », « L'histoire sans fin · 2 voix : toi et Jules ».
+ * fin », « L'histoire sans fin · jusqu'à demain 9 h », « L'histoire sans fin · pour Jules, jusqu'à demain 9 h »
+ * (mine is given), « L'histoire sans fin · 2 voix : toi et Jules ».
  */
 @Composable
 private fun taleDayDetail(open: Tale, mine: TaleMine?, kids: List<Member>, today: java.time.LocalDate): String {
     val countdown = open.countdown
+    val kidsLeft = taleKidsLeft(open, mine, kids)
     return when {
+        kidsLeft != null -> {
+            val at = if (open.status == TaleStatus.Voting) open.revealAt else open.votingAt
+            stringResource(R.string.tale_day_until_kid, kidsLeft, at?.let { taleWhen(it, today) } ?: stringResource(R.string.tale_when_tomorrow))
+        }
         open.status == TaleStatus.Voting && kids.isNotEmpty() -> {
             val left = taleVoicesLeft(open, mine, kids.map { it.id })
             val names = kids.filter { it.id in left }.map { it.firstName }

@@ -196,6 +196,9 @@ class TaleSheetViewModelTest {
         val tales = FakeTales(MutableStateFlow(listOf(voting)), MutableStateFlow(TaleMine(endKey = "k1", vote = "k2", kids = mapOf("c" to TaleVoice(endKey = "k2")))))
         val vm = vm(tales)
         watch(vm)
+        // My vote is given, the child's is not: the volet opens on the child (retour du 29/12).
+        assertEquals("c", ready(vm).forId)
+        vm.writeFor(null)
         assertEquals("k2", ready(vm).picked)
         vm.writeFor("c")
         assertEquals("k2", ready(vm).ownKey)
@@ -215,5 +218,83 @@ class TaleSheetViewModelTest {
         watch(vm)
         latest.value = listOf(ending.copy(status = TaleStatus.Voting, ends = listOf(TaleBallotEnd("k1", "Une fin."))))
         assertTrue(ready(vm).closed)
+    }
+
+    private val threeEnds = listOf(TaleBallotEnd("k1", "Une fin."), TaleBallotEnd("k2", "Une autre."), TaleBallotEnd("k3", "Encore une."))
+    private val threeEndsVoting = ending.copy(status = TaleStatus.Voting, ends = threeEnds)
+
+    @Test
+    fun `after my vote, the volet stays open for the child's, then closes`() = runTest {
+        val tales = FakeTales(MutableStateFlow(listOf(threeEndsVoting)), MutableStateFlow(TaleMine()))
+        val vm = vm(tales)
+        watch(vm)
+        assertNull(ready(vm).forId)
+        vm.pick("k3")
+        vm.send()
+        val next = ready(vm)
+        assertTrue(next.saved)
+        assertEquals("c", next.forId)
+        assertNull(next.picked)
+        assertFalse(next.sending)
+        // The phone hears of my vote only now: nothing moves.
+        tales.mine.value = TaleMine(vote = "k3")
+        assertEquals("c", ready(vm).forId)
+        vm.pick("k2")
+        vm.send()
+        assertEquals(listOf("vote:t1:k3:null", "vote:t1:k2:c"), tales.calls)
+        assertEquals(TaleSheetUiState.Done, vm.uiState.value)
+    }
+
+    @Test
+    fun `the child's vote given first leaves mine`() = runTest {
+        val tales = FakeTales(MutableStateFlow(listOf(threeEndsVoting)), MutableStateFlow(TaleMine()))
+        val vm = vm(tales)
+        watch(vm)
+        vm.writeFor("c")
+        vm.pick("k2")
+        vm.send()
+        assertTrue(ready(vm).saved)
+        assertNull(ready(vm).forId)
+    }
+
+    @Test
+    fun `my vote heard while I choose does not move my choice to the child`() = runTest {
+        val tales = FakeTales(MutableStateFlow(listOf(threeEndsVoting)), MutableStateFlow(TaleMine()))
+        val vm = vm(tales)
+        watch(vm)
+        vm.pick("k3")
+        tales.mine.value = TaleMine(vote = "k1")
+        assertNull(ready(vm).forId)
+        assertEquals("k3", ready(vm).picked)
+    }
+
+    @Test
+    fun `after my end, the volet asks for the child's with an empty field`() = runTest {
+        val tales = FakeTales(MutableStateFlow(listOf(ending)), MutableStateFlow(TaleMine()))
+        val vm = vm(tales)
+        watch(vm)
+        vm.setText("Ma fin.")
+        vm.send()
+        assertTrue(ready(vm).saved)
+        assertEquals("c", ready(vm).forId)
+        assertEquals("", ready(vm).text)
+        vm.setText("Sa fin.")
+        vm.send()
+        assertEquals(listOf("writeEnd:t1:Ma fin.:null", "writeEnd:t1:Sa fin.:c"), tales.calls)
+        assertEquals(TaleSheetUiState.Done, vm.uiState.value)
+    }
+
+    @Test
+    fun `a vote that fails stays on the same voice`() = runTest {
+        val tales = FakeTales(MutableStateFlow(listOf(threeEndsVoting)), MutableStateFlow(TaleMine()))
+        tales.fails = true
+        val vm = vm(tales)
+        watch(vm)
+        vm.pick("k3")
+        vm.send()
+        assertTrue(ready(vm).failed)
+        assertFalse(ready(vm).saved)
+        assertNull(ready(vm).forId)
+        assertEquals("k3", ready(vm).picked)
     }
 }

@@ -27,6 +27,7 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -114,7 +115,13 @@ fun TaleSheetScreen(
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val ready = state as? TaleSheetUiState.Ready
+    // While it closes (sent), and when my own voice moves the story to its next time before the answer
+    // comes back, what was there stays: no flash of an empty « Nouvelle histoire » (retour du 29/12).
+    val last = remember { arrayOfNulls<TaleSheetUiState.Ready>(1) }
+    val now = state as? TaleSheetUiState.Ready
+    val before = last[0]
+    if (now != null && !(now.sending && before?.open != null && now.status != before.status)) last[0] = now
+    val ready = last[0]
     val open = ready?.open
     val waiting = ready != null && ready.wait > 0
     Column(modifier.fillMaxWidth().imePadding()) {
@@ -257,13 +264,16 @@ private fun WriteForm(state: TaleSheetUiState.Ready, open: Tale, actions: TaleSh
  */
 @Composable
 private fun EndForm(state: TaleSheetUiState.Ready, open: Tale, actions: TaleSheetActions, onBackToPost: (() -> Unit)?) {
-    Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
+    val scroll = rememberScrollState()
+    LaunchedEffect(state.saved, state.forId) { if (state.saved) scroll.animateScrollTo(0) }
+    Column(Modifier.fillMaxWidth().verticalScroll(scroll)) {
         if (onBackToPost != null) BackToPost(onBackToPost)
         Column(
             Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = if (onBackToPost == null) 16.dp else 0.dp, bottom = 16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             if (state.closed) Notice(stringResource(R.string.tale_sheet_closed), TaleOrangePale, TaleOrange)
+            if (state.saved && !state.closed) SavedNext(R.string.tale_saved_next_end, state)
             TaleRecentText(open, Fam.Ink, Fam.InkSoft)
             if (state.children.isNotEmpty()) VoiceChoice(stringResource(R.string.tale_sheet_end_mine), state.children, state.forId, actions.onWriteFor)
             SentenceField(
@@ -285,13 +295,16 @@ private fun EndForm(state: TaleSheetUiState.Ready, open: Tale, actions: TaleShee
  */
 @Composable
 private fun VoteForm(state: TaleSheetUiState.Ready, actions: TaleSheetActions, onBackToPost: (() -> Unit)?) {
-    Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
+    val scroll = rememberScrollState()
+    LaunchedEffect(state.saved, state.forId) { if (state.saved) scroll.animateScrollTo(0) }
+    Column(Modifier.fillMaxWidth().verticalScroll(scroll)) {
         if (onBackToPost != null) BackToPost(onBackToPost)
         Column(
             Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = if (onBackToPost == null) 16.dp else 0.dp, bottom = 16.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             if (state.closed) Notice(stringResource(R.string.tale_sheet_closed), TaleOrangePale, TaleOrange)
+            if (state.saved && !state.closed) SavedNext(R.string.tale_saved_next_vote, state)
             Text(stringResource(R.string.tale_sheet_vote_help), color = Fam.InkSoft, fontSize = FamSize.Note, fontWeight = FontWeight.Bold)
             if (state.children.isNotEmpty()) VoiceChoice(stringResource(R.string.tale_sheet_vote_mine), state.children, state.forId, actions.onWriteFor)
             val kid = state.children.firstOrNull { it.id == state.forId }?.firstName
@@ -311,6 +324,13 @@ private fun VoteForm(state: TaleSheetUiState.Ready, actions: TaleSheetActions, o
             Problems(state)
         }
     }
+}
+
+/** « C'est enregistré. Maintenant, choisis pour Jules. »: one voice given, the volet now on the next one. */
+@Composable
+private fun SavedNext(words: Int, state: TaleSheetUiState.Ready) {
+    val who = state.children.firstOrNull { it.id == state.forId }?.firstName ?: stringResource(R.string.tale_you)
+    TaleVotedLine(stringResource(words, who), Modifier.semantics { liveRegion = LiveRegionMode.Polite })
 }
 
 /** One end of the vote: a radio, the end in serif; selected: terracotta; mine: dashed, greyed, its line under. */
