@@ -73,6 +73,8 @@ fun StorageImage(
      * layer over or under another photo (the thumbnail under the big photo of [ZoomablePhoto]).
      */
     placeholder: Boolean = true,
+    /** The photo just touched, shown big: its link is asked before those of the thumbnails. */
+    first: Boolean = false,
 ) {
     val storage = LocalPhotoStorage.current
     val online = LocalOnline.current
@@ -97,7 +99,13 @@ fun StorageImage(
         val photos = storage ?: return@LaunchedEffect
         if (online) failed = false
         val link = try {
-            photos.downloadUrl(path)
+            val turn = when {
+                first -> PhotoTurn.Now
+                // Already shown from its known link: this only checks it.
+                photos.knownUrl(path) != null -> PhotoTurn.Later
+                else -> PhotoTurn.Normal
+            }
+            photos.downloadUrl(path, turn)
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
@@ -166,6 +174,31 @@ private fun PhotoMissing() {
         modifier = Modifier.size(40.dp),
     )
 }
+
+/**
+ * Asks ahead the link of the big photo at [path] whose thumbnail shows in a grid: touched, it only
+ * has its file left to download, without a first round trip to Storage. The link alone, never the
+ * file, once for good (it is kept on the phone), after the thumbnails, and not for a thumbnail that
+ * only passes while one scrolls.
+ */
+@Composable
+fun PrefetchPhotoLink(path: String) {
+    val storage = LocalPhotoStorage.current ?: return
+    LaunchedEffect(path, storage) {
+        if (storage.knownUrl(path) != null) return@LaunchedEffect
+        delay(LINK_AHEAD_DELAY_MILLIS)
+        try {
+            storage.downloadUrl(path, PhotoTurn.Later)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            // Asked again when the photo is touched.
+        }
+    }
+}
+
+/** A thumbnail that stays on the screen this long may be touched. */
+private const val LINK_AHEAD_DELAY_MILLIS = 600L
 
 /**
  * Puts the photo at [path] in the image cache without showing it, for the next photo of a

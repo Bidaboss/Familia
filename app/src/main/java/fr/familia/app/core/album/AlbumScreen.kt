@@ -39,6 +39,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import fr.familia.app.R
 import fr.familia.app.core.model.Member
+import fr.familia.app.core.photo.PrefetchPhotoLink
 import fr.familia.app.core.photo.StorageImage
 import fr.familia.app.core.theme.FamiliaTheme
 import fr.familia.app.core.ui.BackButton
@@ -161,6 +162,7 @@ private fun AlbumCell(photo: AlbumPhoto, faceOf: ((AlbumPhoto) -> Member?)?, onO
         return
     }
     Box(Modifier.aspectRatio(1f).clip(FamRadius.CardShape).clickable(onClickLabel = stringResource(R.string.album_photo_open), onClick = onOpen)) {
+        PrefetchPhotoLink(photo.photoPath)
         StorageImage(
             path = photo.thumbnailPath,
             contentDescription = elidedStringResource(R.string.album_photo_by, photo.authorName),

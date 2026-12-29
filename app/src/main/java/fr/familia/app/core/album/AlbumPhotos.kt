@@ -52,6 +52,8 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import fr.familia.app.R
 import fr.familia.app.core.photo.StorageImage
+import fr.familia.app.core.photo.PhotoTurns
+import fr.familia.app.core.photo.PrefetchPhotoLink
 import fr.familia.app.core.photo.ZoomablePhoto
 import fr.familia.app.core.photo.keepPhotoAccess
 import fr.familia.app.core.ui.FamButton
@@ -159,6 +161,7 @@ fun PhotoGrid(photos: List<AlbumPhoto>, onOpen: (AlbumPhoto) -> Unit) {
                     if (photo.isVideo) {
                         VideoThumbnail(photo.thumbnailPath, { onOpen(photo) }, Modifier.weight(1f).aspectRatio(1f).clip(shape), photo.videoMs)
                     } else {
+                        PrefetchPhotoLink(photo.photoPath)
                         StorageImage(
                             path = photo.thumbnailPath,
                             contentDescription = elidedStringResource(R.string.album_photo_by, photo.authorName),
@@ -324,11 +327,17 @@ fun PhotoViewer(state: AlbumPhotosUiState, startId: String, onRemove: (AlbumPhot
                 // The photos on either side load too, so swiping on a weak network shows them at once.
                 // Lancer une photo (PRODUIT-10): 5 quick touches show « ✨ Lancer », hidden otherwise.
                 val secret = rememberThrowSecret()
+                val turns = remember { PhotoTurns() }
                 Box(Modifier.weight(1f).fillMaxWidth().countsThrowTouches(secret)) {
                     HorizontalPager(pager, Modifier.fillMaxSize(), key = { photos[it].id }, beyondViewportPageCount = 1) { page ->
                         val photo = photos[page]
                         // Pinch, double touch, move once zoomed, as in the gazette (l'admin, 29/11).
-                        ZoomablePhoto(photo.photoPath, elidedStringResource(R.string.album_photo_by, photo.authorName))
+                        ZoomablePhoto(
+                            photo.photoPath,
+                            elidedStringResource(R.string.album_photo_by, photo.authorName),
+                            load = turns.mayLoad(photo.photoPath, photos.getOrNull(pager.currentPage)?.photoPath),
+                            onSettled = { turns.settle(photo.photoPath) },
+                        )
                     }
                     ThrowButton(secret, photos.getOrNull(pager.currentPage)?.photoPath)
                 }

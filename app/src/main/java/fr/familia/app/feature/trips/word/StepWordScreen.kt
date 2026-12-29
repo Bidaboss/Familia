@@ -69,6 +69,7 @@ import fr.familia.app.core.model.Member
 import fr.familia.app.core.model.MemberProfile
 import fr.familia.app.core.model.StepType
 import fr.familia.app.core.model.TripWord
+import fr.familia.app.core.photo.PrefetchPhotoLink
 import fr.familia.app.core.photo.StorageImage
 import fr.familia.app.core.photo.opensFullScreen
 import fr.familia.app.core.photo.rememberFullScreenPhotos
@@ -373,13 +374,15 @@ private fun WordPhotos(photos: List<AlbumPhoto>) {
     val fullScreen = rememberFullScreenPhotos()
     val paths = photos.map { it.photoPath }
     @Composable
-    fun Photo(photo: AlbumPhoto, modifier: Modifier) =
+    fun Photo(photo: AlbumPhoto, modifier: Modifier) {
+        PrefetchPhotoLink(photo.photoPath)
         StorageImage(
             photo.thumbnailPath,
             contentDescription = null,
             modifier = modifier.clip(shape).opensFullScreen(fullScreen, paths, photos.indexOf(photo)),
             contentScale = ContentScale.Crop,
         )
+    }
     when (photos.size) {
         1 -> Photo(photos[0], Modifier.fillMaxWidth().aspectRatio(4f / 3f))
         2 -> Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) { photos.forEach { Photo(it, Modifier.weight(1f).aspectRatio(1f)) } }

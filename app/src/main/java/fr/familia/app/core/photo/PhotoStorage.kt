@@ -27,6 +27,9 @@ interface PhotoStorage {
     /** A link the image loader can read, valid as long as the file exists. */
     suspend fun downloadUrl(path: String): String
 
+    /** The same, telling how soon it is needed: the photo just touched goes before the thumbnails ([PhotoLinkGate]). */
+    suspend fun downloadUrl(path: String, turn: PhotoTurn): String = downloadUrl(path)
+
     /**
      * The last link known for [path], even from an earlier launch, without the network: with it, a
      * photo already seen comes out of the image cache when the network is weak or gone.
@@ -59,6 +62,7 @@ class FirebasePhotoStorage(
     private val links: PhotoLinks = PhotoLinks(),
     /** Where a photo just sent is kept under its link, so it shows without a download (null in tests). */
     private val sentCache: SentPhotoCache? = null,
+    private val gate: PhotoLinkGate = PhotoLinkGate(),
 ) : PhotoStorage {
 
     private val jpegMetadata = StorageMetadata.Builder().setContentType("image/jpeg").build()
@@ -100,12 +104,19 @@ class FirebasePhotoStorage(
         }
     }
 
-    override suspend fun downloadUrl(path: String): String = links.fresh(path) {
-        try {
-            storage.reference.child(path).downloadUrl.await().toString()
-        } catch (e: StorageException) {
-            if (e.errorCode == StorageException.ERROR_OBJECT_NOT_FOUND) links.forget(path)
-            throw e
+    override suspend fun downloadUrl(path: String): String = downloadUrl(path, PhotoTurn.Normal)
+
+    override suspend fun downloadUrl(path: String, turn: PhotoTurn): String = links.fresh(path) {
+        // The place in Storage of the family open now, not of the one open when the turn comes.
+        val file = storage.reference.child(path)
+        gate.run(turn) {
+            // Asked by another screen while this one waited its turn.
+            links.freshOrNull(path) ?: try {
+                file.downloadUrl.await().toString()
+            } catch (e: StorageException) {
+                if (e.errorCode == StorageException.ERROR_OBJECT_NOT_FOUND) links.forget(path)
+                throw e
+            }
         }
     }
 
@@ -146,6 +157,9 @@ class PhotoLinks(private val saved: SavedLinks = SavedLinks.None) {
             thisLaunch[path] = it
             if (saved.get(path) != it) saved.put(path, it)
         }
+
+    /** The link asked during this launch, if any. */
+    fun freshOrNull(path: String): String? = thisLaunch[path]
 
     fun known(path: String): String? = thisLaunch[path] ?: saved.get(path)
 

@@ -72,6 +72,7 @@ import fr.familia.app.core.data.Reloads
 import fr.familia.app.core.family.FamilyTag
 import fr.familia.app.core.model.Event
 import fr.familia.app.core.model.Member
+import fr.familia.app.core.photo.PrefetchPhotoLink
 import fr.familia.app.core.photo.StorageImage
 import fr.familia.app.core.theme.Fam
 import fr.familia.app.core.theme.FamRadius
@@ -707,6 +708,7 @@ private fun GridPhoto(
             )
             .semantics { stateText?.let { stateDescription = it } },
     ) {
+        if (!photo.isVideo && !selecting) PrefetchPhotoLink(photo.path)
         StorageImage(
             path = photo.thumbPath,
             contentDescription = description,
