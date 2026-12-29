@@ -73,6 +73,7 @@ import fr.familia.app.feature.photothrow.rememberThrowSecret
 import fr.familia.app.core.album.IndexedPhoto
 import fr.familia.app.core.data.GazetteThread
 import fr.familia.app.core.model.Member
+import fr.familia.app.core.photo.PhotoTurns
 import fr.familia.app.core.photo.ZoomablePhoto
 import fr.familia.app.core.theme.FamRadius
 import fr.familia.app.core.ui.frenchDate
@@ -134,6 +135,7 @@ fun AlbumPhotoViewer(
         val photo = photos.getOrNull(page)
         var commenting by rememberSaveable { mutableStateOf<String?>(null) }
         var playing by rememberSaveable { mutableStateOf<String?>(null) }
+        val turns = remember { PhotoTurns() }
         // Lancer une photo (PRODUIT-10): 5 quick touches show « ✨ Lancer », hidden otherwise.
         val secret = rememberThrowSecret()
         var footHeight by remember { mutableStateOf(0.dp) }
@@ -163,7 +165,13 @@ fun AlbumPhotoViewer(
                         VideoThumbnail(shown.thumbPath, { playing = shown.path }, Modifier.fillMaxWidth().aspectRatio(1f), shown.videoMs)
                     }
                 } else {
-                    ZoomablePhoto(shown.path, elidedStringResource(R.string.album_photo_by, shown.authorName))
+                    ZoomablePhoto(
+                        shown.path,
+                        elidedStringResource(R.string.album_photo_by, shown.authorName),
+                        // A video looked at downloads nothing here: the photos beside it need not wait.
+                        load = turns.mayLoad(shown.path, photos.getOrNull(pager.currentPage)?.takeUnless { it.isVideo }?.path),
+                        onSettled = { turns.settle(shown.path) },
+                    )
                 }
             }
             playing?.let { path -> VideoPlayerSheet(path, onClose = { playing = null }) }

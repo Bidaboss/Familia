@@ -51,6 +51,7 @@ import fr.familia.app.core.model.MemberProfile
 import fr.familia.app.core.model.Trip
 import fr.familia.app.core.model.TripStep
 import fr.familia.app.core.photo.LocalPhotoStorage
+import fr.familia.app.core.photo.PrefetchPhotoLink
 import fr.familia.app.core.photo.StorageImage
 import fr.familia.app.core.photo.opensFullScreen
 import fr.familia.app.core.photo.rememberFullScreenPhotos
@@ -255,6 +256,7 @@ internal fun GuestTripScreen(
                                 if (photo.isVideo) {
                                     VideoThumbnail(photo.thumbnailPath, onPlay = { playing = photo.videoPath }, modifier = tile, durationMs = photo.videoMs)
                                 } else {
+                                    PrefetchPhotoLink(photo.photoPath)
                                     StorageImage(
                                         photo.thumbnailPath,
                                         stringResource(R.string.guest_trip_photo, stills.indexOf(photo.photoPath) + 1, stills.size),

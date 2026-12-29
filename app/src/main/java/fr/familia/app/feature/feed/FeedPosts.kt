@@ -66,6 +66,8 @@ import fr.familia.app.core.model.MonthDefi
 import fr.familia.app.core.model.PostPlace
 import fr.familia.app.core.model.canRemoveGazettePost
 import fr.familia.app.core.photo.FullScreenPhotos
+import fr.familia.app.core.photo.PhotoTurns
+import fr.familia.app.core.photo.SharpeningPhoto
 import fr.familia.app.core.photo.StorageImage
 import fr.familia.app.core.theme.Fam
 import fr.familia.app.core.theme.FamRadius
@@ -462,18 +464,26 @@ internal fun FeedPhotos(paths: List<String>) {
     var fullScreen by rememberSaveable { mutableStateOf<Int?>(null) }
     fullScreen?.let { FullScreenPhotos(paths, it, onClose = { fullScreen = null }) }
     val openLabel = stringResource(R.string.feed_photo_open)
+    val turns = remember { PhotoTurns() }
     Column(Modifier.feedEdgeToEdge().fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
         // Edge to edge in the card (prototype: 366 × 200 dp in a card of 368); square on the black.
         // The same photo in the gazette and in the detail slides to its place; a mosaic morphs.
         Box(Modifier.feedSharedPhoto(morph = mosaicLayout(count) != null).fillMaxWidth().aspectRatio(if (dark) 1f else 366f / 200f).then(if (dark) Modifier.background(Fam.PhotoShade) else Modifier)) {
-            HorizontalPager(pager, Modifier.fillMaxSize()) { page ->
-                StorageImage(
-                    paths[page],
-                    stringResource(R.string.gazette_post_photo, page + 1, count),
-                    Modifier.fillMaxSize().then(if (dark) Modifier.clickable(onClickLabel = openLabel) { fullScreen = page } else Modifier),
-                    contentScale = if (dark) ContentScale.Fit else ContentScale.Crop,
-                    showLoading = if (dark) true else null,
-                )
+            // Shown big, the photos on either side come once this one is there: the next swipe is ready.
+            HorizontalPager(pager, Modifier.fillMaxSize(), beyondViewportPageCount = if (dark) 1 else 0) { page ->
+                val path = paths[page]
+                val spoken = stringResource(R.string.gazette_post_photo, page + 1, count)
+                if (dark) {
+                    SharpeningPhoto(
+                        path,
+                        spoken,
+                        Modifier.fillMaxSize().clickable(onClickLabel = openLabel) { fullScreen = page },
+                        load = turns.mayLoad(path, paths.getOrNull(pager.currentPage)),
+                        onSettled = { turns.settle(path) },
+                    )
+                } else {
+                    StorageImage(path, spoken, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+                }
             }
             if (dark && count > 1) {
                 if (pager.currentPage > 0) {

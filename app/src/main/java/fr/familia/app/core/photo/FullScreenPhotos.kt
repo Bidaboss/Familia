@@ -28,6 +28,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -64,11 +65,13 @@ fun FullScreenPhotos(paths: List<String>, start: Int, onClose: () -> Unit) {
         properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
     ) {
         val pager = rememberPagerState(initialPage = start.coerceIn(0, (paths.size - 1).coerceAtLeast(0))) { paths.size }
+        val turns = remember { PhotoTurns() }
         // Lancer une photo (PRODUIT-10): 5 quick touches show « ✨ Lancer », hidden otherwise.
         val secret = rememberThrowSecret()
         Box(Modifier.fillMaxSize().background(Fam.PhotoShade).countsThrowTouches(secret)) {
             HorizontalPager(pager, Modifier.fillMaxSize(), beyondViewportPageCount = 1) { page ->
-                ZoomablePhoto(paths[page])
+                val path = paths[page]
+                ZoomablePhoto(path, load = turns.mayLoad(path, paths.getOrNull(pager.currentPage)), onSettled = { turns.settle(path) })
             }
             IconButton(
                 onClick = onClose,
@@ -139,34 +142,43 @@ class PhotoZoom {
 /**
  * One photo that zooms. One finger on a photo not zoomed is left to the pager, so a swipe still
  * goes to the next photo; two fingers, or one on a zoomed photo, move and zoom it.
- *
- * Its 400 px thumbnail, already on the phone from the grid or the card, shows at once, and the big
- * photo comes over it with a short fade (audit design, 03/12): no wheel on black for a photo already
- * seen small. The wheel shows only while there is nothing yet, after 0.4 s, or at once for a photo
- * without thumbnail.
  */
 @Composable
-fun ZoomablePhoto(path: String, contentDescription: String? = null) {
+fun ZoomablePhoto(path: String, contentDescription: String? = null, load: Boolean = true, onSettled: () -> Unit = {}) {
     val description = contentDescription ?: stringResource(R.string.photo_full_screen)
+    Zoomable(remember { PhotoZoom() }) { modifier -> SharpeningPhoto(path, description, modifier, load, onSettled) }
+}
+
+/**
+ * A photo shown big, whole. Its 400 px thumbnail, already on the phone from the grid or the card,
+ * shows at once, and the big photo comes over it with a short fade (audit design, 03/12): no wheel
+ * on black for a photo already seen small. The wheel shows only while there is nothing yet, after
+ * 0.4 s, or at once for a photo without thumbnail.
+ *
+ * [load] false: the thumbnail alone for now ([PhotoTurns]). [onSettled]: the big photo shows, or cannot.
+ */
+@Composable
+fun SharpeningPhoto(path: String, contentDescription: String, modifier: Modifier = Modifier, load: Boolean = true, onSettled: () -> Unit = {}) {
     val thumb = remember(path) { thumbnailOf(path) }
     var thumbShown by remember(path) { mutableStateOf(false) }
     var bigShown by remember(path) { mutableStateOf(false) }
-    Zoomable(remember { PhotoZoom() }) { modifier ->
-        Box(modifier) {
-            if (thumb != null && !bigShown) {
-                StorageImage(
-                    thumb,
-                    contentDescription = null,
-                    modifier = Modifier.matchParentSize(),
-                    contentScale = ContentScale.Fit,
-                    showLoading = false,
-                    onLoaded = { thumbShown = true },
-                    placeholder = false,
-                )
-            }
+    Box(modifier) {
+        if (thumb != null && !bigShown) {
+            StorageImage(
+                thumb,
+                contentDescription = null,
+                modifier = Modifier.matchParentSize(),
+                contentScale = ContentScale.Fit,
+                showLoading = false,
+                onLoaded = { thumbShown = true },
+                placeholder = false,
+                first = true,
+            )
+        }
+        if (load) {
             StorageImage(
                 path,
-                description,
+                contentDescription,
                 Modifier.matchParentSize(),
                 contentScale = ContentScale.Fit,
                 showLoading = when {
@@ -174,11 +186,30 @@ fun ZoomablePhoto(path: String, contentDescription: String? = null) {
                     thumbShown -> false
                     else -> null
                 },
-                onLoaded = { bigShown = true },
+                onFailed = onSettled,
+                onLoaded = {
+                    bigShown = true
+                    onSettled()
+                },
                 placeholder = !thumbShown,
+                first = true,
             )
         }
     }
+}
+
+/**
+ * Which photos of a pager may download: the one looked at has the whole network for itself, then
+ * those on either side come, so the next swipe is ready.
+ */
+class PhotoTurns {
+    private val settled = mutableStateMapOf<String, Unit>()
+
+    fun settle(path: String) {
+        settled[path] = Unit
+    }
+
+    fun mayLoad(path: String, current: String?): Boolean = path == current || path in settled || current == null || current in settled
 }
 
 /**

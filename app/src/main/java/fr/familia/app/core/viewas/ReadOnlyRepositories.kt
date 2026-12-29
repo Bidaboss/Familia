@@ -100,6 +100,7 @@ import fr.familia.app.core.model.TripPlace
 import fr.familia.app.core.model.TripWord
 import fr.familia.app.core.model.UsageDay
 import fr.familia.app.core.photo.PhotoStorage
+import fr.familia.app.core.photo.PhotoTurn
 import fr.familia.app.core.photo.PhotoUploader
 import fr.familia.app.core.place.Place
 import fr.familia.app.feature.auth.AuthRepository
@@ -374,6 +375,8 @@ class ReadOnlyGenealogyRepository(private val inner: GenealogyRepository, privat
 class ReadOnlyPhotoStorage(private val inner: PhotoStorage, private val guard: ViewAsGuard) : PhotoStorage {
     override suspend fun upload(path: String, jpeg: ByteArray) = guard.refuse()
     override suspend fun downloadUrl(path: String): String = inner.downloadUrl(path)
+    override suspend fun downloadUrl(path: String, turn: PhotoTurn): String = inner.downloadUrl(path, turn)
+    override fun knownUrl(path: String): String? = inner.knownUrl(path)
     override suspend fun delete(path: String) = guard.refuse()
     override suspend fun bytes(path: String, maxBytes: Long): ByteArray? = inner.bytes(path, maxBytes)
 }
