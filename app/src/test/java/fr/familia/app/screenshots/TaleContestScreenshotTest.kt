@@ -130,6 +130,8 @@ class TaleContestScreenshotTest {
             ).Content(asInes)
             Caption("H · Le vote")
             TaleOpenFeedCard(story(30, TaleStatus.Voting, ends = ends), TaleMine(endKey = "k2"), null).Content(asCamille)
+            Caption("H bis · Mon vote est donné, il reste celui de Jules")
+            TaleOpenFeedCard(story(30, TaleStatus.Voting, ends = ends), TaleMine(endKey = "k2", vote = "k3"), null).Content(asInes)
             Caption("J · Après le vote")
             TaleOpenFeedCard(story(30, TaleStatus.Voting, ends = ends), TaleMine(endKey = "k2", vote = "k3"), null).Content(asCamille)
         }
@@ -210,6 +212,21 @@ class TaleContestScreenshotTest {
         }
     }
 
+    /** I bis: Inès has just voted, the volet goes on with Jules (retour du 29/12). */
+    private fun sheetVoteNext(name: String, scale: Float) = capture(name, scale) {
+        PaperTheme {
+            Box(Modifier.fillMaxWidth().heightIn(max = 2400.dp).background(Fam.Cream)) {
+                TaleSheetScreen(ines, ready(story(30, TaleStatus.Voting, ends = ends), TaleMine(endKey = "k2", vote = "k3"), forId = "c").copy(saved = true), TaleSheetActions(), onBackToPost = null, onClose = {})
+            }
+        }
+    }
+
+    @Test
+    fun sheetVoteNext100() = sheetVoteNext("tale_concours_volet_vote_enfant_100", 1f)
+
+    @Test
+    fun sheetVoteNext200() = sheetVoteNext("tale_concours_volet_vote_enfant_200", 2f)
+
     @Test
     fun sheetEnd100() = sheetEnd("tale_concours_volet_fin_100", 1f)
 
@@ -242,6 +259,8 @@ class TaleContestScreenshotTest {
             MyDayBanner(listOf(line("tale-g", "À toi d'écrire la fin", "L'histoire sans fin · jusqu'à demain 9 h", "Écrire ma fin")), emptyList(), "Rien d'urgent", open = true, onToggle = {}, onOpenPlanning = {})
             Caption("K")
             MyDayBanner(listOf(line("tale-k", "Choisis la meilleure fin", "L'histoire sans fin · 2 voix : toi et Jules", "Voter", vote = true)), emptyList(), "Rien d'urgent", open = true, onToggle = {}, onOpenPlanning = {})
+            Caption("K bis")
+            MyDayBanner(listOf(line("tale-k", "Choisis la meilleure fin", "L'histoire sans fin · pour Jules, jusqu'à demain 9 h", "Choisir pour Jules", vote = true)), emptyList(), "Rien d'urgent", open = true, onToggle = {}, onOpenPlanning = {})
         }
     }
 

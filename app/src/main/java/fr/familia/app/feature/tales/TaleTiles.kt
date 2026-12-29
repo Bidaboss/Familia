@@ -226,6 +226,12 @@ fun taleWaitsForMe(tale: Tale, mine: TaleMine?, kidIds: List<String> = emptyList
     TaleStatus.Revealed -> false
 }
 
+/** « Jules », « Jules, Inès »: my own end or vote is given, those of these children are left; else null. */
+fun taleKidsLeft(tale: Tale, mine: TaleMine?, kids: List<Member>): String? {
+    val left = taleVoicesLeft(tale, mine, kids.map { it.id })
+    return if (null in left) null else kids.filter { it.id in left }.joinToString(", ") { it.firstName }.ifEmpty { null }
+}
+
 private val Paris: ZoneId = ZoneId.of("Europe/Paris")
 
 /** Today in Paris, the day the times of a story are told from. */
@@ -456,8 +462,8 @@ fun taleStatus(tale: Tale, mine: TaleMine?): String {
 @Composable
 fun TaleOpenFoot(tale: Tale, mine: TaleMine?, actions: TaleTileActions, readOnly: Boolean, kids: List<Member> = emptyList()) {
     when (tale.status) {
-        TaleStatus.Ending -> return TaleEndingFoot(mine, actions, readOnly, kids, taleVoicesLeft(tale, mine, kids.map { it.id }).isNotEmpty())
-        TaleStatus.Voting -> return TaleVotingFoot(actions, readOnly, taleVoicesLeft(tale, mine, kids.map { it.id }).isEmpty(), kids.isNotEmpty())
+        TaleStatus.Ending -> return TaleEndingFoot(mine, actions, readOnly, kids, taleVoicesLeft(tale, mine, kids.map { it.id }).isNotEmpty(), taleKidsLeft(tale, mine, kids))
+        TaleStatus.Voting -> return TaleVotingFoot(actions, readOnly, taleVoicesLeft(tale, mine, kids.map { it.id }).isEmpty(), kids.isNotEmpty(), taleKidsLeft(tale, mine, kids))
         TaleStatus.Revealed -> return
         TaleStatus.Open -> Unit
     }
@@ -475,12 +481,12 @@ fun TaleOpenFoot(tale: Tale, mine: TaleMine?, actions: TaleTileActions, readOnly
  * fin » in outline. The ends are read on my phone only.
  */
 @Composable
-private fun TaleEndingFoot(mine: TaleMine?, actions: TaleTileActions, readOnly: Boolean, kids: List<Member>, left: Boolean) {
+private fun TaleEndingFoot(mine: TaleMine?, actions: TaleTileActions, readOnly: Boolean, kids: List<Member>, left: Boolean, kidsLeft: String?) {
     Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         mine?.end?.let { TaleOwnEnd(stringResource(R.string.tale_my_end), it) }
         kids.forEach { kid -> mine?.kids?.get(kid.id)?.end?.let { TaleOwnEnd(stringResource(R.string.tale_kid_end, kid.firstName), it) } }
         if (left) {
-            FamButton(stringResource(R.string.tale_write_end), onClick = actions.onWrite, modifier = Modifier.fillMaxWidth(), enabled = !readOnly, icon = TaleQuillPicto)
+            FamButton(if (kidsLeft != null) stringResource(R.string.tale_write_end_kid, kidsLeft) else stringResource(R.string.tale_write_end), onClick = actions.onWrite, modifier = Modifier.fillMaxWidth(), enabled = !readOnly, icon = TaleQuillPicto)
         } else {
             FamButton(stringResource(R.string.tale_edit_end), onClick = actions.onWrite, modifier = Modifier.fillMaxWidth(), kind = FamButtonKind.Secondary, enabled = !readOnly, icon = TaleQuillPicto)
         }
@@ -511,24 +517,26 @@ fun TaleOwnEnd(title: String, end: String) {
  * Never a partial result.
  */
 @Composable
-private fun TaleVotingFoot(actions: TaleTileActions, readOnly: Boolean, voted: Boolean, withKids: Boolean) {
+private fun TaleVotingFoot(actions: TaleTileActions, readOnly: Boolean, voted: Boolean, withKids: Boolean, kidsLeft: String?) {
     Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         if (voted) {
             TaleVotedLine(stringResource(if (withKids) R.string.tale_voted_kids else R.string.tale_voted))
             FamButton(stringResource(R.string.tale_change_vote), onClick = actions.onWrite, modifier = Modifier.fillMaxWidth(), kind = FamButtonKind.Secondary, enabled = !readOnly, icon = TaleUrnPicto)
         } else {
-            FamButton(stringResource(R.string.tale_choose_end), onClick = actions.onWrite, modifier = Modifier.fillMaxWidth(), enabled = !readOnly, icon = TaleUrnPicto)
+            // Mine is given, a child's is left: both said, or the same button looks like a vote lost.
+            if (kidsLeft != null) TaleVotedLine(stringResource(R.string.tale_voted))
+            FamButton(if (kidsLeft != null) stringResource(R.string.tale_choose_kid, kidsLeft) else stringResource(R.string.tale_choose_end), onClick = actions.onWrite, modifier = Modifier.fillMaxWidth(), enabled = !readOnly, icon = TaleUrnPicto)
         }
     }
 }
 
 /** « Ton vote est enregistré. Il reste secret. »: pale green, the drawn tick; not touchable. */
 @Composable
-fun TaleVotedLine(text: String) {
+fun TaleVotedLine(text: String, modifier: Modifier = Modifier) {
     val shape = RoundedCornerShape(14.dp)
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .heightIn(min = 48.dp)
             .clip(shape)

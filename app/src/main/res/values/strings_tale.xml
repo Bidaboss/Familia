@@ -183,6 +183,13 @@
     <string name="tale_day_until">L’histoire sans fin · jusqu’à %1$s</string>
     <string name="tale_day_voices">L’histoire sans fin · %1$d voix : toi et %2$s</string>
     <string name="tale_vote">Voter</string>
+    <!-- Mon vote (ou ma fin) est donné, il reste celui de mon enfant -->
+    <string name="tale_day_until_kid">L’histoire sans fin · pour %1$s, jusqu’à %2$s</string>
+    <string name="tale_choose_kid">Choisir pour %1$s</string>
+    <string name="tale_write_end_kid">Écrire pour %1$s</string>
+    <string name="tale_saved_next_vote">C’est enregistré. Maintenant, choisis pour %1$s.</string>
+    <string name="tale_saved_next_end">C’est enregistré. Maintenant, écris pour %1$s.</string>
+    <string name="tale_you">toi</string>
 
     <!-- Les volets (E, I) -->
     <string name="tale_sheet_end_subtitle">Écrit sa fin de l’histoire</string>
