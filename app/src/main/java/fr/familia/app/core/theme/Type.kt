@@ -19,23 +19,30 @@ import fr.familia.app.R
  * with Fraunces and Atkinson Hyperlegible (SIL Open Font License, see assets/licences), so every
  * phone shows the same.
  */
-// Font variation settings are still marked experimental in Compose, but are stable since API 26.
+
+/**
+ * A variable font at [weight]. [tag], four letters of its own per file, is an axis no font has: Android
+ * ignores it. Compose sets every font on one shared Paint, which does nothing when the settings are those
+ * of the font just before: Fredoka 700 loaded right after Nunito 700 stayed at its default, 300, and
+ * « J'aime » or the « ? » of « Qui est-ce ? » came out thin until the app restarted (retour du 30/12).
+ * The settings are still marked experimental in Compose, but are stable since API 26.
+ */
 @OptIn(ExperimentalTextApi::class)
-private fun variable(resId: Int, weight: FontWeight) =
-    Font(resId, weight, variationSettings = FontVariation.Settings(FontVariation.weight(weight.weight)))
+internal fun variableFont(resId: Int, weight: FontWeight, tag: String) =
+    Font(resId, weight, variationSettings = FontVariation.Settings(FontVariation.weight(weight.weight), FontVariation.Setting(tag, 0f)))
 
 internal val Fredoka = FontFamily(
-    variable(R.font.fredoka, FontWeight.Normal),
-    variable(R.font.fredoka, FontWeight.Medium),
-    variable(R.font.fredoka, FontWeight.SemiBold),
-    variable(R.font.fredoka, FontWeight.Bold),
+    variableFont(R.font.fredoka, FontWeight.Normal, "FRED"),
+    variableFont(R.font.fredoka, FontWeight.Medium, "FRED"),
+    variableFont(R.font.fredoka, FontWeight.SemiBold, "FRED"),
+    variableFont(R.font.fredoka, FontWeight.Bold, "FRED"),
 )
 
 internal val Nunito = FontFamily(
-    variable(R.font.nunito, FontWeight.Normal),
-    variable(R.font.nunito, FontWeight.Medium),
-    variable(R.font.nunito, FontWeight.SemiBold),
-    variable(R.font.nunito, FontWeight.Bold),
+    variableFont(R.font.nunito, FontWeight.Normal, "NUNI"),
+    variableFont(R.font.nunito, FontWeight.Medium, "NUNI"),
+    variableFont(R.font.nunito, FontWeight.SemiBold, "NUNI"),
+    variableFont(R.font.nunito, FontWeight.Bold, "NUNI"),
 )
 
 private val Base = Typography()
@@ -64,7 +71,7 @@ internal val FamiliaTypography = Base.copy(
     labelSmall = Base.labelSmall.sized(14, 18, FontWeight.Medium),
 )
 
-internal val Fraunces = FontFamily(variable(R.font.fraunces, FontWeight.SemiBold), variable(R.font.fraunces, FontWeight.Bold))
+internal val Fraunces = FontFamily(variableFont(R.font.fraunces, FontWeight.SemiBold, "FRAU"), variableFont(R.font.fraunces, FontWeight.Bold, "FRAU"))
 
 internal val AtkinsonHyperlegible = FontFamily(
     Font(R.font.atkinson_hyperlegible_regular, FontWeight.Normal),

@@ -1,6 +1,7 @@
 package fr.familia.app.core.ui
 
 import fr.familia.app.core.theme.Fam
+import fr.familia.app.core.theme.variableFont
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -17,12 +18,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.ExperimentalTextApi
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import fr.familia.app.R
@@ -52,8 +50,7 @@ val LocalClayNote = staticCompositionLocalOf<ClayNote?> { null }
 val LocalCarnetTitles = staticCompositionLocalOf { false }
 
 /** Caveat (SIL Open Font License, assets/licences), embedded so every phone writes the same. */
-@OptIn(ExperimentalTextApi::class)
-val Caveat = FontFamily(Font(R.font.caveat, FontWeight.Bold, variationSettings = FontVariation.Settings(FontVariation.weight(700))))
+val Caveat = FontFamily(variableFont(R.font.caveat, FontWeight.Bold, "CAVE"))
 
 /** The ink of the carnet. */
 val CarnetInk = Color(0xFF7A4B1E)

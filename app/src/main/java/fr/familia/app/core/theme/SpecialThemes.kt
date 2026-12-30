@@ -59,14 +59,7 @@ internal val LuckiestGuy = FontFamily(Font(R.font.luckiest_guy, FontWeight.Norma
 internal val Bangers = FontFamily(Font(R.font.bangers, FontWeight.Normal))
 
 /** Cinzel (OFL) at its heaviest, 900, for Krokmou. */
-@OptIn(androidx.compose.ui.text.ExperimentalTextApi::class)
-internal val Cinzel = FontFamily(
-    Font(
-        R.font.cinzel,
-        FontWeight.Black,
-        variationSettings = androidx.compose.ui.text.font.FontVariation.Settings(androidx.compose.ui.text.font.FontVariation.weight(FontWeight.Black.weight)),
-    ),
-)
+internal val Cinzel = FontFamily(variableFont(R.font.cinzel, FontWeight.Black, "CINZ"))
 
 /** IM Fell English SC (OFL), printing types of the 18th century, for Piraterie. */
 internal val ImFellEnglishSc = FontFamily(Font(R.font.im_fell_english_sc, FontWeight.Normal))
