@@ -44,6 +44,14 @@ fun availableUpdate(config: AppConfig, installedVersionCode: Int, familyRelease:
 }
 
 /**
+ * What « Retélécharger Familia » takes (30/12): the latest announced APK, even when it is the version
+ * already installed, to put a fresh copy over an app that misbehaves. Null when nothing can be
+ * downloaded, or when the announced version is older: Android refuses to go back.
+ */
+fun redownloadableVersion(config: AppConfig, installedVersionCode: Int, familyRelease: Boolean): AppUpdate? =
+    availableUpdate(config, installedVersionCode - 1, familyRelease)
+
+/**
  * True when this version can no longer work (maquette mise-a-jour v2, D): config/app names a
  * minimum above the installed version. Without a minimum, never.
  */

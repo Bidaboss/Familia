@@ -48,14 +48,18 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import fr.familia.app.core.data.AppConfigOfflineException
 import fr.familia.app.core.data.MemberPhotoRepository
 import fr.familia.app.core.model.Family
 import fr.familia.app.core.model.Member
 import fr.familia.app.core.ui.rememberMemberPhotos
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeout
 import kotlinx.coroutines.tasks.await
 import com.google.firebase.storage.FirebaseStorage
 import java.io.File
@@ -70,7 +74,11 @@ sealed interface UpdateStep {
     data class Downloaded(val update: AppUpdate, val file: File) : UpdateStep
     /** The download failed ([refusal] null, or a full phone), or Android refused the install: « Réessayer » is offered. */
     data class Failed(val update: AppUpdate, val refusal: UpdateRefusal? = null) : UpdateStep
+    /** « Retélécharger Familia » (30/12), before the download: the question, then the latest version is read. */
+    data class Redownload(val state: RedownloadState) : UpdateStep
 }
+
+enum class RedownloadState { Confirm, Checking, Offline, Failed }
 
 /**
  * « Mettre à jour » without leaving the app: downloads the APK from Firebase Storage (CADRAGE-1),
@@ -102,7 +110,74 @@ class InAppUpdater internal constructor(
     var silent: Boolean by mutableStateOf(false)
         private set
 
-    fun start(update: AppUpdate) {
+    /**
+     * « Retélécharger Familia » (30/12): the version taken again may be the one installed, so the
+     * dialogs do not speak of a new version.
+     */
+    var redownloading: Boolean by mutableStateOf(false)
+        private set
+
+    /** What the question of « Retélécharger Familia » covered: given back when it is refused. */
+    private var beforeRedownload: UpdateStep = UpdateStep.Idle
+
+    /** Last handed to Android, whose answer comes later: a version taken again is no offered update. */
+    private var handedOver: AppUpdate? = null
+
+    /** « Retélécharger Familia » of my account: asks first, nothing is downloaded yet. */
+    fun askRedownload() {
+        // Already on its way: the dialog of the download shows again.
+        if (step is UpdateStep.Downloading) {
+            inBackground = false
+            silent = false
+            return
+        }
+        beforeRedownload = step as? UpdateStep.Downloaded ?: UpdateStep.Idle
+        step = UpdateStep.Redownload(RedownloadState.Confirm)
+    }
+
+    /** The question is refused, or the wait for the latest version is given up. */
+    internal fun leaveRedownload() {
+        step = beforeRedownload
+    }
+
+    /**
+     * Yes: reads the latest version on the server ([latest], null when there is none to take), forgets
+     * the file kept on the phone and downloads it anew, then installs it over the app.
+     */
+    internal fun redownload(latest: suspend () -> AppUpdate?) {
+        val checking = UpdateStep.Redownload(RedownloadState.Checking)
+        step = checking
+        scope.launch {
+            var failure = RedownloadState.Failed
+            val update = try {
+                withTimeout(LATEST_TIMEOUT_MS) { latest() }
+            } catch (e: TimeoutCancellationException) {
+                failure = RedownloadState.Offline
+                null
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: AppConfigOfflineException) {
+                failure = RedownloadState.Offline
+                null
+            } catch (e: Exception) {
+                null
+            }
+            // Given up meanwhile.
+            if (step !== checking) return@launch
+            if (update == null) {
+                step = UpdateStep.Redownload(failure)
+                return@launch
+            }
+            withContext(Dispatchers.IO) { SilentUpdate.fileFor(context, update.versionCode).delete() }
+            if (step !== checking) return@launch
+            step = UpdateStep.Idle
+            start(update, again = true)
+        }
+    }
+
+    fun start(update: AppUpdate) = start(update, again = false)
+
+    private fun start(update: AppUpdate, again: Boolean) {
         when (step) {
             // Already on its way: « Mettre à jour » shows the dialog again.
             is UpdateStep.Downloading -> {
@@ -115,6 +190,7 @@ class InAppUpdater internal constructor(
         }
         inBackground = false
         silent = false
+        redownloading = again
         val apk = update.apk ?: return
         if (!ApkInstaller.canInstall(context)) {
             step = UpdateStep.AskPermission(update)
@@ -134,6 +210,7 @@ class InAppUpdater internal constructor(
         if (!SilentUpdate.mayDownload(context, update.versionCode)) return
         silent = true
         inBackground = true
+        redownloading = false
         scope.launch {
             val file = SilentUpdate.fileFor(context, update.versionCode)
             val intact = withContext(Dispatchers.IO) { runCatching { apkMatches(file, apk) }.getOrDefault(false) }
@@ -185,6 +262,7 @@ class InAppUpdater internal constructor(
 
     /** Hands [file] to Android; the answer comes later, unless the session could not even be opened. */
     private suspend fun install(update: AppUpdate, file: File) {
+        handedOver = update
         try {
             withContext(Dispatchers.IO) { ApkInstaller.install(context, file, versionCode = update.versionCode) }
             step = UpdateStep.Idle
@@ -215,13 +293,13 @@ class InAppUpdater internal constructor(
     /** Back from the settings: goes on if the permission was given. */
     internal fun resumeAfterSetting() {
         val asked = step as? UpdateStep.AskPermission ?: return
-        if (ApkInstaller.canInstall(context)) start(asked.update)
+        if (ApkInstaller.canInstall(context)) start(asked.update, again = redownloading)
     }
 
     /** « Réessayer » after a failure: a file already complete is installed again, not downloaded again. */
     internal fun retry(update: AppUpdate) {
         step = UpdateStep.Idle
-        start(update)
+        start(update, again = redownloading)
     }
 
     /** « Installer autrement »: the installer of the phone takes the file and says itself what it refuses. */
@@ -232,13 +310,19 @@ class InAppUpdater internal constructor(
 
     internal fun installFailed(update: AppUpdate?, refusal: UpdateRefusal?) {
         ApkInstaller.failureShown()
-        step = if (update != null) UpdateStep.Failed(update, refusal) else UpdateStep.Idle
+        val refused = handedOver ?: update
+        step = if (refused != null) UpdateStep.Failed(refused, refusal) else UpdateStep.Idle
     }
 
     fun dismiss() {
         inBackground = false
         silent = false
+        redownloading = false
         step = UpdateStep.Idle
+    }
+
+    private companion object {
+        const val LATEST_TIMEOUT_MS = 8_000L
     }
 }
 
@@ -255,7 +339,8 @@ fun rememberInAppUpdater(): InAppUpdater {
 /**
  * The dialogs of [updater]: the permission explanation, the progress, the failure with « Réessayer ».
  * [lastUpdate] is offered again when Android refuses the install. [family], [me] and the photos of
- * [photoRepository] make the round of the family while it downloads.
+ * [photoRepository] make the round of the family while it downloads. [latest] reads the version
+ * « Retélécharger Familia » takes.
  */
 @Composable
 fun InAppUpdateDialogs(
@@ -264,13 +349,32 @@ fun InAppUpdateDialogs(
     family: Family? = null,
     me: Member? = null,
     photoRepository: MemberPhotoRepository? = null,
+    latest: suspend () -> AppUpdate? = { null },
 ) {
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { updater.resumeAfterSetting() }
     val installFailed by ApkInstaller.failed.collectAsState()
     LaunchedEffect(installFailed) { installFailed?.let { updater.installFailed(lastUpdate, it) } }
 
+    val again = updater.redownloading
     when (val step = updater.step) {
         UpdateStep.Idle -> Unit
+        is UpdateStep.Redownload -> FamConfirmDialog(
+            title = stringResource(R.string.redownload_title),
+            body = stringResource(
+                when (step.state) {
+                    RedownloadState.Confirm -> R.string.redownload_body
+                    RedownloadState.Checking -> R.string.redownload_checking
+                    RedownloadState.Offline -> R.string.redownload_offline
+                    RedownloadState.Failed -> R.string.redownload_failed
+                },
+            ),
+            confirm = stringResource(
+                if (step.state == RedownloadState.Offline || step.state == RedownloadState.Failed) R.string.action_retry else R.string.redownload_action,
+            ),
+            confirmEnabled = step.state != RedownloadState.Checking,
+            onConfirm = { updater.redownload(latest) },
+            onDismiss = updater::leaveRedownload,
+        )
         is UpdateStep.AskPermission -> FamConfirmDialog(
             title = stringResource(R.string.update_permission_title),
             body = stringResource(R.string.update_permission_body),
@@ -281,17 +385,17 @@ fun InAppUpdateDialogs(
         )
         is UpdateStep.Downloaded -> Unit
         is UpdateStep.Downloading -> if (!updater.inBackground) FamWindow(
-            stringResource(R.string.update_downloading_title),
+            stringResource(if (again) R.string.redownload_downloading_title else R.string.update_downloading_title),
             onDismissRequest = {},
             properties = DialogProperties(dismissOnBackPress = false, dismissOnClickOutside = false),
             // Maquette mise-a-jour v2 (C): the download goes on while the member uses the app.
             buttons = {
                 FamButton(stringResource(R.string.update_continue_in_app), updater::continueInApp, Modifier.fillMaxWidth(), kind = FamButtonKind.Secondary)
             },
-            content = { DownloadingContent(step.progress, family, me, photoRepository) },
+            content = { DownloadingContent(step.progress, again, family, me, photoRepository) },
         )
         is UpdateStep.Failed -> FamConfirmDialog(
-            title = stringResource(R.string.update_failed_title),
+            title = stringResource(if (again) R.string.redownload_failed_title else R.string.update_failed_title),
             body = stringResource(failureBody(step.refusal)),
             confirm = stringResource(R.string.action_retry),
             onConfirm = { updater.retry(step.update) },
@@ -321,6 +425,7 @@ internal fun failureBody(refusal: UpdateRefusal?): Int = when (refusal?.kind) {
 @Composable
 private fun DownloadingContent(
     progress: Float,
+    again: Boolean,
     family: Family?,
     me: Member?,
     photoRepository: MemberPhotoRepository?,
@@ -333,7 +438,7 @@ private fun DownloadingContent(
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Text(
-            stringResource(R.string.update_downloading_line),
+            stringResource(if (again) R.string.redownload_downloading_line else R.string.update_downloading_line),
             style = MaterialTheme.typography.bodyLarge.copy(fontSize = FamSize.Text, fontWeight = FontWeight.Bold),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
@@ -356,7 +461,7 @@ private fun DownloadingContent(
             drawStopIndicator = {},
         )
         Text(
-            stringResource(R.string.update_downloading_help),
+            stringResource(if (again) R.string.redownload_downloading_help else R.string.update_downloading_help),
             style = MaterialTheme.typography.bodyMedium.copy(fontSize = FamSize.Note),
             modifier = Modifier.fillMaxWidth(),
         )

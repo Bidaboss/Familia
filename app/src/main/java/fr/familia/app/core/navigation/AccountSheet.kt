@@ -110,6 +110,8 @@ class AccountActions(
     val onOpenAdministration: (() -> Unit)?,
     /** « Voir dans mon agenda » (récit 49): null while its module is off, or in « Voir comme ». */
     val onOpenCalendarFeed: (() -> Unit)? = null,
+    /** « Retélécharger Familia » (30/12): null in a test APK, which never takes the family's one. */
+    val onRedownload: (() -> Unit)? = null,
 )
 
 /**
@@ -276,6 +278,7 @@ fun AccountSheet(
                     buildList {
                         add(AccountItem("❓", R.string.help_title, go(actions.onOpenHelp)))
                         actions.onOpenFeedback?.let { add(AccountItem("💡", R.string.feedback_title, go(it))) }
+                        actions.onRedownload?.let { add(AccountItem("🔄", R.string.redownload_title, go(it), subRes = R.string.redownload_sub)) }
                     },
                 )
 

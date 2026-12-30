@@ -54,6 +54,7 @@ import fr.familia.app.feature.update.ApkFile
 import fr.familia.app.feature.update.AppUpdate
 import fr.familia.app.feature.update.InAppUpdateDialogs
 import fr.familia.app.feature.update.InAppUpdater
+import fr.familia.app.core.data.AppConfigOfflineException
 import fr.familia.app.feature.update.LocalInAppUpdater
 import fr.familia.app.feature.update.LocalUpdateOffer
 import fr.familia.app.feature.update.UpdateChangeLine
@@ -119,6 +120,12 @@ class ReglagesEtatsScreenshotTest {
 
     @Test
     fun updateDownloading() = updateDialog("mise_a_jour_etat_en_cours") { it.start(update) }
+
+    @Test
+    fun redownloadQuestion() = updateDialog("retelecharger_etat_question") { it.askRedownload() }
+
+    @Test
+    fun redownloadOffline() = updateDialog("retelecharger_etat_hors_ligne") { it.redownload { throw AppConfigOfflineException() } }
 
     @Test
     fun updateFailed() = updateDialog("mise_a_jour_etat_echec") { it.installFailed(update, null) }
@@ -271,7 +278,7 @@ class ReglagesEtatsScreenshotTest {
             AccountSheet(
                 container = null,
                 member = me,
-                actions = AccountActions({}, {}, {}, {}, {}, {}, null, null, null, {}),
+                actions = AccountActions({}, {}, {}, {}, {}, {}, null, null, null, {}, onRedownload = {}),
                 onDismiss = {},
                 whatsNewIsNew = true,
                 familySwitch = families,
