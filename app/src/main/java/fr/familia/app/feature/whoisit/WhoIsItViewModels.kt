@@ -15,9 +15,12 @@ import fr.familia.app.core.model.whoIsItRevealAt
 import fr.familia.app.core.model.whoIsItRevealDay
 import fr.familia.app.core.model.whoIsItRevealDays
 import fr.familia.app.core.model.WhoIsItAnswer
+import fr.familia.app.core.model.WhoIsItFace
 import fr.familia.app.core.model.WhoIsItGuess
+import fr.familia.app.core.model.WhoIsItName
 import fr.familia.app.core.model.WhoIsItPost
 import fr.familia.app.core.model.parseWhoIsItYear
+import fr.familia.app.core.model.whoIsItSummary
 import fr.familia.app.core.photo.PhotoStorage
 import fr.familia.app.core.photo.BackgroundPhotoSender
 import fr.familia.app.core.photo.BackgroundSendState
@@ -117,6 +120,10 @@ sealed interface WhoIsItPostUiState {
         val yearInvalid: Boolean = false,
         val sending: Boolean = false,
         val failed: Boolean = false,
+        /** What the open form says of each face; null for one not touched yet. Empty without faces. */
+        val names: List<WhoIsItName?> = emptyList(),
+        /** The face whose names are open. */
+        val naming: Int? = null,
     ) : WhoIsItPostUiState
 }
 
@@ -146,6 +153,8 @@ class WhoIsItPostViewModel(
         val yearInvalid: Boolean = false,
         val sending: Boolean = false,
         val failed: Boolean = false,
+        val names: Map<Int, WhoIsItName> = emptyMap(),
+        val naming: Int? = null,
     )
 
     /** The photo, and whether it is revealed: true at its date, even before the server writes anything. */
@@ -212,6 +221,8 @@ class WhoIsItPostViewModel(
                     yearInvalid = d.yearInvalid,
                     sending = d.sending,
                     failed = d.failed,
+                    names = post.faces.indices.map { d.names[it] },
+                    naming = d.naming?.takeIf { it in post.faces.indices },
                 )
             }
                 .catch { e ->
@@ -235,7 +246,23 @@ class WhoIsItPostViewModel(
         val ready = uiState.value as? WhoIsItPostUiState.Ready ?: return
         if (!ready.canGuess) return
         val mine = ready.myGuess
-        draft.value = Draft(editing = true, who = mine?.who.orEmpty(), year = mine?.year?.toString().orEmpty())
+        draft.value = Draft(
+            editing = true,
+            who = mine?.who.orEmpty(),
+            year = mine?.year?.toString().orEmpty(),
+            names = mine?.names.orEmpty().withIndex().associate { (face, name) -> face to name },
+        )
+    }
+
+    /** A touch on a face, or on its row: the names open. */
+    fun openFace(face: Int) = draft.update { if (it.sending) it else it.copy(naming = face) }
+
+    fun closeFace() = draft.update { it.copy(naming = null) }
+
+    /** What is said of the open face: someone, a text, or « Je ne connais pas ». */
+    fun nameFace(name: WhoIsItName) = draft.update { d ->
+        val face = d.naming ?: return@update d
+        d.copy(names = d.names + (face to name), naming = null, failed = false)
     }
 
     /** « Annuler »: my answer, or what the author wrote, stays as it was. */
@@ -248,19 +275,29 @@ class WhoIsItPostViewModel(
             draft.update { it.copy(yearInvalid = true) }
             return
         }
-        send(d.who.trim(), year)
+        val faces = (uiState.value as? WhoIsItPostUiState.Ready)?.post?.faces.orEmpty()
+        if (faces.isEmpty()) {
+            send(d.who.trim(), year)
+        } else if (d.names.isNotEmpty()) {
+            // The faces left aside are « Je ne connais pas ».
+            val names = faces.indices.map { d.names[it] ?: WhoIsItName.Unknown }
+            send(whoIsItSummary(names), year, names)
+        }
     }
 
     /** « Je ne sais pas »: an answer too, it counts in « tout le monde a répondu ». */
-    fun dontKnow() = send("", null)
+    fun dontKnow() {
+        val faces = (uiState.value as? WhoIsItPostUiState.Ready)?.post?.faces.orEmpty()
+        send("", null, faces.map { WhoIsItName.Unknown })
+    }
 
-    private fun send(who: String, year: Int?) {
+    private fun send(who: String, year: Int?, names: List<WhoIsItName> = emptyList()) {
         val r = repo ?: return
         val ready = uiState.value as? WhoIsItPostUiState.Ready ?: return
         if (!ready.canGuess || draft.value.sending) return
         draft.update { it.copy(sending = true, failed = false) }
         viewModelScope.launch {
-            val ok = attempt { r.guess(postId, WhoIsItGuess(memberId, memberName, who, year)) }
+            val ok = attempt { r.guess(postId, WhoIsItGuess(memberId, memberName, who, year, names)) }
             if (ok) memory?.let { it.save(memberId, GUESSED, it.load(memberId, GUESSED) + postId) }
             draft.update { if (ok) Draft() else it.copy(sending = false, failed = true) }
         }
@@ -289,7 +326,7 @@ class WhoIsItPostViewModel(
         }
         val who = d.who.trim()
         // Someone else is on it: the link to the person of the tree no longer holds.
-        val answer = WhoIsItAnswer(who, year, before.personId.takeIf { who == before.who }).takeIf { it != before }
+        val answer = before.copy(who = who, year = year, personId = before.personId.takeIf { who == before.who }).takeIf { it != before }
         val hint = d.hint.trim().takeIf { it != ready.post.hint }
         if (answer == null && hint == null) {
             draft.value = Draft()
@@ -390,8 +427,16 @@ class WhoIsItListViewModel(repo: WhoIsItRepository?) : ViewModel() {
     }
 }
 
+/** A face marked by the author, with who it is (or that they do not know). */
+data class WhoIsItNamedFace(val face: WhoIsItFace, val name: WhoIsItName)
+
+/** The face whose names are open: the one at [index] of the form, or a new one, not in it yet. */
+data class WhoIsItNaming(val index: Int, val face: WhoIsItFace, val isNew: Boolean)
+
 data class WhoIsItForm(
     val photo: String? = null,
+    /** The faces to guess (30/12); without any, [who] names everyone. */
+    val faces: List<WhoIsItNamedFace> = emptyList(),
     val hint: String = "",
     val who: String = "",
     val year: String = "",
@@ -413,6 +458,7 @@ sealed interface WhoIsItEditUiState {
         val errors: Set<WhoIsItFormError> = emptySet(),
         val sending: Boolean = false,
         val failure: WhoIsItSaveFailure? = null,
+        val naming: WhoIsItNaming? = null,
     ) : WhoIsItEditUiState
 
     data class Done(val postId: String) : WhoIsItEditUiState
@@ -444,6 +490,7 @@ class WhoIsItEditViewModel(
                 who = savedState[WHO] ?: "",
                 year = savedState[YEAR] ?: "",
                 photo = savedState[PHOTO],
+                faces = savedFaces(),
                 reveal = WhoIsItRevealChoice.fromKey(savedState[REVEAL]),
                 revealDay = savedState.get<String>(REVEAL_DAY)?.let { runCatching { LocalDate.parse(it) }.getOrNull() },
                 revealEarly = savedState[REVEAL_EARLY] ?: true,
@@ -461,7 +508,7 @@ class WhoIsItEditViewModel(
 
     private fun validate(form: WhoIsItForm): Set<WhoIsItFormError> = buildSet {
         if (form.photo == null) add(WhoIsItFormError.PhotoMissing)
-        if (form.who.isBlank()) add(WhoIsItFormError.WhoMissing)
+        if (form.faces.isEmpty() && form.who.isBlank()) add(WhoIsItFormError.WhoMissing)
         if (parseWhoIsItYear(form.year, thisYear).isFailure) add(WhoIsItFormError.YearInvalid)
         if (revealDay(form) == null) add(WhoIsItFormError.RevealDayMissing)
     }
@@ -473,13 +520,53 @@ class WhoIsItEditViewModel(
         savedState[WHO] = form.who
         savedState[YEAR] = form.year
         savedState[PHOTO] = form.photo
+        savedState[FACES] = form.faces.flatMap { listOf(it.face.x, it.face.y) }.toDoubleArray()
+        savedState[FACE_NAMES] = form.faces.map { it.name.name }.toTypedArray()
+        savedState[FACE_PEOPLE] = form.faces.map { it.name.personId.orEmpty() }.toTypedArray()
         savedState[REVEAL] = form.reveal.key
         savedState[REVEAL_DAY] = form.revealDay?.toString()
         savedState[REVEAL_EARLY] = form.revealEarly
         current.copy(form = form, errors = if (showErrors) validate(form) else emptySet(), failure = null)
     }
 
-    fun setPhoto(uri: String?) = edit { it.copy(photo = uri) }
+    private fun savedFaces(): List<WhoIsItNamedFace> {
+        val names = savedState.get<Array<String>>(FACE_NAMES).orEmpty()
+        val people = savedState.get<Array<String>>(FACE_PEOPLE).orEmpty()
+        return savedState.get<DoubleArray>(FACES)?.toList().orEmpty().chunked(2).mapIndexed { i, (x, y) ->
+            WhoIsItNamedFace(WhoIsItFace(x, y), WhoIsItName(names.getOrElse(i) { "" }, people.getOrNull(i)?.takeIf { it.isNotEmpty() }))
+        }
+    }
+
+    /** Another photo has other faces: its marks start again. */
+    fun setPhoto(uri: String?) = edit { if (uri == it.photo) it else it.copy(photo = uri, faces = emptyList()) }
+
+    private fun naming(change: (WhoIsItEditUiState.Editing) -> WhoIsItNaming?) = state.update { current ->
+        if (current is WhoIsItEditUiState.Editing && !current.sending) current.copy(naming = change(current)) else current
+    }
+
+    /** A touch on the photo: a new number there, whose names open at once. It stays once it has an answer. */
+    fun placeFace(face: WhoIsItFace) = naming { s ->
+        val next = s.form.faces.size
+        if (next < WhoIsItPost.MAX_FACES) WhoIsItNaming(next, face, isNew = true) else null
+    }
+
+    fun openFace(index: Int) = naming { s -> s.form.faces.getOrNull(index)?.let { WhoIsItNaming(index, it.face, isNew = false) } }
+
+    fun closeFace() = naming { null }
+
+    fun nameFace(name: WhoIsItName) {
+        val at = (state.value as? WhoIsItEditUiState.Editing)?.naming ?: return
+        val named = WhoIsItNamedFace(at.face, name)
+        edit { form -> form.copy(faces = if (at.isNew) form.faces + named else form.faces.mapIndexed { i, f -> if (i == at.index) named else f }) }
+        closeFace()
+    }
+
+    /** « Enlever ce repère »: the next ones take the number before. */
+    fun removeFace() {
+        val at = (state.value as? WhoIsItEditUiState.Editing)?.naming ?: return
+        if (!at.isNew) edit { form -> form.copy(faces = form.faces.filterIndexed { i, _ -> i != at.index }) }
+        closeFace()
+    }
     fun setHint(text: String) = edit { it.copy(hint = text.take(WhoIsItPost.MAX_HINT)) }
     fun setWho(text: String) = edit { it.copy(who = text.take(WhoIsItPost.MAX_WHO)) }
     fun setYear(text: String) = edit { it.copy(year = text.filter(Char::isDigit).take(4)) }
@@ -513,8 +600,11 @@ class WhoIsItEditViewModel(
             null,
             revealAt = whoIsItRevealAt(day, FAMILY_ZONE),
             revealEarly = s.form.revealEarly,
+            faces = s.form.faces.map { it.face },
         )
-        val answer = WhoIsItAnswer(s.form.who.trim(), parseWhoIsItYear(s.form.year, thisYear).getOrNull())
+        val names = s.form.faces.map { it.name }
+        val who = if (names.isEmpty()) s.form.who.trim() else whoIsItSummary(names)
+        val answer = WhoIsItAnswer(who, parseWhoIsItYear(s.form.year, thisYear).getOrNull(), names = names)
         state.value = s.copy(sending = true, failure = null)
         return try {
             if (background != null) {
@@ -525,7 +615,7 @@ class WhoIsItEditViewModel(
                 upload.upload(photo, post.photoPath, post.thumbPath)
                 withTimeoutOrNull(writeTimeoutMillis) { r.publish(post, answer) } ?: throw IOException("timeout")
             }
-            listOf(HINT, WHO, YEAR, PHOTO, REVEAL, REVEAL_DAY, REVEAL_EARLY).forEach { savedState.remove<Any>(it) }
+            listOf(HINT, WHO, YEAR, PHOTO, FACES, FACE_NAMES, FACE_PEOPLE, REVEAL, REVEAL_DAY, REVEAL_EARLY).forEach { savedState.remove<Any>(it) }
             WhoIsItEditUiState.Done(post.id)
         } catch (e: CancellationException) {
             throw e
@@ -559,6 +649,9 @@ class WhoIsItEditViewModel(
         const val WHO = "whoIsIt_who"
         const val YEAR = "whoIsIt_year"
         const val PHOTO = "whoIsIt_photo"
+        const val FACES = "whoIsIt_faces"
+        const val FACE_NAMES = "whoIsIt_faceNames"
+        const val FACE_PEOPLE = "whoIsIt_facePeople"
         const val REVEAL = "whoIsIt_reveal"
         const val REVEAL_DAY = "whoIsIt_revealDay"
         const val REVEAL_EARLY = "whoIsIt_revealEarly"

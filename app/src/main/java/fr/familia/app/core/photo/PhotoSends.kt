@@ -16,6 +16,8 @@ import fr.familia.app.core.model.GoodNews
 import fr.familia.app.core.model.Member
 import fr.familia.app.core.model.MemberProfile
 import fr.familia.app.core.model.WhoIsItAnswer
+import fr.familia.app.core.model.WhoIsItFace
+import fr.familia.app.core.model.WhoIsItName
 import fr.familia.app.core.model.WhoIsItPost
 import fr.familia.app.core.viewas.ViewAsContainer
 import kotlinx.coroutines.CancellationException
@@ -242,6 +244,9 @@ internal object PhotoSendData {
     private const val ALBUM = "album"
     private const val GOOD_NEWS = "goodNews"
     private const val WHO_IS_IT = "whoIsIt"
+    private const val FACES = "faces"
+    private const val FACE_NAMES = "faceNames"
+    private const val FACE_PEOPLE = "facePeople"
     private const val CAPSULE = "capsule"
 
     fun of(photos: List<PhotoToSend>, finish: PhotoSendFinish): Data = Data.Builder()
@@ -284,6 +289,9 @@ internal object PhotoSendData {
                     putString(WHO, finish.answer.who)
                     finish.answer.year?.let { putInt(YEAR, it) }
                     putString(PERSON, finish.answer.personId)
+                    putDoubleArray(FACES, p.faces.flatMap { listOf(it.x, it.y) }.toDoubleArray())
+                    putStringArray(FACE_NAMES, finish.answer.names.map { it.name }.toTypedArray())
+                    putStringArray(FACE_PEOPLE, finish.answer.names.map { it.personId.orEmpty() }.toTypedArray())
                 }
                 is PhotoSendFinish.NewCapsule -> {
                     val c = finish.capsule
@@ -341,11 +349,15 @@ internal object PhotoSendData {
                     createdAt = null,
                     revealAt = if (has(REVEAL_AT, Long::class.javaObjectType)) Instant.ofEpochMilli(data.getLong(REVEAL_AT, 0)) else null,
                     revealEarly = data.getBoolean(REVEAL_EARLY, true),
+                    faces = data.getDoubleArray(FACES)?.toList().orEmpty().chunked(2).map { (x, y) -> WhoIsItFace(x, y) },
                 ),
                 WhoIsItAnswer(
                     who = data.getString(WHO).orEmpty(),
                     year = if (has(YEAR, Int::class.javaObjectType)) data.getInt(YEAR, 0) else null,
                     personId = data.getString(PERSON),
+                    names = data.getStringArray(FACE_NAMES).orEmpty().zip(data.getStringArray(FACE_PEOPLE).orEmpty()) { name, person ->
+                        WhoIsItName(name, person.takeIf { it.isNotEmpty() })
+                    },
                 ),
             )
             CAPSULE -> PhotoSendFinish.NewCapsule(

@@ -3,6 +3,8 @@ package fr.familia.app.core.photo
 import fr.familia.app.core.model.Capsule
 import fr.familia.app.core.model.GoodNews
 import fr.familia.app.core.model.WhoIsItAnswer
+import fr.familia.app.core.model.WhoIsItFace
+import fr.familia.app.core.model.WhoIsItName
 import fr.familia.app.core.model.WhoIsItPost
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -47,6 +49,11 @@ class PhotoSendDataTest {
         assertEquals(finish, roundTrip(finish))
         val noYear = PhotoSendFinish.NewWhoIsIt(post.copy(revealAt = null), WhoIsItAnswer("Papi", null, "adult3"))
         assertEquals(noYear, roundTrip(noYear))
+        val faces = PhotoSendFinish.NewWhoIsIt(
+            post.copy(faces = listOf(WhoIsItFace(0.25, 0.5), WhoIsItFace(0.75, 0.4))),
+            WhoIsItAnswer("Mamie Jeanne", null, names = listOf(WhoIsItName("Mamie Jeanne", "k1"), WhoIsItName(""))),
+        )
+        assertEquals(faces, roundTrip(faces))
     }
 
     @Test

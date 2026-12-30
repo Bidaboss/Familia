@@ -11,7 +11,9 @@ import fr.familia.app.core.model.Member
 import fr.familia.app.core.model.MemberProfile
 import fr.familia.app.core.model.WhoIsItRevealChoice
 import fr.familia.app.core.model.WhoIsItAnswer
+import fr.familia.app.core.model.WhoIsItFace
 import fr.familia.app.core.model.WhoIsItGuess
+import fr.familia.app.core.model.WhoIsItName
 import fr.familia.app.core.model.WhoIsItPost
 import fr.familia.app.testing.MainDispatcherRule
 import java.io.IOException
@@ -402,5 +404,115 @@ class WhoIsItBackgroundSendTest {
         post.retry()
         assertTrue(list.uiState.value is WhoIsItListUiState.Ready)
         assertTrue(post.uiState.value is WhoIsItPostUiState.Ready)
+    }
+
+    // --- Several faces (30/12) ----------------------------------------------------------------------
+
+    private val twoFaces = listOf(WhoIsItFace(0.2, 0.3), WhoIsItFace(0.6, 0.3))
+    private val jeanne = WhoIsItName("Mamie Jeanne", "k1")
+
+    private fun withFaces(me: String) = FakeWhoIsIt(me).apply { posts.value = posts.value.map { it.copy(faces = twoFaces) } }
+
+    @Test
+    fun `with faces I name some of them, the others are « Je ne connais pas », and change it later`() = runTest {
+        val repo = withFaces("adult1")
+        val vm = WhoIsItPostViewModel(repo, "adult1", "Camille", "w1", isOwner = false, thisYear = 2026, clock = { NOW })
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.uiState.collect {} }
+        fun ready() = vm.uiState.value as WhoIsItPostUiState.Ready
+        assertEquals(listOf(null, null), ready().names)
+
+        // Nothing named: nothing to send.
+        vm.guess()
+        assertEquals(emptyMap<String, List<WhoIsItGuess>>(), repo.guesses.value)
+
+        vm.openFace(1)
+        assertEquals(1, ready().naming)
+        vm.nameFace(jeanne)
+        assertNull(ready().naming)
+        assertEquals(listOf(null, jeanne), ready().names)
+        vm.setYear("1960")
+        vm.guess()
+        val sent = repo.guesses.value.getValue("w1").single()
+        assertEquals(WhoIsItGuess("adult1", "Camille", "Mamie Jeanne", 1960, listOf(WhoIsItName.Unknown, jeanne)), sent)
+        assertFalse(ready().editing)
+
+        vm.editGuess()
+        assertEquals(listOf(WhoIsItName.Unknown, jeanne), ready().names)
+        vm.openFace(0)
+        vm.nameFace(WhoIsItName("Le voisin"))
+        vm.guess()
+        assertEquals("Le voisin, Mamie Jeanne", repo.guesses.value.getValue("w1").single().who)
+    }
+
+    @Test
+    fun `« Je ne connais personne » answers for every face`() = runTest {
+        val repo = withFaces("adult1")
+        val vm = WhoIsItPostViewModel(repo, "adult1", "Camille", "w1", isOwner = false, thisYear = 2026, clock = { NOW })
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.uiState.collect {} }
+        vm.dontKnow()
+        val sent = repo.guesses.value.getValue("w1").single()
+        assertEquals("", sent.who)
+        assertEquals(listOf(WhoIsItName.Unknown, WhoIsItName.Unknown), sent.names)
+    }
+
+    @Test
+    fun `closing the names without choosing keeps what was said`() = runTest {
+        val vm = WhoIsItPostViewModel(withFaces("adult1"), "adult1", "Camille", "w1", isOwner = false, thisYear = 2026, clock = { NOW })
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.uiState.collect {} }
+        vm.openFace(0)
+        vm.nameFace(jeanne)
+        vm.openFace(0)
+        vm.closeFace()
+        val ready = vm.uiState.value as WhoIsItPostUiState.Ready
+        assertNull(ready.naming)
+        assertEquals(listOf(jeanne, null), ready.names)
+    }
+
+    private fun WhoIsItEditViewModel.editing() = uiState.value as WhoIsItEditUiState.Editing
+
+    @Test
+    fun `the author marks the faces, names them or not, and publishes without writing one text`() = runTest {
+        val repo = FakeWhoIsIt("adult1")
+        val sender = FakePhotoSender()
+        val saved = SavedStateHandle()
+        val vm = WhoIsItEditViewModel(repo, { _, _, _ -> }, "adult1", "Camille", saved, thisYear = 2026, clock = { NOW }, background = sender)
+        vm.setPhoto("content://p")
+        vm.placeFace(WhoIsItFace(0.2, 0.3))
+        assertTrue(vm.editing().naming!!.isNew)
+        // Closed without a name: the mark goes.
+        vm.closeFace()
+        assertEquals(emptyList<WhoIsItNamedFace>(), vm.editing().form.faces)
+
+        vm.placeFace(WhoIsItFace(0.2, 0.3))
+        vm.nameFace(jeanne)
+        vm.placeFace(WhoIsItFace(0.6, 0.3))
+        vm.nameFace(WhoIsItName.Unknown)
+        vm.placeFace(WhoIsItFace(0.9, 0.3))
+        vm.nameFace(WhoIsItName("Le voisin"))
+        vm.openFace(2)
+        vm.removeFace()
+        assertEquals(2, vm.editing().form.faces.size)
+
+        // Android stopped the app: the marks and their names come back.
+        val again = WhoIsItEditViewModel(repo, { _, _, _ -> }, "adult1", "Camille", saved, thisYear = 2026, clock = { NOW }, background = sender)
+        assertEquals(vm.editing().form, again.editing().form)
+
+        again.publish()
+        val sent = sender.started.single().second as PhotoSendFinish.NewWhoIsIt
+        assertEquals(twoFaces, sent.post.faces)
+        assertEquals(WhoIsItAnswer("Mamie Jeanne", null, names = listOf(jeanne, WhoIsItName.Unknown)), sent.answer)
+    }
+
+    @Test
+    fun `another photo starts without marks, and there are 20 at most`() = runTest {
+        val vm = WhoIsItEditViewModel(FakeWhoIsIt("adult1"), { _, _, _ -> }, "adult1", "Camille", thisYear = 2026, clock = { NOW })
+        vm.setPhoto("content://p")
+        repeat(21) {
+            vm.placeFace(WhoIsItFace(0.5, 0.5))
+            vm.nameFace(jeanne)
+        }
+        assertEquals(20, vm.editing().form.faces.size)
+        vm.setPhoto("content://q")
+        assertEquals(0, vm.editing().form.faces.size)
     }
 }

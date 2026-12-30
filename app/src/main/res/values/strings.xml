@@ -3610,6 +3610,32 @@
     <string name="who_is_it_photo_unreadable">Cette photo n’a pas pu être lue. Choisis-en une autre.</string>
     <string name="who_is_it_failed">La photo n’a pas été publiée. Vérifie ta connexion, puis réessaie. Si ça recommence, dis-le dans « Une idée ? Un souci ? ».</string>
     <string name="who_is_it_publish">Publier</string>
+    <!-- « Qui est-ce ? » with several faces (30/12) -->
+    <string name="who_is_it_faces_photo_to_mark">Photo à deviner. Touche un visage pour lui donner un numéro.</string>
+    <string name="who_is_it_faces_help">Touche chaque visage à deviner. Deux doigts pour agrandir.</string>
+    <string name="who_is_it_faces_full">20 visages, c’est le maximum pour une photo.</string>
+    <string name="who_is_it_faces_secret">La famille ne verra les noms qu’au dévoilement.</string>
+    <string name="who_is_it_face_to_name">Visage %1$d, sans nom</string>
+    <string name="who_is_it_face_named">Visage %1$d, %2$s</string>
+    <string name="who_is_it_face_choose">Choisir un nom</string>
+    <string name="who_is_it_face_write">Écrire un nom</string>
+    <string name="who_is_it_face_write_help">Un voisin, un ami, une cousine… %1$d caractères sur %2$d.</string>
+    <string name="who_is_it_face_keep">Garder ce nom</string>
+    <string name="who_is_it_face_unknown">Je ne connais pas</string>
+    <string name="who_is_it_face_author_unknown">Je ne sais pas qui c’est</string>
+    <string name="who_is_it_face_remove">Enlever ce repère</string>
+    <string name="who_is_it_face_close">Fermer</string>
+    <string name="who_is_it_people_tree">Dans l’arbre</string>
+    <string name="who_is_it_know_nobody">Je ne connais personne</string>
+    <plurals name="who_is_it_faces_named">
+        <item quantity="one">%1$d visage sur %2$d</item>
+        <item quantity="other">%1$d visages sur %2$d</item>
+    </plurals>
+    <string name="who_is_it_author_reads">%1$s lira ta réponse tout de suite, pour la valider. Les autres la verront au dévoilement.</string>
+    <string name="who_is_it_secret_faces">Seul l’auteur de la photo (%1$s) lit les réponses avant le dévoilement, pour les valider.</string>
+    <string name="who_is_it_my_year">Vers %1$d</string>
+    <string name="who_is_it_tile_year">L’année</string>
+    <string name="who_is_it_answer_one_text_help">Si tu ne touches aucun visage, écris ici qui est dessus. La famille ne le verra qu’au dévoilement.</string>
     <string name="send_lost_title">Pas parti</string>
     <string name="send_lost_body">Ce que tu avais préparé sans réseau n’a pas été accepté. Tu peux le refaire :</string>
     <string name="send_lost_help">Le coup de main « %1$s »</string>

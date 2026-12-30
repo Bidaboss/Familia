@@ -27,6 +27,8 @@ data class WhoIsItPost(
     val revealEarly: Boolean = true,
     /** Who answered, never what. */
     val guessers: List<String> = emptyList(),
+    /** The faces to name (30/12); without any, one text names everyone. Then its author judges the guesses, so reads them as they come. */
+    val faces: List<WhoIsItFace> = emptyList(),
 ) {
     val photoPath: String get() = "whoIsIt/$authorId/$id/photo.jpg"
     val thumbPath: String get() = "whoIsIt/$authorId/$id/photo-thumb.jpg"
@@ -37,6 +39,7 @@ data class WhoIsItPost(
     companion object {
         const val MAX_HINT = 140
         const val MAX_WHO = 80
+        const val MAX_FACES = 20
         const val FIRST_YEAR = 1850
 
         /** The reveal is always at 18 h (spec du 30/11), 30 days ahead at most. */
@@ -93,21 +96,35 @@ fun whoIsItBadges(guess: WhoIsItGuess, answer: WhoIsItAnswer?): Set<WhoIsItBadge
     if (guess.who.isBlank()) return setOf(WhoIsItBadge.DontKnow)
     if (answer == null) return emptySet()
     return buildSet {
-        val said = simplified(guess.who)
-        val right = simplified(answer.who)
+        val said = whoIsItPlain(guess.who)
+        val right = whoIsItPlain(answer.who)
         if (said.isNotEmpty() && (said == right || right.contains(said) || said.contains(right))) add(WhoIsItBadge.Found)
         if (guess.year != null && guess.year == answer.year) add(WhoIsItBadge.GoodYear)
     }
 }
 
-private fun simplified(text: String): String =
+/** Case, accents, spaces and punctuation aside. */
+internal fun whoIsItPlain(text: String): String =
     Normalizer.normalize(text, Normalizer.Form.NFD).replace(Regex("\\p{M}+"), "").lowercase().replace(Regex("[^a-z0-9]+"), " ").trim()
 
 /** Who is on the photo and when, written by its author; [personId] is someone of the tree (récit 40). */
-data class WhoIsItAnswer(val who: String, val year: Int?, val personId: String? = null)
+data class WhoIsItAnswer(
+    val who: String,
+    val year: Int?,
+    val personId: String? = null,
+    /** One per face, in their order; [who] is then their summary. */
+    val names: List<WhoIsItName> = emptyList(),
+)
 
 /** One guess, in the name of [memberId]; an empty [who] is « Je ne sais pas ». Changed until the reveal. */
-data class WhoIsItGuess(val memberId: String, val name: String, val who: String, val year: Int?)
+data class WhoIsItGuess(
+    val memberId: String,
+    val name: String,
+    val who: String,
+    val year: Int?,
+    /** One per face, in their order; empty from an app from before the faces. */
+    val names: List<WhoIsItName> = emptyList(),
+)
 
 /** A year typed as text: blank gives no year, anything else must be a year the rules accept. */
 fun parseWhoIsItYear(text: String, thisYear: Int): Result<Int?> {

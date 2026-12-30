@@ -9,7 +9,9 @@ import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.FirebaseFirestoreException
 import com.google.firebase.firestore.Query
 import fr.familia.app.core.model.WhoIsItAnswer
+import fr.familia.app.core.model.WhoIsItFace
 import fr.familia.app.core.model.WhoIsItGuess
+import fr.familia.app.core.model.WhoIsItName
 import fr.familia.app.core.model.WhoIsItPost
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
@@ -53,7 +55,7 @@ class FirestoreWhoIsItRepository(private val db: FamilyRoot) : WhoIsItRepository
                 error?.code == FirebaseFirestoreException.Code.PERMISSION_DENIED -> trySend(null)
                 error != null -> close(error)
                 else -> trySend(snapshot?.takeIf { it.exists() }?.let { doc ->
-                    WhoIsItAnswer(doc.getString("who").orEmpty(), doc.getLong("year")?.toInt(), doc.getString("personId"))
+                    WhoIsItAnswer(doc.getString("who").orEmpty(), doc.getLong("year")?.toInt(), doc.getString("personId"), doc.toNames())
                 })
             }
         }
@@ -97,6 +99,7 @@ class FirestoreWhoIsItRepository(private val db: FamilyRoot) : WhoIsItRepository
                     put("revealAt", Timestamp(Date.from(it)))
                     put("revealEarly", post.revealEarly)
                 }
+                if (post.faces.isNotEmpty()) put("faces", post.faces.map { mapOf("x" to it.x, "y" to it.y) })
             },
         )
         batch.set(post(post.id).collection(ANSWER).document(MAIN), answer.toMap())
@@ -112,7 +115,7 @@ class FirestoreWhoIsItRepository(private val db: FamilyRoot) : WhoIsItRepository
 
     override suspend fun guess(id: String, guess: WhoIsItGuess) {
         post(id).collection(GUESSES).document(guess.memberId).set(
-            mapOf("who" to guess.who, "year" to guess.year?.toLong(), "name" to guess.name, "createdAt" to FieldValue.serverTimestamp()),
+            mapOf("who" to guess.who, "year" to guess.year?.toLong(), "name" to guess.name, "createdAt" to FieldValue.serverTimestamp()) + guess.names.toMap(),
         ).await()
     }
 
@@ -132,6 +135,25 @@ class FirestoreWhoIsItRepository(private val db: FamilyRoot) : WhoIsItRepository
         put("who", who)
         put("year", year?.toLong())
         personId?.let { put("personId", it) }
+        putAll(names.toMap())
+    }
+
+    /** [names] and [people] go together, in the order of the faces; neither without a face. */
+    private fun List<WhoIsItName>.toMap(): Map<String, Any?> =
+        if (isEmpty()) emptyMap() else mapOf("names" to map { it.name }, "people" to map { it.personId.orEmpty() })
+
+    private fun DocumentSnapshot.toNames(): List<WhoIsItName> {
+        val people = (get("people") as? List<*>).orEmpty()
+        return (get("names") as? List<*>).orEmpty().mapIndexed { i, name ->
+            WhoIsItName((name as? String).orEmpty().take(WhoIsItPost.MAX_WHO), (people.getOrNull(i) as? String)?.takeIf { it.isNotEmpty() })
+        }
+    }
+
+    /** The rules only count the faces: a place that is not one goes to the middle, inside the photo. */
+    private fun DocumentSnapshot.toFaces(): List<WhoIsItFace> = (get("faces") as? List<*>).orEmpty().map { face ->
+        fun at(axis: String): Double =
+            ((face as? Map<*, *>)?.get(axis) as? Number)?.toDouble()?.takeIf { it.isFinite() }?.coerceIn(0.0, 1.0) ?: 0.5
+        WhoIsItFace(at("x"), at("y"))
     }
 
     private fun DocumentSnapshot.toPost(): WhoIsItPost? {
@@ -145,11 +167,12 @@ class FirestoreWhoIsItRepository(private val db: FamilyRoot) : WhoIsItRepository
             revealAt = getTimestamp("revealAt")?.toDate()?.toInstant(),
             revealEarly = getBoolean("revealEarly") ?: true,
             guessers = (get("guessers") as? List<*>).orEmpty().filterIsInstance<String>(),
+            faces = toFaces(),
         )
     }
 
     private fun DocumentSnapshot.toGuess(): WhoIsItGuess =
-        WhoIsItGuess(id, getString("name").orEmpty(), getString("who").orEmpty(), getLong("year")?.toInt())
+        WhoIsItGuess(id, getString("name").orEmpty(), getString("who").orEmpty(), getLong("year")?.toInt(), toNames())
 
     private companion object {
         const val WHO_IS_IT = "whoIsIt"

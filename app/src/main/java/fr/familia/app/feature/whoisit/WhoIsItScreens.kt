@@ -68,7 +68,10 @@ import coil.compose.AsyncImage
 import fr.familia.app.R
 import fr.familia.app.core.data.FAMILY_ZONE
 import fr.familia.app.core.model.WhoIsItAnswer
+import fr.familia.app.core.model.WhoIsItFace
 import fr.familia.app.core.model.WhoIsItGuess
+import fr.familia.app.core.model.WhoIsItName
+import fr.familia.app.core.model.WhoIsItPeople
 import fr.familia.app.core.model.WhoIsItPost
 import fr.familia.app.core.model.WhoIsItRevealChoice
 import fr.familia.app.core.model.whoIsItRevealDays
@@ -131,6 +134,9 @@ data class WhoIsItActions(
     val onRevealNow: () -> Unit = {},
     val onPostpone: (LocalDate) -> Unit = {},
     val onRevealEarly: (Boolean) -> Unit = {},
+    val onFace: (Int) -> Unit = {},
+    val onFaceName: (WhoIsItName) -> Unit = {},
+    val onFaceClose: () -> Unit = {},
 )
 
 /** The year, of a guess or of the answer: four digits, or nothing. */
@@ -174,6 +180,33 @@ private fun GuessForm(state: WhoIsItPostUiState.Ready, actions: WhoIsItActions) 
     ClayLink(stringResource(R.string.who_is_it_dont_know), onClick = actions.onDontKnow)
     if (state.myGuess != null) ClayLink(stringResource(R.string.who_is_it_cancel_change), onClick = actions.onCancelEdit)
 }
+
+/** Several faces (30/12): a row per number, the year, then the same buttons. Some faces are enough. */
+@Composable
+private fun FacesGuessForm(state: WhoIsItPostUiState.Ready, actions: WhoIsItActions) {
+    val named = state.names.count { it != null }
+    Column {
+        state.names.forEachIndexed { i, name ->
+            FaceRow(i + 1, filled = name != null, text = if (name == null) stringResource(R.string.feature_who_is_it) else faceName(name), onClick = { actions.onFace(i) })
+        }
+    }
+    YearField(state, actions, stringResource(R.string.who_is_it_guess_year))
+    Text(stringResource(R.string.who_is_it_author_reads, state.post.authorName), color = GlassColors.Soft, fontSize = FamSize.Note)
+    if (state.failed) {
+        Text(stringResource(R.string.who_is_it_guess_failed), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+    }
+    FormSubmitButton(text = stringResource(R.string.who_is_it_guess), onClick = actions.onGuess, enabled = !state.sending && named > 0)
+    if (named == 0) {
+        ClayLink(stringResource(R.string.who_is_it_know_nobody), onClick = actions.onDontKnow)
+    } else {
+        Text(pluralStringResource(R.plurals.who_is_it_faces_named, named, named, state.names.size), color = GlassColors.Soft, fontSize = FamSize.Note)
+    }
+    if (state.myGuess != null) ClayLink(stringResource(R.string.who_is_it_cancel_change), onClick = actions.onCancelEdit)
+}
+
+/** « Mamie Jeanne », « Je ne connais pas ». */
+@Composable
+internal fun faceName(name: WhoIsItName): String = name.name.ifBlank { stringResource(R.string.who_is_it_face_unknown) }
 
 /** Its author: the hint and the answer to correct, never the photo (the guesses are about it). */
 @Composable
@@ -254,7 +287,7 @@ private fun myGuessLine(guess: WhoIsItGuess): String = when {
  * answer, who answered; after: the answer and everyone's. « Retirer » for who may remove it.
  */
 @Composable
-fun WhoIsItPostScreen(state: WhoIsItPostUiState, actions: WhoIsItActions, onDelete: () -> Unit, onBack: () -> Unit, onRetry: () -> Unit = {}) {
+fun WhoIsItPostScreen(state: WhoIsItPostUiState, actions: WhoIsItActions, onDelete: () -> Unit, onBack: () -> Unit, onRetry: () -> Unit = {}, people: List<WhoIsItPeople> = emptyList()) {
     GlassPage(title = stringResource(R.string.feature_who_is_it), onBack = onBack) { padding ->
         Box(Modifier.padding(padding).fillMaxSize()) {
             when (state) {
@@ -283,22 +316,46 @@ fun WhoIsItPostScreen(state: WhoIsItPostUiState, actions: WhoIsItActions, onDele
                     if (state.canDelete && !state.correcting) GlassInk { RemoveButton(onDelete) }
                 }
             }
+            val ready = state as? WhoIsItPostUiState.Ready
+            ready?.naming?.takeIf { ready.editing }?.let { face ->
+                FaceNameSheet(face + 1, ready.names[face], people, stringResource(R.string.who_is_it_face_unknown), actions.onFaceName, actions.onFaceClose)
+            }
         }
     }
+}
+
+/** The photo with its numbers: a touch opens the names while one answers, then says what one answered. */
+@Composable
+private fun PostFaces(state: WhoIsItPostUiState.Ready, actions: WhoIsItActions) {
+    var shown by rememberSaveable { mutableStateOf<Int?>(null) }
+    val names = if (state.editing) state.names else state.myGuess?.names.orEmpty()
+    val marks = state.post.faces.mapIndexed { i, face -> WhoIsItMark(face, names.getOrNull(i)?.let { faceName(it) }) }
+    val chosen = if (state.editing) state.naming else shown
+    FacePhoto(
+        FacePhotoSource.Stored(state.post.photoPath),
+        marks,
+        onMark = { face -> if (state.editing) actions.onFace(face) else shown = face.takeIf { it != shown } },
+        selected = chosen,
+        bubble = chosen?.takeIf { !state.editing }?.let { marks.getOrNull(it)?.name },
+    )
 }
 
 /** The blocks of the page of a photo, in the order of the maquette. */
 @Composable
 private fun ColumnScope.PostSections(state: WhoIsItPostUiState.Ready, actions: WhoIsItActions) {
-    val fullScreen = rememberFullScreenPhotos()
-    StorageImage(
-        path = state.post.photoPath,
-        contentDescription = stringResource(R.string.who_is_it_photo),
-        modifier = Modifier.fillMaxWidth().aspectRatio(4f / 3f).clip(RoundedCornerShape(20.dp)).opensFullScreen(fullScreen, listOf(state.post.photoPath)),
-        contentScale = ContentScale.Crop,
-        showLoading = true,
-        colorFilter = OldPhotoSepia,
-    )
+    if (state.post.faces.isEmpty()) {
+        val fullScreen = rememberFullScreenPhotos()
+        StorageImage(
+            path = state.post.photoPath,
+            contentDescription = stringResource(R.string.who_is_it_photo),
+            modifier = Modifier.fillMaxWidth().aspectRatio(4f / 3f).clip(RoundedCornerShape(20.dp)).opensFullScreen(fullScreen, listOf(state.post.photoPath)),
+            contentScale = ContentScale.Crop,
+            showLoading = true,
+            colorFilter = OldPhotoSepia,
+        )
+    } else {
+        PostFaces(state, actions)
+    }
     GlassSection(null) {
         Text(state.post.hint.ifBlank { stringResource(R.string.feature_who_is_it) }, fontWeight = FontWeight.ExtraBold, fontSize = FamSize.Title)
         Text(stringResource(R.string.who_is_it_by, state.post.authorName), color = GlassColors.Soft, fontSize = FamSize.Note)
@@ -351,16 +408,25 @@ private fun ColumnScope.PostSections(state: WhoIsItPostUiState.Ready, actions: W
         else -> {
             GlassSection(stringResource(if (state.myGuess == null) R.string.who_is_it_section_guess else R.string.who_is_it_section_my_answer)) {
                 if (state.editing) {
-                    GuessForm(state, actions)
+                    if (state.post.faces.isEmpty()) GuessForm(state, actions) else FacesGuessForm(state, actions)
                 } else {
-                    state.myGuess?.let { Text(myGuessLine(it), fontWeight = FontWeight.ExtraBold, fontSize = FamSize.Title) }
+                    state.myGuess?.let { mine ->
+                        if (mine.names.isEmpty()) {
+                            Text(myGuessLine(mine), fontWeight = FontWeight.ExtraBold, fontSize = FamSize.Title)
+                        } else {
+                            Column { mine.names.forEachIndexed { i, name -> FaceRow(i + 1, filled = true, text = faceName(name)) } }
+                            mine.year?.let { Text(stringResource(R.string.who_is_it_my_year, it), fontWeight = FontWeight.ExtraBold) }
+                        }
+                    }
                     Text(stringResource(R.string.who_is_it_change_until), color = GlassColors.Soft, fontSize = FamSize.Note)
                     if (state.canGuess) GlassButton(stringResource(R.string.who_is_it_change_answer), actions.onEdit)
                 }
             }
             GlassSection(stringResource(R.string.who_is_it_section_answered, state.answered.size, maxOf(state.players, state.answered.size))) {
                 WhoIsItAnswered(state.answered, state.players)
-                Text(stringResource(R.string.who_is_it_secret), color = GlassColors.Soft, fontSize = FamSize.Note)
+                // On a photo with faces its author judges the answers, so reads them at once: never « même pour toi ».
+                val secret = if (state.post.faces.isEmpty()) stringResource(R.string.who_is_it_secret) else stringResource(R.string.who_is_it_secret_faces, state.post.authorName)
+                Text(secret, color = GlassColors.Soft, fontSize = FamSize.Note)
             }
         }
     }
@@ -550,6 +616,11 @@ data class WhoIsItEditActions(
     val onRevealDay: (LocalDate) -> Unit = {},
     val onRevealEarly: (Boolean) -> Unit = {},
     val onPublish: () -> Unit = {},
+    val onPlaceFace: (WhoIsItFace) -> Unit = {},
+    val onFace: (Int) -> Unit = {},
+    val onFaceName: (WhoIsItName) -> Unit = {},
+    val onFaceClose: () -> Unit = {},
+    val onFaceRemove: () -> Unit = {},
 )
 
 /**
@@ -564,6 +635,9 @@ fun WhoIsItEditScreen(
     onBack: () -> Unit,
     revealDay: LocalDate? = null,
     revealDays: ClosedRange<LocalDate> = whoIsItRevealDays(Instant.now(), FAMILY_ZONE),
+    people: List<WhoIsItPeople> = emptyList(),
+    /** The author may mark the faces of the photo (30/12). */
+    facesOpen: Boolean = false,
 ) {
     val context = LocalContext.current
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
@@ -572,6 +646,7 @@ fun WhoIsItEditScreen(
             actions.onPhoto(it.toString())
         }
     }
+    val photoChosen = state.form.photo != null
     val scroll = rememberScrollState()
     // The screen goes to the first tile with an error (plan de refonte du 21/11).
     val firstError = when {
@@ -592,9 +667,12 @@ fun WhoIsItEditScreen(
         ) {
             GlassSection(null) { Text(stringResource(R.string.who_is_it_edit_intro), fontSize = FamSize.Body) }
             GlassSection(stringResource(R.string.who_is_it_tile_photo), tileTop(WhoIsItTile.Photo)) {
-                state.form.photo?.let {
+                val photo = state.form.photo
+                if (photo != null && facesOpen) {
+                    EditFaces(photo, state, actions)
+                } else if (photo != null) {
                     AsyncImage(
-                        model = it,
+                        model = photo,
                         contentDescription = stringResource(R.string.who_is_it_photo),
                         contentScale = ContentScale.Fit,
                         colorFilter = OldPhotoSepia,
@@ -619,8 +697,9 @@ fun WhoIsItEditScreen(
                 )
                 FormHint(stringResource(R.string.who_is_it_hint_help))
             }
-            GlassSection(stringResource(R.string.who_is_it_tile_answer_secret), tileTop(WhoIsItTile.Answer)) {
-                OutlinedTextField(
+            val oneText = state.form.faces.isEmpty()
+            GlassSection(stringResource(if (oneText) R.string.who_is_it_tile_answer_secret else R.string.who_is_it_tile_year), tileTop(WhoIsItTile.Answer)) {
+                if (oneText) OutlinedTextField(
                     value = state.form.who,
                     onValueChange = { actions.onWho(it.onOneLine()) },
                     label = { Text(stringResource(R.string.who_is_it_answer_who)) },
@@ -631,7 +710,7 @@ fun WhoIsItEditScreen(
                     enabled = !state.sending,
                     modifier = Modifier.fillMaxWidth(),
                 )
-                FormHint(stringResource(R.string.who_is_it_answer_who_help), isError = WhoIsItFormError.WhoMissing in state.errors)
+                if (oneText) FormHint(stringResource(if (facesOpen && photoChosen) R.string.who_is_it_answer_one_text_help else R.string.who_is_it_answer_who_help), isError = WhoIsItFormError.WhoMissing in state.errors)
                 OutlinedTextField(
                     value = state.form.year,
                     onValueChange = actions.onYear,
@@ -662,6 +741,40 @@ fun WhoIsItEditScreen(
                 }
             }
         }
+    }
+    state.naming?.let { at ->
+        FaceNameSheet(
+            at.index + 1,
+            state.form.faces.getOrNull(at.index)?.name.takeIf { !at.isNew },
+            people,
+            stringResource(R.string.who_is_it_face_author_unknown),
+            actions.onFaceName,
+            actions.onFaceClose,
+            onRemove = actions.onFaceRemove.takeIf { !at.isNew },
+        )
+    }
+}
+
+/** The photo to mark, the numbers and who they are (maquette, écran 1). A mark without a name yet shows while its names are open. */
+@Composable
+private fun EditFaces(photo: String, state: WhoIsItEditUiState.Editing, actions: WhoIsItEditActions) {
+    val unknown = stringResource(R.string.who_is_it_face_author_unknown)
+    val faces = state.form.faces
+    val marks = faces.map { WhoIsItMark(it.face, it.name.name.ifBlank { unknown }) } +
+        listOfNotNull(state.naming?.takeIf { it.isNew }?.let { WhoIsItMark(it.face) })
+    FacePhoto(
+        FacePhotoSource.Picked(photo),
+        marks,
+        onMark = actions.onFace,
+        selected = state.naming?.index,
+        onPlace = if (faces.size < WhoIsItPost.MAX_FACES && !state.sending) actions.onPlaceFace else null,
+    )
+    FormHint(stringResource(if (faces.size < WhoIsItPost.MAX_FACES) R.string.who_is_it_faces_help else R.string.who_is_it_faces_full))
+    if (faces.isNotEmpty()) {
+        Column {
+            faces.forEachIndexed { i, face -> FaceRow(i + 1, filled = true, text = face.name.name.ifBlank { unknown }, onClick = { actions.onFace(i) }) }
+        }
+        FormHint(stringResource(R.string.who_is_it_faces_secret))
     }
 }
 
@@ -709,6 +822,26 @@ internal fun previewWhoIsIt(revealed: Boolean) = WhoIsItPostUiState.Ready(
     answered = listOf(WhoIsItPlayer("b", "Inès"), WhoIsItPlayer("c", "Noé")),
     players = 12,
     editing = !revealed,
+)
+
+/** The same with five faces (maquette du 30/12), not answered yet or [answered]. */
+internal fun previewWhoIsItFaces(answered: Boolean): WhoIsItPostUiState.Ready {
+    val faces = listOf(0.15 to 0.37, 0.34 to 0.31, 0.53 to 0.33, 0.71 to 0.30, 0.86 to 0.95).map { (x, y) -> WhoIsItFace(x, y) }
+    val base = previewWhoIsIt(revealed = false)
+    val names = listOf(WhoIsItName("Mamie Jeanne", "k1"), WhoIsItName("Papi Louis", "k2"), WhoIsItName.Unknown, WhoIsItName("La cousine de Papi qui tenait la boulangerie du village"), WhoIsItName.Unknown)
+    return base.copy(
+        post = base.post.copy(faces = faces),
+        names = List(faces.size) { i -> names[i].takeIf { i == 0 && !answered } },
+        editing = !answered,
+        myGuess = if (answered) WhoIsItGuess("d", "Lou", "Mamie Jeanne, Papi Louis", 1960, names) else null,
+    )
+}
+
+/** The names of the picker, fictional. */
+internal val previewWhoIsItPeople = listOf(
+    WhoIsItPeople("Les Martin", listOf(WhoIsItName("Camille", "a"), WhoIsItName("Noé", "c"), WhoIsItName("Lou", "d"))),
+    WhoIsItPeople("Les Bernard", listOf(WhoIsItName("Inès", "b"), WhoIsItName("Jules", "e"))),
+    WhoIsItPeople("Dans l’arbre", listOf(WhoIsItName("Mamie Jeanne", "k1"), WhoIsItName("Papi Louis", "k2"), WhoIsItName("Tante Rose", "k3"))),
 )
 
 @FamiliaPreviews

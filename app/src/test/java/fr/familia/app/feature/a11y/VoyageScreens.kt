@@ -131,6 +131,7 @@ import fr.familia.app.feature.whoisit.WhoIsItListScreen
 import fr.familia.app.feature.whoisit.WhoIsItListUiState
 import fr.familia.app.feature.whoisit.WhoIsItPostScreen
 import fr.familia.app.feature.whoisit.previewWhoIsIt
+import fr.familia.app.feature.whoisit.previewWhoIsItFaces
 import fr.familia.app.feature.yearago.MemoryAlbum
 import java.time.Instant
 import java.time.LocalDate
@@ -449,6 +450,8 @@ internal object VoyageScreens {
         screen("Qui est-ce ?, its author corrects it") {
             WhoIsItPostScreen(previewWhoIsIt(revealed = true).copy(isAuthor = true, canCorrect = true, correcting = true, who = "Mamie Jeanne", year = "1961"), WhoIsItActions(), {}, {})
         },
+        screen("Qui est-ce ?, faces to name") { WhoIsItPostScreen(previewWhoIsItFaces(answered = false), WhoIsItActions(), {}, {}) },
+        screen("Qui est-ce ?, faces named") { WhoIsItPostScreen(previewWhoIsItFaces(answered = true), WhoIsItActions(), {}, {}) },
         screen("Qui est-ce ?, the answer") { WhoIsItPostScreen(previewWhoIsIt(revealed = true), WhoIsItActions(), {}, {}) },
         // AUDIT-39: the page of a step abroad, with the weather, « Pratique sur place » and « Découvrir… ».
         screen("the page of a step abroad, to read") {
