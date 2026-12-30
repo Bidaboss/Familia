@@ -23,6 +23,7 @@ import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onSizeChanged
@@ -66,6 +67,8 @@ fun StorageImage(
     onFailed: () -> Unit = {},
     /** Told when the photo shows, even after a failure (the network came back). */
     onLoaded: () -> Unit = {},
+    /** Told the size of the photo once it shows, to draw something at a place of it. */
+    onSize: (Size) -> Unit = {},
     /** Shown only, the file never changes: the light sepia of the old photos (récit 131). */
     colorFilter: ColorFilter? = null,
     /**
@@ -146,6 +149,7 @@ fun StorageImage(
                 onSuccess = {
                     failed = false
                     loaded = true
+                    onSize(it.painter.intrinsicSize)
                     onLoaded()
                 },
             )

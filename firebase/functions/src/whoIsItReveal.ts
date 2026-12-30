@@ -152,6 +152,8 @@ export async function onWhoIsItGuess(db: Firestore, send: Sender, postId: string
 
 /** The author judged what was said, or corrected a name: the early reveal may have waited for it. */
 export async function onWhoIsItJudged(db: Firestore, send: Sender, postId: string, now: Date): Promise<void> {
+  // Every publication writes an answer: without faces nothing waits for its author.
+  if ((await db.collection(WHO_IS_IT).doc(postId).get()).get('faces') === undefined) return;
   if (await revealEarlyIfAllAnswered(db, postId, now)) await announceWhoIsItIfRevealed(db, send, postId, now);
 }
 

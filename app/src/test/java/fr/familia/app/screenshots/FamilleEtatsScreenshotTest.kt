@@ -1,5 +1,18 @@
 package fr.familia.app.screenshots
 
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.Modifier
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Arrangement
+import fr.familia.app.feature.whoisit.previewWhoIsItPeople
+import fr.familia.app.feature.whoisit.previewWhoIsItFaces
+import fr.familia.app.feature.whoisit.WhoIsItNamedFace
+import fr.familia.app.feature.whoisit.WhoIsItForm
+import fr.familia.app.feature.whoisit.FaceNameContent
+import fr.familia.app.core.ui.GlassInk
+import fr.familia.app.core.ui.GlassColors
+import fr.familia.app.core.model.WhoIsItName
 import fr.familia.app.feature.families.AddExistingMemberDialog
 import fr.familia.app.feature.families.ExistingCandidate
 import androidx.compose.material3.Surface
@@ -198,6 +211,29 @@ class FamilleEtatsScreenshotTest {
         captureLooks("qui_est_ce_liste", height = 1300) { Surface { WhoIsItListScreen(WhoIsItListUiState.Ready(posts), {}, {}, {}) } }
         captureLooks("qui_est_ce_vide") { Surface { WhoIsItListScreen(WhoIsItListUiState.Ready(emptyList()), {}, {}, {}) } }
         captureLooks("qui_est_ce_erreur") { Surface { WhoIsItListScreen(WhoIsItListUiState.Error, {}, {}, {}) } }
+    }
+
+    @Test
+    fun whoIsItFaces() {
+        captureLooks("qui_est_ce_visages_a_deviner", height = 1800) { Surface { WhoIsItPostScreen(previewWhoIsItFaces(answered = false), WhoIsItActions(), {}, {}) } }
+        captureLooks("qui_est_ce_visages_repondu", height = 1800) { Surface { WhoIsItPostScreen(previewWhoIsItFaces(answered = true), WhoIsItActions(), {}, {}) } }
+        captureLooks("qui_est_ce_visages_noms", height = 1500) {
+            Surface(color = GlassColors.Cream) {
+                GlassInk {
+                    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        FaceNameContent(4, WhoIsItName("Papi Louis", "k2"), previewWhoIsItPeople, "Je ne sais pas qui c’est", {}, {}, {})
+                    }
+                }
+            }
+        }
+        val form = WhoIsItForm(
+            photo = "content://photo",
+            faces = previewWhoIsItFaces(answered = true).run { post.faces.zip(myGuess!!.names) { face, name -> WhoIsItNamedFace(face, name) } },
+            year = "1961",
+        )
+        captureLooks("qui_est_ce_visages_publier", height = 2400) {
+            Surface { WhoIsItEditScreen(WhoIsItEditUiState.Editing(form), WhoIsItEditActions(), {}, revealDay = LocalDate.of(2026, 12, 26), facesOpen = true) }
+        }
     }
 
     @Test
