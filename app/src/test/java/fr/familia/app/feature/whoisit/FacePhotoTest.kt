@@ -3,6 +3,9 @@ package fr.familia.app.feature.whoisit
 import android.graphics.Bitmap
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.width
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.click
@@ -93,5 +96,36 @@ class FacePhotoTest {
         compose.mainClock.advanceTimeBy(1_000)
         mark.assertExists()
         assertEquals(emptyList<WhoIsItFace>(), placed)
+    }
+
+    @Test
+    fun `hidden numbers never keep one from marking another photo, or this one without marks`() {
+        fun photo(name: String) = folder.newFile(name).also { file ->
+            file.outputStream().use { Bitmap.createBitmap(200, 200, Bitmap.Config.ARGB_8888).compress(Bitmap.CompressFormat.PNG, 100, it) }
+        }.toURI().toString()
+        val (one, two) = photo("one.png") to photo("two.png")
+        var source by mutableStateOf(one)
+        var marks by mutableStateOf(listOf(WhoIsItMark(WhoIsItFace(0.5, 0.5), "Mamie Jeanne")))
+        compose.setContent {
+            FamiliaTheme {
+                Column { HideableFacePhoto(FacePhotoSource.Picked(source), marks, onMark = {}, onPlace = { marks = marks + WhoIsItMark(it, "Papi Louis") }) }
+            }
+        }
+        val named = compose.onNodeWithContentDescription("Visage 1, Papi Louis")
+        fun hideThenMark(clear: () -> Unit) {
+            compose.waitUntil(10_000) { runCatching { compose.onNodeWithContentDescription("Visage 1", substring = true).assertExists() }.isSuccess }
+            compose.onNodeWithText("Cacher les numéros").performClick()
+            clear()
+            compose.waitForIdle()
+            compose.waitUntil(10_000) {
+                compose.onNodeWithTag(FACE_PHOTO_TAG).performTouchInput { click(Offset(width * 0.2f, height * 0.2f)) }
+                compose.mainClock.advanceTimeBy(1_000)
+                marks.isNotEmpty()
+            }
+            named.assertExists()
+        }
+        // The last mark is removed from the list, then another photo is chosen.
+        hideThenMark { marks = emptyList() }
+        hideThenMark { source = two; marks = emptyList() }
     }
 }

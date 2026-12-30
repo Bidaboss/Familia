@@ -159,7 +159,8 @@ fun HideableFacePhoto(
     onPlace: ((WhoIsItFace) -> Unit)? = null,
     naming: Boolean = false,
 ) {
-    var asked by rememberSaveable { mutableStateOf(false) }
+    // Shown again on another photo or once no mark is left: hidden, one could no longer place any.
+    var asked by rememberSaveable(source, marks.isEmpty()) { mutableStateOf(false) }
     val hidden = asked && !naming
     FacePhoto(
         source,
