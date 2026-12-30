@@ -142,7 +142,8 @@ internal fun ColumnScope.FaceNameContent(
     val typed = whoIsItTyped(text, people)
     FormSubmitButton(stringResource(R.string.who_is_it_face_keep), onClick = { typed?.let(onName) }, enabled = typed != null)
     people.forEach { group ->
-        Text(group.name, color = GlassColors.Soft, fontWeight = FontWeight.Bold, fontSize = FamSize.Text, modifier = Modifier.padding(top = 8.dp).semantics { heading() })
+        // Those without a household have no title.
+        if (group.name.isNotBlank()) Text(group.name, color = GlassColors.Soft, fontWeight = FontWeight.Bold, fontSize = FamSize.Text, modifier = Modifier.padding(top = 8.dp).semantics { heading() })
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             group.people.forEach { person -> PersonPill(person, person.personId == current?.personId, { onName(person) }) }
         }

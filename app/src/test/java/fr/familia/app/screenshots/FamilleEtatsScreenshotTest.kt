@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Arrangement
 import fr.familia.app.feature.whoisit.previewWhoIsItPeople
 import fr.familia.app.feature.whoisit.previewWhoIsItFaces
+import fr.familia.app.feature.whoisit.previewWhoIsItJudged
 import fr.familia.app.feature.whoisit.WhoIsItNamedFace
 import fr.familia.app.feature.whoisit.WhoIsItForm
 import fr.familia.app.feature.whoisit.FaceNameContent
@@ -217,6 +218,13 @@ class FamilleEtatsScreenshotTest {
     fun whoIsItFaces() {
         captureLooks("qui_est_ce_visages_a_deviner", height = 1800) { Surface { WhoIsItPostScreen(previewWhoIsItFaces(answered = false), WhoIsItActions(), {}, {}) } }
         captureLooks("qui_est_ce_visages_repondu", height = 1800) { Surface { WhoIsItPostScreen(previewWhoIsItFaces(answered = true), WhoIsItActions(), {}, {}) } }
+        captureLooks("qui_est_ce_visages_valider", height = 2100) { Surface { WhoIsItPostScreen(previewWhoIsItJudged(revealed = false), WhoIsItActions(), {}, {}) } }
+        captureLooks("qui_est_ce_visages_devoile", height = 1600) { Surface { WhoIsItPostScreen(previewWhoIsItJudged(revealed = true), WhoIsItActions(), {}, {}) } }
+        val mine = previewWhoIsItJudged(revealed = false).copy(judging = false, canMoveReveal = true, canDelete = true)
+        captureLooks("qui_est_ce_visages_ma_photo", height = 2000) { Surface { WhoIsItPostScreen(mine, WhoIsItActions(), {}, {}) } }
+        captureLooks("qui_est_ce_visages_corriger", height = 1700) {
+            Surface { WhoIsItPostScreen(mine.copy(correcting = true, hint = mine.post.hint, year = "1961", names = mine.faces.map { it.name }), WhoIsItActions(), {}, {}) }
+        }
         captureLooks("qui_est_ce_visages_noms", height = 1500) {
             Surface(color = GlassColors.Cream) {
                 GlassInk {
@@ -232,7 +240,7 @@ class FamilleEtatsScreenshotTest {
             year = "1961",
         )
         captureLooks("qui_est_ce_visages_publier", height = 2400) {
-            Surface { WhoIsItEditScreen(WhoIsItEditUiState.Editing(form), WhoIsItEditActions(), {}, revealDay = LocalDate.of(2026, 12, 26), facesOpen = true) }
+            Surface { WhoIsItEditScreen(WhoIsItEditUiState.Editing(form), WhoIsItEditActions(), {}, revealDay = LocalDate.of(2026, 12, 26)) }
         }
     }
 

@@ -39,9 +39,6 @@ data class WhoIsItPostDestination(val postId: String)
 @Serializable
 data object WhoIsItEditDestination
 
-/** The author marks the faces only once they can judge the answers: opened by the next PR. */
-private const val WHO_IS_IT_FACES_OPEN = false
-
 @Composable
 private fun rememberMemory(): WhoIsItMemory {
     val context = LocalContext.current
@@ -88,6 +85,11 @@ private fun actionsOf(viewModel: WhoIsItPostViewModel) = WhoIsItActions(
     onFace = viewModel::openFace,
     onFaceName = viewModel::nameFace,
     onFaceClose = viewModel::closeFace,
+    onOpenJudging = viewModel::openJudging,
+    onCloseJudging = viewModel::closeJudging,
+    onJudge = viewModel::judge,
+    onKeep = viewModel::keep,
+    onValidate = viewModel::validate,
 )
 
 /** The names one picks for a face: the family by household, mine first, then the relatives of the tree. */
@@ -171,7 +173,6 @@ fun WhoIsItEditRoute(container: AppContainer?, currentMember: Member, onPublishe
         revealDay = viewModel.revealDay(editing.form),
         revealDays = viewModel.revealDays(),
         people = rememberPeople(container, currentMember),
-        facesOpen = WHO_IS_IT_FACES_OPEN,
     )
 }
 

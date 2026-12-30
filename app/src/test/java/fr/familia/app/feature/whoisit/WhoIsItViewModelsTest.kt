@@ -15,6 +15,7 @@ import fr.familia.app.core.model.WhoIsItFace
 import fr.familia.app.core.model.WhoIsItGuess
 import fr.familia.app.core.model.WhoIsItName
 import fr.familia.app.core.model.WhoIsItPost
+import fr.familia.app.core.model.WhoIsItVerdicts
 import fr.familia.app.testing.MainDispatcherRule
 import java.io.IOException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -59,7 +60,10 @@ private class FakeWhoIsIt(private val me: String, private val now: () -> Instant
     override fun observePost(id: String): Flow<WhoIsItPost?> = posts.map { list -> list.firstOrNull { it.id == id } }
     override fun observeAnswer(id: String): Flow<WhoIsItAnswer?> =
         if (post(id)?.authorId == me || revealed(id)) answers.map { it[id] } else flowOf(null)
-    override fun observeGuesses(id: String): Flow<List<WhoIsItGuess>> = if (revealed(id)) guesses.map { it[id].orEmpty() } else flowOf(emptyList())
+    val verdicts = MutableStateFlow<Map<String, WhoIsItVerdicts>>(emptyMap())
+    override fun observeVerdicts(id: String): Flow<WhoIsItVerdicts> =
+        if (post(id)?.authorId == me || revealed(id)) verdicts.map { it[id].orEmpty() } else flowOf(emptyMap())
+    override fun observeGuesses(id: String): Flow<List<WhoIsItGuess>> = if (revealed(id) || (post(id)?.authorId == me && post(id)?.faces?.isNotEmpty() == true)) guesses.map { it[id].orEmpty() } else flowOf(emptyList())
     override fun observeMyGuess(id: String, memberId: String): Flow<WhoIsItGuess?> = guesses.map { all -> all[id].orEmpty().firstOrNull { it.memberId == memberId } }
     override fun newPostId(): String = "new"
     override suspend fun publish(post: WhoIsItPost, answer: WhoIsItAnswer) {
@@ -67,11 +71,12 @@ private class FakeWhoIsIt(private val me: String, private val now: () -> Instant
     }
     val corrections = mutableListOf<Pair<String?, WhoIsItAnswer?>>()
     var refuseCorrections = false
-    override suspend fun correct(id: String, hint: String?, answer: WhoIsItAnswer?) {
+    override suspend fun correct(id: String, hint: String?, answer: WhoIsItAnswer?, verdicts: WhoIsItVerdicts?) {
         if (refuseCorrections) throw IOException("refused")
         corrections += hint to answer
         hint?.let { h -> posts.value = posts.value.map { if (it.id == id) it.copy(hint = h) else it } }
         answer?.let { answers.value = answers.value + (id to it) }
+        verdicts?.let { this.verdicts.value = this.verdicts.value + (id to it) }
     }
     override suspend fun guess(id: String, guess: WhoIsItGuess) {
         val others = guesses.value[id].orEmpty().filter { it.memberId != guess.memberId }
@@ -466,6 +471,124 @@ class WhoIsItBackgroundSendTest {
         val ready = vm.uiState.value as WhoIsItPostUiState.Ready
         assertNull(ready.naming)
         assertEquals(listOf(jeanne, null), ready.names)
+    }
+
+    private val louis = WhoIsItName("Papi Louis", "k2")
+
+    /** Inès is the author: the first face is Mamie Jeanne, she does not know the second. */
+    private fun toJudge(): FakeWhoIsIt = withFaces("adult2").apply {
+        answers.value = mapOf("w1" to WhoIsItAnswer("Mamie Jeanne", 1961, names = listOf(jeanne, WhoIsItName.Unknown)))
+        guesses.value = mapOf(
+            "w1" to listOf(
+                WhoIsItGuess("adult1", "Camille", "", null, listOf(jeanne, louis)),
+                WhoIsItGuess("adult3", "Noé", "", 1961, listOf(WhoIsItName("La maman de Paul"), louis)),
+            ),
+        )
+    }
+
+    @Test
+    fun `its author reads the guesses at once, judges them and validates all in one go`() = runTest {
+        val repo = toJudge()
+        val vm = WhoIsItPostViewModel(repo, "adult2", "Inès", "w1", isOwner = false, clock = { NOW })
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.uiState.collect {} }
+        fun ready() = vm.uiState.value as WhoIsItPostUiState.Ready
+        assertFalse(ready().revealed)
+        assertTrue(ready().canJudge)
+        assertEquals(2, ready().toDecide)
+
+        vm.openJudging()
+        assertTrue(ready().judging)
+        vm.validate() // Not all decided: nothing is written.
+        assertTrue(repo.corrections.isEmpty())
+
+        vm.judge(0, "t:la maman de paul", true)
+        assertEquals(1, ready().toDecide)
+        assertTrue(ready().unsaved)
+        // Nothing is written yet, the family would not see a half-made choice.
+        assertTrue(repo.verdicts.value.isEmpty())
+        vm.keep(1, "p:k2")
+        assertEquals(0, ready().toDecide)
+        assertTrue(ready().canValidate)
+
+        repo.refuseCorrections = true
+        vm.validate()
+        assertTrue(ready().failed && ready().unsaved)
+        repo.refuseCorrections = false
+        vm.validate()
+        assertEquals(mapOf("p:k1" to true, "t:la maman de paul" to true), repo.verdicts.value.getValue("w1")[0])
+        assertEquals(listOf(jeanne, louis), repo.answers.value.getValue("w1").names)
+        assertEquals("Mamie Jeanne, Papi Louis", repo.answers.value.getValue("w1").who)
+        assertFalse(ready().unsaved || ready().canValidate)
+        assertTrue(ready().validated)
+        assertEquals(listOf("Camille", "Noé"), ready().faces[1].thanksTo)
+
+        // Someone changes their answer: to judge again.
+        repo.guess("w1", WhoIsItGuess("adult1", "Camille", "", null, listOf(WhoIsItName("Rosie"), louis)))
+        assertFalse(ready().validated)
+        assertEquals(1, ready().toDecide)
+    }
+
+    @Test
+    fun `leaving without validating changes nothing`() = runTest {
+        val repo = toJudge()
+        val vm = WhoIsItPostViewModel(repo, "adult2", "Inès", "w1", isOwner = false, clock = { NOW })
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.uiState.collect {} }
+        vm.openJudging()
+        vm.keep(1, null)
+        vm.closeJudging()
+        val ready = vm.uiState.value as WhoIsItPostUiState.Ready
+        assertFalse(ready.judging || ready.unsaved)
+        assertEquals(2, ready.toDecide)
+        assertTrue(repo.corrections.isEmpty())
+    }
+
+    @Test
+    fun `another member reads no guess nor verdict before the reveal, and never judges`() = runTest {
+        val repo = withFaces("adult1").apply {
+            answers.value = mapOf("w1" to WhoIsItAnswer("Mamie Jeanne", 1961, names = listOf(jeanne, WhoIsItName.Unknown)))
+            verdicts.value = mapOf("w1" to mapOf(0 to mapOf("p:k1" to true)))
+            guesses.value = mapOf("w1" to listOf(WhoIsItGuess("adult3", "Noé", "", null, listOf(jeanne, louis))))
+        }
+        val vm = WhoIsItPostViewModel(repo, "adult1", "Camille", "w1", isOwner = true, clock = { NOW })
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.uiState.collect {} }
+        val ready = vm.uiState.value as WhoIsItPostUiState.Ready
+        assertTrue(ready.faces.isEmpty() && ready.guesses.isEmpty())
+        assertFalse(ready.canJudge)
+    }
+
+    @Test
+    fun `its author corrects the name of a face, whose answers are to judge again`() = runTest {
+        val repo = toJudge()
+        repo.verdicts.value = mapOf("w1" to mapOf(0 to mapOf("p:k1" to true, "t:la maman de paul" to true)))
+        val vm = WhoIsItPostViewModel(repo, "adult2", "Inès", "w1", isOwner = false, thisYear = 2026, clock = { NOW })
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.uiState.collect {} }
+        fun ready() = vm.uiState.value as WhoIsItPostUiState.Ready
+        vm.correct()
+        assertEquals(listOf(jeanne, WhoIsItName.Unknown), ready().names)
+        vm.saveCorrection() // Nothing changed.
+        assertTrue(repo.corrections.isEmpty())
+
+        vm.correct()
+        vm.openFace(0)
+        vm.nameFace(WhoIsItName("Tante Rose", "k3"))
+        vm.saveCorrection()
+        val answer = repo.answers.value.getValue("w1")
+        assertEquals("Tante Rose", answer.who)
+        assertEquals(1961, answer.year)
+        assertEquals(emptyMap<Int, Map<String, Boolean>>(), repo.verdicts.value.getValue("w1"))
+    }
+
+    @Test
+    fun `an author who knows nobody on the photo still corrects the hint`() = runTest {
+        val repo = withFaces("adult2").apply {
+            answers.value = mapOf("w1" to WhoIsItAnswer("", null, names = listOf(WhoIsItName.Unknown, WhoIsItName.Unknown)))
+        }
+        val vm = WhoIsItPostViewModel(repo, "adult2", "Inès", "w1", isOwner = false, thisYear = 2026, clock = { NOW })
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.uiState.collect {} }
+        vm.correct()
+        vm.setHint("Un baptême")
+        vm.saveCorrection()
+        assertEquals(listOf<Pair<String?, WhoIsItAnswer?>>("Un baptême" to null), repo.corrections)
     }
 
     private fun WhoIsItEditViewModel.editing() = uiState.value as WhoIsItEditUiState.Editing

@@ -1,0 +1,12 @@
+{
+  "cards": [
+    {
+      "id": "qui-est-ce-visages",
+      "title": "Qui est-ce ? Plusieurs visages",
+      "body": "Touche les visages d'une vieille photo pour les numéroter : la famille devine chacun, et tu valides les réponses.",
+      "childTitle": "Qui est-ce ? Plusieurs visages",
+      "childBody": "Touche un numéro sur la vieille photo et dis qui tu reconnais.",
+      "open": "whoIsIt"
+    }
+  ]
+}

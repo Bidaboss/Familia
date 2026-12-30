@@ -1,5 +1,7 @@
 package fr.familia.app.feature.a11y
 
+import kotlinx.coroutines.flow.flowOf
+import fr.familia.app.feature.whoisit.WhoIsItNamedFace
 import androidx.compose.material.icons.outlined.Place
 import androidx.compose.material.icons.Icons
 import androidx.compose.foundation.rememberScrollState
@@ -132,6 +134,7 @@ import fr.familia.app.feature.whoisit.WhoIsItListUiState
 import fr.familia.app.feature.whoisit.WhoIsItPostScreen
 import fr.familia.app.feature.whoisit.previewWhoIsIt
 import fr.familia.app.feature.whoisit.previewWhoIsItFaces
+import fr.familia.app.feature.whoisit.previewWhoIsItJudged
 import fr.familia.app.feature.yearago.MemoryAlbum
 import java.time.Instant
 import java.time.LocalDate
@@ -372,6 +375,11 @@ internal object VoyageScreens {
             val photos = (1..2).map { IndexedPhoto("event~e1~a_$it", "events:e1", "events/e1/a/$it.jpg", "events/e1/a/$it-thumb.jpg", "a", "Camille", null, "photo:events:e1:a_$it") }
             AlbumPhotoViewer(photos, start = 0, total = 2, onLoadMore = {}, onClose = {}, rights = { AlbumPhotoRights(move = true, remove = true) })
         },
+        screen("an album v2, the names on a « Qui est-ce ? »") {
+            val photo = IndexedPhoto("whoisit~w1", "whoisit:all", "whoIsIt/a/w1/photo.jpg", "whoIsIt/a/w1/photo-thumb.jpg", "a", "Camille", null, "whoisit:w1", PhotoSource.WhoIsIt, "whoIsIt/w1")
+            val faces = previewWhoIsItJudged(revealed = true).run { post.faces.zip(faces) { face, review -> WhoIsItNamedFace(face, review.name) } }
+            AlbumPhotoViewer(listOf(photo), start = 0, total = 1, onLoadMore = {}, onClose = {}, facesOf = { flowOf(faces) })
+        },
         screen("an album") { AlbumScreen("Photos", previewAlbumPhotos(), PhotoActions(), {}) },
         screen("the viewer of a photo") {
             val state = previewAlbumPhotos()
@@ -451,6 +459,8 @@ internal object VoyageScreens {
             WhoIsItPostScreen(previewWhoIsIt(revealed = true).copy(isAuthor = true, canCorrect = true, correcting = true, who = "Mamie Jeanne", year = "1961"), WhoIsItActions(), {}, {})
         },
         screen("Qui est-ce ?, faces to name") { WhoIsItPostScreen(previewWhoIsItFaces(answered = false), WhoIsItActions(), {}, {}) },
+        screen("Qui est-ce ?, answers to judge") { WhoIsItPostScreen(previewWhoIsItJudged(revealed = false), WhoIsItActions(), {}, {}) },
+        screen("Qui est-ce ?, faces revealed") { WhoIsItPostScreen(previewWhoIsItJudged(revealed = true), WhoIsItActions(), {}, {}) },
         screen("Qui est-ce ?, faces named") { WhoIsItPostScreen(previewWhoIsItFaces(answered = true), WhoIsItActions(), {}, {}) },
         screen("Qui est-ce ?, the answer") { WhoIsItPostScreen(previewWhoIsIt(revealed = true), WhoIsItActions(), {}, {}) },
         // AUDIT-39: the page of a step abroad, with the weather, « Pratique sur place » and « Découvrir… ».

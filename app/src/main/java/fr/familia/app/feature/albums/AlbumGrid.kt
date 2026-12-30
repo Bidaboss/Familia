@@ -1,5 +1,6 @@
 package fr.familia.app.feature.albums
 
+import fr.familia.app.feature.whoisit.WhoIsItNamedFace
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
@@ -417,6 +418,8 @@ fun AlbumGridScreen(
     commentThreads: List<CommentThread> = emptyList(),
     /** The mark of the other family this album is of (récit 145); null: the open one. */
     family: FamilyTag? = null,
+    /** The named faces of a « Qui est-ce ? », shown on it full screen. */
+    facesOf: (IndexedPhoto) -> Flow<List<WhoIsItNamedFace>> = { flowOf(emptyList()) },
 ) {
     var commentsOpen by rememberSaveable { mutableStateOf(false) }
     val album = state.album
@@ -599,6 +602,7 @@ fun AlbumGridScreen(
                 social = social,
                 memberOf = memberOf,
                 rights = actions.rights,
+                facesOf = facesOf,
                 onMove = { photo ->
                     opened = null
                     moving = listOf(photo)

@@ -1075,9 +1075,9 @@ export const onWhoIsItGuessWritten = onDocumentWritten('whoIsIt/{postId}/guesses
   await onWhoIsItGuess(getFirestore(), send, event.params.postId, new Date());
 });
 
-// « Qui est-ce ? » with several faces (30/12): its author judged a guess or corrected a name.
+// « Qui est-ce ? » with several faces (30/12): its author judged the answers.
 export const onWhoIsItAnswerWritten = onDocumentWritten('whoIsIt/{postId}/answer/{docId}', async (event) => {
-  if (!event.data?.after.exists) return;
+  if (event.params.docId !== 'verdicts' || !event.data?.after.exists) return;
   await onWhoIsItJudged(getFirestore(), send, event.params.postId, new Date());
 });
 

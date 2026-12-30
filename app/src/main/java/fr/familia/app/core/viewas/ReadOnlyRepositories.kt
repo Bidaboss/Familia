@@ -1,6 +1,7 @@
 package fr.familia.app.core.viewas
 
 import fr.familia.app.core.model.WhoIsItPost
+import fr.familia.app.core.model.WhoIsItVerdicts
 import fr.familia.app.core.data.TaleRepository
 import fr.familia.app.core.model.Tale
 import fr.familia.app.core.model.TaleMine
@@ -303,11 +304,12 @@ class ReadOnlyWhoIsItRepository(private val inner: WhoIsItRepository, private va
     override fun observeLatest(count: Int): Flow<List<WhoIsItPost>> = inner.observeLatest(count)
     override fun observePost(id: String): Flow<WhoIsItPost?> = inner.observePost(id)
     override fun observeAnswer(id: String): Flow<WhoIsItAnswer?> = inner.observeAnswer(id)
+    override fun observeVerdicts(id: String): Flow<WhoIsItVerdicts> = inner.observeVerdicts(id)
     override fun observeGuesses(id: String): Flow<List<WhoIsItGuess>> = inner.observeGuesses(id)
     override fun observeMyGuess(id: String, memberId: String): Flow<WhoIsItGuess?> = inner.observeMyGuess(id, memberId)
     override fun newPostId(): String = inner.newPostId()
     override suspend fun publish(post: WhoIsItPost, answer: WhoIsItAnswer) = guard.refuse()
-    override suspend fun correct(id: String, hint: String?, answer: WhoIsItAnswer?) = guard.refuse()
+    override suspend fun correct(id: String, hint: String?, answer: WhoIsItAnswer?, verdicts: WhoIsItVerdicts?) = guard.refuse()
     override suspend fun guess(id: String, guess: WhoIsItGuess) = guard.refuse()
     override suspend fun setRevealAt(id: String, at: java.time.Instant?) = guard.refuse()
     override suspend fun setRevealEarly(id: String, early: Boolean) = guard.refuse()
