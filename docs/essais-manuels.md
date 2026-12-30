@@ -3669,4 +3669,5 @@ Après « Publier Firebase » puis « APK de publication ». Il faut deux télé
 7. L'autre personne change une réponse écrite librement. **Attendu :** l'auteur a de nouveau « Encore 1 à décider ».
 8. « Dévoiler maintenant ». **Attendu :** chacun voit les vrais noms, « Trouvé grâce à … », et les réponses de chacun en touchant un prénom. Une réponse pas encore jugée porte « À valider ».
 9. Albums, « Qui est-ce ? », ouvre la photo, « Voir les noms », touche un visage. **Attendu :** son nom s'affiche en bas. « Cacher les noms » enlève les repères. Une photo d'avant n'a pas ce bouton.
-10. Ouvre un « Qui est-ce ? » publié avant la mise à jour et pas encore dévoilé. **Attendu :** rien n'a changé, même son auteur ne lit pas les réponses avant la date.
+10. Avec « Dévoiler plus tôt » coché, attends que tous ceux qui ont l'appli aient répondu. **Attendu :** l'auteur seul reçoit « Tout le monde a répondu. À toi de valider les réponses. », une fois. Un appui ouvre la photo. Dès qu'il valide, tout se dévoile.
+11. Ouvre un « Qui est-ce ? » publié avant la mise à jour et pas encore dévoilé. **Attendu :** rien n'a changé, même son auteur ne lit pas les réponses avant la date.
