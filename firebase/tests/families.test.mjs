@@ -63,6 +63,34 @@ describe('a member of one family never reads the other (non-fuite)', () => {
     await assertFails(getDoc(doc(db, `familyAccess/${ONLY_F2.email}`)));
   });
 
+  test('« Qui est-ce ? » with faces: the author of one family reads nothing of the other, even with the same id', async () => {
+    const inThreeDays = new Date(Date.now() + 3 * 24 * 60 * 60 * 1000);
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      const db = ctx.firestore();
+      for (const [root, author, guesser] of [['', ADULT, OTHER_ADULT], [`${F2}/`, ONLY_F2, OTHER_ADULT]]) {
+        const photo = `${root}whoIsIt/w1`;
+        await setDoc(doc(db, photo), {
+          authorId: author.memberId, authorName: author.memberId, hint: '', createdAt: new Date(0),
+          revealAt: inThreeDays, revealEarly: true, faces: [{ x: 0.5, y: 0.5 }],
+        });
+        await setDoc(doc(db, `${photo}/answer/main`), { who: 'Mamie Jeanne', year: null, names: ['Mamie Jeanne'], people: [''] });
+        await setDoc(doc(db, `${photo}/answer/verdicts`), { verdicts: {} });
+        await setDoc(doc(db, `${photo}/guesses/${guesser.memberId}`), {
+          who: 'Papi', year: null, name: guesser.memberId, names: ['Papi'], people: [''], createdAt: new Date(0),
+        });
+      }
+    });
+    for (const [mine, other, who] of [['', `${F2}/`, ADULT], [`${F2}/`, '', ONLY_F2]]) {
+      const db = as(env, who);
+      for (const path of ['answer/main', 'answer/verdicts', 'guesses/adult2']) {
+        await assertSucceeds(getDoc(doc(db, `${mine}whoIsIt/w1/${path}`)));
+        await assertFails(getDoc(doc(db, `${other}whoIsIt/w1/${path}`)));
+      }
+      await assertFails(getDocs(collection(db, `${other}whoIsIt/w1/guesses`)));
+      await assertFails(setDoc(doc(db, `${other}whoIsIt/w1/answer/verdicts`), { verdicts: {} }));
+    }
+  });
+
   test('a member of family f2 only reads nothing of the root family', async () => {
     const db = as(env, ONLY_F2);
     await assertSucceeds(getDocs(collection(db, `${F2}/gazettePosts`)));

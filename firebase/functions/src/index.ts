@@ -27,7 +27,7 @@ import {
   addLine, albumRecordLine, onAlbumAccessChanged, onLineWritten, removeGrimaceCopies, removePostPhoto, onTripChangedForAlbums, postLines,
   refreshAlbum, removeLinesOf, sendBackMovedPhotos,
 } from './albumIndex';
-import { announceDueWhoIsIt, announceWhoIsItIfRevealed, onWhoIsItGuess } from './whoIsItReveal';
+import { announceDueWhoIsIt, announceWhoIsItIfRevealed, onWhoIsItGuess, onWhoIsItJudged } from './whoIsItReveal';
 import { advanceTales, bringBackTale, deleteTaleStateOf, hideTaleLine, skipTale, skipToEnd, startTale, voteTaleEnd, writeTale, writeTaleEnd, type TaleCaller } from './tales';
 import { custodyNeedsRead, fetchIcs, readCustody } from './custody';
 import { fetchFeed, readThisDay } from './thisDay';
@@ -1073,6 +1073,12 @@ export const onWhoIsItCreated = onDocumentCreated('whoIsIt/{postId}', async (eve
 
 export const onWhoIsItGuessWritten = onDocumentWritten('whoIsIt/{postId}/guesses/{memberId}', async (event) => {
   await onWhoIsItGuess(getFirestore(), send, event.params.postId, new Date());
+});
+
+// « Qui est-ce ? » with several faces (30/12): its author judged a guess or corrected a name.
+export const onWhoIsItAnswerWritten = onDocumentWritten('whoIsIt/{postId}/answer/{docId}', async (event) => {
+  if (!event.data?.after.exists) return;
+  await onWhoIsItJudged(getFirestore(), send, event.params.postId, new Date());
 });
 
 // « Qui est-ce ? » v2 (récit 131): its author revealed it now (« Dévoiler maintenant »), or the

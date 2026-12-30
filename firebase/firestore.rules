@@ -3975,14 +3975,17 @@ service cloud.firestore {
     // The author may reveal now or push the date back until it is revealed, and correct the hint and
     // the answer at any time (never the photo: the guesses are about it). No score. Removed as a
     // publication; the server then removes the answer, the guesses and the files (onWhoIsItDeleted). [guessers] and [revealedAt] are written by the server only.
+    // [faces] (30/12): 1 to 20 marks on the faces, { x, y } from 0 to 1 of the whole photo, never
+    // changed. They also mean that the author judges the guesses, so reads them before the date; a
+    // photo without faces keeps its promise (secret until the reveal, even from its author).
     function isValidWhoIsIt(p) {
-      return only(p, ['authorId', 'authorName', 'hint', 'createdAt', 'revealAt', 'revealEarly'])
+      return only(p, ['authorId', 'authorName', 'hint', 'createdAt', 'revealAt', 'revealEarly', 'faces'])
         && p.hint.size() <= 140
         && p.authorId == myMemberId()
         && p.authorName == me().firstName
         && p.createdAt == request.time
         && (!('revealAt' in p) || isWhoIsItRevealDate(p.revealAt))
-;
+        && (!('faces' in p) || (p.faces.size() >= 1 && p.faces.size() <= 20));
     }
 
     // Now (« Dévoiler maintenant ») or later, 31 days at most (the app offers 30, at 18 h).
@@ -4000,6 +4003,22 @@ service cloud.firestore {
     // Revealed: no date (published before v2) or its date passed.
     function isWhoIsItRevealed(p) {
       return !('revealAt' in p) || p.revealAt <= request.time;
+    }
+
+    // How many faces the photo p has, 0 without any.
+    function whoIsItFaces(p) {
+      return p.get('faces', []).size();
+    }
+
+    // The answer or the guess written: a year, and for each face of the photo p a name (names, 80
+    // characters each, empty for « Je ne connais pas ») and the person of the family or the tree it
+    // was picked from (people, empty for a free text), both in the order of the faces.
+    function isWhoIsItSaid() {
+      return nd().who.size() <= 80
+        && isWhoIsItYear(nd().year)
+        && nd().get('people', []).size() == nd().get('names', []).size()
+        && nd().get('names', []).join('').size() <= 1600
+        && nd().get('people', []).join('').size() <= 1280;
     }
 
     function isWhoIsItYear(y) {
@@ -4028,18 +4047,24 @@ service cloud.firestore {
 
     // whoIsIt/{postId}/answer/main: who is on it and the year, written by the author with the
     // photo; [personId] points to someone of the tree (a member or a relative, récit 40). Read by
-    // the author, and by everyone once revealed.
+    // the author, and by everyone once revealed. With faces: a name for each of them (an older app,
+    // which knows none, cannot erase them).
+    // whoIsIt/{postId}/answer/verdicts (30/12): { verdicts: { face: { said: true or false } } }, how
+    // the author judged what was said of each face. Read as the answer: nobody else before the reveal.
     match /{f=**}/whoIsIt/{postId}/answer/{docId} {
       allow read: if isMember() && (whoIsItOf(postId).authorId == myMemberId() || isWhoIsItRevealed(whoIsItOf(postId)));
       allow create, update: if isMember()
-        && docId == 'main'
-        && (getAfter(fp('whoIsIt/' + postId)).data).authorId == myMemberId()
-        && onlyKeys(['who', 'year', 'personId'])
-        && nd().who is string
-        && nd().who.size() <= 80
-        && isWhoIsItYear(nd().year)
-        && (!('personId' in nd().keys())
-            || (nd().personId is string && nd().personId.size() <= 64));
+        && getAfter(fp('whoIsIt/' + postId)).data.authorId == myMemberId()
+        && ((docId == 'main'
+              && onlyKeys(['who', 'year', 'personId', 'names', 'people'])
+              && nd().who is string
+              && isWhoIsItSaid()
+              && nd().get('names', []).size() == whoIsItFaces(getAfter(fp('whoIsIt/' + postId)).data)
+              && nd().get('personId', '').size() <= 64)
+            || (docId == 'verdicts'
+              && exactKeys(['verdicts'])
+              && nd().verdicts.size() <= whoIsItFaces(whoIsItOf(postId))
+              && whoIsItFaces(whoIsItOf(postId)) > 0));
       allow delete: if false;
     }
 
@@ -4047,25 +4072,29 @@ service cloud.firestore {
     // nothing, « Je ne sais pas ») and maybe a year. The author does not guess their own photo.
     // One reads one's own guess and changes it until the reveal; the others' once revealed. A
     // photo from before v2 (no date) keeps its guesses as they were: given once, never changed.
+    // On a photo with faces its author reads them as they come, to judge them (30/12); an older app
+    // still answers with [who] alone.
     match /{f=**}/whoIsIt/{postId}/guesses/{memberId} {
-      allow read: if isMember() && (memberId == myMemberId() || isWhoIsItRevealed(whoIsItOf(postId)));
+      allow read: if isMember() && (memberId == myMemberId() || isWhoIsItRevealed(whoIsItOf(postId))
+        || (whoIsItOf(postId).authorId == myMemberId() && 'faces' in whoIsItOf(postId)));
       allow create: if isMember()
         && memberId == myMemberId()
         && whoIsItOf(postId).authorId != myMemberId()
         && (!('revealAt' in whoIsItOf(postId)) || !isWhoIsItRevealed(whoIsItOf(postId)))
-        && isValidWhoIsItGuess();
+        && isValidWhoIsItGuess(postId);
       allow update: if isMember()
         && memberId == myMemberId()
         && 'revealAt' in whoIsItOf(postId)
         && !isWhoIsItRevealed(whoIsItOf(postId))
-        && isValidWhoIsItGuess();
+        && isValidWhoIsItGuess(postId);
       allow delete: if false;
     }
 
-    function isValidWhoIsItGuess() {
-      return exactKeys(['who', 'year', 'name', 'createdAt'])
-        && nd().who.size() <= 80
-        && isWhoIsItYear(nd().year)
+    function isValidWhoIsItGuess(postId) {
+      return nd().keys().hasAll(['who', 'year', 'name', 'createdAt'])
+        && onlyKeys(['who', 'year', 'name', 'createdAt', 'names', 'people'])
+        && isWhoIsItSaid()
+        && nd().get('names', []).size() <= whoIsItFaces(whoIsItOf(postId))
         && myName('name')
         && isNow('createdAt');
     }
