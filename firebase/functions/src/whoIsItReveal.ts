@@ -3,7 +3,8 @@
 // the others until then; the server only keeps who answered, reveals early and tells the family:
 // - guessers: the members who answered, sorted, kept from the guesses (never their content);
 // - revealEarly (true unless false): revealed as soon as every member with the app, its author
-//   left out, has answered;
+//   left out, has answered; on a photo with faces (30/12), also once its author has judged
+//   everything that was said (answer/verdicts);
 // - revealedAt: set once the family was told, so the notice goes once, whoever reveals it (the
 //   date by the run of every 30 minutes, the author with « Dévoiler maintenant », the last answer).
 // A photo without revealAt was published before v2: it counts as revealed, nobody is told.
@@ -25,6 +26,46 @@ async function playersOf(db: Firestore, authorId: string): Promise<string[]> {
     .map((m) => m.id);
 }
 
+type Said = Record<string, unknown>;
+type Verdicts = Record<string, Record<string, boolean>>;
+
+const strings = (value: unknown): string[] => (Array.isArray(value) ? value.map((v) => (typeof v === 'string' ? v : '')) : []);
+
+/**
+ * What was said of a face, as answer/verdicts keeps it: the person picked in the list, else the
+ * text with case, accents and spaces aside; null for « Je ne connais pas ». The app builds the same
+ * keys (docs/data-model.md): a verdict holds for everyone who said the same thing.
+ */
+export function saidKey(name: string, personId: string): string | null {
+  const text = name.trim();
+  if (text === '') return null;
+  if (personId !== '') return `p:${personId}`;
+  const plain = text.normalize('NFD').replace(/\p{M}+/gu, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+  return `t:${plain === '' ? text : plain}`;
+}
+
+/**
+ * How many different things said of the faces its author still has to judge. A name of the list on
+ * both sides is right or wrong by itself; a free text, or a face the author does not know, is theirs.
+ */
+export function toJudge(answer: Said, guesses: Said[], verdicts: Verdicts): number {
+  const names = strings(answer.names);
+  const people = strings(answer.people);
+  const left = new Set<string>();
+  for (const guess of guesses) {
+    const said = strings(guess.names);
+    const picked = strings(guess.people);
+    names.forEach((name, face) => {
+      const personId = picked[face] ?? '';
+      const key = saidKey(said[face] ?? '', personId);
+      if (key === null || typeof verdicts[face]?.[key] === 'boolean') return;
+      if (personId !== '' && name.trim() !== '' && (people[face] ?? '') !== '') return;
+      left.add(`${face} ${key}`);
+    });
+  }
+  return left.size;
+}
+
 /** Who answered, from the guesses: kept on the photo, so that anyone sees who, never what. */
 export async function syncGuessers(db: Firestore, postId: string): Promise<string[] | null> {
   const post = db.collection(WHO_IS_IT).doc(postId);
@@ -40,8 +81,8 @@ export async function syncGuessers(db: Firestore, postId: string): Promise<strin
 }
 
 /**
- * Every member with the app, its author left out, answered a photo that reveals early: its date
- * becomes now. Returns true when it did.
+ * Every member with the app, its author left out, answered a photo that reveals early, and its
+ * author has nothing left to judge (faces, 30/12): its date becomes now. Returns true when it did.
  */
 export async function revealEarlyIfAllAnswered(db: Firestore, postId: string, now: Date): Promise<boolean> {
   const post = db.collection(WHO_IS_IT).doc(postId);
@@ -55,6 +96,12 @@ export async function revealEarlyIfAllAnswered(db: Firestore, postId: string, no
   return db.runTransaction(async (tx) => {
     const fresh = await tx.get(post);
     if (!fresh.exists || isWhoIsItRevealed(fresh.data(), now)) return false;
+    if (fresh.get('faces') !== undefined) {
+      const answers = await tx.get(post.collection('answer'));
+      const guesses = await tx.get(post.collection('guesses'));
+      const part = (id: string) => answers.docs.find((d) => d.id === id)?.data() ?? {};
+      if (toJudge(part('main'), guesses.docs.map((d) => d.data()), part('verdicts').verdicts ?? {}) > 0) return false;
+    }
     tx.update(post, { revealAt: Timestamp.fromDate(now) });
     return true;
   });
@@ -100,6 +147,11 @@ export async function announceWhoIsItIfRevealed(db: Firestore, send: Sender, pos
 /** A guess given or changed: who answered, then the early reveal, then the notice if it came. */
 export async function onWhoIsItGuess(db: Firestore, send: Sender, postId: string, now: Date): Promise<void> {
   if ((await syncGuessers(db, postId)) === null) return;
+  if (await revealEarlyIfAllAnswered(db, postId, now)) await announceWhoIsItIfRevealed(db, send, postId, now);
+}
+
+/** The author judged what was said, or corrected a name: the early reveal may have waited for it. */
+export async function onWhoIsItJudged(db: Firestore, send: Sender, postId: string, now: Date): Promise<void> {
   if (await revealEarlyIfAllAnswered(db, postId, now)) await announceWhoIsItIfRevealed(db, send, postId, now);
 }
 
