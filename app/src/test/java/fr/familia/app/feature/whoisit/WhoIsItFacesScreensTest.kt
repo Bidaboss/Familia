@@ -1,13 +1,20 @@
 package fr.familia.app.feature.whoisit
 
 import android.app.Application
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.onRoot
 import com.github.takahirom.roborazzi.captureRoboImage
 import com.github.takahirom.roborazzi.captureScreenRoboImage
@@ -62,6 +69,37 @@ class WhoIsItFacesScreensTest {
         // Never judged by the author.
         compose.onNodeWithText("À valider").performScrollTo().assertIsDisplayed()
         compose.onRoot().captureRoboImage("build/outputs/roborazzi/qui_est_ce_visages_reponses.png")
+    }
+
+    @Test
+    fun `the numbers leave the photo to see it whole, at the button or at a touch on the photo`() {
+        compose.setContent { FamiliaTheme { WhoIsItPostScreen(previewWhoIsItFaces(answered = false), WhoIsItActions(), {}, {}) } }
+        val first = compose.onNodeWithContentDescription("Visage 2, sans nom")
+        first.assertExists()
+        compose.onNodeWithText("Cacher les numéros").performScrollTo().performClick()
+        first.assertDoesNotExist()
+        captureScreenRoboImage("build/outputs/roborazzi/qui_est_ce_visages_caches.png")
+        compose.onNodeWithText("Voir les numéros").performClick()
+        first.assertExists()
+        // Beside the faces, on the photo itself.
+        val photo = compose.onNodeWithTag(FACE_PHOTO_TAG)
+        photo.performTouchInput { click(Offset(width * 0.05f, height * 0.05f)) }
+        compose.mainClock.advanceTimeBy(1_000)
+        first.assertDoesNotExist()
+        photo.performTouchInput { click(Offset(width * 0.05f, height * 0.05f)) }
+        compose.mainClock.advanceTimeBy(1_000)
+        first.assertExists()
+        captureScreenRoboImage("build/outputs/roborazzi/qui_est_ce_visages_montres.png")
+    }
+
+    @Test
+    fun `hidden numbers come back while one names a face`() {
+        var state by mutableStateOf(previewWhoIsItFaces(answered = false))
+        compose.setContent { FamiliaTheme { WhoIsItPostScreen(state, WhoIsItActions(), {}, {}) } }
+        compose.onNodeWithText("Cacher les numéros").performScrollTo().performClick()
+        compose.onNodeWithContentDescription("Visage 2, sans nom").assertDoesNotExist()
+        state = state.copy(naming = 1)
+        compose.onNodeWithContentDescription("Visage 2, sans nom").assertExists()
     }
 
     @Test

@@ -3671,6 +3671,8 @@ Après « Publier Firebase » puis « APK de publication ». Il faut deux télé
 9. Albums, « Qui est-ce ? », ouvre la photo, « Voir les noms », touche un visage. **Attendu :** son nom s'affiche en bas. « Cacher les noms » enlève les repères. Une photo d'avant n'a pas ce bouton.
 10. Avec « Dévoiler plus tôt » coché, attends que tous ceux qui ont l'appli aient répondu. **Attendu :** l'auteur seul reçoit « Tout le monde a répondu. À toi de valider les réponses. », une fois. Un appui ouvre la photo. Dès qu'il valide, tout se dévoile.
 11. Ouvre un « Qui est-ce ? » publié avant la mise à jour et pas encore dévoilé. **Attendu :** rien n'a changé, même son auteur ne lit pas les réponses avant la date.
+12. Sur une photo à plusieurs visages, « Cacher les numéros ». **Attendu :** les cercles, les numéros et le nom affiché disparaissent, la photo se voit en entier. « Voir les numéros » les remet. Toucher la photo à côté des visages fait pareil.
+13. En publiant une photo, cache les numéros puis touche la photo. **Attendu :** les numéros reviennent, aucun nouveau repère n'est ajouté.
 
 ## La page ouverte d'une tuile de la gazette (30/12)
 

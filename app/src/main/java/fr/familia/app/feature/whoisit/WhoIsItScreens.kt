@@ -375,12 +375,13 @@ private fun PostFaces(state: WhoIsItPostUiState.Ready, actions: WhoIsItActions) 
     }
     val marks = state.post.faces.mapIndexed { i, face -> WhoIsItMark(face, names.getOrNull(i)) }
     val chosen = if (writing) state.naming else shown
-    FacePhoto(
+    HideableFacePhoto(
         FacePhotoSource.Stored(state.post.photoPath),
         marks,
         onMark = { face -> if (writing) actions.onFace(face) else shown = face.takeIf { it != shown } },
         selected = chosen,
         bubble = chosen?.takeIf { !writing }?.let { marks.getOrNull(it)?.name },
+        naming = writing && chosen != null,
     )
 }
 
@@ -805,12 +806,13 @@ private fun EditFaces(photo: String, state: WhoIsItEditUiState.Editing, actions:
     val faces = state.form.faces
     val marks = faces.map { WhoIsItMark(it.face, it.name.name.ifBlank { unknown }) } +
         listOfNotNull(state.naming?.takeIf { it.isNew }?.let { WhoIsItMark(it.face) })
-    FacePhoto(
+    HideableFacePhoto(
         FacePhotoSource.Picked(photo),
         marks,
         onMark = actions.onFace,
         selected = state.naming?.index,
         onPlace = if (faces.size < WhoIsItPost.MAX_FACES && !state.sending) actions.onPlaceFace else null,
+        naming = state.naming != null,
     )
     FormHint(stringResource(if (faces.size < WhoIsItPost.MAX_FACES) R.string.who_is_it_faces_help else R.string.who_is_it_faces_full))
     if (faces.isNotEmpty()) {

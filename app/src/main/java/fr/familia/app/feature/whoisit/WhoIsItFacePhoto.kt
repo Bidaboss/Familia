@@ -15,12 +15,15 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -32,6 +35,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
@@ -57,6 +61,7 @@ import fr.familia.app.core.theme.Fam
 import fr.familia.app.core.theme.FamRadius
 import fr.familia.app.core.theme.FamSize
 import fr.familia.app.core.ui.GlassColors
+import fr.familia.app.core.ui.form.FormOutlineButton
 
 /*
  * The photo of « Qui est-ce ? » with its numbered faces (maquette qui-est-ce-tags-FIGE-v2, 30/12).
@@ -76,7 +81,7 @@ sealed interface FacePhotoSource {
 /**
  * [onPlace]: a touch beside the marks adds one there (its author, before publishing). [onMark]: a
  * touch on a mark. [bubble]: a name on the photo, away from the marks of its edge. [selected]: the
- * mark in yellow. [fullScreen]: in the viewer of the albums, on black and in its own colours.
+ * mark in yellow. [onTap]: a touch beside the marks when nothing is to place. [fullScreen]: in the viewer of the albums, on black and in its own colours.
  */
 @Composable
 fun FacePhoto(
@@ -88,6 +93,7 @@ fun FacePhoto(
     bubble: String? = null,
     onPlace: ((WhoIsItFace) -> Unit)? = null,
     fullScreen: Boolean = false,
+    onTap: (() -> Unit)? = null,
 ) {
     // The marks wait for the shape of the photo: on a guessed one they would fall beside the faces.
     val drawnOnly = source is FacePhotoSource.Stored && LocalPhotoStorage.current == null
@@ -108,7 +114,7 @@ fun FacePhoto(
         },
         contentAlignment = Alignment.Center,
     ) {
-        Zoomable(zoom) { zoomed ->
+        Zoomable(zoom, onTap = onTap) { zoomed ->
             Box(zoomed, contentAlignment = Alignment.Center) {
                 val whole = if (fullScreen) Modifier.aspectRatio(ratio) else if (ratio < TALLEST_RATIO) Modifier.fillMaxHeight().aspectRatio(ratio, matchHeightConstraintsFirst = true) else Modifier.fillMaxSize()
                 BoxWithConstraints(whole) {
@@ -136,6 +142,43 @@ fun FacePhoto(
                     .semantics { liveRegion = LiveRegionMode.Polite },
             )
         }
+    }
+}
+
+/**
+ * [FacePhoto] whose numbers leave the photo to see it whole (retour du 30/12): at the button under
+ * it, or at a touch beside the faces. [naming]: a face is being named, its number shows whatever was chosen.
+ */
+@Composable
+fun HideableFacePhoto(
+    source: FacePhotoSource,
+    marks: List<WhoIsItMark>,
+    onMark: (Int) -> Unit,
+    selected: Int? = null,
+    bubble: String? = null,
+    onPlace: ((WhoIsItFace) -> Unit)? = null,
+    naming: Boolean = false,
+) {
+    // Shown again on another photo or once no mark is left: hidden, one could no longer place any.
+    var asked by rememberSaveable(source, marks.isEmpty()) { mutableStateOf(false) }
+    val hidden = asked && !naming
+    FacePhoto(
+        source,
+        if (hidden) emptyList() else marks,
+        onMark,
+        Modifier.testTag(FACE_PHOTO_TAG),
+        selected = selected,
+        bubble = bubble?.takeIf { !hidden },
+        // Hidden, a touch shows the numbers again: it never adds one that nobody would see.
+        onPlace = onPlace?.takeIf { !hidden },
+        onTap = { asked = !asked }.takeIf { marks.isNotEmpty() },
+    )
+    if (marks.isNotEmpty()) {
+        FormOutlineButton(
+            stringResource(if (hidden) R.string.who_is_it_numbers_show else R.string.who_is_it_numbers_hide),
+            onClick = { asked = !hidden },
+            icon = Icons.Outlined.Visibility,
+        )
     }
 }
 
@@ -237,6 +280,8 @@ fun FaceNumber(number: Int, filled: Boolean, modifier: Modifier = Modifier, chos
         )
     }
 }
+
+internal const val FACE_PHOTO_TAG = "facePhoto"
 
 private val RING = 48.dp
 private val NUMBER = 30.dp
