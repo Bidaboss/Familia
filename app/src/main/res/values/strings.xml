@@ -3616,6 +3616,8 @@
     <string name="who_is_it_faces_help">Touche chaque visage à deviner. Deux doigts pour agrandir.</string>
     <string name="who_is_it_faces_full">20 visages, c’est le maximum pour une photo.</string>
     <string name="who_is_it_faces_secret">La famille ne verra les noms qu’au dévoilement.</string>
+    <string name="who_is_it_numbers_hide">Cacher les numéros</string>
+    <string name="who_is_it_numbers_show">Voir les numéros</string>
     <string name="who_is_it_face_to_name">Visage %1$d, sans nom</string>
     <string name="who_is_it_face_named">Visage %1$d, %2$s</string>
     <string name="who_is_it_face_choose">Choisir un nom</string>

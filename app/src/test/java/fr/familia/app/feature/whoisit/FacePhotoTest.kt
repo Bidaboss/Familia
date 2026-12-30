@@ -1,6 +1,7 @@
 package fr.familia.app.feature.whoisit
 
 import android.graphics.Bitmap
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.width
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -8,6 +9,7 @@ import androidx.compose.ui.test.click
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.platform.testTag
@@ -64,5 +66,32 @@ class FacePhotoTest {
         compose.onNodeWithContentDescription("Visage 1, Mamie Jeanne").performClick()
         assertEquals(listOf(0), touched)
         assertEquals(1, placed.size)
+    }
+
+    @Test
+    fun `while the numbers are hidden a touch shows them again and places nothing`() {
+        val file = folder.newFile("square.png")
+        file.outputStream().use { Bitmap.createBitmap(200, 200, Bitmap.Config.ARGB_8888).compress(Bitmap.CompressFormat.PNG, 100, it) }
+        val placed = mutableListOf<WhoIsItFace>()
+        compose.setContent {
+            FamiliaTheme {
+                Column {
+                    HideableFacePhoto(
+                        FacePhotoSource.Picked(file.toURI().toString()),
+                        listOf(WhoIsItMark(WhoIsItFace(0.5, 0.5), "Mamie Jeanne")),
+                        onMark = {},
+                        onPlace = { placed += it },
+                    )
+                }
+            }
+        }
+        val mark = compose.onNodeWithContentDescription("Visage 1, Mamie Jeanne")
+        compose.waitUntil(10_000) { runCatching { mark.assertExists() }.isSuccess }
+        compose.onNodeWithText("Cacher les numéros").performClick()
+        mark.assertDoesNotExist()
+        compose.onNodeWithTag(FACE_PHOTO_TAG).performTouchInput { click(Offset(width * 0.2f, height * 0.2f)) }
+        compose.mainClock.advanceTimeBy(1_000)
+        mark.assertExists()
+        assertEquals(emptyList<WhoIsItFace>(), placed)
     }
 }
