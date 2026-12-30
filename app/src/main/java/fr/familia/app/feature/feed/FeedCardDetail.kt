@@ -47,6 +47,8 @@ import fr.familia.app.core.model.Member
 import fr.familia.app.core.model.caresFor
 import fr.familia.app.core.model.isOwner
 import fr.familia.app.core.theme.Fam
+import fr.familia.app.core.theme.LocalPhotoExtent
+import fr.familia.app.core.theme.PhotoExtent
 import fr.familia.app.core.theme.themeBackground
 import fr.familia.app.core.ui.BackButton
 import fr.familia.app.core.ui.ClaySpacing
@@ -198,6 +200,9 @@ internal fun FeedCardDetail(
                 // The card as in the gazette, without its bar: the J'aime come right under it.
                 CompositionLocalProvider(
                     LocalFeedGlass provides false,
+                    // The page is cream, it hides the photo of the theme: a tile in glass would blur that
+                    // photo through the page and come out grey. Its body is the opaque cream here.
+                    LocalPhotoExtent provides PhotoExtent.Top,
                     LocalFeedCardSocial provides null,
                     LocalFeedCardDetail provides null,
                 ) {

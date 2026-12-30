@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
@@ -27,7 +28,12 @@ import fr.familia.app.core.model.Household
 import fr.familia.app.core.model.Member
 import fr.familia.app.core.model.MemberProfile
 import fr.familia.app.core.model.WhoIsItPost
+import dev.chrisbanes.haze.HazeState
+import fr.familia.app.core.theme.FamiliaThemeId
+import fr.familia.app.core.theme.LocalPhotoHaze
 import fr.familia.app.core.theme.PaperTheme
+import fr.familia.app.core.theme.PhotoBackdrop
+import fr.familia.app.core.theme.PhotoScroll
 import fr.familia.app.core.ui.SkeletonFeed
 import fr.familia.app.feature.feed.BirthdayFeedCard
 import fr.familia.app.feature.feed.FeedCard
@@ -172,6 +178,23 @@ class GazetteEtatsScreenshotTest {
         val env = FeedSocialEnv(Threads(thread), Comments, me, false, containerOf(family))
         captureWindowLooks("gazette_etat_detail_commentaires", height = 1200) {
             CompositionLocalProvider(LocalFeedSocialEnv provides env) { FeedCardDetail(card, card.social, context, env, onClose = {}) }
+        }
+    }
+
+    /** On a photo theme the tile of the detail stays the opaque cream of the maquette, never the grey of the photo behind (retour du 30/12). */
+    @Test
+    fun whoIsItDetailOnPhotoTheme() {
+        val card = WhoIsItFeedCard(
+            WhoIsItPost("w1", "b", "Noé", "", Instant.now().minus(Duration.ofHours(2)), revealAt = Instant.now().plus(Duration.ofDays(3)).plusSeconds(60)),
+        )
+        val env = FeedSocialEnv(Threads(GazetteThread()), Comments, me, false, containerOf(family))
+        captureLooks("gazette_etat_detail_qui_est_ce_photo", height = 900, looks = listOf(Look.Normal, Look.Text130), theme = FamiliaThemeId.Lake) {
+            CompositionLocalProvider(LocalFeedSocialEnv provides env, LocalPhotoHaze provides remember { HazeState() }) {
+                Box(Modifier.fillMaxSize()) {
+                    PhotoBackdrop(FamiliaThemeId.Lake, remember { PhotoScroll() })
+                    FeedCardDetail(card, card.social, context, env, onClose = {})
+                }
+            }
         }
     }
 
