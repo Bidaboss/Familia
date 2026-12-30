@@ -5,12 +5,13 @@
 // - revealEarly (true unless false): revealed as soon as every member with the app, its author
 //   left out, has answered; on a photo with faces (30/12), also once its author has judged
 //   everything that was said (answer/verdicts);
+// - judgeAskedAt: set once that author was told that everyone answered and that it waits for them;
 // - revealedAt: set once the family was told, so the notice goes once, whoever reveals it (the
 //   date by the run of every 30 minutes, the author with « Dévoiler maintenant », the last answer).
 // A photo without revealAt was published before v2: it counts as revealed, nobody is told.
 // No scheduled task of its own: arrivalReminder (every 30 minutes) looks for the dates passed.
 
-import { Firestore, Timestamp } from 'firebase-admin/firestore';
+import { DocumentData, Firestore, Timestamp } from 'firebase-admin/firestore';
 import { isWhoIsItRevealed, revealWhoIsItIfDue } from './albumIndex';
 import { Notice } from './logic';
 import { deliver } from './prefs';
@@ -74,19 +75,21 @@ export async function syncGuessers(db: Firestore, postId: string): Promise<strin
   });
 }
 
+/** Every member with the app, its author left out, answered a photo that reveals early. */
+async function waitsForNobody(db: Firestore, data: DocumentData | undefined, now: Date): Promise<boolean> {
+  if (!data || data.revealEarly === false || isWhoIsItRevealed(data, now)) return false;
+  const players = await playersOf(db, String(data.authorId ?? ''));
+  const answered = new Set(Array.isArray(data.guessers) ? data.guessers : []);
+  return players.length > 0 && players.every((id) => answered.has(id));
+}
+
 /**
  * Every member with the app, its author left out, answered a photo that reveals early, and its
  * author has nothing left to judge (faces, 30/12): its date becomes now. Returns true when it did.
  */
 export async function revealEarlyIfAllAnswered(db: Firestore, postId: string, now: Date): Promise<boolean> {
   const post = db.collection(WHO_IS_IT).doc(postId);
-  const snap = await post.get();
-  const data = snap.data();
-  if (!data || data.revealEarly === false || isWhoIsItRevealed(data, now)) return false;
-  const players = await playersOf(db, String(data.authorId ?? ''));
-  if (players.length === 0) return false;
-  const answered = new Set(Array.isArray(data.guessers) ? data.guessers : []);
-  if (!players.every((id) => answered.has(id))) return false;
+  if (!(await waitsForNobody(db, (await post.get()).data(), now))) return false;
   return db.runTransaction(async (tx) => {
     const fresh = await tx.get(post);
     if (!fresh.exists || isWhoIsItRevealed(fresh.data(), now)) return false;
@@ -137,10 +140,35 @@ export async function announceWhoIsItIfRevealed(db: Firestore, send: Sender, pos
   return deliver(db, send, members, revealNotice(postId, String(data.authorName ?? '')), now);
 }
 
-/** A guess given or changed: who answered, then the early reveal, then the notice if it came. */
+/**
+ * Everyone answered a photo with faces, and the early reveal now waits for its author only: they are
+ * told, once per photo, whatever changes afterwards.
+ */
+async function askAuthorToJudge(db: Firestore, send: Sender, postId: string, now: Date): Promise<void> {
+  const post = db.collection(WHO_IS_IT).doc(postId);
+  const data = (await post.get()).data();
+  if (data?.faces === undefined || data.judgeAskedAt || !(await waitsForNobody(db, data, now))) return;
+  const mine = await db.runTransaction(async (tx) => {
+    const fresh = await tx.get(post);
+    if (!fresh.exists || fresh.get('judgeAskedAt') || isWhoIsItRevealed(fresh.data(), now)) return false;
+    tx.update(post, { judgeAskedAt: Timestamp.fromDate(now) });
+    return true;
+  });
+  if (!mine) return;
+  await deliver(db, send, [String(data.authorId)], {
+    channel: 'souvenirs',
+    title: 'Qui est-ce ?',
+    body: 'Tout le monde a répondu. À toi de valider les réponses.',
+    gazetteThreadId: `whoisit:${postId}`,
+    tag: `whoisit:${postId}`,
+  }, now);
+}
+
+/** A guess given or changed: who answered, then the early reveal and its notice, or its author's turn. */
 export async function onWhoIsItGuess(db: Firestore, send: Sender, postId: string, now: Date): Promise<void> {
   if ((await syncGuessers(db, postId)) === null) return;
   if (await revealEarlyIfAllAnswered(db, postId, now)) await announceWhoIsItIfRevealed(db, send, postId, now);
+  else await askAuthorToJudge(db, send, postId, now);
 }
 
 /** The author judged what was said: the early reveal may have waited for it. */

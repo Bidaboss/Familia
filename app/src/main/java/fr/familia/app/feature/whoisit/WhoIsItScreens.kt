@@ -689,7 +689,6 @@ fun WhoIsItEditScreen(
     revealDay: LocalDate? = null,
     revealDays: ClosedRange<LocalDate> = whoIsItRevealDays(Instant.now(), FAMILY_ZONE),
     people: List<WhoIsItPeople> = emptyList(),
-    /** The author may mark the faces of the photo (30/12). */
 ) {
     val context = LocalContext.current
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->

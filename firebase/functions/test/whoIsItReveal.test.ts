@@ -214,7 +214,9 @@ describe('several faces (30/12): the early reveal waits for the author', () => {
     await named('sam', 'La maman de Paul');
     await onWhoIsItGuess(db, send, 'w1', NOW);
     await onWhoIsItJudged(db, send, 'w1', NOW);
-    assert.equal(sent.length, 0);
+    // Only its author hears that it waits for them.
+    assert.deepEqual(sent.map((s) => s.token), ['token-ines']);
+    sent.length = 0;
     await db.doc('whoIsIt/w1/answer/verdicts').set({ verdicts: { 0: { 'p:kin1': true, 't:la maman de paul': true } } });
     await onWhoIsItJudged(db, send, 'w1', NOW);
     assert.equal(sent.length, 3);
@@ -227,6 +229,31 @@ describe('several faces (30/12): the early reveal waits for the author', () => {
     await named('lou', 'Mamie Jeanne', 'kin1');
     await onWhoIsItGuess(db, send, 'w1', NOW);
     await onWhoIsItJudged(db, send, 'w1', NOW);
+    assert.equal(sent.length, 0);
+  });
+
+  test('everyone answered: its author is told once that the reveal waits for them', async () => {
+    const { sent, send } = fakeSender();
+    await named('lou', 'Mamie Jeanne', 'kin1');
+    await onWhoIsItGuess(db, send, 'w1', NOW);
+    assert.equal(sent.length, 0);
+    await named('sam', 'La maman de Paul');
+    await onWhoIsItGuess(db, send, 'w1', NOW);
+    assert.deepEqual(sent.map((s) => s.token), ['token-ines']);
+    assert.equal(sent[0].notice.body, 'Tout le monde a répondu. À toi de valider les réponses.');
+    assert.equal(sent[0].notice.gazetteThreadId, 'whoisit:w1');
+    // Someone changes their answer: not told again.
+    await named('sam', 'Rosie');
+    await onWhoIsItGuess(db, send, 'w1', NOW);
+    assert.equal(sent.length, 1);
+  });
+
+  test('a photo that waits for its date does not hurry its author', async () => {
+    const { sent, send } = fakeSender();
+    await db.doc('whoIsIt/w1').update({ revealEarly: false });
+    await named('lou', 'Mamie Jeanne', 'kin1');
+    await named('sam', 'La maman de Paul');
+    await onWhoIsItGuess(db, send, 'w1', NOW);
     assert.equal(sent.length, 0);
   });
 
