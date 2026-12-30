@@ -3646,3 +3646,12 @@ Après « APK de publication ». Il faut un événement passé, visible par toi,
 2. Écris le nom d'un événement plus ancien dans « Chercher un album… ». **Attendu :** il est trouvé, même sans photo, jusqu'à un an en arrière. Un événement à venir n'y est pas.
 3. Choisis-le, « Déplacer ». **Attendu :** « 1 photo déplacée vers … », avec « Annuler ». L'événement apparaît dans Albums, avec sa photo.
 4. « Annuler » juste après un autre déplacement. **Attendu :** la photo revient, et l'événement redevient « aucune photo ».
+
+## « Qui est-ce ? » dans Albums (30/12)
+
+Après « Publier Firebase » puis l'APK, avec au moins un « Qui est-ce ? » dévoilé.
+
+1. « Albums » : sous la recherche, toucher « Qui est-ce ? ». **Attendu :** un seul album s'ouvre, avec les photos de tous les « Qui est-ce ? » dévoilés, tous mois confondus, la plus récente en premier.
+2. Revenir, toucher « Moments » et ouvrir un mois. **Attendu :** plus aucune photo de « Qui est-ce ? » dedans.
+3. Publier un « Qui est-ce ? », puis le dévoiler. **Attendu :** sa photo arrive dans l'album « Qui est-ce ? », jamais avant le dévoilement.
+4. Dans cet album, déplacer une de tes photos vers un autre album, puis « Annuler ». **Attendu :** elle revient. En déplaçant une photo d'un autre album, « Qui est-ce ? » n'est pas proposé.

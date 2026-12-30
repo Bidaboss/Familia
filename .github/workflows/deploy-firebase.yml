@@ -131,6 +131,20 @@ jobs:
             echo "::warning::Rattrapage des vidéos de la gazette dans Albums non fait. Relance « Publier Firebase » plus tard."
           fi
 
+      # L'admin, 30/12: the « Qui est-ce ? » revealed before leave Moments for their own album, in every
+      # family. config/rattrapages marks it done: later runs read one document. A failure is only a
+      # warning: the publication is done.
+      - name: Gather the « Qui est-ce ? » in one album
+        env:
+          FIREBASE_SECRET_ACCOUNT: ${{ secrets.FIREBASE_SECRET_ACCOUNT }}
+        run: |
+          key="$RUNNER_TEMP/firebase-key.json"
+          trap 'rm -f "$key"' EXIT
+          printf '%s' "$FIREBASE_SECRET_ACCOUNT" > "$key"
+          if ! PROJECT_ID=familia-93286 GOOGLE_APPLICATION_CREDENTIALS="$key" node functions/scripts/who-is-it-album.mjs; then
+            echo "::warning::Rattrapage de l'album des « Qui est-ce ? » non fait. Relance « Publier Firebase » plus tard."
+          fi
+
       # AUDIT-16 (11/12): the real photos of production read with the account of a member of the
       # foyer de test (secret SMOKE_EMAIL), as the phone would: red if storage.rules or firestore.rules
       # changed what a member reads (06/12 and 07/12, the emulator was green). Without the secret, or

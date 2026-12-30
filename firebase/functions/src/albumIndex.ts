@@ -5,7 +5,8 @@
 // reads one document per album and never the photos (spec, « Performance », point 3).
 //
 // Album keys: « events:{eventId} », « trips:{tripId} », « moments:AAAA-MM » (every photo published
-// without an event nor a trip, by month), « custom:{albumId} » (« ＋ Nouvel album », PR 4).
+// without an event nor a trip, by month), « whoisit:all » (every « Qui est-ce ? », l'admin 30/12),
+// « custom:{albumId} » (« ＋ Nouvel album », PR 4).
 // Where the photos come from (source):
 // - event: events/{eventId}/photos/{authorId}_{slot}, files events/{eventId}/{authorId}/{slot}.jpg;
 // - trip: trips/{tripId}/photos/{authorId}_{slot}, files trips/{tripId}/{authorId}/{slot}.jpg;
@@ -13,7 +14,7 @@
 // - post: a photo of a publication of the gazette, gazettePosts/{postId}, files
 //   gazettePosts/{authorId}/{postId}/{photoId}.jpg: into Moments of its month;
 // - whoisit: the photo of a « Qui est-ce ? », once revealed (its date passed, or none: récit 131,
-//   which replaces Q2): into Moments too.
+//   which replaces Q2): into the one album of the « Qui est-ce ? », whatever its month.
 // Moving a photo (PR 4) changes only albumKey, from the phone; the server then sets who sees the
 // line (the album it went into) and updates the two albums. The photo keeps its record of origin:
 // the steps, the words, the films and the cards of the gazette still read it there.
@@ -61,6 +62,8 @@ export interface AlbumAccess {
 
 export const ALBUM_PHOTOS = 'albumPhotos';
 export const ALBUMS = 'albums';
+/** The one album of every « Qui est-ce ? » (l'admin, 30/12: « au même endroit au lieu de Moments »). */
+export const WHO_IS_IT_ALBUM = 'whoisit:all';
 
 const SAFE_ID = /^[A-Za-z0-9_-]{1,64}$/;
 const MONTH = /^[0-9]{4}-(0[1-9]|1[0-2])$/;
@@ -80,11 +83,12 @@ export function momentsKey(at: Date): string {
 }
 
 /** The kind and the id of an album key; null for a key that is not one. */
-export function parseAlbumKey(key: string): { kind: 'events' | 'trips' | 'moments' | 'custom'; id: string } | null {
+export function parseAlbumKey(key: string): { kind: 'events' | 'trips' | 'moments' | 'custom' | 'whoisit'; id: string } | null {
   const at = key.indexOf(':');
   if (at < 0) return null;
   const kind = key.slice(0, at);
   const id = key.slice(at + 1);
+  if (key === WHO_IS_IT_ALBUM) return { kind: 'whoisit', id };
   if (kind === 'moments') return MONTH.test(id) ? { kind, id } : null;
   if ((kind === 'events' || kind === 'trips' || kind === 'custom') && SAFE_ID.test(id)) return { kind, id };
   return null;
@@ -174,16 +178,15 @@ function fileIds(value: unknown): string[] {
 const FILE_ID = /^[A-Za-z0-9_]{1,40}$/;
 const FILE_EXT = /\.(jpg|mp4)$/;
 
-/** The line of the photo of a « Qui est-ce ? »: into Moments of the month it was published. */
+/** The line of the photo of a « Qui est-ce ? »: into the album of them all. */
 export function whoIsItLine(postId: string, data: Record<string, unknown> | undefined): IndexedPhoto | null {
   if (!data || !SAFE_ID.test(postId)) return null;
   const authorId = text(data.authorId);
   const createdAt = toTimestamp(data.createdAt);
   if (!SAFE_ID.test(authorId) || !createdAt) return null;
-  const albumKey = momentsKey(createdAt.toDate());
   return {
-    albumKey,
-    originKey: albumKey,
+    albumKey: WHO_IS_IT_ALBUM,
+    originKey: WHO_IS_IT_ALBUM,
     source: 'whoisit',
     sourcePath: `whoIsIt/${postId}`,
     path: `whoIsIt/${authorId}/${postId}/photo.jpg`,
@@ -289,6 +292,8 @@ async function albumHead(db: Firestore, albumKey: string): Promise<{ title: stri
   const parsed = parseAlbumKey(albumKey);
   if (!parsed) return null;
   if (parsed.kind === 'moments') return { title: '', date: `${parsed.id}-01` };
+  // Its day is the one of its newest photo (refreshAlbum); the screen names it.
+  if (parsed.kind === 'whoisit') return { title: '', date: '' };
   if (parsed.kind === 'custom') {
     const album = await db.collection(ALBUMS).doc(albumKey).get();
     return album.exists ? { title: text(album.get('title')), date: text(album.get('date')) } : null;
@@ -324,12 +329,14 @@ export async function refreshAlbum(db: Firestore, albumKey: string, now: Date = 
   const keepChoice = chosen !== null && chosen.exists && chosen.get('albumKey') === albumKey;
   const cover = keepChoice ? chosen : newest;
   const access = await albumAccess(db, albumKey);
+  const newestAt = toTimestamp(newest?.get('shotAt'));
+  const date = parsed.kind === 'whoisit' ? parisDay(newestAt?.toDate() ?? now) : head.date;
   await ref.set({
     kind: parsed.kind,
     refId: parsed.id,
     title: head.title,
-    date: head.date,
-    month: head.date.slice(0, 7),
+    date,
+    month: date.slice(0, 7),
     photoCount: count,
     cover: cover ? { thumbPath: cover.get('thumbPath'), authorName: cover.get('authorName') } : null,
     ...(chosenKey !== '' && !keepChoice ? { coverPhotoKey: FieldValue.delete() } : {}),
@@ -411,7 +418,7 @@ export async function onTripChangedForAlbums(db: Firestore, tripId: string): Pro
 
 /**
  * « Qui est-ce ? » v2 (récit 131): revealed when it has no date (published before v2) or once its
- * date [revealAt] passed. Before, nothing of its answers shows, so it is not in Moments either.
+ * date [revealAt] passed. Before, nothing of its answers shows, so it is not in Albums either.
  */
 export function isWhoIsItRevealed(data: Record<string, unknown> | undefined, now: Date): boolean {
   if (data?.revealAt === undefined || data?.revealAt === null) return true;
@@ -419,12 +426,30 @@ export function isWhoIsItRevealed(data: Record<string, unknown> | undefined, now
   return at !== null && at.toMillis() <= now.getTime();
 }
 
-/** The photo of a « Qui est-ce ? » goes into Moments once it is revealed. Returns true when it went. */
+/** The photo of a « Qui est-ce ? » goes into Albums once it is revealed. Returns true when it went. */
 export async function revealWhoIsItIfDue(db: Firestore, postId: string, now: Date): Promise<boolean> {
   const post = await db.collection('whoIsIt').doc(postId).get();
   if (!post.exists || !isWhoIsItRevealed(post.data(), now)) return false;
   const line = whoIsItLine(postId, post.data());
   return line ? addLine(db, line) : false;
+}
+
+/**
+ * The « Qui est-ce ? » revealed before 30/12 leave Moments for their own album; one a member moved
+ * to another album stays there, and goes back to the album of the « Qui est-ce ? » if that one is
+ * removed. The trigger of each line counts the albums again. Returns how many left Moments.
+ */
+export async function gatherWhoIsIt(db: Firestore): Promise<number> {
+  const lines = await db.collection(ALBUM_PHOTOS).where('source', '==', 'whoisit').get();
+  let gathered = 0;
+  for (const d of lines.docs) {
+    const origin = text(d.get('originKey'));
+    if (origin === WHO_IS_IT_ALBUM) continue;
+    const inMoments = text(d.get('albumKey')) === origin;
+    await d.ref.update({ originKey: WHO_IS_IT_ALBUM, ...(inMoments ? { albumKey: WHO_IS_IT_ALBUM } : {}) });
+    if (inMoments) gathered++;
+  }
+  return gathered;
 }
 
 /**
