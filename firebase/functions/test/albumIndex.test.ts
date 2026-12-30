@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { deleteApp, initializeApp } from 'firebase-admin/app';
 import { getFirestore, Timestamp } from 'firebase-admin/firestore';
 import {
-  addLine, albumAccess, albumRecordLine, keyOfLine, momentsKey, onAlbumAccessChanged, onLineWritten, onTripChangedForAlbums,
+  addLine, albumAccess, gatherWhoIsIt, albumRecordLine, keyOfLine, momentsKey, onAlbumAccessChanged, onLineWritten, onTripChangedForAlbums,
   parseAlbumKey, postLines, refreshAlbum, isWhoIsItRevealed, removeGrimaceCopies, removeLinesOf, removePostPhoto, revealWhoIsItIfDue, sendBackMovedPhotos, whoIsItLine,
   wholeFamily,
 } from '../src/albumIndex';
@@ -42,6 +42,8 @@ describe('keys and lines', () => {
     assert.equal(parseAlbumKey('moments:2026-13'), null);
     assert.equal(parseAlbumKey('trips:a/b'), null);
     assert.equal(parseAlbumKey('other:x'), null);
+    assert.deepEqual(parseAlbumKey('whoisit:all'), { kind: 'whoisit', id: 'all' });
+    assert.equal(parseAlbumKey('whoisit:w1'), null);
     // Moments are by month in Paris: 23 h 30 UTC on 30/11 is December there, 22 h 30 UTC still November.
     assert.equal(momentsKey(LATE_NOV.toDate()), 'moments:2026-12');
     assert.equal(momentsKey(new Date('2026-11-30T22:30:00Z')), 'moments:2026-11');
@@ -257,7 +259,7 @@ describe('the index and the albums', () => {
   });
 });
 
-describe('« Qui est-ce ? » in Moments (récit 131, replaces Q2)', () => {
+describe('« Qui est-ce ? » in one album (récit 131, 30/12)', () => {
   beforeEach(clear);
 
   test('once revealed: at its date, whoever answered', async () => {
@@ -266,7 +268,30 @@ describe('« Qui est-ce ? » in Moments (récit 131, replaces Q2)', () => {
     await db.doc('whoIsIt/w1/guesses/lou').set({ who: 'Papi' });
     assert.equal(await revealWhoIsItIfDue(db, 'w1', NOW), false);
     assert.equal(await revealWhoIsItIfDue(db, 'w1', new Date('2026-12-03T17:00:00Z')), true);
-    assert.equal((await db.doc('albumPhotos/whoisit~w1~photo').get()).get('albumKey'), 'moments:2026-11');
+    assert.equal((await db.doc('albumPhotos/whoisit~w1~photo').get()).get('albumKey'), 'whoisit:all');
+    await settle();
+    const album = (await db.doc('albums/whoisit:all').get()).data()!;
+    assert.equal(album.kind, 'whoisit');
+    assert.equal(album.photoCount, 1);
+    assert.equal(album.date, '2026-11-30');
+    assert.equal(album.month, '2026-11');
+    assert.equal(album.visibility, 'family');
+    assert.equal(album.movable, true);
+  });
+
+  test('those of before leave Moments, one moved by hand stays where it is, a second run does nothing', async () => {
+    const old = (id: string, albumKey: string) => ({ ...whoIsItLine(id, { authorId: 'ines', authorName: 'Inès', createdAt: NOV })!, albumKey, originKey: 'moments:2026-11' });
+    await addLine(db, old('w1', 'moments:2026-11'));
+    await addLine(db, old('w2', 'custom:a1'));
+    await addLine(db, postLines('p1', { authorId: 'lou', photoIds: ['a'], createdAt: NOV })[0]);
+    assert.equal(await gatherWhoIsIt(db), 1);
+    const line = async (key: string) => (await db.doc(`albumPhotos/${key}`).get()).data()!;
+    assert.equal((await line('whoisit~w1~photo')).albumKey, 'whoisit:all');
+    assert.equal((await line('whoisit~w1~photo')).originKey, 'whoisit:all');
+    assert.equal((await line('whoisit~w2~photo')).albumKey, 'custom:a1');
+    assert.equal((await line('whoisit~w2~photo')).originKey, 'whoisit:all');
+    assert.equal((await line('post~p1~a')).albumKey, 'moments:2026-11');
+    assert.equal(await gatherWhoIsIt(db), 0);
   });
 
   test('a photo from before v2 (no date) at once', async () => {

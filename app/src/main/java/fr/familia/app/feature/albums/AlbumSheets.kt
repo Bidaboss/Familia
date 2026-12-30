@@ -195,7 +195,7 @@ private fun sheetTitles(albums: List<IndexedAlbum>): Map<String, String> = album
     album.key to if (album.kind == AlbumKind.Moments) {
         elidedStringResource(R.string.album_move_moments, monthName(album.month).lowercase(Locale.FRENCH), album.month.year)
     } else {
-        album.title
+        albumTitle(album)
     }
 }
 

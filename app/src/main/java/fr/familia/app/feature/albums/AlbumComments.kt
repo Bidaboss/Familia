@@ -80,7 +80,7 @@ data class CommentThread(val threadId: String, val day: LocalDate? = null)
 fun albumFolder(album: IndexedAlbum): String? = when (album.kind) {
     AlbumKind.Event -> eventAlbumFolder(album.refId)
     AlbumKind.Trip -> tripAlbumFolder(album.refId)
-    AlbumKind.Moments, AlbumKind.Custom -> null
+    AlbumKind.Moments, AlbumKind.WhoIsIt, AlbumKind.Custom -> null
 }
 
 /**

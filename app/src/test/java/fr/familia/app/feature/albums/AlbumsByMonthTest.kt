@@ -92,6 +92,19 @@ class AlbumsByMonthTest {
     }
 
     @Test
+    fun `the Qui est-ce have their own tag, and under Tout show only in a search`() {
+        val all = listOf(album("moments:2026-11", "", "2026-11"), album("whoisit:all", "", "2026-12", author = "Lou"))
+        fun keys(filter: AlbumFilter, query: String = "") =
+            albumListSections(all, emptyList(), filter, query, label, "Qui est-ce ?").flatMap { s -> s.tiles.map { it.key } }
+        assertEquals(listOf("moments:2026-11"), keys(AlbumFilter.All))
+        assertEquals(listOf("moments:2026-11"), keys(AlbumFilter.Moments))
+        assertEquals(listOf("whoisit:all"), keys(AlbumFilter.WhoIsIt))
+        assertEquals(listOf("whoisit:all"), keys(AlbumFilter.All, "qui est"))
+        assertEquals(listOf("whoisit:all"), AlbumListUiState(albums = all).whoIsIt.map { it.key })
+        assertTrue(AlbumListUiState(albums = all.take(1)).whoIsIt.isEmpty())
+    }
+
+    @Test
     fun `the search finds a name, a month or a person, without accents nor case`() {
         val all = listOf(
             album("events:e1", "Fête de l'été", "2026-07", author = "Noé"),

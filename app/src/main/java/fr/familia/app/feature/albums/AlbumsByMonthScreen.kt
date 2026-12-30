@@ -87,7 +87,7 @@ import java.util.Locale
 /**
  * « Albums » v2 (récit 130, maquette albums-v2 écran 1): the photo of the theme and the cream glass
  * of the Planning, the white title, the search, the thin tags Tout / Événements / Voyages /
- * Moments, « Diaporama de <mois> » in cream, then each month in a grid of 2 cream cards, and the
+ * Moments / Qui est-ce ?, « Diaporama de <mois> » in cream, then each month in a grid of 2 cream cards, and the
  * floating « ＋ Nouvel album » (style D). Every album is one document of the server: a cover and a
  * count, never its photos. Stateless.
  */
@@ -113,7 +113,10 @@ fun AlbumsByMonthScreen(
     // Two a line, one at a very large font size so the titles stay whole.
     val perLine = if (isVeryLargeText()) 1 else 2
     val monthLabel = monthLabeler()
-    val sections = remember(state, monthLabel) { albumListSections(state.albums, state.feed, state.filter, state.query, monthLabel) }
+    val whoIsItTitle = stringResource(R.string.feed_tag_whoisit)
+    val sections = remember(state, monthLabel, whoIsItTitle) {
+        albumListSections(state.albums, state.feed, state.filter, state.query, monthLabel, whoIsItTitle)
+    }
     if (naming && onNewAlbum != null) {
         AlbumNameDialog(
             title = stringResource(R.string.album_new_title),
@@ -166,12 +169,23 @@ fun AlbumsByMonthScreen(
                         item(key = "yearInReview") { YearInReviewCard(onOpenYear) }
                     }
                     item(key = "search") { GlassSearchField(state.query, onQuery, hint = stringResource(R.string.albums_search)) }
-                    item(key = "filters") { AlbumFilterTags(state.filter, onFilter) }
+                    item(key = "filters") { 
+                        AlbumFilterTags(
+                            state.filter,
+                            withWhoIsIt = state.whoIsIt.isNotEmpty(),
+                            // One album for them all: its tag opens it at once. Several families: one album each to choose from.
+                            onFilter = { filter ->
+                                val only = state.whoIsIt.singleOrNull()
+                                if (filter == AlbumFilter.WhoIsIt && only != null) onOpenAlbum(only) else onFilter(filter)
+                            },
+                        )
+                    }
                     // The diaporama reads the albums of the events and the trips: the newest month that has one.
                     state.slideshowMonth(today)?.takeIf { state.query.isBlank() }?.let { month ->
                         item(key = "slideshow") { SlideshowButton(month) { onOpenMonth(month) } }
                     }
-                    if (sections.isEmpty()) {
+                    // Under « Tout », no album but the « Qui est-ce ? » is not a search that found nothing: their tag is above.
+                    if (sections.isEmpty() && (state.query.isNotBlank() || state.filter != AlbumFilter.All)) {
                         item(key = "none") {
                             GlassInk {
                                 Text(
@@ -219,15 +233,15 @@ fun AlbumsByMonthScreen(
 private fun monthLabeler(): (YearMonth) -> String = remember<(YearMonth) -> String> { { month -> "${monthName(month)} ${month.year}" } }
 
 /**
- * Tout / Événements / Voyages / Moments: thin tags of the color of their type, as in the gazette
+ * Tout / Événements / Voyages / Moments / Qui est-ce ?: thin tags of the color of their type, as in the gazette
  * (30 dp seen, 12 sp, a touch zone of 56 dp around), the one chosen full, the others pale.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun AlbumFilterTags(selected: AlbumFilter, onFilter: (AlbumFilter) -> Unit) {
+private fun AlbumFilterTags(selected: AlbumFilter, withWhoIsIt: Boolean, onFilter: (AlbumFilter) -> Unit) {
     // One line at the usual size; at a very large font the tags go on to a second line rather than being cut.
     FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth().selectableGroup()) {
-        AlbumFilter.entries.forEach { filter ->
+        AlbumFilter.entries.filter { it != AlbumFilter.WhoIsIt || withWhoIsIt }.forEach { filter ->
             val tone = filterTone(filter)
             val active = filter == selected
             val shape = FamRadius.Circle
@@ -262,6 +276,7 @@ private fun filterWord(filter: AlbumFilter): Int = when (filter) {
     AlbumFilter.Events -> R.string.albums_filter_events
     AlbumFilter.Trips -> R.string.albums_filter_trips
     AlbumFilter.Moments -> R.string.albums_filter_moments
+    AlbumFilter.WhoIsIt -> R.string.feed_tag_whoisit
 }
 
 /** The colors of a type of album: violet, turquoise, amber, and brown for « Tout » and an album made by hand. */
@@ -270,6 +285,7 @@ internal data class AlbumTone(val pale: Color, val ink: Color)
 private val EventTone = AlbumTone(FeedTag.Event.background, FeedTag.Event.ink)
 private val TripTone = AlbumTone(FeedTag.Trip.background, FeedTag.Trip.ink)
 private val MomentsTone = AlbumTone(FamPastels[4], Fam.Ink)
+private val WhoIsItTone = AlbumTone(FeedTag.WhoIsIt.background, FeedTag.WhoIsIt.ink)
 private val BrownTone = AlbumTone(Fam.Sand, Fam.Ink)
 
 private fun filterTone(filter: AlbumFilter): AlbumTone = when (filter) {
@@ -277,12 +293,14 @@ private fun filterTone(filter: AlbumFilter): AlbumTone = when (filter) {
     AlbumFilter.Events -> EventTone
     AlbumFilter.Trips -> TripTone
     AlbumFilter.Moments -> MomentsTone
+    AlbumFilter.WhoIsIt -> WhoIsItTone
 }
 
 internal fun kindTone(kind: AlbumKind): AlbumTone = when (kind) {
     AlbumKind.Event -> EventTone
     AlbumKind.Trip -> TripTone
     AlbumKind.Moments -> MomentsTone
+    AlbumKind.WhoIsIt -> WhoIsItTone
     AlbumKind.Custom -> BrownTone
 }
 
@@ -292,14 +310,18 @@ internal fun kindLabel(kind: AlbumKind): String = when (kind) {
     AlbumKind.Event -> "${fr.familia.app.core.ui.Picto.Calendar.emoji} " + stringResource(R.string.albums_kind_event)
     AlbumKind.Trip -> "🧳 " + stringResource(R.string.albums_kind_trip)
     AlbumKind.Moments -> "✨ " + stringResource(R.string.albums_kind_moments)
+    AlbumKind.WhoIsIt -> "${FeedTag.WhoIsIt.emoji} " + stringResource(R.string.feed_tag_whoisit)
     AlbumKind.Custom -> "📁 " + stringResource(R.string.albums_kind_custom)
 }
 
-/** The name of an album: its own, or « Photos de novembre » for Moments. */
+/** The name of an album: its own, « Photos de novembre » for Moments, or « Qui est-ce ? ». */
 @Composable
 internal fun albumTitle(album: IndexedAlbum): String =
-    if (album.kind == AlbumKind.Moments) elidedStringResource(R.string.albums_moments_title, monthName(album.month).lowercase(Locale.FRENCH))
-    else album.title
+    when (album.kind) {
+        AlbumKind.Moments -> elidedStringResource(R.string.albums_moments_title, monthName(album.month).lowercase(Locale.FRENCH))
+        AlbumKind.WhoIsIt -> stringResource(R.string.feed_tag_whoisit)
+        else -> album.title
+    }
 
 /** « ▶ Diaporama de novembre », a cream pill across the width (maquette albums-v2 écran 1). */
 @Composable
