@@ -327,6 +327,7 @@ internal object VoyageScreens {
         screen("the albums v2, by month") {
             val albums = listOf(
                 IndexedAlbum("moments:2026-11", AlbumKind.Moments, "2026-11", "", LocalDate.of(2026, 11, 1), YearMonth.of(2026, 11), 14, coverAuthor = "Camille"),
+                IndexedAlbum("whoisit:all", AlbumKind.WhoIsIt, "all", "", LocalDate.of(2026, 11, 12), YearMonth.of(2026, 11), 6, coverAuthor = "Camille"),
                 IndexedAlbum("events:e1", AlbumKind.Event, "e1", "Pique-nique au lac", LocalDate.of(2026, 11, 4), YearMonth.of(2026, 11), 12, coverAuthor = "Noé"),
                 IndexedAlbum("trips:t1", AlbumKind.Trip, "t1", "Corse", LocalDate.of(2026, 8, 2), YearMonth.of(2026, 8), 40, restricted = true),
             )

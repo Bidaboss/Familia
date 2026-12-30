@@ -623,10 +623,12 @@ fun AlbumGridScreen(
     }
     moving?.let { photos ->
         LaunchedEffect(Unit) { actions.onChooseTarget() }
-        val titles = actions.targets.associate { it.key to albumTitle(it) }
+        // The album of the « Qui est-ce ? » takes back only one of them, as the rules ask.
+        val targets = actions.targets.filter { it.kind != AlbumKind.WhoIsIt || photos.all { photo -> photo.source == PhotoSource.WhoIsIt } }
+        val titles = targets.associate { it.key to albumTitle(it) }
         MovePhotosSheet(
             count = photos.size,
-            targets = actions.targets,
+            targets = targets,
             recent = actions.recent,
             onRetry = actions.onRetryTargets,
             month = momentsMonth(photos.firstOrNull(), actions.today),

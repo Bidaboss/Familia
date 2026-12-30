@@ -102,6 +102,18 @@ describe('moving a photo (récit 130, DEV-ALBUMS-2)', () => {
     await assertFails(updateDoc(doc(db, 'albumPhotos/post~p1~a'), move('other:x', OTHER_ADULT)));
   });
 
+  test('the album of the « Qui est-ce ? » takes back one of them, never another photo', async () => {
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      await setDoc(doc(ctx.firestore(), 'albumPhotos/whoisit~w1~photo'), line('whoisit:all', 'adult2', { source: 'whoisit', sourcePath: 'whoIsIt/w1' }));
+    });
+    const db = as(env, OTHER_ADULT);
+    await assertSucceeds(updateDoc(doc(db, 'albumPhotos/whoisit~w1~photo'), move('custom:a1', OTHER_ADULT)));
+    await assertFails(updateDoc(doc(db, 'albumPhotos/whoisit~w1~photo'), move('whoisit:w1', OTHER_ADULT)));
+    await assertFails(updateDoc(doc(as(env, ADULT), 'albumPhotos/whoisit~w1~photo'), move('whoisit:all', ADULT)));
+    await assertSucceeds(updateDoc(doc(db, 'albumPhotos/whoisit~w1~photo'), move('whoisit:all', OTHER_ADULT)));
+    await assertFails(updateDoc(doc(db, 'albumPhotos/post~p1~a'), move('whoisit:all', OTHER_ADULT)));
+  });
+
   test('only the album changes, signed by who moves it, at the time of the server', async () => {
     const db = as(env, OTHER_ADULT);
     await assertFails(updateDoc(doc(db, 'albumPhotos/post~p1~a'), { ...move('events:e1', OTHER_ADULT), visibility: 'trip' }));

@@ -14,6 +14,9 @@ enum class AlbumKind(val prefix: String) {
     Event("events"),
     Trip("trips"),
     Moments("moments"),
+
+    /** The one album of every « Qui est-ce ? » (« whoisit:all », l'admin, 30/12). */
+    WhoIsIt("whoisit"),
     Custom("custom"),
     ;
 
@@ -24,12 +27,12 @@ enum class AlbumKind(val prefix: String) {
 
 /** One album of the list: one cover and one count, never its photos. */
 data class IndexedAlbum(
-    /** « events:e1 », « trips:t1 », « moments:2026-11 », « custom:a1 ». */
+    /** « events:e1 », « trips:t1 », « moments:2026-11 », « whoisit:all », « custom:a1 ». */
     val key: String,
     val kind: AlbumKind,
     /** The event, the trip, the month (AAAA-MM) or the album made by hand. */
     val refId: String,
-    /** Empty for Moments: the screen names it after its month. */
+    /** Empty for Moments and the « Qui est-ce ? »: the screen names them. */
     val title: String,
     /** The day of the event, the first day of the trip, the first of the month. */
     val date: LocalDate?,

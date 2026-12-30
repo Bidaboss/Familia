@@ -25,7 +25,7 @@ import java.time.YearMonth
 import java.util.Locale
 
 /** The thin tags on top of Albums (spec Albums v2, « comme dans la gazette »). */
-enum class AlbumFilter { All, Events, Trips, Moments }
+enum class AlbumFilter { All, Events, Trips, Moments, WhoIsIt }
 
 /** A tile of the list: an album the server keeps, or the « Photos de la gazette » of a month (Bonnes nouvelles). */
 sealed interface AlbumListTile {
@@ -55,6 +55,9 @@ data class AlbumListUiState(
 ) {
     val isEmpty: Boolean get() = albums.none { it.photoCount > 0 || it.kind == AlbumKind.Custom } && feed.isEmpty()
 
+    /** The albums of the « Qui est-ce ? »: one per family that has some. Their tag shows only with one. */
+    val whoIsIt: List<IndexedAlbum> get() = albums.filter { it.kind == AlbumKind.WhoIsIt && it.photoCount > 0 }
+
     /** The month of the diaporama: the current one if it has an album of an event or a trip, else the newest. */
     fun slideshowMonth(today: LocalDate): YearMonth? {
         val months = albums.filter { it.kind == AlbumKind.Event || it.kind == AlbumKind.Trip }.map { it.month }.distinct().sortedDescending()
@@ -70,6 +73,7 @@ fun searchable(text: String): String =
  * The albums and the « Photos de la gazette » by month, newest month first, kept by [filter] and
  * [query] (an album's name, the month of a Moments, who added its newest photo or published in
  * the gazette). In a month: Moments, the photos of the gazette, then the albums from the newest day.
+ * The « Qui est-ce ? » have their own tag: under « Tout », their album shows only in a search.
  * An album without any photo is left out, but an album made by hand (still empty) shows.
  */
 fun albumListSections(
@@ -79,6 +83,8 @@ fun albumListSections(
     query: String,
     /** « novembre 2026 », as the screen names a month. */
     monthLabel: (YearMonth) -> String,
+    /** « Qui est-ce ? », as the screen names their album. */
+    whoIsItTitle: String = "",
 ): List<AlbumListSection> {
     val words = searchable(query).split(' ').filter { it.isNotEmpty() }
     fun found(vararg texts: String?): Boolean {
@@ -89,13 +95,14 @@ fun albumListSections(
         .filter { it.photoCount > 0 || it.kind == AlbumKind.Custom }
         .filter {
             when (filter) {
-                AlbumFilter.All -> true
+                AlbumFilter.All -> it.kind != AlbumKind.WhoIsIt || words.isNotEmpty()
                 AlbumFilter.Events -> it.kind == AlbumKind.Event
                 AlbumFilter.Trips -> it.kind == AlbumKind.Trip
                 AlbumFilter.Moments -> it.kind == AlbumKind.Moments
+                AlbumFilter.WhoIsIt -> it.kind == AlbumKind.WhoIsIt
             }
         }
-        .filter { found(it.title, monthLabel(it.month), it.coverAuthor) }
+        .filter { found(if (it.kind == AlbumKind.WhoIsIt) whoIsItTitle else it.title, monthLabel(it.month), it.coverAuthor) }
     val keptFeed = feed
         .filter { filter == AlbumFilter.All || filter == AlbumFilter.Moments }
         .filter { found(monthLabel(it.month), *it.authorNames.toTypedArray()) }

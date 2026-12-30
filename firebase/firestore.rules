@@ -3247,7 +3247,7 @@ service cloud.firestore {
     // --- Albums v2 (récit 130) -----------------------------------------------------------------
     //
     // albumPhotos/{key}: one line per photo shown in Albums, written by the server (albumIndex.ts):
-    // the album it is in (albumKey: « events:e1 », « trips:t1 », « moments:2026-11 », « custom:a1 »),
+    // the album it is in (albumKey: « events:e1 », « trips:t1 », « moments:2026-11 », « whoisit:all », « custom:a1 »),
     // its files, its author, who sees it (visibility « family », or « trip » with readerIds) and
     // whether it may move (movable: never in or out of a trip the whole family does not follow).
     // albums/{albumKey}: one document per album, its count and its cover, written by the server.
@@ -3281,7 +3281,9 @@ service cloud.firestore {
         && resource.data.movable == true
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['albumKey', 'movedBy', 'movedAt'])
         && request.resource.data.albumKey != resource.data.albumKey
-        && isAlbumMoveTarget(request.resource.data.albumKey)
+        // The album of the « Qui est-ce ? » (l'admin, 30/12) takes back only one of them.
+        && (isAlbumMoveTarget(request.resource.data.albumKey)
+          || (request.resource.data.albumKey == 'whoisit:all' && resource.data.source == 'whoisit'))
         && request.resource.data.movedBy == myMemberId()
         && request.resource.data.movedAt == request.time;
       // Supprimer une photo de Moments (Q4 de PRODUIT, 30/11): the phone takes its line out, the
