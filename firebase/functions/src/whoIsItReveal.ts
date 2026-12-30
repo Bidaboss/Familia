@@ -157,7 +157,7 @@ async function askAuthorToJudge(db: Firestore, send: Sender, postId: string, now
   if (!mine) return;
   await deliver(db, send, [String(data.authorId)], {
     channel: 'souvenirs',
-    title: 'Qui est-ce ?',
+    title: 'Qui est-ce ?',
     body: 'Tout le monde a répondu. À toi de valider les réponses.',
     gazetteThreadId: `whoisit:${postId}`,
     tag: `whoisit:${postId}`,
