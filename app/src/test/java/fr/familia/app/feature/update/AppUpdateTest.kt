@@ -45,6 +45,16 @@ class AppUpdateTest {
     }
 
     @Test
+    fun `downloading again takes the installed version or a newer one, never an older one`() {
+        val same = redownloadableVersion(config(2, "0.2.0"), installedVersionCode = 2, familyRelease = true)
+        assertEquals(AppUpdate("0.2.0", ApkFile("releases/familia-2.apk", 1000, sha), versionCode = 2), same)
+        assertEquals(2L, redownloadableVersion(config(2, "0.2.0"), installedVersionCode = 1, familyRelease = true)?.versionCode)
+        assertNull(redownloadableVersion(config(2, "0.2.0"), installedVersionCode = 3, familyRelease = true))
+        assertNull(redownloadableVersion(config(2, "0.2.0"), installedVersionCode = 2, familyRelease = false))
+        assertNull(redownloadableVersion(config(2, "0.2.0", path = null), installedVersionCode = 2, familyRelease = true))
+    }
+
+    @Test
     fun `without a version name, the version number is shown`() {
         assertEquals("2", availableUpdate(config(2, " "), 1, familyRelease = true)?.versionName)
     }

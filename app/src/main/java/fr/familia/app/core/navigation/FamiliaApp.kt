@@ -203,6 +203,7 @@ import fr.familia.app.feature.update.LocalUpdateOffer
 import fr.familia.app.feature.update.SilentUpdateDoneMessage
 import fr.familia.app.feature.update.UpdateOffers
 import fr.familia.app.feature.update.offeredUpdate
+import fr.familia.app.feature.update.redownloadableVersion
 import fr.familia.app.feature.update.rememberInAppUpdater
 import fr.familia.app.feature.update.requiredUpdateShown
 import fr.familia.app.feature.update.silentUpdateEffects
@@ -374,7 +375,9 @@ fun FamiliaApp(
     }
     val liveFamily by liveFamilyFlow.collectAsStateWithLifecycle(initialValue = null)
     // While the update downloads, the family turns around the tree (DESIGN, 18/11).
-    InAppUpdateDialogs(updater, update, liveFamily, currentMember, container?.memberPhotoRepository)
+    InAppUpdateDialogs(updater, update, liveFamily, currentMember, container?.memberPhotoRepository) {
+        container?.appConfigRepository?.fetchAppConfig()?.let { redownloadableVersion(it, BuildConfig.VERSION_CODE, BuildConfig.FAMILY_RELEASE) }
+    }
     if (requiredUpdateShown(appConfig, update, updater, liveFamily, currentMember.id)) return
     // The owner of the family (admin principal), for what only they may do.
     val isOwner = liveFamily?.ownerId?.let { it == currentMember.id } == true
@@ -772,6 +775,7 @@ fun FamiliaApp(
                     onOpenChildrenUsage = ({ navController.navigate(UsageDestination) }),
                     onOpenAdministration = { navController.navigate(AdministrationDestination) },
                     onOpenCalendarFeed = if (!inViewAs) ({ navController.navigate(CalendarFeedDestination) }) else null,
+                    onRedownload = if (BuildConfig.FAMILY_RELEASE) updater::askRedownload else null,
                 ),
                 onDismiss = { accountOpen = false },
                 familySwitch = familySwitch,
