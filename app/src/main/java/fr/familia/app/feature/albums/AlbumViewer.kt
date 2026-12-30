@@ -58,7 +58,10 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -82,7 +85,13 @@ import fr.familia.app.feature.feed.FeedSocialBar
 import fr.familia.app.feature.feed.FeedSocialEnv
 import fr.familia.app.feature.feed.LocalFeedDetailDark
 import fr.familia.app.feature.feed.LocalFeedMember
+import fr.familia.app.feature.whoisit.FacePhoto
+import fr.familia.app.feature.whoisit.FacePhotoSource
+import fr.familia.app.feature.whoisit.WhoIsItMark
+import fr.familia.app.feature.whoisit.WhoIsItNamedFace
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 
 /**
@@ -120,6 +129,8 @@ fun AlbumPhotoViewer(
     coverKey: String? = null,
     /** « Ajouter des grimaces » (l'admin, 20/12): « Publier » on a copy; null: not offered. Never a video. */
     onGrimaces: ((IndexedPhoto) -> Unit)? = null,
+    /** The named faces of a « Qui est-ce ? » (30/12): « Voir les noms ». Empty for any other photo. */
+    facesOf: (IndexedPhoto) -> Flow<List<WhoIsItNamedFace>> = { flowOf(emptyList()) },
 ) {
     Dialog(
         onDismissRequest = onClose,
@@ -138,6 +149,11 @@ fun AlbumPhotoViewer(
         val turns = remember { PhotoTurns() }
         // Lancer une photo (PRODUIT-10): 5 quick touches show « ✨ Lancer », hidden otherwise.
         val secret = rememberThrowSecret()
+        // « Voir les noms » stays on from one photo to the next, the face touched does not.
+        var namesShown by rememberSaveable { mutableStateOf(false) }
+        var face by rememberSaveable(photo?.key) { mutableStateOf<Int?>(null) }
+        val faces by remember(photo?.key) { photo?.let(facesOf) ?: flowOf(emptyList()) }.collectAsStateWithLifecycle(initialValue = emptyList())
+        val stillUnknown = stringResource(R.string.who_is_it_face_still_unknown)
         var footHeight by remember { mutableStateOf(0.dp) }
         val density = LocalDensity.current
         Box(
@@ -164,6 +180,14 @@ fun AlbumPhotoViewer(
                     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                         VideoThumbnail(shown.thumbPath, { playing = shown.path }, Modifier.fillMaxWidth().aspectRatio(1f), shown.videoMs)
                     }
+                } else if (namesShown && index == page && faces.isNotEmpty()) {
+                    FacePhoto(
+                        FacePhotoSource.Stored(shown.path),
+                        faces.map { WhoIsItMark(it.face, it.name.name.ifBlank { stillUnknown }) },
+                        onMark = { touched -> face = touched.takeIf { it != face } },
+                        selected = face,
+                        fullScreen = true,
+                    )
                 } else {
                     ZoomablePhoto(
                         shown.path,
@@ -248,6 +272,21 @@ fun AlbumPhotoViewer(
                             Text(frenchDate(it, "d MMMM yyyy"), color = Fam.OnDark, style = MaterialTheme.typography.bodyLarge)
                         }
                     }
+                    if (faces.isNotEmpty()) {
+                        if (namesShown) {
+                            Text(
+                                face?.let { faces.getOrNull(it) }?.let { it.name.name.ifBlank { stillUnknown } } ?: stringResource(R.string.who_is_it_names_touch),
+                                color = Fam.OnDark,
+                                fontWeight = FontWeight.ExtraBold,
+                                style = MaterialTheme.typography.titleMedium,
+                                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                            )
+                        }
+                        FootButton(stringResource(if (namesShown) R.string.who_is_it_names_hide else R.string.who_is_it_names_show)) {
+                            namesShown = !namesShown
+                            face = null
+                        }
+                    }
                     if (social != null && photo.threadId.isNotEmpty()) {
                         CompositionLocalProvider(LocalFeedMember provides memberOf, LocalFeedDetailDark provides true) {
                             FeedSocialBar(FeedSocial(photo.threadId, commentable = false, dark = true), social, onOpen = null, inViewer = true)
@@ -273,8 +312,14 @@ private fun PhotoCommentsButton(threadId: String, social: FeedSocialEnv, onClick
     val flow = remember(threadId, social.threads) { social.threads.observe(threadId).catch { emit(GazetteThread()) } }
     val thread by flow.collectAsStateWithLifecycle(initialValue = GazetteThread())
     val count = thread.commentCount
+    FootButton("💬 " + if (count > 0) pluralStringResource(R.plurals.album_photo_comments, count, count) else stringResource(R.string.album_photo_comment), onClick)
+}
+
+/** A line of the foot to touch, 56 dp, white on the dark veil. */
+@Composable
+private fun FootButton(text: String, onClick: () -> Unit) {
     Text(
-        "💬 " + if (count > 0) pluralStringResource(R.plurals.album_photo_comments, count, count) else stringResource(R.string.album_photo_comment),
+        text,
         color = Fam.OnDark,
         fontWeight = FontWeight.ExtraBold,
         style = MaterialTheme.typography.bodyLarge,

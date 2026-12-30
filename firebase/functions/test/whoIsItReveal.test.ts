@@ -168,34 +168,33 @@ describe('the reveal at the date', () => {
 describe('several faces (30/12): what is left to judge', () => {
   const said = (names: string[], people: string[] = names.map(() => '')) => ({ who: names.join(', '), names, people });
 
+  // The same examples as WhoIsItReviewTest.kt: the app writes these keys.
   test('one key per person of the list, else per text, case, accents and spaces aside', () => {
     assert.equal(saidKey('Mamie Jeanne', 'kin1'), 'p:kin1');
     assert.equal(saidKey('  La maman  de Zoé ! ', ''), 't:la maman de zoe');
+    assert.equal(saidKey('Sa sœur', ''), 't:sa s ur');
     assert.equal(saidKey('???', ''), 't:???');
     // « Je ne connais pas »: nothing to judge.
     assert.equal(saidKey('  ', ''), null);
   });
 
-  test('a name of the list on both sides is judged already, a free text never is', () => {
-    const answer = said(['Mamie Jeanne', 'Papi Louis', ''], ['kin1', 'kin2', '']);
-    assert.equal(toJudge(answer, [said(['Mamie Jeanne', 'Tonton', ''], ['kin1', 'kin3', ''])], {}), 0);
-    assert.equal(toJudge(answer, [said(['La maman de Paul', '', ''])], {}), 1);
-    // The author does not know the third face: every name is theirs to judge.
-    assert.equal(toJudge(answer, [said(['', '', 'Marcel'], ['', '', 'kin4'])], {}), 1);
+  test('every answer waits for the author, a name of the list too: the app only proposes', () => {
+    const guesses = [said(['Mamie Jeanne', ''], ['kin1', '']), said(['', 'La maman de Paul'])];
+    assert.equal(toJudge(guesses, {}), 2);
+    assert.equal(toJudge(guesses, { 0: { 'p:kin1': true } }), 1);
+    assert.equal(toJudge(guesses, { 0: { 'p:kin1': true }, 1: { 't:la maman de paul': false } }), 0);
   });
 
   test('the same words on the same face are judged once; other words are to judge again', () => {
-    const answer = said(['Mamie Jeanne', 'Papi Louis'], ['kin1', 'kin2']);
-    const guesses = [said(['La maman de Paul', '']), said(['la maman de paul', ''])];
-    assert.equal(toJudge(answer, guesses, {}), 1);
     const verdicts = { 0: { 't:la maman de paul': false } };
-    assert.equal(toJudge(answer, guesses, verdicts), 0);
-    assert.equal(toJudge(answer, [said(['', 'La maman de Paul'])], verdicts), 1);
-    assert.equal(toJudge(answer, [said(['La soeur de Paul', ''])], verdicts), 1);
+    assert.equal(toJudge([said(['La maman de Paul', '']), said(['la maman de paul', ''])], {}), 1);
+    assert.equal(toJudge([said(['La maman de Paul', ''])], verdicts), 0);
+    assert.equal(toJudge([said(['', 'La maman de Paul'])], verdicts), 1);
+    assert.equal(toJudge([said(['La soeur de Paul', ''])], verdicts), 1);
   });
 
   test('a guess from an older app names no face: nothing to judge', () => {
-    assert.equal(toJudge(said(['Mamie Jeanne'], ['kin1']), [{ who: 'Jeanne' }], {}), 0);
+    assert.equal(toJudge([{ who: 'Jeanne' }], {}), 0);
   });
 });
 
@@ -216,7 +215,7 @@ describe('several faces (30/12): the early reveal waits for the author', () => {
     await onWhoIsItGuess(db, send, 'w1', NOW);
     await onWhoIsItJudged(db, send, 'w1', NOW);
     assert.equal(sent.length, 0);
-    await db.doc('whoIsIt/w1/answer/verdicts').set({ verdicts: { 0: { 't:la maman de paul': true } } });
+    await db.doc('whoIsIt/w1/answer/verdicts').set({ verdicts: { 0: { 'p:kin1': true, 't:la maman de paul': true } } });
     await onWhoIsItJudged(db, send, 'w1', NOW);
     assert.equal(sent.length, 3);
     await onWhoIsItJudged(db, send, 'w1', NOW);
@@ -231,9 +230,9 @@ describe('several faces (30/12): the early reveal waits for the author', () => {
     assert.equal(sent.length, 0);
   });
 
-  test('names of the list only: the last answer reveals, with nothing for the author to do', async () => {
+  test('nobody knows anyone: the last answer reveals, with nothing for the author to do', async () => {
     const { sent, send } = fakeSender();
-    await named('lou', 'Mamie Jeanne', 'kin1');
+    await named('lou', '');
     await named('sam', '');
     await onWhoIsItGuess(db, send, 'w1', NOW);
     assert.equal(sent.length, 3);

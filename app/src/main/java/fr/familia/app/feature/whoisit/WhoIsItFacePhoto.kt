@@ -75,7 +75,8 @@ sealed interface FacePhotoSource {
 
 /**
  * [onPlace]: a touch beside the marks adds one there (its author, before publishing). [onMark]: a
- * touch on a mark. [bubble]: a name under the photo, on it. [selected]: the mark in yellow.
+ * touch on a mark. [bubble]: a name on the photo, away from the marks of its edge. [selected]: the
+ * mark in yellow. [fullScreen]: in the viewer of the albums, on black and in its own colours.
  */
 @Composable
 fun FacePhoto(
@@ -86,6 +87,7 @@ fun FacePhoto(
     selected: Int? = null,
     bubble: String? = null,
     onPlace: ((WhoIsItFace) -> Unit)? = null,
+    fullScreen: Boolean = false,
 ) {
     // The marks wait for the shape of the photo: on a guessed one they would fall beside the faces.
     val drawnOnly = source is FacePhotoSource.Stored && LocalPhotoStorage.current == null
@@ -94,19 +96,23 @@ fun FacePhoto(
     val onSize = { size: Size -> if (size.width > 0f && size.height > 0f) shape = size.width / size.height }
     val zoom = remember(source) { PhotoZoom() }
     Box(
-        modifier
-            .fillMaxWidth()
-            // A very tall photo stays on one screen, whole, with a band on each side.
-            .aspectRatio(ratio.coerceAtLeast(TALLEST_RATIO))
-            .clip(FamRadius.CardShape)
-            .background(GlassColors.Line),
+        if (fullScreen) {
+            modifier.fillMaxSize()
+        } else {
+            modifier
+                .fillMaxWidth()
+                // A very tall photo stays on one screen, whole, with a band on each side.
+                .aspectRatio(ratio.coerceAtLeast(TALLEST_RATIO))
+                .clip(FamRadius.CardShape)
+                .background(GlassColors.Line)
+        },
         contentAlignment = Alignment.Center,
     ) {
         Zoomable(zoom) { zoomed ->
             Box(zoomed, contentAlignment = Alignment.Center) {
-                val whole = if (ratio < TALLEST_RATIO) Modifier.fillMaxHeight().aspectRatio(ratio, matchHeightConstraintsFirst = true) else Modifier.fillMaxSize()
+                val whole = if (fullScreen) Modifier.aspectRatio(ratio) else if (ratio < TALLEST_RATIO) Modifier.fillMaxHeight().aspectRatio(ratio, matchHeightConstraintsFirst = true) else Modifier.fillMaxSize()
                 BoxWithConstraints(whole) {
-                    Photo(source, onSize, if (shape != null) onPlace else null)
+                    Photo(source, onSize, if (shape != null) onPlace else null, sepia = !fullScreen)
                     if (shape != null || drawnOnly) {
                         marks.forEachIndexed { i, mark -> Mark(i, mark, i == selected, maxWidth, maxHeight, zoom, onMark) }
                     }
@@ -121,7 +127,7 @@ fun FacePhoto(
                 fontSize = FamSize.Body,
                 textAlign = TextAlign.Center,
                 modifier = Modifier
-                    .align(Alignment.BottomCenter)
+                    .align(if (marks.any { it.face.y > LOW } && marks.none { it.face.y < HIGH }) Alignment.TopCenter else Alignment.BottomCenter)
                     .padding(8.dp)
                     .fillMaxWidth()
                     .clip(FamRadius.CardShape)
@@ -134,7 +140,7 @@ fun FacePhoto(
 }
 
 @Composable
-private fun Photo(source: FacePhotoSource, onSize: (Size) -> Unit, onPlace: ((WhoIsItFace) -> Unit)?) {
+private fun Photo(source: FacePhotoSource, onSize: (Size) -> Unit, onPlace: ((WhoIsItFace) -> Unit)?, sepia: Boolean) {
     val place by rememberUpdatedState(onPlace)
     val description = stringResource(if (onPlace != null) R.string.who_is_it_faces_photo_to_mark else R.string.who_is_it_photo)
     val touch = if (onPlace == null) {
@@ -151,7 +157,7 @@ private fun Photo(source: FacePhotoSource, onSize: (Size) -> Unit, onPlace: ((Wh
             modifier = Modifier.fillMaxSize(),
             contentScale = ContentScale.Fit,
             showLoading = true,
-            colorFilter = OldPhotoSepia,
+            colorFilter = OldPhotoSepia.takeIf { sepia },
             onSize = onSize,
         )
         is FacePhotoSource.Picked -> AsyncImage(
@@ -239,5 +245,9 @@ private val NUMBER_TEXT = 15.dp
 /** The ring, then the number half on its edge. */
 private val MARK_HEIGHT = 72.dp
 private val MarkShade = Fam.PhotoShade.copy(alpha = 0.6f)
+
+/** A mark lower than [LOW] is under a name at the bottom, one higher than [HIGH] under a name at the top. */
+private const val LOW = 0.7
+private const val HIGH = 0.25
 private const val DEFAULT_RATIO = 4f / 3f
 private const val TALLEST_RATIO = 0.75f

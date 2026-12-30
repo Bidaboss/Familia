@@ -13,6 +13,7 @@ import fr.familia.app.core.model.WhoIsItFace
 import fr.familia.app.core.model.WhoIsItGuess
 import fr.familia.app.core.model.WhoIsItName
 import fr.familia.app.core.model.WhoIsItPost
+import fr.familia.app.core.model.WhoIsItVerdicts
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
@@ -62,6 +63,17 @@ class FirestoreWhoIsItRepository(private val db: FamilyRoot) : WhoIsItRepository
         awaitClose { registration.remove() }
     }
 
+    override fun observeVerdicts(id: String): Flow<WhoIsItVerdicts> = callbackFlow {
+        val registration = post(id).collection(ANSWER).document(VERDICTS).meteredListener("FirestoreWhoIsItRepository:verdicts") { snapshot, error ->
+            when {
+                error?.code == FirebaseFirestoreException.Code.PERMISSION_DENIED -> trySend(emptyMap())
+                error != null -> close(error)
+                else -> trySend(snapshot?.toVerdicts().orEmpty())
+            }
+        }
+        awaitClose { registration.remove() }
+    }
+
     override fun observeGuesses(id: String): Flow<List<WhoIsItGuess>> = callbackFlow {
         val registration = post(id).collection(GUESSES).meteredListener("FirestoreWhoIsItRepository:63") { snapshot, error ->
             when {
@@ -106,10 +118,13 @@ class FirestoreWhoIsItRepository(private val db: FamilyRoot) : WhoIsItRepository
         batch.commit().await()
     }
 
-    override suspend fun correct(id: String, hint: String?, answer: WhoIsItAnswer?) {
+    override suspend fun correct(id: String, hint: String?, answer: WhoIsItAnswer?, verdicts: WhoIsItVerdicts?) {
         val batch = db.batch()
         hint?.let { batch.update(post(id), "hint", it) }
         answer?.let { batch.set(post(id).collection(ANSWER).document(MAIN), it.toMap()) }
+        verdicts?.let { judged ->
+            batch.set(post(id).collection(ANSWER).document(VERDICTS), mapOf(VERDICTS to judged.filterValues { it.isNotEmpty() }.mapKeys { it.key.toString() }))
+        }
         batch.commit().await()
     }
 
@@ -149,6 +164,11 @@ class FirestoreWhoIsItRepository(private val db: FamilyRoot) : WhoIsItRepository
         }
     }
 
+    private fun DocumentSnapshot.toVerdicts(): WhoIsItVerdicts = (get(VERDICTS) as? Map<*, *>).orEmpty().entries.mapNotNull { (face, judged) ->
+        val index = (face as? String)?.toIntOrNull() ?: return@mapNotNull null
+        index to (judged as? Map<*, *>).orEmpty().entries.mapNotNull { (key, right) -> if (key is String && right is Boolean) key to right else null }.toMap()
+    }.toMap()
+
     /** The rules only count the faces: a place that is not one goes to the middle, inside the photo. */
     private fun DocumentSnapshot.toFaces(): List<WhoIsItFace> = (get("faces") as? List<*>).orEmpty().map { face ->
         fun at(axis: String): Double =
@@ -178,6 +198,7 @@ class FirestoreWhoIsItRepository(private val db: FamilyRoot) : WhoIsItRepository
         const val WHO_IS_IT = "whoIsIt"
         const val ANSWER = "answer"
         const val MAIN = "main"
+        const val VERDICTS = "verdicts"
         const val GUESSES = "guesses"
     }
 }

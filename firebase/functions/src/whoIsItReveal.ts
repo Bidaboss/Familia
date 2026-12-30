@@ -45,22 +45,16 @@ export function saidKey(name: string, personId: string): string | null {
 }
 
 /**
- * How many different things said of the faces its author still has to judge. A name of the list on
- * both sides is right or wrong by itself; a free text, or a face the author does not know, is theirs.
+ * How many different things said of the faces its author has not judged. The app proposes a verdict
+ * when both names come from the list; only « Valider les réponses » writes it.
  */
-export function toJudge(answer: Said, guesses: Said[], verdicts: Verdicts): number {
-  const names = strings(answer.names);
-  const people = strings(answer.people);
+export function toJudge(guesses: Said[], verdicts: Verdicts): number {
   const left = new Set<string>();
   for (const guess of guesses) {
-    const said = strings(guess.names);
-    const picked = strings(guess.people);
-    names.forEach((name, face) => {
-      const personId = picked[face] ?? '';
-      const key = saidKey(said[face] ?? '', personId);
-      if (key === null || typeof verdicts[face]?.[key] === 'boolean') return;
-      if (personId !== '' && name.trim() !== '' && (people[face] ?? '') !== '') return;
-      left.add(`${face} ${key}`);
+    const people = strings(guess.people);
+    strings(guess.names).forEach((name, face) => {
+      const key = saidKey(name, people[face] ?? '');
+      if (key !== null && typeof verdicts[face]?.[key] !== 'boolean') left.add(`${face} ${key}`);
     });
   }
   return left.size;
@@ -97,10 +91,9 @@ export async function revealEarlyIfAllAnswered(db: Firestore, postId: string, no
     const fresh = await tx.get(post);
     if (!fresh.exists || isWhoIsItRevealed(fresh.data(), now)) return false;
     if (fresh.get('faces') !== undefined) {
-      const answers = await tx.get(post.collection('answer'));
+      const verdicts = await tx.get(post.collection('answer').doc('verdicts'));
       const guesses = await tx.get(post.collection('guesses'));
-      const part = (id: string) => answers.docs.find((d) => d.id === id)?.data() ?? {};
-      if (toJudge(part('main'), guesses.docs.map((d) => d.data()), part('verdicts').verdicts ?? {}) > 0) return false;
+      if (toJudge(guesses.docs.map((d) => d.data()), verdicts.get('verdicts') ?? {}) > 0) return false;
     }
     tx.update(post, { revealAt: Timestamp.fromDate(now) });
     return true;
@@ -150,7 +143,7 @@ export async function onWhoIsItGuess(db: Firestore, send: Sender, postId: string
   if (await revealEarlyIfAllAnswered(db, postId, now)) await announceWhoIsItIfRevealed(db, send, postId, now);
 }
 
-/** The author judged what was said, or corrected a name: the early reveal may have waited for it. */
+/** The author judged what was said: the early reveal may have waited for it. */
 export async function onWhoIsItJudged(db: Firestore, send: Sender, postId: string, now: Date): Promise<void> {
   // Every publication writes an answer: without faces nothing waits for its author.
   if ((await db.collection(WHO_IS_IT).doc(postId).get()).get('faces') === undefined) return;

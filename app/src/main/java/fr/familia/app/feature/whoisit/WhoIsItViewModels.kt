@@ -18,7 +18,10 @@ import fr.familia.app.core.model.WhoIsItAnswer
 import fr.familia.app.core.model.WhoIsItFace
 import fr.familia.app.core.model.WhoIsItGuess
 import fr.familia.app.core.model.WhoIsItName
+import fr.familia.app.core.model.WhoIsItFaceReview
 import fr.familia.app.core.model.WhoIsItPost
+import fr.familia.app.core.model.WhoIsItSheet
+import fr.familia.app.core.model.WhoIsItVerdicts
 import fr.familia.app.core.model.parseWhoIsItYear
 import fr.familia.app.core.model.whoIsItSummary
 import fr.familia.app.core.photo.PhotoStorage
@@ -56,8 +59,8 @@ import java.time.Year
 
 /*
  * « Qui est-ce ? » (PRD, récits 43 et 131): an old photo, the family guesses who and the year, and
- * everything shows at the date its author chose. Before, one sees who answered, never what. No
- * score, nobody is « right ».
+ * everything shows at the date its author chose. Before, one sees who answered, never what; only the
+ * author of a photo with faces reads the answers, to judge them. No score, nobody is « right ».
  */
 
 /** What this phone remembers for a member: the photos set aside, and those already guessed here. */
@@ -94,7 +97,7 @@ sealed interface WhoIsItPostUiState {
         val revealed: Boolean,
         /** Read by its author at any time, by the others once revealed; null before. */
         val answer: WhoIsItAnswer?,
-        /** Everyone's guesses, once revealed. */
+        /** Everyone's guesses, once revealed; at once for the author of a photo with faces. */
         val guesses: List<WhoIsItGuess>,
         val isAuthor: Boolean,
         val canDelete: Boolean,
@@ -124,7 +127,24 @@ sealed interface WhoIsItPostUiState {
         val names: List<WhoIsItName?> = emptyList(),
         /** The face whose names are open. */
         val naming: Int? = null,
-    ) : WhoIsItPostUiState
+        /** The faces with what was said of each, for who may read it; as the author holds them while [judging]. */
+        val faces: List<WhoIsItFaceReview> = emptyList(),
+        /** As written, whatever the author is choosing. */
+        val verdicts: WhoIsItVerdicts = emptyMap(),
+        /** Its author, on a photo with faces someone answered: « Valider les réponses ». */
+        val canJudge: Boolean = false,
+        val judging: Boolean = false,
+        /** The author chose something « Valider les réponses » has not written yet. */
+        val unsaved: Boolean = false,
+        /** All is decided, and something is to write: a verdict proposed by the app counts. */
+        val canValidate: Boolean = false,
+    ) : WhoIsItPostUiState {
+        /** « Encore 2 à décider ». */
+        val toDecide: Int get() = faces.sumOf { it.left }
+
+        /** Nothing waits for the author any more. */
+        val validated: Boolean get() = canJudge && toDecide == 0 && !canValidate
+    }
 }
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -155,7 +175,15 @@ class WhoIsItPostViewModel(
         val failed: Boolean = false,
         val names: Map<Int, WhoIsItName> = emptyMap(),
         val naming: Int? = null,
+        val judging: Boolean = false,
+        /** What the author decided, not written yet; null while they changed nothing. */
+        val sheet: WhoIsItSheet? = null,
     )
+
+    /** What one may read of the answers. */
+    private data class Read(val answer: WhoIsItAnswer?, val guesses: List<WhoIsItGuess>, val verdicts: WhoIsItVerdicts)
+
+    private data class Readable(val answer: Boolean, val guesses: Boolean, val faces: Boolean)
 
     /** The photo, and whether it is revealed: true at its date, even before the server writes anything. */
     private val postAndReveal: Flow<Pair<WhoIsItPost?, Boolean>> = (repo?.observePost(postId) ?: flowOf(null)).flatMapLatest { post ->
@@ -173,11 +201,16 @@ class WhoIsItPostViewModel(
     }
 
     /**
-     * The answer to its author at once, to the others once revealed; the guesses once revealed.
+     * The answer to its author at once, to the others once revealed; the guesses once revealed, or at
+     * once to the author of a photo with faces.
      * Firestore closes a refused listener for good: they are listened to again at the reveal.
      */
-    private val readable: Flow<Pair<Boolean, Boolean>> = postAndReveal
-        .map { (post, revealed) -> (revealed || post?.authorId == memberId) to revealed }
+    private val readable: Flow<Readable> = postAndReveal
+        .map { (post, revealed) ->
+            val mine = post?.authorId == memberId
+            val faces = post?.faces?.isNotEmpty() == true
+            Readable(answer = revealed || mine, guesses = revealed || (mine && faces), faces = faces)
+        }
         .distinctUntilChanged()
 
     private val reloads = Reloads()
@@ -191,15 +224,26 @@ class WhoIsItPostViewModel(
         reloads.states<WhoIsItPostUiState>(WhoIsItPostUiState.Loading) {
             combine(
                 postAndReveal,
-                readable.flatMapLatest { (answer, _) -> if (answer) repo.observeAnswer(postId) else flowOf(null) },
-                readable.flatMapLatest { (_, guesses) -> if (guesses) repo.observeGuesses(postId) else flowOf(emptyList()) },
+                readable.flatMapLatest { may ->
+                    combine(
+                        if (may.answer) repo.observeAnswer(postId) else flowOf(null),
+                        if (may.guesses) repo.observeGuesses(postId) else flowOf(emptyList()),
+                        if (may.answer && may.faces) repo.observeVerdicts(postId) else flowOf(emptyMap()),
+                        ::Read,
+                    )
+                },
                 combine(repo.observeMyGuess(postId, memberId).catch { emit(null) }, family.catch { emit(null) }) { mine, f -> mine to f },
                 draft,
-            ) { (post, revealed), answer, guesses, (mine, f), d ->
+            ) { (post, revealed), (answer, guesses, verdicts), (mine, f), d ->
                 if (post == null) return@combine WhoIsItPostUiState.Missing
                 val isAuthor = post.authorId == memberId
                 val canGuess = canWrite && !isAuthor && !revealed
                 val canCorrect = canWrite && isAuthor && answer != null
+                val saved = answer?.takeIf { post.faces.isNotEmpty() }?.let { WhoIsItSheet(it.withNames(post.faces.size), verdicts) }
+                val sheet = d.sheet?.takeIf { d.judging } ?: saved
+                val faces = sheet?.review(guesses).orEmpty()
+                val canJudge = canCorrect && saved != null && guesses.isNotEmpty()
+                val unsaved = canJudge && sheet != saved
                 WhoIsItPostUiState.Ready(
                     post = post,
                     revealed = revealed,
@@ -223,6 +267,12 @@ class WhoIsItPostViewModel(
                     failed = d.failed,
                     names = post.faces.indices.map { d.names[it] },
                     naming = d.naming?.takeIf { it in post.faces.indices },
+                    faces = faces,
+                    verdicts = verdicts,
+                    canJudge = canJudge,
+                    judging = canJudge && d.judging,
+                    unsaved = unsaved,
+                    canValidate = canJudge && faces.sumOf { it.left } == 0 && (unsaved || sheet?.pending(guesses) == true),
                 )
             }
                 .catch { e ->
@@ -231,6 +281,9 @@ class WhoIsItPostViewModel(
                 }
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), WhoIsItPostUiState.Loading)
     }
+
+    /** One name per face, even after an app from before the faces wrote the answer. */
+    private fun WhoIsItAnswer.withNames(faces: Int): WhoIsItAnswer = copy(names = List(faces) { names.getOrNull(it) ?: WhoIsItName.Unknown })
 
     private fun canCare(family: Family?, authorId: String): Boolean {
         val me = family?.members?.firstOrNull { it.id == memberId } ?: return false
@@ -310,7 +363,13 @@ class WhoIsItPostViewModel(
         val ready = uiState.value as? WhoIsItPostUiState.Ready ?: return
         val answer = ready.answer ?: return
         if (!ready.canCorrect || draft.value.sending) return
-        draft.value = Draft(correcting = true, hint = ready.post.hint, who = answer.who, year = answer.year?.toString().orEmpty())
+        draft.value = Draft(
+            correcting = true,
+            hint = ready.post.hint,
+            who = answer.who,
+            year = answer.year?.toString().orEmpty(),
+            names = ready.faces.withIndex().associate { (i, face) -> i to face.name },
+        )
     }
 
     /** « Enregistrer »: only what changed is sent; nothing changed closes the form. */
@@ -319,14 +378,21 @@ class WhoIsItPostViewModel(
         val ready = uiState.value as? WhoIsItPostUiState.Ready ?: return
         val before = ready.answer ?: return
         val d = draft.value
-        if (!ready.correcting || d.sending || d.who.isBlank()) return
+        val faces = ready.post.faces.size
+        if (!ready.correcting || d.sending || (faces == 0 && d.who.isBlank())) return
         val year = parseWhoIsItYear(d.year, thisYear).getOrElse {
             draft.update { it.copy(yearInvalid = true) }
             return
         }
+        // Another name for a face: how its answers were judged no longer holds.
+        val sheet = if (faces == 0) null else WhoIsItSheet(before.withNames(faces), ready.verdicts).rename(List(faces) { d.names[it] ?: WhoIsItName.Unknown })
         val who = d.who.trim()
-        // Someone else is on it: the link to the person of the tree no longer holds.
-        val answer = before.copy(who = who, year = year, personId = before.personId.takeIf { who == before.who }).takeIf { it != before }
+        val corrected = sheet?.answer?.takeIf { it.names != before.names }?.copy(year = year)
+            ?: if (faces > 0) before.copy(year = year)
+            // Someone else is on it: the link to the person of the tree no longer holds.
+            else before.copy(who = who, year = year, personId = before.personId.takeIf { who == before.who })
+        val answer = corrected.takeIf { it != before }
+        val verdicts = sheet?.verdicts?.takeIf { it != ready.verdicts }
         val hint = d.hint.trim().takeIf { it != ready.post.hint }
         if (answer == null && hint == null) {
             draft.value = Draft()
@@ -334,8 +400,47 @@ class WhoIsItPostViewModel(
         }
         draft.update { it.copy(sending = true, failed = false) }
         viewModelScope.launch {
-            val ok = attempt { r.correct(postId, hint, answer) }
+            val ok = attempt { r.correct(postId, hint, answer, verdicts) }
             draft.update { if (ok) Draft() else it.copy(sending = false, failed = true) }
+        }
+    }
+
+    /** « Valider les réponses »: the author reads what was said of each face. */
+    fun openJudging() {
+        val ready = uiState.value as? WhoIsItPostUiState.Ready ?: return
+        if (ready.canJudge && !draft.value.sending) draft.value = Draft(judging = true)
+    }
+
+    /** What was not validated is forgotten: the screen asks before. */
+    fun closeJudging() = draft.update { if (it.sending) it else Draft() }
+
+    /** « ✓ » or « ✕ » on what was said of [face]. */
+    fun judge(face: Int, key: String, right: Boolean) = decide { sheet, _ -> sheet.judge(face, key, right) }
+
+    /** « Retenir » a name for a face the author does not know; null: « Personne ne sait ». */
+    fun keep(face: Int, key: String?) = decide { sheet, guesses -> sheet.keep(face, key, guesses) }
+
+    private fun decide(change: (WhoIsItSheet, List<WhoIsItGuess>) -> WhoIsItSheet) {
+        val ready = uiState.value as? WhoIsItPostUiState.Ready ?: return
+        val answer = ready.answer ?: return
+        if (!ready.judging) return
+        draft.update { d ->
+            if (d.sending) return@update d
+            d.copy(sheet = change(d.sheet ?: WhoIsItSheet(answer.withNames(ready.post.faces.size), ready.verdicts), ready.guesses), failed = false)
+        }
+    }
+
+    /** « Valider les réponses »: the names kept and every verdict at once, the proposed ones too. */
+    fun validate() {
+        val r = repo ?: return
+        val ready = uiState.value as? WhoIsItPostUiState.Ready ?: return
+        val before = ready.answer ?: return
+        if (!ready.judging || !ready.canValidate || draft.value.sending) return
+        val sheet = (draft.value.sheet ?: WhoIsItSheet(before.withNames(ready.post.faces.size), ready.verdicts)).settled(ready.guesses)
+        draft.update { it.copy(sending = true, failed = false) }
+        viewModelScope.launch {
+            val ok = attempt { r.correct(postId, null, sheet.answer.takeIf { it != before }, sheet.verdicts) }
+            draft.update { if (ok) Draft(judging = true) else it.copy(sending = false, failed = true) }
         }
     }
 

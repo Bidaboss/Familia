@@ -1661,7 +1661,7 @@ Les données restent en base, sans effacement : `moments/{id}` (`forMemberId`, `
 
 ## « Qui est-ce ? » (PRD, récits 43 et 131)
 
-Module `whoIsIt`. Un membre publie une vieille photo scannée ; la famille devine qui est dessus et en quelle année. v2 (récit 131) : tout se dévoile à une date choisie par l'auteur, à 18 h. Avant, personne ne voit la réponse ni les devinettes des autres, auteur compris : seulement qui a répondu. Pas de score. « Ne plus me montrer » se garde sur le téléphone, comme pour « Il y a un an ».
+Module `whoIsIt`. Un membre publie une vieille photo scannée ; la famille devine qui est dessus et en quelle année. v2 (récit 131) : tout se dévoile à une date choisie par l'auteur, à 18 h. Avant, personne ne voit la réponse ni les devinettes des autres : seulement qui a répondu. L'auteur non plus, sauf sur une photo à repères (30/12), où il lit les devinettes pour les valider. Pas de score. « Ne plus me montrer » se garde sur le téléphone, comme pour « Il y a un an ».
 
 ### `whoIsIt/{postId}`
 
@@ -1681,7 +1681,9 @@ La photo est dans Storage à `whoIsIt/{authorId}/{postId}/photo.jpg` (512 Ko au 
 
 ### `whoIsIt/{postId}/answer/verdicts`
 
-Photos à repères seulement. `{ verdicts: { "0": { "p:kin1": true, "t:la maman de paul": false } } }` : pour chaque visage (son rang à partir de 0), ce que l'auteur a jugé juste ou faux. La clé est `p:{personId}` pour une personne choisie dans la liste, sinon `t:{texte}` sans accents, en minuscules, chaque suite d'autres signes que `a-z0-9` remplacée par une espace (le texte tel quel s'il n'en reste rien) : `saidKey` dans `whoIsItReveal.ts`. Un jugement vaut donc pour tous ceux qui ont dit la même chose, et une réponse changée est à juger de nouveau. Sans jugement, un nom de la liste face à un nom de la liste est juste ou faux de lui-même ; tout le reste est « À valider ». Écrit par l'auteur seul, à tout moment. Lu comme la réponse : par l'auteur seul jusqu'au dévoilement, même celui qui a répondu ne le voit pas avant.
+Photos à repères seulement. `{ verdicts: { "0": { "p:kin1": true, "t:la maman de paul": false } } }` : pour chaque visage (son rang à partir de 0), ce que l'auteur a jugé juste ou faux. La clé est `p:{personId}` pour une personne choisie dans la liste, sinon `t:{texte}` sans accents, en minuscules, chaque suite d'autres signes que `a-z0-9` remplacée par une espace (le texte tel quel s'il n'en reste rien) : `saidKey` dans `whoIsItReveal.ts` et dans `WhoIsItReview.kt`, avec les mêmes exemples dans leurs tests. Un jugement vaut donc pour tous ceux qui ont dit la même chose, et une réponse changée est à juger de nouveau. La clé `?` marque un visage que l'auteur ne connaissait pas : `true` quand il a retenu le nom d'une réponse (« Trouvé grâce à… »), `false` pour « Personne ne sait ». Sans jugement écrit, l'appli propose juste ou faux quand les deux noms viennent de la liste ; « Valider les réponses » écrit tout, propositions comprises, et c'est ce que le dévoilement en avance attend. À la date, ce qui n'a ni jugement ni proposition porte « À valider ». Écrit par l'auteur seul, à tout moment. Lu comme la réponse : par l'auteur seul jusqu'au dévoilement, même celui qui a répondu ne le voit pas avant.
+
+Albums : « Voir les noms » sur une photo de « Qui est-ce ? » lit `faces` et `answer/main` par le `sourcePath` de sa ligne `albumPhotos` ; les noms ne sont pas recopiés dans l'index.
 
 ### `whoIsIt/{postId}/guesses/{memberId}`
 

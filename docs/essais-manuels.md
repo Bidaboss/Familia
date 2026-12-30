@@ -3655,3 +3655,18 @@ Après « Publier Firebase » puis l'APK, avec au moins un « Qui est-ce ? » d�
 2. Revenir, toucher « Moments » et ouvrir un mois. **Attendu :** plus aucune photo de « Qui est-ce ? » dedans.
 3. Publier un « Qui est-ce ? », puis le dévoiler. **Attendu :** sa photo arrive dans l'album « Qui est-ce ? », jamais avant le dévoilement.
 4. Dans cet album, déplacer une de tes photos vers un autre album, puis « Annuler ». **Attendu :** elle revient. En déplaçant une photo d'un autre album, « Qui est-ce ? » n'est pas proposé.
+
+## « Qui est-ce ? » : plusieurs visages sur une photo (30/12)
+
+Après « Publier Firebase » puis « APK de publication ». Il faut deux téléphones, ou deux comptes : l'auteur et quelqu'un qui devine.
+
+1. L'auteur : « Qui est-ce ? », « Publier une photo », choisis une photo de groupe et touche un visage. **Attendu :** un numéro apparaît et la feuille des noms s'ouvre. Choisis quelqu'un de la liste.
+2. Agrandis la photo avec deux doigts, puis touche un visage au fond. **Attendu :** le numéro tombe sur le visage touché. Écris un nom de plus de 50 caractères : il va à la ligne, il n'est pas coupé.
+3. Place un repère sur un visage inconnu, « Je ne sais pas qui c'est », puis « Publier ». **Attendu :** la page de la photo montre les numéros.
+4. L'autre personne : touche le numéro 1, choisis un nom, laisse un visage vide, « Envoyer ma réponse ». **Attendu :** le visage laissé dit « Je ne connais pas ». Elle voit qui a répondu, jamais les réponses des autres.
+5. L'auteur rouvre la photo. **Attendu :** « Encore n à décider ». « Lire et valider » montre chaque réponse avec le prénom de qui l'a donnée ; un nom pris dans la liste porte déjà ✓ ou ✕. « Retenir » donne son nom au visage inconnu.
+6. Change un choix puis touche la flèche de retour. **Attendu :** « Partir sans valider ? ». Continue, puis « Valider les réponses ». **Attendu :** « Validé ✓ ».
+7. L'autre personne change une réponse écrite librement. **Attendu :** l'auteur a de nouveau « Encore 1 à décider ».
+8. « Dévoiler maintenant ». **Attendu :** chacun voit les vrais noms, « Trouvé grâce à … », et les réponses de chacun en touchant un prénom. Une réponse pas encore jugée porte « À valider ».
+9. Albums, « Qui est-ce ? », ouvre la photo, « Voir les noms », touche un visage. **Attendu :** son nom s'affiche en bas. « Cacher les noms » enlève les repères. Une photo d'avant n'a pas ce bouton.
+10. Ouvre un « Qui est-ce ? » publié avant la mise à jour et pas encore dévoilé. **Attendu :** rien n'a changé, même son auteur ne lit pas les réponses avant la date.

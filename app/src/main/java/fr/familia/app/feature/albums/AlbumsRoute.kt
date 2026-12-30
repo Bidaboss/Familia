@@ -1,5 +1,6 @@
 package fr.familia.app.feature.albums
 
+import fr.familia.app.feature.whoisit.albumFaces
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.runtime.Composable
@@ -218,5 +219,6 @@ fun AlbumGridRoute(
         ),
         commentThreads = commentThreads,
         family = elsewhere,
+        facesOf = { photo -> albumFaces(container?.whoIsItRepository, photo) },
     )
 }
