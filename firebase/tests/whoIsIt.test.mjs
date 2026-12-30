@@ -196,3 +196,105 @@ describe('« Qui est-ce ? » v2: the reveal at a date (récit 131)', () => {
     await assertFails(updateDoc(doc(as(env, ADULT), 'whoIsIt/w1'), { revealAt: inDays(3) }));
   });
 });
+
+describe('« Qui est-ce ? » with several faces (30/12)', () => {
+  const FACES = [{ x: 0.2, y: 0.3 }, { x: 0.6, y: 0.35 }];
+  const named = (overrides = {}) => ({ who: 'Mamie Jeanne, Papi Louis', year: 1961, names: ['Mamie Jeanne', 'Papi Louis'], people: ['kin1', ''], ...overrides });
+  const guessed = (who, overrides = {}) => guess(who, { names: ['Mamie Jeanne', ''], people: ['kin1', ''], ...overrides });
+  const VERDICTS = 'whoIsIt/w1/answer/verdicts';
+
+  /** A photo with two faces, its answer, the guess of adult2 and the verdict of its author. */
+  async function storedFaces(extra = {}) {
+    await stored({ revealAt: inDays(3), revealEarly: true, faces: FACES, ...extra });
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      const db = ctx.firestore();
+      await setDoc(doc(db, 'whoIsIt/w1/answer/main'), named());
+      await setDoc(doc(db, 'whoIsIt/w1/guesses/adult2'), { ...guessed(OTHER_ADULT), createdAt: Timestamp.fromMillis(0) });
+      await setDoc(doc(db, VERDICTS), { verdicts: { 0: { 'p:kin1': true } } });
+    });
+  }
+
+  /** Publishes in one batch, as the app does. */
+  function publish(id, postExtra, answer) {
+    const db = as(env, ADULT);
+    const batch = writeBatch(db);
+    batch.set(doc(db, `whoIsIt/${id}`), post(ADULT, { revealAt: inDays(3), revealEarly: true, ...postExtra }));
+    batch.set(doc(db, `whoIsIt/${id}/answer/main`), answer);
+    return batch.commit();
+  }
+
+  test('the author publishes 1 to 20 faces, with one name each', async () => {
+    await assertSucceeds(publish('a', { faces: FACES }, named()));
+    const many = Array.from({ length: 20 }, () => ({ x: 0.5, y: 0.5 }));
+    const names = (n, name) => Array.from({ length: n }, () => name);
+    await assertSucceeds(publish('b', { faces: many }, named({ names: names(20, 'x'.repeat(80)), people: names(20, '') })));
+    await assertFails(publish('c', { faces: [...many, FACES[0]] }, named({ names: names(21, 'x'), people: names(21, '') })));
+    await assertFails(publish('d', { faces: [] }, { who: 'Mamie', year: null }));
+    await assertFails(publish('e', { faces: FACES }, named({ names: ['Mamie Jeanne'] })));
+    await assertFails(publish('f', { faces: FACES }, named({ people: ['kin1'] })));
+    await assertFails(publish('g', { faces: FACES }, named({ names: ['x'.repeat(1601), ''] })));
+    await assertFails(publish('h', {}, named()));
+  });
+
+  test('an older app of the author never erases the names, and the faces never move', async () => {
+    await storedFaces();
+    const db = as(env, ADULT);
+    await assertFails(setDoc(doc(db, 'whoIsIt/w1/answer/main'), { who: 'Mamie', year: 1961 }));
+    await assertFails(updateDoc(doc(db, 'whoIsIt/w1'), { faces: [FACES[0]] }));
+    await assertSucceeds(setDoc(doc(db, 'whoIsIt/w1/answer/main'), named({ names: ['Mamie Rose', ''] })));
+    // A photo published without faces never gets any: its guesses stay secret, even from its author.
+    await stored({ revealAt: inDays(3) });
+    await assertFails(updateDoc(doc(db, 'whoIsIt/w1'), { faces: FACES }));
+  });
+
+  test('a guess names some faces; one from an older app still goes', async () => {
+    await storedFaces();
+    const mine = doc(as(env, OTHER_ADULT), 'whoIsIt/w1/guesses/adult2');
+    await assertSucceeds(setDoc(mine, guessed(OTHER_ADULT)));
+    await assertSucceeds(setDoc(mine, guess(OTHER_ADULT)));
+    await assertFails(setDoc(mine, guessed(OTHER_ADULT, { names: ['a', 'b', 'c'], people: ['', '', ''] })));
+    await assertFails(setDoc(mine, guessed(OTHER_ADULT, { people: [] })));
+    await assertFails(setDoc(mine, guessed(OTHER_ADULT, { score: 2 })));
+  });
+
+  test('before the date the author reads the guesses, and nobody else reads a name, a guess or a verdict', async () => {
+    await storedFaces();
+    const author = as(env, ADULT);
+    await assertSucceeds(getDocs(collection(author, 'whoIsIt/w1/guesses')));
+    await assertSucceeds(getDoc(doc(author, 'whoIsIt/w1/guesses/adult2')));
+    await assertSucceeds(getDoc(doc(author, VERDICTS)));
+    for (const who of [NEIGHBOUR, ADMIN, KID, STRANGER]) {
+      await assertFails(getDoc(doc(as(env, who), 'whoIsIt/w1/guesses/adult2')));
+      await assertFails(getDocs(collection(as(env, who), 'whoIsIt/w1/guesses')));
+    }
+    // The one who guessed reads their own guess, never how it was judged.
+    for (const who of [OTHER_ADULT, NEIGHBOUR, ADMIN, KID, STRANGER]) {
+      await assertFails(getDoc(doc(as(env, who), 'whoIsIt/w1/answer/main')));
+      await assertFails(getDoc(doc(as(env, who), VERDICTS)));
+      await assertFails(getDocs(collection(as(env, who), 'whoIsIt/w1/answer')));
+    }
+  });
+
+  test('only the author judges, before and after the reveal, on a photo with faces', async () => {
+    for (const revealAt of [inDays(3), inDays(-1)]) {
+      await storedFaces({ revealAt });
+      const judged = { verdicts: { 0: { 'p:kin1': true, 't:la maman de paul': false } } };
+      await assertSucceeds(setDoc(doc(as(env, ADULT), VERDICTS), judged));
+      await assertFails(setDoc(doc(as(env, OTHER_ADULT), VERDICTS), judged));
+      await assertFails(setDoc(doc(as(env, ADMIN), VERDICTS), judged));
+      await assertFails(setDoc(doc(as(env, ADULT), VERDICTS), { ...judged, score: 1 }));
+      await assertFails(deleteDoc(doc(as(env, ADULT), VERDICTS)));
+    }
+    await stored({ revealAt: inDays(3) });
+    await assertFails(setDoc(doc(as(env, ADULT), VERDICTS), { verdicts: {} }));
+  });
+
+  test('once the date passed, the family reads the names, the guesses and the verdicts', async () => {
+    await storedFaces({ revealAt: inDays(-1) });
+    const db = as(env, NEIGHBOUR);
+    await assertSucceeds(getDoc(doc(db, 'whoIsIt/w1/answer/main')));
+    await assertSucceeds(getDoc(doc(db, VERDICTS)));
+    await assertSucceeds(getDocs(collection(db, 'whoIsIt/w1/guesses')));
+    await assertFails(getDoc(doc(as(env, STRANGER), VERDICTS)));
+  });
+});
