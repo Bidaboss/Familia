@@ -6,6 +6,7 @@ import coil.ImageLoaderFactory
 import coil.disk.DiskCache
 import fr.familia.app.core.cache.CacheSweep
 import fr.familia.app.core.photo.PhotoSendSweep
+import fr.familia.app.core.video.KeptVideos
 import fr.familia.app.core.crash.CrashCatcher
 import fr.familia.app.core.data.AppContainer
 import fr.familia.app.core.data.FirebaseAppContainer
@@ -47,6 +48,11 @@ class FamiliaApplication : Application(), ImageLoaderFactory {
             try {
                 // The photos of a send cancelled and never tried again (AUDIT-8).
                 PhotoSendSweep.sweep(this)
+            } catch (e: Exception) {
+                // Tried again at the next start.
+            }
+            try {
+                KeptVideos.of(this).sweep(System.currentTimeMillis())
             } catch (e: Exception) {
                 // Tried again at the next start.
             }

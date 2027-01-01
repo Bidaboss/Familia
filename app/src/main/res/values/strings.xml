@@ -1389,7 +1389,12 @@
     <string name="photo_viewer_close">Fermer</string>
     <!-- Vidéos (récit 120) -->
     <string name="video_play">Lire la vidéo</string>
-    <string name="video_not_yet">La vidéo arrive : elle est encore en cours d’envoi.</string>
+    <string name="video_not_yet">La vidéo n’est pas encore arrivée. Elle attend peut-être le Wi-Fi sur le téléphone qui l’a publiée.</string>
+    <string name="video_sending">Ta vidéo est en cours d’envoi.</string>
+    <string name="video_waiting">Ta vidéo est encore sur ton téléphone. Elle attend le réseau ou le Wi-Fi pour partir.</string>
+    <string name="video_send_failed">Ta vidéo n’est pas partie. Elle est gardée sur ton téléphone.</string>
+    <string name="video_send_lost">Ta vidéo n’est pas partie. Publie-la de nouveau.</string>
+    <string name="video_send_now">Envoyer maintenant</string>
     <string name="photo_viewer_change">Changer la photo</string>
     <string name="photo_of">Photo de %1$s</string>
     <string name="photo_pick_gallery">Choisir dans la galerie</string>
