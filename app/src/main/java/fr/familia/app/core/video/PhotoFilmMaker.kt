@@ -94,15 +94,11 @@ class Media3PhotoFilmMaker(context: Context) : PhotoFilmMaker {
         // Transformer is driven from a thread with a Looper: the main one.
         withContext(Dispatchers.Main) {
             suspendCancellableCoroutine { continuation ->
-                val builder = Transformer.Builder(appContext)
-                style.bitrate?.let { bitrate ->
-                    builder.setEncoderFactory(
-                        DefaultEncoderFactory.Builder(appContext)
-                            .setRequestedVideoEncoderSettings(VideoEncoderSettings.Builder().setBitrate(bitrate).build())
-                            .build(),
-                    )
-                }
-                val transformer = builder
+                val encoders = DefaultEncoderFactory.Builder(appContext)
+                    .setRequestedVideoEncoderSettings(encoderSettings(style.bitrate ?: VideoEncoderSettings.NO_VALUE))
+                    .build()
+                val transformer = Transformer.Builder(appContext)
+                    .setEncoderFactory(encoders)
                     .setVideoMimeType(MimeTypes.VIDEO_H264)
                     .addListener(object : Transformer.Listener {
                         override fun onCompleted(composition: Composition, exportResult: ExportResult) {

@@ -17,14 +17,14 @@ class ReduceTryTest {
 
     @Test
     fun `a phone that reduces at once is asked only once`() = runTest {
-        assertEquals(ReduceTry.Fast, reduceOnAPhoneWhere { true })
+        assertEquals(ReduceTry.Chip, reduceOnAPhoneWhere { true })
         assertEquals(emptyList<ReduceTry>(), failed)
     }
 
     @Test
     fun `when the encoder of the chip always stops, the one of Android takes over`() = runTest {
         assertEquals(ReduceTry.Software, reduceOnAPhoneWhere { it == ReduceTry.Software })
-        assertEquals(listOf(ReduceTry.Fast, ReduceTry.Calm), failed)
+        assertEquals(listOf(ReduceTry.Chip), failed)
     }
 
     @Test
@@ -48,20 +48,20 @@ class ReduceTryTest {
     }
 
     @Test
-    fun `only the first try asks the encoder for its full speed`() {
-        assertEquals(VideoEncoderSettings.NO_VALUE, encoderSettings(ReduceTry.Fast).operatingRate)
-        for (attempt in listOf(ReduceTry.Calm, ReduceTry.Software)) {
-            assertEquals(VideoEncoderSettings.RATE_UNSET, encoderSettings(attempt).operatingRate)
-            assertEquals(VideoEncoderSettings.RATE_UNSET, encoderSettings(attempt).priority)
-            assertEquals(VideoLimits.VIDEO_BITRATE, encoderSettings(attempt).bitrate)
-        }
+    fun `the encoder is never asked for its full speed`() {
+        assertEquals(VideoEncoderSettings.RATE_UNSET, encoderSettings().operatingRate)
+        assertEquals(VideoEncoderSettings.RATE_UNSET, encoderSettings().priority)
+        assertEquals(VideoLimits.VIDEO_BITRATE, encoderSettings().bitrate)
+        // A film without a bitrate of its own leaves that choice to Media3.
+        assertEquals(VideoEncoderSettings.RATE_UNSET, encoderSettings(VideoEncoderSettings.NO_VALUE).operatingRate)
+        assertEquals(VideoEncoderSettings.NO_VALUE, encoderSettings(VideoEncoderSettings.NO_VALUE).bitrate)
     }
 
     @Test
     fun `the report says which try and which encoder, within its size`() {
-        val line = reduceTryLine(ReduceTry.Fast, "ERROR_CODE_ENCODING_FAILED", "c2.chip.avc.encoder")
-        assertEquals("Essai 1 sur 3 (rapide), ERROR_CODE_ENCODING_FAILED, c2.chip.avc.encoder", line)
-        assertEquals("Essai 3 sur 3 (encodeur d'Android)", reduceTryLine(ReduceTry.Software, null, null))
+        val line = reduceTryLine(ReduceTry.Chip, "ERROR_CODE_ENCODING_FAILED", "c2.chip.avc.encoder")
+        assertEquals("Essai 1 sur 2 (encodeur de la puce), ERROR_CODE_ENCODING_FAILED, c2.chip.avc.encoder", line)
+        assertEquals("Essai 2 sur 2 (encodeur d'Android)", reduceTryLine(ReduceTry.Software, null, null))
         assertEquals("trace\nligne", withLastLine("trace", "ligne"))
         assertEquals("trac\nligne", withLastLine("trace", "ligne", max = 10))
     }
