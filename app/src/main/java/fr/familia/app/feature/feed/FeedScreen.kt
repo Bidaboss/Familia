@@ -74,6 +74,8 @@ import fr.familia.app.core.ui.FamiliaFabDefaults
 import fr.familia.app.core.ui.SkeletonFeed
 import fr.familia.app.core.ui.rememberFabScroll
 import fr.familia.app.core.ui.rememberTick
+import fr.familia.app.core.video.LocalVideoOpener
+import fr.familia.app.core.video.VideoPlayerSheet
 import fr.familia.app.core.viewas.LocalViewAs
 import fr.familia.app.core.viewas.ViewAsContainer
 import fr.familia.app.feature.feed.publish.PendingGazetteSend
@@ -249,6 +251,10 @@ fun FeedList(
     // The card opened by its counter of comments (brief §4), over the gazette; kept by its key.
     var detailKey by rememberSaveable(key = "gazette-detail") { mutableStateOf<String?>(null) }
     val detail = detailKey?.let { key -> cards.firstOrNull { it.key == key } }
+    // The video or the story open, the whole screen: kept here and not in its tile, that may be out of
+    // the screen once the phone is turned.
+    var videoPath by rememberSaveable(key = "gazette-video") { mutableStateOf<String?>(null) }
+    var storyKey by rememberSaveable(key = "gazette-story") { mutableStateOf<String?>(null) }
     // A touched notification (a comment, a mention) opens the detail of its card once it shows;
     // a card no longer in the gazette leaves the gazette as it is.
     val askedThread by GazetteThreadRequest.asked.collectAsStateWithLifecycle()
@@ -312,6 +318,13 @@ fun FeedList(
     // The card that grows into its detail (maquette « tablette et carte », partie 2).
     val reduced = rememberReducedMotion()
     val opening by rememberUpdatedState(detailKey != null)
+    videoPath?.let { path -> VideoPlayerSheet(path, onClose = { videoPath = null }) }
+    (storyKey?.let { key -> cards.firstOrNull { it.key == key } } as? StoryFeedCard)
+        ?.Viewer(context, state.social, onClose = { storyKey = null })
+    CompositionLocalProvider(
+        LocalVideoOpener provides { videoPath = it },
+        LocalStoryOpener provides { storyKey = it },
+    ) {
     SharedTransitionLayout(modifier.fillMaxSize().nestedScroll(fab.connection)) {
     val shared = this
     Box(Modifier.fillMaxSize()) {
@@ -458,6 +471,7 @@ fun FeedList(
                 )
             }
         }
+    }
     }
     }
     }

@@ -95,7 +95,8 @@ fun VideoThumbnail(thumbnailPath: String, onPlay: () -> Unit, modifier: Modifier
  * The video of Storage at [videoPath], alone on black, the whole screen (choix du dev, récit 120):
  * one player at a time, made when the sheet opens and released when it closes, the controls of
  * Media3 to pause and move in it. The cross of 56 dp, the back arrow or the back gesture close it.
- * A video still on its way says so instead of an error.
+ * A video still on its way says so instead of an error. Turning the phone goes on at the same place
+ * ([VideoResume]).
  */
 @OptIn(UnstableApi::class)
 @Composable
@@ -105,6 +106,7 @@ fun VideoPlayerSheet(
     /** Drawn over the video, in its box: « Supprimer » in a corner for an album (récit 121). */
     extra: @Composable BoxScope.() -> Unit = {},
 ) {
+    val resume = rememberVideoResume(videoPath)
     Dialog(
         onDismissRequest = onClose,
         properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
@@ -125,7 +127,7 @@ fun VideoPlayerSheet(
         Box(Modifier.fillMaxSize().background(Fam.PhotoShade), contentAlignment = Alignment.Center) {
             val shown = url
             when {
-                shown != null && !LocalInspectionMode.current -> VideoSurface(shown)
+                shown != null && !LocalInspectionMode.current -> VideoSurface(shown, resume)
                 missing -> Text(
                     stringResource(R.string.video_not_yet),
                     color = Fam.OnDark,
@@ -149,18 +151,23 @@ fun VideoPlayerSheet(
 
 @OptIn(UnstableApi::class)
 @Composable
-private fun VideoSurface(url: String) {
+private fun VideoSurface(url: String, resume: VideoResume) {
     val context = LocalContext.current
     val player = remember(url) {
         // From the phone when this video was already seen (VideoCache).
         VideoCache.player(context, url).apply {
             setMediaItem(MediaItem.fromUri(url))
-            // The member touched the video to see it: it starts, once.
-            playWhenReady = true
+            // The member touched the video to see it: it starts, once; the phone turned, it goes on.
+            resume.attach(this)
             prepare()
         }
     }
-    DisposableEffect(player) { onDispose { player.release() } }
+    DisposableEffect(player) {
+        onDispose {
+            resume.detach(player)
+            player.release()
+        }
+    }
     AndroidView(
         factory = { viewContext ->
             PlayerView(viewContext).apply {
