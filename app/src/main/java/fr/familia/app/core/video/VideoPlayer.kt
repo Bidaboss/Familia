@@ -29,7 +29,6 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -161,8 +160,9 @@ private fun SentFromHere(videoPath: String, onSent: () -> Unit) {
     val context = LocalContext.current
     val states = remember(videoPath) { runCatching { VideoUploads.state(context, videoPath) }.getOrNull() ?: flowOf(null) }
     val state by states.collectAsStateWithLifecycle(null)
-    val kept by produceState(false, videoPath, state) {
-        value = withContext(Dispatchers.IO) { runCatching { VideoUploads.isKept(context, videoPath) }.getOrDefault(false) }
+    var kept by remember(videoPath) { mutableStateOf(false) }
+    LaunchedEffect(videoPath, state) {
+        kept = withContext(Dispatchers.IO) { runCatching { VideoUploads.isKept(context, videoPath) }.getOrDefault(false) }
     }
     val sent = state == VideoUploadState.Sent
     LaunchedEffect(sent) { if (sent) onSent() }
