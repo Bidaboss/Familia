@@ -18,6 +18,7 @@ import fr.familia.app.core.model.WhoIsItPost
 import fr.familia.app.core.theme.FamiliaTheme
 import fr.familia.app.feature.feed.AlbumFeedCard
 import fr.familia.app.feature.feed.FeedAlbum
+import fr.familia.app.feature.feed.FeedCard
 import fr.familia.app.feature.feed.FeedContext
 import fr.familia.app.feature.feed.FeedList
 import fr.familia.app.feature.feed.FeedSocialEnv
@@ -69,8 +70,8 @@ class GazetteMembersScreenshotTest {
         )
         val recipe = Recipe("r1", "Tarte aux pommes", "Mamie", null, 6, "", "", emptyList(), "a", "Camille", Instant.parse("2026-12-04T12:00:00Z"), minutes = 45)
         val whoIsIt = WhoIsItPost("w1", "b", "Noé", "Un mariage, au printemps", Instant.parse("2026-12-04T10:00:00Z"), revealAt = Instant.parse("2099-12-05T10:00:00Z"), guessers = listOf("c", "d"))
-        return FeedState(
-            cards = listOf(
+        return stateOf(
+            listOf(
                 PostFeedCard(word, posts = null),
                 PostFeedCard(photos, posts = null),
                 AlbumFeedCard(album, today, albumPhotos),
@@ -78,6 +79,12 @@ class GazetteMembersScreenshotTest {
                 RecipeFeedCard(recipe, FakeRecipes(), null),
                 WhoIsItFeedCard(whoIsIt),
             ),
+        )
+    }
+
+    private fun stateOf(cards: List<FeedCard>): FeedState =
+        FeedState(
+            cards = cards,
             context = FeedContext(adult, family, today, false),
             unseen = 0,
             canLoadMore = false,
@@ -85,7 +92,6 @@ class GazetteMembersScreenshotTest {
             onSeen = {},
             social = FeedSocialEnv(Threads, null, adult, false),
         )
-    }
 
     private object Threads : GazetteThreadRepository {
         override fun observe(threadId: String): Flow<GazetteThread> = flowOf(
@@ -111,11 +117,26 @@ class GazetteMembersScreenshotTest {
     @Test
     fun hugeFont() = capture("gazette_v2_membres_police_200", dark = false, scale = 2f)
 
-    private fun capture(name: String, dark: Boolean, scale: Float) {
+    /** A photo to guess back up at its reveal: « dévoile son Qui est-ce ? » (CADRAGE-1, 01/01). */
+    @Test
+    @Config(qualifiers = "w360dp-h640dp-xxhdpi")
+    fun revealedWhoIsIt() = capture("gazette_v2_qui_est_ce_devoile", dark = false, scale = 1f, state = revealed())
+
+    @Test
+    @Config(qualifiers = "w360dp-h640dp-xxhdpi")
+    fun revealedWhoIsItBigFont() = capture("gazette_v2_qui_est_ce_devoile_police_130", dark = false, scale = 1.3f, state = revealed())
+
+    private fun revealed(): FeedState {
+        val at = Instant.parse("2026-12-04T17:00:00Z")
+        val post = WhoIsItPost("w2", "b", "Noé", "Un mariage, au printemps", Instant.parse("2026-12-01T10:00:00Z"), revealAt = at, guessers = listOf("c", "d"))
+        return stateOf(listOf(WhoIsItFeedCard(post, at)))
+    }
+
+    private fun capture(name: String, dark: Boolean, scale: Float, state: FeedState = feed()) {
         captureRoboImage("build/outputs/roborazzi/$name.png") {
             FamiliaTheme(darkTheme = dark) {
                 val density = LocalDensity.current
-                CompositionLocalProvider(LocalDensity provides Density(density.density, scale)) { FeedList(feed(), onPublish = {}) }
+                CompositionLocalProvider(LocalDensity provides Density(density.density, scale)) { FeedList(state, onPublish = {}) }
             }
         }
     }

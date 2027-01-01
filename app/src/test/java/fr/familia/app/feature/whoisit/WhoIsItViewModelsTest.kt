@@ -44,7 +44,7 @@ import java.time.LocalDate
  * revealed; the guesses of the others once revealed; one's own guess at any time. A listener
  * refused at the start stays empty for good (it is never reopened).
  */
-private class FakeWhoIsIt(private val me: String, private val now: () -> Instant = { NOW }) : WhoIsItRepository {
+internal class FakeWhoIsIt(private val me: String, private val now: () -> Instant = { NOW }) : WhoIsItRepository {
     val posts = MutableStateFlow(listOf(WhoIsItPost("w1", "adult2", "Inès", "Un mariage", null, revealAt = LATER)))
     val answers = MutableStateFlow(mapOf("w1" to WhoIsItAnswer("Mamie Jeanne", 1961)))
     val guesses = MutableStateFlow<Map<String, List<WhoIsItGuess>>>(emptyMap())
@@ -57,6 +57,8 @@ private class FakeWhoIsIt(private val me: String, private val now: () -> Instant
     private fun revealed(id: String) = post(id)?.isRevealed(now()) == true
 
     override fun observeLatest(count: Int): Flow<List<WhoIsItPost>> = posts.map { it.take(count) }
+    override fun observeRevealSince(since: Instant): Flow<List<WhoIsItPost>> =
+        posts.map { list -> list.filter { it.revealAt?.isBefore(since) == false } }
     override fun observePost(id: String): Flow<WhoIsItPost?> = posts.map { list -> list.firstOrNull { it.id == id } }
     override fun observeAnswer(id: String): Flow<WhoIsItAnswer?> =
         if (post(id)?.authorId == me || revealed(id)) answers.map { it[id] } else flowOf(null)

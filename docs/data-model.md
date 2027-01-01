@@ -1673,6 +1673,8 @@ Lu par toute la famille. Son auteur corrige `hint` à tout moment, avant comme a
 
 Au dévoilement, une seule notification à toute la famille, auteur compris (« Les réponses de la photo de Lou sont là », canal `souvenirs`, donnée `gazetteThreadId` = `whoisit:{postId}`), avec les réglages et le calme de la nuit (22 h à 8 h : elle part à 8 h). Trois chemins, une seule notification (`revealedAt`, `functions/src/whoIsItReveal.ts`) : la date passée (tâche `arrivalReminder` des 30 minutes, pas de tâche planifiée à elle), « Dévoiler maintenant » (`onWhoIsItUpdated`), la dernière réponse attendue (`onWhoIsItGuessWritten`, qui tient aussi `guessers`) ou, sur une photo à repères, le dernier jugement de l'auteur (`onWhoIsItAnswerWritten`) : le dévoilement en avance attend que tous aient répondu et que tout soit jugé. À la date, tout se dévoile, jugé ou non. Quand tous ont répondu à une photo à repères et qu'il ne manque que ce jugement, l'auteur seul reçoit une notification, une fois par photo (« Tout le monde a répondu. À toi de valider les réponses. », même canal et même donnée ; `judgeAskedAt`, écrit par le serveur). Une photo d'avant la v2 ne prévient personne.
 
+Dans la gazette, la tuile est à `createdAt`, puis à `revealAt` une fois dévoilée (01/01) : la même tuile remonte une fois, à la date prévue ou en avance. L'appli lit pour cela les photos dont `revealAt` tombe dans la période affichée, même publiées bien avant.
+
 La photo est dans Storage à `whoIsIt/{authorId}/{postId}/photo.jpg` (512 Ko au plus) avec `photo-thumb.jpg` (64 Ko). L'auteur l'envoie avant la publication ; un dossier ne peut jamais servir au billet de quelqu'un d'autre.
 
 ### `whoIsIt/{postId}/answer/main`

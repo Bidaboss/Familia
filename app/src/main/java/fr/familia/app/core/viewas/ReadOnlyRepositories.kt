@@ -302,6 +302,7 @@ class ReadOnlyCapsuleRepository(private val inner: CapsuleRepository, private va
 
 class ReadOnlyWhoIsItRepository(private val inner: WhoIsItRepository, private val guard: ViewAsGuard) : WhoIsItRepository {
     override fun observeLatest(count: Int): Flow<List<WhoIsItPost>> = inner.observeLatest(count)
+    override fun observeRevealSince(since: java.time.Instant): Flow<List<WhoIsItPost>> = inner.observeRevealSince(since)
     override fun observePost(id: String): Flow<WhoIsItPost?> = inner.observePost(id)
     override fun observeAnswer(id: String): Flow<WhoIsItAnswer?> = inner.observeAnswer(id)
     override fun observeVerdicts(id: String): Flow<WhoIsItVerdicts> = inner.observeVerdicts(id)

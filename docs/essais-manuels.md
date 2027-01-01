@@ -3681,3 +3681,10 @@ Avec un thème photo (Apparence), « Tout l'écran ».
 1. Sur l'Accueil, touche « Commenter » sous un « Qui est-ce ? ». **Attendu :** sur la page crème, la tuile est crème, avec une ombre légère. Elle n'est plus grise.
 2. Regarde le « ? » sur la photo, « J'aime » et « Commenter ». **Attendu :** ils sont écrits en gras, même juste après avoir fermé puis rouvert l'appli.
 3. Reviens à l'Accueil. **Attendu :** les tuiles y laissent toujours voir la photo du thème.
+
+## Un « Qui est-ce ? » dévoilé remonte dans la gazette (01/01)
+
+1. Publie un « Qui est-ce ? », puis une ou deux autres publications. **Attendu :** le « Qui est-ce ? » descend, son bandeau dit « lance un Qui est-ce ? ».
+2. Ouvre-le, « Dévoiler maintenant », reviens à l'Accueil. **Attendu :** la même tuile est passée en haut, « dévoile son Qui est-ce ? » avec l'heure du dévoilement. Il n'y en a pas deux, et ses « J'aime » sont toujours là.
+3. Laisse un autre « Qui est-ce ? » arriver à sa date (18 h), l'Accueil ouvert. **Attendu :** sa tuile remonte toute seule.
+4. Après le dévoilement, corrige l'indice ou la réponse. **Attendu :** la tuile ne remonte pas une deuxième fois.

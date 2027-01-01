@@ -38,6 +38,15 @@ class FirestoreWhoIsItRepository(private val db: FamilyRoot) : WhoIsItRepository
         awaitClose { registration.remove() }
     }
 
+    override fun observeRevealSince(since: Instant): Flow<List<WhoIsItPost>> = callbackFlow {
+        val registration = db.collection(WHO_IS_IT).whereGreaterThanOrEqualTo("revealAt", Timestamp(Date.from(since)))
+            .orderBy("revealAt", Query.Direction.DESCENDING)
+            .meteredListener("FirestoreWhoIsItRepository:revealSince") { snapshot, error ->
+                if (error != null) close(error) else if (snapshot != null) trySend(snapshot.documents.mapNotNull { it.toPost() })
+            }
+        awaitClose { registration.remove() }
+    }
+
     override fun observePost(id: String): Flow<WhoIsItPost?> = callbackFlow {
         val registration = post(id).meteredListener("FirestoreWhoIsItRepository:38") { snapshot, error ->
             when {
