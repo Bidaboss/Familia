@@ -52,6 +52,9 @@ class ReduceTryTest {
         assertEquals(VideoEncoderSettings.RATE_UNSET, encoderSettings().operatingRate)
         assertEquals(VideoEncoderSettings.RATE_UNSET, encoderSettings().priority)
         assertEquals(VideoLimits.VIDEO_BITRATE, encoderSettings().bitrate)
+        // A film without a bitrate of its own leaves that choice to Media3.
+        assertEquals(VideoEncoderSettings.RATE_UNSET, encoderSettings(VideoEncoderSettings.NO_VALUE).operatingRate)
+        assertEquals(VideoEncoderSettings.NO_VALUE, encoderSettings(VideoEncoderSettings.NO_VALUE).bitrate)
     }
 
     @Test

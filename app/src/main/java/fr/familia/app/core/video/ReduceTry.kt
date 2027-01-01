@@ -37,11 +37,11 @@ suspend fun firstTryThatWorks(onFailure: (ReduceTry, VideoNotReadableException) 
         }
     }
 
-/** Around 1,5 Mbit/s, without the speed Media3 asks of the encoder by default. */
+/** At [bitrate], without the speed Media3 asks of the encoder by default (see [ReduceTry]); also for the films. */
 @SuppressLint("VisibleForTests") // Documented for apps too: RATE_UNSET turns the speed off.
 @OptIn(UnstableApi::class)
-internal fun encoderSettings(): VideoEncoderSettings = VideoEncoderSettings.Builder()
-    .setBitrate(VideoLimits.VIDEO_BITRATE)
+internal fun encoderSettings(bitrate: Int = VideoLimits.VIDEO_BITRATE): VideoEncoderSettings = VideoEncoderSettings.Builder()
+    .setBitrate(bitrate)
     .setEncoderPerformanceParameters(VideoEncoderSettings.RATE_UNSET, VideoEncoderSettings.RATE_UNSET)
     .build()
 
