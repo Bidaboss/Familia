@@ -187,7 +187,7 @@ fun RecipeCommentsSection(
             onChange = onType,
             groups = groups,
             label = { Text(stringResource(R.string.recipe_comment_field)) },
-            modifier = keep.field,
+            keep = keep,
             supportingText = fr.familia.app.feature.events.comments.commentCount(state.draft.length, RecipeComment.MAX_TEXT),
             minLines = 2,
             maxLength = RecipeComment.MAX_TEXT,

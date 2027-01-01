@@ -176,7 +176,8 @@ fun EventCommentsContent(
             onChange = onType,
             groups = groups,
             label = { Text(stringResource(R.string.recipe_comment_field)) },
-            modifier = keep.field.then(if (focus != null) Modifier.focusRequester(focus) else Modifier),
+            modifier = if (focus != null) Modifier.focusRequester(focus) else Modifier,
+            keep = keep,
             // L'admin, 19/11: nothing under the field until the end is near.
             supportingText = commentCount(state.draft.length, EventComment.MAX_TEXT),
             minLines = 2,
