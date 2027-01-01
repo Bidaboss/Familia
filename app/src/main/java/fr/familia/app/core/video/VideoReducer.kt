@@ -15,7 +15,6 @@ import androidx.media3.effect.Presentation
 import androidx.media3.transformer.Composition
 import androidx.media3.transformer.DefaultEncoderFactory
 import androidx.media3.transformer.EditedMediaItem
-import androidx.media3.transformer.EditedMediaItemSequence
 import androidx.media3.transformer.Effects
 import androidx.media3.transformer.EncoderSelector
 import androidx.media3.transformer.EncoderUtil
@@ -168,7 +167,7 @@ class Media3VideoReducer(context: Context) : VideoReducer {
     private suspend fun export(item: EditedMediaItem, output: File, onProgress: (Float) -> Unit, attempt: ReduceTry) = withContext(Dispatchers.Main) {
         suspendCancellableCoroutine { continuation ->
             val encoders = DefaultEncoderFactory.Builder(appContext)
-                .setRequestedVideoEncoderSettings(encoderSettings(attempt))
+                .setRequestedVideoEncoderSettings(encoderSettings())
                 .apply { if (attempt == ReduceTry.Software) setVideoEncoderSelector(SOFTWARE_ENCODERS) }
                 .build()
             val progress = ProgressHolder()
@@ -204,9 +203,7 @@ class Media3VideoReducer(context: Context) : VideoReducer {
                 }
             }
             output.delete()
-            val hdrMode = if (attempt == ReduceTry.Fast) Composition.HDR_MODE_KEEP_HDR else Composition.HDR_MODE_TONE_MAP_HDR_TO_SDR_USING_OPEN_GL
-            val composition = Composition.Builder(EditedMediaItemSequence(item)).setHdrMode(hdrMode).build()
-            transformer.start(composition, output.absolutePath)
+            transformer.start(reduceComposition(item), output.absolutePath)
             mainHandler.postDelayed(poll, PROGRESS_EVERY_MS)
         }
     }
