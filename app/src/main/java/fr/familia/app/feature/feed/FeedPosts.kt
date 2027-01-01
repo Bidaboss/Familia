@@ -77,6 +77,7 @@ import fr.familia.app.core.ui.FamButton
 import fr.familia.app.core.ui.FamButtonKind
 import fr.familia.app.core.ui.FamConfirmDialog
 import fr.familia.app.core.ui.formatTime
+import fr.familia.app.core.video.LocalVideoOpener
 import fr.familia.app.core.video.VideoPlayerSheet
 import fr.familia.app.core.video.VideoThumbnail
 import java.time.Duration
@@ -419,11 +420,12 @@ internal fun timeLeft(left: Duration): String {
 @Composable
 private fun PostVideos(post: GazettePost) {
     var playing by rememberSaveable(post.id) { mutableStateOf<String?>(null) }
+    val opener = LocalVideoOpener.current
     Column(Modifier.feedEdgeToEdge().fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         post.videoIds.forEach { videoId ->
             VideoThumbnail(
                 thumbnailPath = post.thumbnailPath(videoId),
-                onPlay = { playing = videoId },
+                onPlay = { if (opener != null) opener(post.videoPath(videoId)) else playing = videoId },
                 modifier = Modifier.fillMaxWidth().aspectRatio(16f / 9f),
             )
         }

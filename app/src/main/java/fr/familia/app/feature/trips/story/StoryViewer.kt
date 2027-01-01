@@ -104,6 +104,7 @@ import fr.familia.app.core.ui.animationsOff
 import fr.familia.app.core.ui.formatTime
 import fr.familia.app.core.ui.frenchDate
 import fr.familia.app.core.video.VideoCache
+import fr.familia.app.core.video.rememberVideoResume
 import fr.familia.app.feature.feed.DetailCommentField
 import fr.familia.app.feature.feed.DetailCommentList
 import fr.familia.app.feature.feed.DetailCream
@@ -571,6 +572,8 @@ private fun StoryVideoStage(
     var url by remember(video.key) { mutableStateOf<String?>(null) }
     var missing by remember(video.key) { mutableStateOf(false) }
     var playing by remember(video.key) { mutableStateOf(false) }
+    // The phone turned: the video goes on at the same place.
+    val resume = rememberVideoResume(video.key)
     val inspection = LocalInspectionMode.current
     if (!inspection) {
         LaunchedEffect(video.key, storage) {
@@ -599,6 +602,7 @@ private fun StoryVideoStage(
                 // From the phone when this video was already seen (VideoCache).
                 VideoCache.player(context, shown).apply {
                     setMediaItem(MediaItem.fromUri(shown))
+                    resume.attach(this)
                     prepare()
                 }
             }
@@ -622,6 +626,7 @@ private fun StoryVideoStage(
                 player.addListener(listener)
                 onDispose {
                     player.removeListener(listener)
+                    resume.detach(player)
                     player.release()
                 }
             }

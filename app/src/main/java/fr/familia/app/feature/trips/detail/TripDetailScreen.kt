@@ -53,6 +53,7 @@ import androidx.compose.ui.unit.dp
 import fr.familia.app.R
 import fr.familia.app.core.album.AlbumPhotosSection
 import fr.familia.app.core.album.AlbumPhotosUiState
+import fr.familia.app.core.album.AlbumVideoHost
 import fr.familia.app.core.album.PhotoActions
 import fr.familia.app.core.album.previewAlbumPhotos
 import fr.familia.app.core.data.FAMILY_ZONE
@@ -213,18 +214,20 @@ fun TripDetailScreen(
                     body = stringResource(R.string.trip_missing_body),
                 )
                 TripDetailUiState.Error -> ErrorState(onRetry = onRetry, title = stringResource(R.string.trip_error_title))
-                is TripDetailUiState.Success -> if (illustrated) {
-                    PathContent(
-                        state, onEditStep, onArrived, onClearArrival, checklist, photos, photoActions, onSeePhotos, packing, openAt, onOpenMap, onOpenWord, onOpenPacking, packingCount, satelliteToken, cover, timeline, onOpenDocuments, onOpenEnrich,
-                        onBack = onBack,
-                        onEditTrip = onEditTrip.takeIf { state.canManage },
-                        onShare = onShare,
-                        onOpenAbout = onOpenAbout,
-                        stories = stories,
-                        todayCard = todayCard,
-                    )
-                } else {
-                    Content(state, onEditStep, onArrived, onClearArrival, checklist, photos, photoActions, packing, onOpenMap, onOpenWord)
+                is TripDetailUiState.Success -> AlbumVideoHost(photos, photoActions.onRemove) {
+                    if (illustrated) {
+                        PathContent(
+                            state, onEditStep, onArrived, onClearArrival, checklist, photos, photoActions, onSeePhotos, packing, openAt, onOpenMap, onOpenWord, onOpenPacking, packingCount, satelliteToken, cover, timeline, onOpenDocuments, onOpenEnrich,
+                            onBack = onBack,
+                            onEditTrip = onEditTrip.takeIf { state.canManage },
+                            onShare = onShare,
+                            onOpenAbout = onOpenAbout,
+                            stories = stories,
+                            todayCard = todayCard,
+                        )
+                    } else {
+                        Content(state, onEditStep, onArrived, onClearArrival, checklist, photos, photoActions, packing, onOpenMap, onOpenWord)
+                    }
                 }
             }
         }

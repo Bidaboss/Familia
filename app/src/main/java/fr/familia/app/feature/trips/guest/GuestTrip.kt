@@ -213,7 +213,7 @@ internal fun GuestTripScreen(
     onSend: (String) -> Unit,
 ) {
     val fullScreen = rememberFullScreenPhotos()
-    var playing by remember { mutableStateOf<String?>(null) }
+    var playing by rememberSaveable(key = "guest-trip-video") { mutableStateOf<String?>(null) }
     playing?.let { path -> VideoPlayerSheet(path, onClose = { playing = null }) }
     val stills = photos.filterNot { it.isVideo }.map { it.photoPath }
     GlassPage(title = trip?.title.orEmpty(), onBack = onBack) { padding ->

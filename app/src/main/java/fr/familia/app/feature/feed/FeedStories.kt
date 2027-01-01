@@ -28,6 +28,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -195,7 +196,10 @@ class StoryFeedCard(val trip: Trip, val shown: StoryShown, override val at: Inst
 
     @Composable
     override fun Content(context: FeedContext) {
-        var open by rememberSaveable(key) { mutableStateOf(false) }
+        var opened by rememberSaveable(key) { mutableStateOf(false) }
+        // Opened by the gazette itself when it can: its tile may leave the screen when the phone turns.
+        val opener = LocalStoryOpener.current
+        val open = { if (opener != null) opener(key) else opened = true }
         val author = context.member(shown.authorId)
         val companions = StoryElements.companions(trip, shown.authorId, context.family)
         // The ring stays orange until I open it, again once someone completed it; never for a story of mine alone.
@@ -203,7 +207,7 @@ class StoryFeedCard(val trip: Trip, val shown: StoryShown, override val at: Inst
         val unseen = !seen && shown.contributorIds.any { it != context.me.id }
         val dark = LocalFeedDetailDark.current
         if (dark) {
-            StoryDarkDetail(shown, author, companions, context, onOpen = { open = true })
+            StoryDarkDetail(shown, author, companions, context, onOpen = open)
         } else {
             StoryTicket(
                 shown = shown,
@@ -211,25 +215,31 @@ class StoryFeedCard(val trip: Trip, val shown: StoryShown, override val at: Inst
                 companions = companions,
                 unseen = unseen,
                 member = { context.member(it) },
-                onOpen = { open = true },
+                onOpen = open,
                 bar = {
                     val social = LocalFeedCardSocial.current
                     val env = LocalFeedSocialEnv.current
                     if (social != null && env != null) {
-                        FeedSocialBar(social, env, onOpen = { open = true }, onDetail = LocalFeedCardDetail.current)
+                        FeedSocialBar(social, env, onOpen = open, onDetail = LocalFeedCardDetail.current)
                     }
                 },
             )
         }
-        if (open) {
-            val env = LocalFeedSocialEnv.current
-            // Récit 151, écran G: the traces shared that day close the story (read only once it is open).
-            val traces = fr.familia.app.feature.trips.trace.rememberSharedTraces(env?.container, trip.id, shown.day)
-            val colors = fr.familia.app.feature.trips.trace.rememberTraceColors(trip.participantIds, context.family.members)
-            StoryViewer(shown, context, env, onClose = { open = false }, traces = traces, traceColors = colors)
-        }
+        if (opened) Viewer(context, LocalFeedSocialEnv.current, onClose = { opened = false })
+    }
+
+    /** The story, the whole screen. */
+    @Composable
+    fun Viewer(context: FeedContext, env: FeedSocialEnv?, onClose: () -> Unit) {
+        // Récit 151, écran G: the traces shared that day close the story (read only once it is open).
+        val traces = fr.familia.app.feature.trips.trace.rememberSharedTraces(env?.container, trip.id, shown.day)
+        val colors = fr.familia.app.feature.trips.trace.rememberTraceColors(trip.participantIds, context.family.members)
+        StoryViewer(shown, context, env, onClose = onClose, traces = traces, traceColors = colors)
     }
 }
+
+/** Opens the story of a card, by its key, from the gazette and not from its tile (as LocalVideoOpener). */
+internal val LocalStoryOpener = staticCompositionLocalOf<((key: String) -> Unit)?> { null }
 
 private val CardCream = Color(0xE6FFFAF2)
 private val Ink = Fam.TripNavy
