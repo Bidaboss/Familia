@@ -28,3 +28,6 @@
 -keep class fr.familia.app.feature.trips.map.MapUnavailable$* { *; }
 # Same for the photo reasons: a readable name instead of an obfuscated one in « Plantages ».
 -keep class fr.familia.app.core.place.PhotoUnavailable { *; }
+# Same for the refused updates (30/12: an UpdateInstallRefused came as « zzt », a class of Google).
+-keep class fr.familia.app.feature.update.UpdateInstallRefused { *; }
+-keep class fr.familia.app.feature.update.UpdateDownloadRefused { *; }

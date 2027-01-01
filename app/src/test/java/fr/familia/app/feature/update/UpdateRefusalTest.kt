@@ -3,6 +3,7 @@ package fr.familia.app.feature.update
 import android.app.Application
 import android.content.Intent
 import android.content.pm.PackageInstaller
+import android.os.Build
 import androidx.test.core.app.ApplicationProvider
 import fr.familia.app.R
 import fr.familia.app.core.crash.PendingCrashStore
@@ -16,6 +17,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
+import org.robolectric.util.ReflectionHelpers
 import java.io.IOException
 
 /** A refused update says why, and its reason reaches « Plantages » (retour du 26/12). */
@@ -67,6 +69,30 @@ class UpdateRefusalTest {
         assertTrue(trace, "Permission Denied" in trace && "à la 42" in trace)
         assertNotEquals(reports[0].signature, reports[1].signature)
         reports.forEach { assertTrue(it.signature.matches(Regex("[0-9a-f]{16}"))) }
+    }
+
+    @Test
+    fun `a phone whose maker refuses the silent way is asked with Android's question from then on`() {
+        shadowOf(app.packageManager).setCanRequestPackageInstalls(true)
+        assertTrue(ApkInstaller.canInstallSilently(app))
+        assertEquals(PackageInstaller.SessionParams.USER_ACTION_NOT_REQUIRED, ApkInstaller.userAction(app))
+        answer(PackageInstaller.STATUS_FAILURE_ABORTED, "INSTALL_FAILED_ABORTED: Permission denied", silent = true)
+        // Not this version only: every later one would be refused the same way.
+        assertFalse(ApkInstaller.canInstallSilently(app))
+        assertEquals(PackageInstaller.SessionParams.USER_ACTION_REQUIRED, ApkInstaller.userAction(app))
+        // Its system was updated since: tried again.
+        ReflectionHelpers.setStaticField(Build::class.java, "FINGERPRINT", "after-the-system-update")
+        assertTrue(ApkInstaller.canInstallSilently(app))
+    }
+
+    @Test
+    fun `a refusal of the maker is not told as a cancel, and a member who says no changes nothing`() {
+        answer(PackageInstaller.STATUS_FAILURE_ABORTED, "INSTALL_FAILED_ABORTED: User rejected permissions")
+        assertEquals(UpdateRefusal.Kind.Cancelled, ApkInstaller.failed.value?.kind)
+        assertFalse(ApkInstaller.refusesSilent(app))
+        answer(PackageInstaller.STATUS_FAILURE_ABORTED, "INSTALL_FAILED_ABORTED: Permission denied")
+        assertEquals(UpdateRefusal.Kind.Blocked, ApkInstaller.failed.value?.kind)
+        assertTrue(ApkInstaller.refusesSilent(app))
     }
 
     @Test
