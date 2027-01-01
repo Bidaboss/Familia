@@ -7,7 +7,9 @@ import android.content.Intent
 import android.content.pm.PackageInstaller
 import android.os.Build
 import android.provider.Settings
+import androidx.annotation.RequiresApi
 import androidx.core.content.FileProvider
+import androidx.core.content.edit
 import androidx.core.net.toUri
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -19,6 +21,8 @@ import java.io.File
  * the app updates itself without asking (mise à jour silencieuse, CADRAGE-1 du 20/12): it declares
  * UPDATE_PACKAGES_WITHOUT_USER_ACTION and says no confirmation is needed. Android may still ask
  * (Android 11 and below, or a condition it does not meet): then its confirmation opens, as before.
+ * Some phones (Xiaomi, 30/12) refuse the session itself when it says so, before any question: see
+ * [refusesSilent].
  * Android always refuses an APK that is not signed with the key of the installed app.
  */
 object ApkInstaller {
@@ -27,10 +31,27 @@ object ApkInstaller {
     fun canInstall(context: Context): Boolean = context.packageManager.canRequestPackageInstalls()
 
     /**
-     * True when this phone can update Familia without any question: Android 12 or later, and the
-     * permission « Installer des applis inconnues » already given.
+     * True when this phone can update Familia without any question: Android 12 or later, the
+     * permission « Installer des applis inconnues » already given, and no refusal of its maker.
      */
-    fun canInstallSilently(context: Context): Boolean = silentPossible(Build.VERSION.SDK_INT) && canInstall(context)
+    fun canInstallSilently(context: Context): Boolean =
+        silentPossible(Build.VERSION.SDK_INT) && canInstall(context) && !refusesSilent(context)
+
+    /**
+     * True when the maker of this phone refused an install « without user action »
+     * ([UpdateRefusal.byMaker]). It would refuse every version, also when the member asks: the
+     * sessions then ask for Android's question. Forgotten when the system of the phone is updated.
+     */
+    internal fun refusesSilent(context: Context): Boolean =
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(REFUSES_SILENT_KEY, null) == Build.FINGERPRINT
+
+    internal fun noteRefusesSilent(context: Context) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit { putString(REFUSES_SILENT_KEY, Build.FINGERPRINT) }
+    }
+
+    @RequiresApi(Build.VERSION_CODES.S)
+    internal fun userAction(context: Context): Int =
+        if (refusesSilent(context)) PackageInstaller.SessionParams.USER_ACTION_REQUIRED else PackageInstaller.SessionParams.USER_ACTION_NOT_REQUIRED
 
     /** Android 12 (API 31) brought the install without user action; below, Android always asks. */
     internal fun silentPossible(sdk: Int): Boolean = sdk >= Build.VERSION_CODES.S
@@ -76,7 +97,7 @@ object ApkInstaller {
         val params = PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL).apply {
             setAppPackageName(context.packageName)
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                setRequireUserAction(PackageInstaller.SessionParams.USER_ACTION_NOT_REQUIRED)
+                setRequireUserAction(userAction(context))
             }
         }
         val sessionId = installer.createSession(params)
@@ -98,6 +119,8 @@ object ApkInstaller {
         _failed.value = refusal
     }
 
+    private const val PREFS = "familia"
+    private const val REFUSES_SILENT_KEY = "silentInstallRefusedBySystem"
     internal const val EXTRA_SILENT = "fr.familia.app.update.SILENT"
     internal const val EXTRA_VERSION_CODE = "fr.familia.app.update.VERSION_CODE"
 }
@@ -116,6 +139,7 @@ class InstallResultReceiver : BroadcastReceiver() {
         if (status != PackageInstaller.STATUS_SUCCESS && status != PackageInstaller.STATUS_PENDING_USER_ACTION) {
             UpdateReports.installRefused(context, refusal, versionCode, silent)
         }
+        if (refusal.byMaker) ApkInstaller.noteRefusesSilent(context)
         if (silent) {
             if (status != PackageInstaller.STATUS_SUCCESS) SilentUpdate.noteRefused(context, versionCode)
             return

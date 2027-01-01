@@ -22,12 +22,21 @@ data class UpdateRefusal(val kind: Kind, val status: Int? = null, val message: S
     /** « INSTALL_FAILED_INSUFFICIENT_STORAGE », the name Android gives to the refusal, when it gives one. */
     val code: String? get() = message?.let { CODE.find(it)?.value }
 
+    /**
+     * The phone's maker refused the session before Android could ask anything (« INSTALL_FAILED_ABORTED:
+     * Permission denied », Xiaomi, 30/12). A member who says no gives « User rejected permissions ».
+     */
+    val byMaker: Boolean get() = refusedByMaker(status, message)
+
     companion object {
+        private fun refusedByMaker(status: Int?, message: String?) =
+            status == PackageInstaller.STATUS_FAILURE_ABORTED && message.orEmpty().contains("Permission denied", ignoreCase = true)
+
         private val CODE = Regex("INSTALL_[A-Z_]+")
 
         fun of(status: Int, message: String?): UpdateRefusal = UpdateRefusal(
             when (status) {
-                PackageInstaller.STATUS_FAILURE_ABORTED -> Kind.Cancelled
+                PackageInstaller.STATUS_FAILURE_ABORTED -> if (refusedByMaker(status, message)) Kind.Blocked else Kind.Cancelled
                 PackageInstaller.STATUS_FAILURE_STORAGE -> Kind.NoSpace
                 PackageInstaller.STATUS_FAILURE_BLOCKED -> Kind.Blocked
                 else -> if (message.orEmpty().contains("INSUFFICIENT_STORAGE")) Kind.NoSpace else Kind.Other
