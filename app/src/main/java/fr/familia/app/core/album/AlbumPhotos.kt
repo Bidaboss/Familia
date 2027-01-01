@@ -35,12 +35,14 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -88,6 +90,7 @@ const val PHOTOS_SHOWN_IN_SECTION = 6
 fun AlbumPhotosSection(state: AlbumPhotosUiState, actions: PhotoActions, emptyText: String, showSeeAll: Boolean = true) {
     var openedId by rememberSaveable { mutableStateOf<String?>(null) }
     var playingId by rememberSaveable { mutableStateOf<String?>(null) }
+    val opener = LocalAlbumVideoOpener.current
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         if (state.items.isEmpty() && state.sending == 0 && state.videoProgress == null) {
             Text(
@@ -96,7 +99,13 @@ fun AlbumPhotosSection(state: AlbumPhotosUiState, actions: PhotoActions, emptyTe
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        PhotoGrid(state.items.take(PHOTOS_SHOWN_IN_SECTION), onOpen = { if (it.isVideo) playingId = it.id else openedId = it.id })
+        PhotoGrid(state.items.take(PHOTOS_SHOWN_IN_SECTION), onOpen = {
+            when {
+                !it.isVideo -> openedId = it.id
+                opener != null -> opener(it.id)
+                else -> playingId = it.id
+            }
+        })
         PhotoStatus(state, actions.onDismissProblem)
         // The full grid is where the film is made, so it opens from the first photo.
         if (showSeeAll && state.items.isNotEmpty()) {
@@ -109,6 +118,19 @@ fun AlbumPhotosSection(state: AlbumPhotosUiState, actions: PhotoActions, emptyTe
     }
     playingId?.let { id -> AlbumVideoPlayer(state, id, actions.onRemove, onClose = { playingId = null }) }
 }
+
+/**
+ * For a page in a list (a trip): its videos open from the page and not from [AlbumPhotosSection],
+ * that may be out of the screen once the phone is turned, and the video closed with it.
+ */
+@Composable
+fun AlbumVideoHost(state: AlbumPhotosUiState, onRemove: (AlbumPhoto) -> Unit, content: @Composable () -> Unit) {
+    var playingId by rememberSaveable(key = "album-video") { mutableStateOf<String?>(null) }
+    playingId?.let { id -> AlbumVideoPlayer(state, id, onRemove, onClose = { playingId = null }) }
+    CompositionLocalProvider(LocalAlbumVideoOpener provides { playingId = it }, content = content)
+}
+
+private val LocalAlbumVideoOpener = staticCompositionLocalOf<((id: String) -> Unit)?> { null }
 
 /**
  * A video of the album, the whole screen with its sound (récit 120). Who may remove it, as for a

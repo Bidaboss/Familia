@@ -174,8 +174,11 @@ fun TripStoriesRoute(
             shareModel.reset()
         }
     }
-    var playing by remember { mutableStateOf<TripStory?>(null) }
-    playing?.let { story -> viewer?.invoke(story) { playing = null } }
+    // By its day, kept when the phone turns: the story stays open.
+    var playingDay by rememberSaveable(key = "stories-open") { mutableStateOf<String?>(null) }
+    playingDay?.let { day ->
+        stories.firstOrNull { it.day.toString() == day }?.let { story -> viewer?.invoke(story) { playingDay = null } }
+    }
 
     StoriesScreen(
         trip = trip,
@@ -185,7 +188,7 @@ fun TripStoriesRoute(
         meId = currentMember.id,
         isParticipant = success.isParticipant,
         onShare = { sharing = true }.takeIf { success.isParticipant && repository != null },
-        onPlay = viewer?.let { { story: TripStory -> playing = story } },
+        onPlay = viewer?.let { { story: TripStory -> playingDay = story.day.toString() } },
         onRemoveMine = { story, photoIds, videoIds ->
             val part = StoryPart(story.day, photoIds, videoIds)
             failed = false
@@ -216,7 +219,7 @@ fun TripStoriesRoute(
                 container,
                 trip,
                 currentMember,
-                onOpenStory = viewer?.let { { day: LocalDate -> playing = stories.firstOrNull { it.day == day } } },
+                onOpenStory = viewer?.let { { day: LocalDate -> playingDay = day.toString().takeIf { stories.any { it.day == day } } } },
             )
         },
     )
