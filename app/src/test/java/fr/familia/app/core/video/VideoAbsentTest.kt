@@ -34,7 +34,7 @@ class VideoAbsentTest {
             FamiliaTheme { Box(Modifier.background(Fam.PhotoShade)) { VideoAbsent(VideoAbsence.Failed, onSendNow = { sends++ }) } }
         }
         compose.onRoot().captureRoboImage("build/outputs/roborazzi/video_pas_partie.png")
-        compose.onNodeWithText("Ta vidéo n’est pas partie. Elle est gardée sur ton téléphone.").assertIsDisplayed()
+        compose.onNodeWithText("Ta vidéo n’est pas partie. Elle est gardée sur ton téléphone : réessaie.").assertIsDisplayed()
         compose.onNodeWithText("Envoyer maintenant").performClick()
         assertEquals(1, sends)
     }
