@@ -127,13 +127,31 @@ object VideoUploads {
             thumbnailPath = inFamily(context, given.thumbnailPath, familyId),
             documentPath = given.documentPath?.let { inFamily(context, it, familyId) },
         )
+        // No room left for it: the video goes all the same.
+        runCatching { KeptVideos.of(context).keep(upload) }
+        start(context, upload, videoNetwork(VideoSettings.of(context).wifiOnly), ExistingWorkPolicy.KEEP)
+    }
+
+    /**
+     * « Envoyer maintenant » (01/01): the video kept on this phone goes at once, on mobile data too,
+     * whether its work waits or was given up. What already arrived is not sent again.
+     */
+    fun sendNow(context: Context, videoPath: String) {
+        val upload = KeptVideos.of(context).find(inFamily(context, videoPath)) ?: return
+        start(context, upload, NetworkType.CONNECTED, ExistingWorkPolicy.REPLACE)
+    }
+
+    /** Whether this phone still has the video of [videoPath], not arrived yet. */
+    fun isKept(context: Context, videoPath: String): Boolean = KeptVideos.of(context).find(inFamily(context, videoPath)) != null
+
+    private fun start(context: Context, upload: VideoUpload, network: NetworkType, policy: ExistingWorkPolicy) {
         val request = OneTimeWorkRequestBuilder<VideoUploadWorker>()
             .setInputData(upload.toData())
-            .setConstraints(Constraints.Builder().setRequiredNetworkType(videoNetwork(VideoSettings.of(context).wifiOnly)).build())
+            .setConstraints(Constraints.Builder().setRequiredNetworkType(network).build())
             .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 30, TimeUnit.SECONDS)
             .addTag(TAG)
             .build()
-        WorkManager.getInstance(context).enqueueUniqueWork(workName(upload.videoPath), ExistingWorkPolicy.KEEP, request)
+        WorkManager.getInstance(context).enqueueUniqueWork(workName(upload.videoPath), policy, request)
     }
 
     /** Where the video of [videoPath] stands on this phone; null when this phone is not sending it. */
@@ -154,10 +172,12 @@ object VideoUploads {
  * Sends the thumbnail, then the video through a resumable session of Firebase Storage: the address
  * of the session is kept on the phone, so a new try goes on from the last part received. A file
  * already in Storage (sent before the app was closed) is not sent again, since Storage never
- * replaces a file. The files on the phone are deleted once sent, or given up.
+ * replaces a file. The files on the phone are deleted once sent, or when the document that shows the
+ * video is removed; given up, they stay there ([KeptVideos]) and « Plantages » says why.
  */
 class VideoUploadWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
 
+    private val kept = KeptVideos.of(context)
     private val sessions = context.getSharedPreferences("video-sessions", Context.MODE_PRIVATE)
 
     override suspend fun doWork(): Result {
@@ -174,25 +194,27 @@ class VideoUploadWorker(context: Context, params: WorkerParameters) : CoroutineW
             // Removed while it was going: what was sent goes too.
             if (!stillShown(upload)) return giveUp(upload, root, video, thumbnail)
             forgetSession(upload.videoPath)
+            kept.forget(upload.videoPath)
             video.delete()
             thumbnail.delete()
             Result.success()
         } catch (e: CancellationException) {
             throw e
-        } catch (e: StorageException) {
-            when {
-                // Refused by the rules (no more a member, a file too big): trying again changes nothing.
-                e.errorCode == StorageException.ERROR_NOT_AUTHORIZED -> giveUp(upload, root, video, thumbnail)
-                runAttemptCount >= MAX_ATTEMPTS -> giveUp(upload, root, video, thumbnail)
-                else -> Result.retry()
-            }
         } catch (e: java.io.FileNotFoundException) {
             // The files on the phone are gone (data cleared): nothing left to send.
-            forgetSession(upload.videoPath)
-            Result.failure()
+            kept.forget(upload.videoPath)
+            stop(upload, video, e)
         } catch (e: Exception) {
-            if (runAttemptCount >= MAX_ATTEMPTS) giveUp(upload, root, video, thumbnail) else Result.retry()
+            val refused = (e as? StorageException)?.errorCode == StorageException.ERROR_NOT_AUTHORIZED
+            if (stopsAfter(runAttemptCount, refused)) stop(upload, video, e) else Result.retry()
         }
+    }
+
+    /** No more tries by itself: the member is told, and can send it again while the phone has it. */
+    private fun stop(upload: VideoUpload, video: File, error: Exception): Result {
+        forgetSession(upload.videoPath)
+        reportVideoNotSent(applicationContext, error, runAttemptCount + 1, video.length())
+        return Result.failure()
     }
 
     private suspend fun sendVideo(ref: StorageReference, video: File, videoPath: String) {
@@ -236,7 +258,7 @@ class VideoUploadWorker(context: Context, params: WorkerParameters) : CoroutineW
         return FirebaseFirestore.getInstance().document(path).get().metered("VideoUploads:212").await().exists()
     }
 
-    /** Given up: nothing half sent stays in Storage, nothing stays on the phone. */
+    /** No longer shown: nothing half sent stays in Storage, nothing stays on the phone. */
     private suspend fun giveUp(upload: VideoUpload, root: StorageReference, video: File, thumbnail: File): Result {
         for (path in listOf(upload.videoPath, upload.thumbnailPath)) {
             try {
@@ -248,6 +270,7 @@ class VideoUploadWorker(context: Context, params: WorkerParameters) : CoroutineW
             }
         }
         forgetSession(upload.videoPath)
+        kept.forget(upload.videoPath)
         video.delete()
         thumbnail.delete()
         return Result.failure()
@@ -259,7 +282,6 @@ class VideoUploadWorker(context: Context, params: WorkerParameters) : CoroutineW
 
     companion object {
         const val PROGRESS = "progress"
-        private const val MAX_ATTEMPTS = 20
         private val MP4: StorageMetadata = StorageMetadata.Builder().setContentType("video/mp4").build()
         private val JPEG: StorageMetadata = StorageMetadata.Builder().setContentType("image/jpeg").build()
     }

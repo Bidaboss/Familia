@@ -31,3 +31,5 @@
 # Same for the refused updates (30/12: an UpdateInstallRefused came as « zzt », a class of Google).
 -keep class fr.familia.app.feature.update.UpdateInstallRefused { *; }
 -keep class fr.familia.app.feature.update.UpdateDownloadRefused { *; }
+# Same for a video given up (core/video/VideoKept.kt).
+-keep class fr.familia.app.core.video.VideoNotSent { *; }

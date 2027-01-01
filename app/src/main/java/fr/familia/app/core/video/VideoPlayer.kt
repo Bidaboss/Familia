@@ -4,8 +4,10 @@ import fr.familia.app.core.theme.Fam
 import androidx.annotation.OptIn
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
@@ -36,7 +38,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -44,13 +48,19 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.media3.common.MediaItem
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.ui.PlayerView
 import fr.familia.app.R
 import fr.familia.app.core.photo.LocalPhotoStorage
 import fr.familia.app.core.photo.StorageImage
+import fr.familia.app.core.ui.FamButton
+import fr.familia.app.core.ui.FamButtonKind
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.withContext
 
 /**
  * The thumbnail of a video with a round ▶ of 56 dp (récit 120 b): a video never plays by itself,
@@ -114,10 +124,13 @@ fun VideoPlayerSheet(
         val storage = LocalPhotoStorage.current
         var url by remember(videoPath) { mutableStateOf<String?>(null) }
         var missing by remember(videoPath) { mutableStateOf(false) }
-        LaunchedEffect(videoPath, storage) {
+        // Goes up when this phone has just sent it: the video is asked again.
+        var arrivals by remember(videoPath) { mutableStateOf(0) }
+        LaunchedEffect(videoPath, storage, arrivals) {
             val photos = storage ?: return@LaunchedEffect
             try {
                 url = photos.downloadUrl(videoPath)
+                missing = false
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -128,13 +141,7 @@ fun VideoPlayerSheet(
             val shown = url
             when {
                 shown != null && !LocalInspectionMode.current -> VideoSurface(shown, resume)
-                missing -> Text(
-                    stringResource(R.string.video_not_yet),
-                    color = Fam.OnDark,
-                    style = MaterialTheme.typography.titleMedium,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.padding(32.dp),
-                )
+                missing -> SentFromHere(videoPath, onSent = { arrivals++ })
                 else -> CircularProgressIndicator(Modifier.size(40.dp), color = Fam.OnDark, strokeWidth = 3.dp)
             }
             IconButton(
@@ -145,6 +152,46 @@ fun VideoPlayerSheet(
                 Icon(Icons.Outlined.Close, contentDescription = stringResource(R.string.photo_viewer_close))
             }
             extra()
+        }
+    }
+}
+
+/** Where the missing video stands on this phone, followed live; asked again once it has arrived. */
+@Composable
+private fun SentFromHere(videoPath: String, onSent: () -> Unit) {
+    val context = LocalContext.current
+    val states = remember(videoPath) { runCatching { VideoUploads.state(context, videoPath) }.getOrNull() ?: flowOf(null) }
+    val state by states.collectAsStateWithLifecycle(null)
+    var kept by remember(videoPath) { mutableStateOf(false) }
+    LaunchedEffect(videoPath, state) {
+        kept = withContext(Dispatchers.IO) { runCatching { VideoUploads.isKept(context, videoPath) }.getOrDefault(false) }
+    }
+    val sent = state == VideoUploadState.Sent
+    LaunchedEffect(sent) { if (sent) onSent() }
+    VideoAbsent(videoAbsence(state, kept), onSendNow = if (kept) ({ VideoUploads.sendNow(context, videoPath) }) else null)
+}
+
+/** The words for a video that is not there, and « Envoyer maintenant » on the phone that has it. */
+@Composable
+internal fun VideoAbsent(absence: VideoAbsence, onSendNow: (() -> Unit)?) {
+    Column(Modifier.padding(32.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(20.dp)) {
+        Text(
+            stringResource(
+                when (absence) {
+                    VideoAbsence.Elsewhere -> R.string.video_not_yet
+                    VideoAbsence.Sending -> R.string.video_sending
+                    VideoAbsence.Waiting -> R.string.video_waiting
+                    VideoAbsence.Failed -> R.string.video_send_failed
+                    VideoAbsence.Lost -> R.string.video_send_lost
+                },
+            ),
+            color = Fam.OnDark,
+            style = MaterialTheme.typography.titleMedium,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+        )
+        if (onSendNow != null && (absence == VideoAbsence.Waiting || absence == VideoAbsence.Failed)) {
+            FamButton(stringResource(R.string.video_send_now), onClick = onSendNow, kind = FamButtonKind.Secondary)
         }
     }
 }

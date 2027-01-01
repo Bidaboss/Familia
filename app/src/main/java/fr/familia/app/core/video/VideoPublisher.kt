@@ -33,7 +33,7 @@ class AndroidVideoPublisher(
     private val settings = VideoSettings.of(appContext)
 
     override suspend fun prepare(source: String, onProgress: (Float) -> Unit): PreparedVideo {
-        val folder = File(appContext.filesDir, "videos-to-send").apply { mkdirs() }
+        val folder = File(appContext.filesDir, KeptVideos.FOLDER).apply { mkdirs() }
         val name = UUID.randomUUID().toString()
         val reduced = reducer.reduce(source, File(folder, "$name.mp4"), onProgress)
         val thumbnail = File(folder, "$name-thumb.jpg").apply { writeBytes(reduced.thumbnail) }
