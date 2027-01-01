@@ -45,9 +45,14 @@ import fr.familia.app.core.theme.FamSize
 import fr.familia.app.core.theme.inTitleFont
 import fr.familia.app.core.ui.LocalIsOwner
 import fr.familia.app.core.ui.formatTime
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flow
 import java.time.Duration
 import java.time.Instant
 
@@ -56,18 +61,45 @@ import java.time.Instant
  * la Gazette »). Les règles de publication ne le prévoyaient pas : le plus simple, une carte quand
  * une nouvelle photo à deviner est posée. La photo en grand, l'indice, « 🔒 Dévoilé dans n jours »
  * puis « ✅ Dévoilé ! » (récit 131), « Deviner » ; un toucher ouvre le jeu. J'aime et commentaires
- * comme les autres cartes, sur son fil « whoisit:id ».
+ * comme les autres cartes, sur son fil « whoisit:id ». Au dévoilement, la même carte remonte.
  */
 
-/** The photos to guess posted in the window, newest first. */
-class WhoIsItFeedSource(private val posts: WhoIsItRepository) : FeedSource {
-    override fun cards(window: FeedWindow): Flow<List<FeedCard>> =
-        posts.observeLatest(window.limit).map { list -> whoIsItForFeed(list, window.since).map { WhoIsItFeedCard(it) } }
+/**
+ * The photos to guess of the window, posted or revealed in it. Each one comes back up at its reveal,
+ * once (CADRAGE-1, 01/01), even with the gazette open at that moment.
+ */
+class WhoIsItFeedSource(private val posts: WhoIsItRepository, private val clock: () -> Instant = Instant::now) : FeedSource {
+    @OptIn(ExperimentalCoroutinesApi::class)
+    override fun cards(window: FeedWindow): Flow<List<FeedCard>> {
+        // Posted before the window but revealed in it: « les dernières photos » would miss them.
+        val revealed = posts.observeRevealSince(window.since).catch { e -> if (e is CancellationException) throw e else emit(emptyList()) }
+        return combine(posts.observeLatest(window.limit), revealed) { latest, others -> (latest + others).distinctBy { it.id } }
+            .flatMapLatest { list ->
+                flow {
+                    while (true) {
+                        val now = clock()
+                        emit(whoIsItForFeed(list, window.since, now))
+                        val next = list.mapNotNull { it.revealAt }.filter { it.isAfter(now) }.minOrNull() ?: break
+                        delay(Duration.between(now, next).toMillis() + 1_000)
+                    }
+                }
+            }
+    }
 }
 
-/** The photos of the gazette: posted since [since]; one just sent, with no server time yet, waits for it. */
-fun whoIsItForFeed(list: List<WhoIsItPost>, since: Instant): List<WhoIsItPost> =
-    list.filter { it.createdAt?.isBefore(since) == false }
+/**
+ * When the card of [post] stands in la gazette: when it was posted, then, once revealed, at its
+ * reveal, on its date or early: the same card comes back up, never a second one. A photo from before
+ * v2 (no reveal) stays where it was posted; null for one just sent, with no server time yet.
+ */
+fun whoIsItFeedAt(post: WhoIsItPost, now: Instant): Instant? {
+    val posted = post.createdAt ?: return null
+    return post.revealAt?.takeIf { post.isRevealed(now) && it.isAfter(posted) } ?: posted
+}
+
+/** The cards of the gazette: the photos that stand in it since [since]. */
+fun whoIsItForFeed(list: List<WhoIsItPost>, since: Instant, now: Instant): List<WhoIsItFeedCard> =
+    list.mapNotNull { post -> whoIsItFeedAt(post, now)?.takeIf { !it.isBefore(since) }?.let { WhoIsItFeedCard(post, it) } }
 
 /**
  * The comments of a photo to guess open at the reveal, and always to its author and the admin
@@ -125,12 +157,15 @@ fun whoIsItCardAction(post: WhoIsItPost, meId: String, now: Instant): WhoIsItCar
     else -> WhoIsItCardAction.Guess
 }
 
-class WhoIsItFeedCard(val post: WhoIsItPost) : FeedCard {
+class WhoIsItFeedCard(
+    val post: WhoIsItPost,
+    /** Where it stands in la gazette (whoIsItFeedAt): when posted, then at its reveal. */
+    override val at: Instant = post.createdAt ?: Instant.EPOCH,
+) : FeedCard {
     override val key: String = "whoisit:${post.id}"
 
     /** J'aime and comments on its thread, like every card. */
     override val social: FeedSocial = FeedSocial(gazetteThreadId(key), title = R.string.feed_detail_who_is_it, commentsGate = WhoIsItCommentsGate(post))
-    override val at: Instant = post.createdAt ?: Instant.EPOCH
     override val authorId: String = post.authorId
 
     @Composable
@@ -139,11 +174,13 @@ class WhoIsItFeedCard(val post: WhoIsItPost) : FeedCard {
         val open = { navigation.onOpenWhoIsIt(post.id) }
         val now = rememberNow(post)
         val revealed = post.isRevealed(now)
+        // Back up at its reveal, its band says so: « lance » at that time would be wrong.
+        val backUp = post.createdAt?.isBefore(at) == true
         // The « ticket » v2 (spec-tuiles-gazette-v2 §5, 04/12): the question, the mystery photo, the answer as a pill.
         GazetteMemberTicket(
             member = context.member(post.authorId),
             name = context.member(post.authorId)?.firstName ?: post.authorName,
-            subtitle = stringResource(R.string.gazette_action_who_is_it) + " · " + formatTime(at.atZone(FAMILY_ZONE).toLocalTime()),
+            subtitle = stringResource(if (backUp) R.string.gazette_action_who_is_it_revealed else R.string.gazette_action_who_is_it) + " · " + formatTime(at.atZone(FAMILY_ZONE).toLocalTime()),
             emoji = "🕵️",
             onOpen = open,
         ) {

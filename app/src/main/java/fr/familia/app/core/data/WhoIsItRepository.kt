@@ -12,6 +12,9 @@ interface WhoIsItRepository {
     /** The latest photos, newest first, updated live. */
     fun observeLatest(count: Int): Flow<List<WhoIsItPost>>
 
+    /** The photos whose reveal is at [since] or later, those still to come included, updated live. */
+    fun observeRevealSince(since: Instant): Flow<List<WhoIsItPost>>
+
     /** One photo; null once removed. */
     fun observePost(id: String): Flow<WhoIsItPost?>
 
