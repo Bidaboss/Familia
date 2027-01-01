@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -857,7 +858,9 @@ fun FamiliaApp(
             // Consumed here, so the inner screens with their own Scaffold do not add the system bars again.
             // R1 bis on a tablet (§5): the tabs go to a rail on the left (the gazette has « ＋ Publier », brief §3).
             Box(Modifier.fillMaxSize()) {
-            Row(Modifier.padding(innerPadding).consumeWindowInsets(innerPadding)) {
+            // The room of the keyboard is made here, once for every screen (adjustResize in the manifest): an
+            // imePadding() further inside finds it already taken and adds nothing.
+            Row(Modifier.padding(innerPadding).consumeWindowInsets(innerPadding).imePadding()) {
             if (onTab && useRail && !detailOpen) {
                 NavigationRail(
                     modifier = Modifier.width(88.dp),

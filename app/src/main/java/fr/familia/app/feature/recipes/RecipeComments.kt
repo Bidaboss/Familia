@@ -24,6 +24,7 @@ import fr.familia.app.R
 import fr.familia.app.core.mention.MentionText
 import fr.familia.app.core.mention.MentionTextField
 import fr.familia.app.core.ui.PickGroup
+import fr.familia.app.core.ui.rememberKeepInView
 import fr.familia.app.core.data.MemberRepository
 import fr.familia.app.core.data.RecipeRepository
 import fr.familia.app.core.model.Member
@@ -179,12 +180,14 @@ fun RecipeCommentsSection(
                 style = MaterialTheme.typography.bodyMedium,
             )
         }
+        val keep = rememberKeepInView()
         MentionTextField(
             text = state.draft,
             mentionIds = state.draftMentionIds,
             onChange = onType,
             groups = groups,
             label = { Text(stringResource(R.string.recipe_comment_field)) },
+            keep = keep,
             supportingText = fr.familia.app.feature.events.comments.commentCount(state.draft.length, RecipeComment.MAX_TEXT),
             minLines = 2,
             maxLength = RecipeComment.MAX_TEXT,
@@ -192,7 +195,7 @@ fun RecipeCommentsSection(
         FamButton(
             stringResource(R.string.recipe_comment_send),
             onClick = onSend,
-            modifier = Modifier.fillMaxWidth(),
+            modifier = keep.button.fillMaxWidth(),
             enabled = state.canSend,
             kind = FamButtonKind.Secondary,
         )

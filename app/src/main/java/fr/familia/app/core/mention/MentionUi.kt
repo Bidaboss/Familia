@@ -17,6 +17,7 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -49,6 +50,7 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import fr.familia.app.R
 import fr.familia.app.core.model.Member
+import fr.familia.app.core.ui.KeepInView
 import fr.familia.app.core.ui.MemberAvatar
 import fr.familia.app.core.ui.PickGroup
 
@@ -92,10 +94,14 @@ fun MentionTextField(
     colors: TextFieldColors? = null,
     /** The serif text of « Publier » v1 (spec du 05/12); null: the usual style. */
     textStyle: androidx.compose.ui.text.TextStyle? = null,
+    /** Keeps the button under the field above the keyboard ([rememberKeepInView]). */
+    keep: KeepInView? = null,
 ) {
     val style = mentionStyle()
     val transformation = remember(chosen, style) { MentionTransformation(chosen, style) }
     val query = activeMentionQuery(value.text, value.selection.start).takeIf { value.selection.collapsed && enabled }
+    val shown = if (query == null) emptyList() else groups.map { g -> g.copy(members = mentionMatches(query.query, g.members)) }.filter { it.members.isNotEmpty() }
+    if (keep != null) SideEffect { keep.suggesting = shown.isNotEmpty() }
     fun still(text: String, list: List<Member>) = list.filter { it.id in mentionedIds(text, list) }
     Column(modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
         OutlinedTextField(
@@ -115,10 +121,9 @@ fun MentionTextField(
             shape = shape ?: OutlinedTextFieldDefaults.shape,
             colors = colors ?: OutlinedTextFieldDefaults.colors(),
             textStyle = textStyle ?: androidx.compose.material3.LocalTextStyle.current,
-            modifier = Modifier.fillMaxWidth(),
+            modifier = (keep?.field ?: Modifier).fillMaxWidth(),
         )
         if (query != null) {
-            val shown = groups.map { g -> g.copy(members = mentionMatches(query.query, g.members)) }.filter { it.members.isNotEmpty() }
             if (shown.isNotEmpty()) {
                 MentionSuggestions(shown) { member ->
                     val next = insertMention(value, query, member)
@@ -150,6 +155,8 @@ fun MentionTextField(
     placeholder: (@Composable () -> Unit)? = null,
     shape: Shape? = null,
     colors: TextFieldColors? = null,
+    /** Keeps the button under the field above the keyboard ([rememberKeepInView]). */
+    keep: KeepInView? = null,
 ) {
     var field by rememberSaveable(stateSaver = TextFieldValue.Saver) { mutableStateOf(TextFieldValue(text, TextRange(text.length))) }
     val value = if (field.text == text) field else TextFieldValue(text, TextRange(text.length))
@@ -171,6 +178,7 @@ fun MentionTextField(
         placeholder = placeholder,
         shape = shape,
         colors = colors,
+        keep = keep,
     )
 }
 
