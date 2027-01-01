@@ -30,6 +30,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -222,9 +223,14 @@ fun PhotoBackdrop(
             .then(if (haze != null && !top) Modifier.hazeSource(haze) else Modifier),
     ) {
         // « Le haut seulement »: the photo covers the top 380 dp and melts into the cream.
-        val shown: Dp = if (top) TOP_ONLY_HEIGHT else maxHeight
+        // The keyboard takes the bottom of the screen: the photo keeps its size behind it, it never shrinks.
+        val screen = LocalConfiguration.current
+        val tallest = remember(screen) { TallestHeight() }.also { it.value = maxOf(it.value, maxHeight) }
+        val shown: Dp = if (top) TOP_ONLY_HEIGHT else tallest.value
         val height: Dp = shown * PHOTO_HEIGHT
         val room = with(density) { (height - shown).toPx() }
+        // How far requiredHeight lifts the box, taller than the room it has (the keyboard takes some of it).
+        val lift = if (top) room / 2 else with(density) { (height - maxHeight).toPx() / 2 }
         Box(
             Modifier
                 .fillMaxWidth()
@@ -232,7 +238,7 @@ fun PhotoBackdrop(
                 .align(Alignment.TopCenter)
                 .graphicsLayer {
                     // requiredHeight centers the taller box: put its top at the top, then glide.
-                    translationY = room / 2 - (scroll.offset * PARALLAX).coerceAtMost(room)
+                    translationY = lift - (scroll.offset * PARALLAX).coerceAtMost(room)
                 },
         ) {
             ThemePhotoImage(theme, Modifier.fillMaxSize())
@@ -241,6 +247,9 @@ fun PhotoBackdrop(
         if (!top && veil) Box(Modifier.fillMaxSize().background(PhotoVeil))
     }
 }
+
+/** The tallest the photo has been on this screen. */
+private class TallestHeight(var value: Dp = 0.dp)
 
 /**
  * How much of the Accueil the photo covers (l'admin, 25/11 10 h 42), a choice of each phone: the whole

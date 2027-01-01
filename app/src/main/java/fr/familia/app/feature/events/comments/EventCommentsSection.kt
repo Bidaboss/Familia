@@ -33,6 +33,7 @@ import fr.familia.app.core.mention.MentionText
 import fr.familia.app.core.mention.MentionTextField
 import fr.familia.app.core.mention.mentionGroups
 import fr.familia.app.core.ui.PickGroup
+import fr.familia.app.core.ui.rememberKeepInView
 import fr.familia.app.core.data.AppContainer
 import fr.familia.app.core.data.EventCommentRepository
 import fr.familia.app.core.model.Family
@@ -168,13 +169,14 @@ fun EventCommentsContent(
         }
         if (readOnly) return@Column
         val focus = LocalCommentFieldFocus.current
+        val keep = rememberKeepInView()
         MentionTextField(
             text = state.draft,
             mentionIds = state.draftMentionIds,
             onChange = onType,
             groups = groups,
             label = { Text(stringResource(R.string.recipe_comment_field)) },
-            modifier = if (focus != null) Modifier.focusRequester(focus) else Modifier,
+            modifier = keep.field.then(if (focus != null) Modifier.focusRequester(focus) else Modifier),
             // L'admin, 19/11: nothing under the field until the end is near.
             supportingText = commentCount(state.draft.length, EventComment.MAX_TEXT),
             minLines = 2,
@@ -183,7 +185,7 @@ fun EventCommentsContent(
         FamButton(
             stringResource(R.string.recipe_comment_send),
             onClick = onSend,
-            modifier = Modifier.fillMaxWidth(),
+            modifier = keep.button.fillMaxWidth(),
             enabled = state.canSend,
             kind = FamButtonKind.Secondary,
         )
