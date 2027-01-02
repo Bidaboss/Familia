@@ -96,6 +96,21 @@ class UpdateRefusalTest {
     }
 
     @Test
+    fun `a refusal of Play Protect is not told as a cancel, and the silent way stays for the next version`() {
+        shadowOf(app.packageManager).setCanRequestPackageInstalls(true)
+        ApkInstaller.failureShown()
+        val message = "INSTALL_FAILED_VERIFICATION_FAILURE: Install not allowed for file:///data/app/vmdl1520424236.tmp"
+        answer(PackageInstaller.STATUS_FAILURE_ABORTED, message, silent = true)
+        // Nothing on screen in the background: this version is offered when the app opens.
+        assertNull(ApkInstaller.failed.value)
+        assertEquals(42L, SilentUpdate.refusedVersion(app).value)
+        assertTrue(ApkInstaller.canInstallSilently(app))
+        answer(PackageInstaller.STATUS_FAILURE_ABORTED, message)
+        assertEquals(UpdateRefusal.Kind.Unverified, ApkInstaller.failed.value?.kind)
+        assertEquals(R.string.update_failed_unverified, failureBody(ApkInstaller.failed.value))
+    }
+
+    @Test
     fun `a success or a question of Android leaves no report`() {
         answer(PackageInstaller.STATUS_SUCCESS)
         answer(PackageInstaller.STATUS_PENDING_USER_ACTION, silent = true)

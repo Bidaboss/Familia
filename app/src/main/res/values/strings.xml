@@ -928,6 +928,7 @@
     <string name="update_failed_cancelled">L’installation s’est arrêtée avant la fin. Touche « Réessayer », puis « Mettre à jour » si Android pose la question.</string>
     <string name="update_failed_no_space">Il n’y a plus assez de place sur ce téléphone. Efface des vidéos ou des applis dont tu ne te sers plus, puis touche « Réessayer ».</string>
     <string name="update_failed_blocked">Familia est bien téléchargée, mais le téléphone a bloqué son installation. Touche « Installer autrement » et suis ce qu’il affiche.</string>
+    <string name="update_failed_unverified">Familia est bien téléchargée, mais Play Protect, la protection de Google sur ce téléphone, a arrêté l’installation. Touche «\u00A0Réessayer\u00A0» et, si le téléphone propose d’analyser l’appli, accepte.</string>
     <string name="update_failed_refused">Familia est bien téléchargée, mais le téléphone a refusé de l’installer. Touche « Installer autrement » et suis ce qu’il affiche.</string>
     <string name="redownload_title">Retélécharger Familia</string>
     <string name="redownload_sub">Si l’appli se comporte mal</string>
