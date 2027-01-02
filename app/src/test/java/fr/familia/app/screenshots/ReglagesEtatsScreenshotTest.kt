@@ -134,6 +134,9 @@ class ReglagesEtatsScreenshotTest {
     fun updateRefused() = updateDialog("mise_a_jour_etat_refus_android") { it.installFailed(update, UpdateRefusal(UpdateRefusal.Kind.Other)) }
 
     @Test
+    fun updateUnverified() = updateDialog("mise_a_jour_etat_refus_play_protect") { it.installFailed(update, UpdateRefusal(UpdateRefusal.Kind.Unverified)) }
+
+    @Test
     fun updateSheet() = captureLooks("mise_a_jour_etat_feuille", looks = listOf(Look.Text200, Look.Narrow)) {
         Surface {
             UpdateSheetContent(

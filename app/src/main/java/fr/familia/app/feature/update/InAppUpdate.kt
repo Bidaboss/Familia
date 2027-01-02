@@ -415,6 +415,7 @@ internal fun failureBody(refusal: UpdateRefusal?): Int = when (refusal?.kind) {
     UpdateRefusal.Kind.Cancelled -> R.string.update_failed_cancelled
     UpdateRefusal.Kind.NoSpace -> R.string.update_failed_no_space
     UpdateRefusal.Kind.Blocked -> R.string.update_failed_blocked
+    UpdateRefusal.Kind.Unverified -> R.string.update_failed_unverified
     UpdateRefusal.Kind.Other -> R.string.update_failed_refused
 }
 

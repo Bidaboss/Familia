@@ -17,7 +17,11 @@ import java.io.IOException
  */
 data class UpdateRefusal(val kind: Kind, val status: Int? = null, val message: String? = null) {
 
-    enum class Kind { Cancelled, NoSpace, Blocked, Other }
+    /**
+     * [Unverified]: the phone's check of the apps (Play Protect) said no. Android files it under
+     * STATUS_FAILURE_ABORTED too, but nobody cancelled anything (Pixel, 02/01).
+     */
+    enum class Kind { Cancelled, NoSpace, Blocked, Unverified, Other }
 
     /** « INSTALL_FAILED_INSUFFICIENT_STORAGE », the name Android gives to the refusal, when it gives one. */
     val code: String? get() = message?.let { CODE.find(it)?.value }
@@ -36,7 +40,11 @@ data class UpdateRefusal(val kind: Kind, val status: Int? = null, val message: S
 
         fun of(status: Int, message: String?): UpdateRefusal = UpdateRefusal(
             when (status) {
-                PackageInstaller.STATUS_FAILURE_ABORTED -> if (refusedByMaker(status, message)) Kind.Blocked else Kind.Cancelled
+                PackageInstaller.STATUS_FAILURE_ABORTED -> when {
+                    refusedByMaker(status, message) -> Kind.Blocked
+                    message.orEmpty().contains("INSTALL_FAILED_VERIFICATION_FAILURE") -> Kind.Unverified
+                    else -> Kind.Cancelled
+                }
                 PackageInstaller.STATUS_FAILURE_STORAGE -> Kind.NoSpace
                 PackageInstaller.STATUS_FAILURE_BLOCKED -> Kind.Blocked
                 else -> if (message.orEmpty().contains("INSUFFICIENT_STORAGE")) Kind.NoSpace else Kind.Other
